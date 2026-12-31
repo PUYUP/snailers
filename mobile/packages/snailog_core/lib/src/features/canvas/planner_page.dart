@@ -626,6 +626,25 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _look();
   }
 
+  /// How the moods look, on every page.
+  Future<void> _moods() async {
+    final plans = _shelf.plans;
+    final now = await _pickMoods(
+      context,
+      _editor!,
+      faces: {for (final mood in DayMood.values) mood: plans.faceOf(mood)},
+      main: plans.looks[widget.book]!.main,
+      everywhere: true,
+      start: plans.moodOf(_day) ?? DayMood.values.first,
+    );
+    if (now.isEmpty || !mounted) return;
+    final tell = _undoneFrom(context, _shelf);
+    final undo = await _stored(context, () => _shelf.showMoods(now));
+    if (undo == null || !mounted) return;
+    tell(tr('They all look like this now, on every page.'), undo);
+    await _look();
+  }
+
   Future<void> _all() async {
     final day = await Navigator.push<DateTime>(
       context,
@@ -649,6 +668,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           (Icons.bookmark_rounded, tr('Edit tab'), () => unawaited(_mark())),
         (Icons.auto_stories_outlined, tr('All pages'), () => unawaited(_all())),
         (Icons.format_paint_outlined, tr('Planner style'), () => unawaited(_style())),
+        if (_seen?.out.sections.contains(PlanSection.mood) ?? false)
+          (Icons.emoji_emotions_outlined, tr('Mood'), () => unawaited(_moods())),
       ],
       onEdit: () => unawaited(() async {
         await _toCover(book);

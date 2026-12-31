@@ -188,6 +188,14 @@ bool _waits(Thing thing) => switch (thing) {
   _ => false,
 };
 
+/// Without its colours, and half of it seen.
+const _paleOnes = ColorFilter.matrix([
+  0.3, 0.59, 0.11, 0, 20, //
+  0.3, 0.59, 0.11, 0, 20, //
+  0.3, 0.59, 0.11, 0, 20, //
+  0, 0, 0, 0.5, 0, //
+]);
+
 /// Lines are the same wherever they're moved to.
 final _inks = Expando<ui.Picture>();
 
@@ -211,16 +219,26 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
     case Sticker():
       if (pictures(boxed.picture) case final picture?) {
         final whole = Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble());
-        canvas
-          ..save()
-          ..translate(box.left + 0.2, box.top + 0.7)
-          ..scale(box.width / whole.width, box.height / whole.height);
-        final (:image, :scale, :edge) = _shadows[picture] ??= _shadowOf(picture);
-        canvas
-          ..scale(1 / scale)
-          ..drawImage(image, Offset(-edge, -edge), Paint()..filterQuality = FilterQuality.medium)
-          ..restore()
-          ..drawImageRect(picture, whole, box, Paint()..filterQuality = FilterQuality.medium);
+        // One that's grey is behind the others, and an emoji is written rather than stuck on.
+        if (!boxed.pale && !boxed.picture.startsWith('emoji/')) {
+          canvas
+            ..save()
+            ..translate(box.left + 0.2, box.top + 0.7)
+            ..scale(box.width / whole.width, box.height / whole.height);
+          final (:image, :scale, :edge) = _shadows[picture] ??= _shadowOf(picture);
+          canvas
+            ..scale(1 / scale)
+            ..drawImage(image, Offset(-edge, -edge), Paint()..filterQuality = FilterQuality.medium)
+            ..restore();
+        }
+        canvas.drawImageRect(
+          picture,
+          whole,
+          box,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..colorFilter = boxed.pale ? _paleOnes : null,
+        );
       }
     case Photo():
       paintPhoto(canvas, boxed, pictures(boxed.picture));

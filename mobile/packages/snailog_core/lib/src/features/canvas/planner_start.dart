@@ -254,6 +254,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       note: one(PlanKind.note, 2, tr('gift idea: watercolours')),
       habits: own.isEmpty ? habits : [for (final (at, habit) in own.indexed) (habit, at < 2)],
       mood: DayMood.happy,
+      faces: {for (final mood in DayMood.values) mood: widget.editor.shelf.plans.faceOf(mood)},
     );
   }
 

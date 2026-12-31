@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'dart:typed_data' show ByteData;
 import 'dart:ui' as ui;
 
-import 'package:flutter/painting.dart' show FileImage;
+import 'package:flutter/painting.dart'
+    show FileImage, TextDirection, TextPainter, TextSpan, TextStyle;
 
 import '../../ui/packs/motif.dart';
 import 'cover.dart' show paintCover;
@@ -22,8 +23,36 @@ ui.Image? motifPicture(String id) => switch (motifStickers[id]) {
     canvas.scale(200 / Motif.size);
     motif.paint(canvas, ink);
   }, const ui.Size(200, 200)),
+  null when id.startsWith('emoji/') => _emojiPicture(id.substring('emoji/'.length)),
   null => _shapePicture(id),
 };
+
+/// In colour, also those that are a plain sign in the letters of the app.
+const _emojis = TextStyle(
+  fontSize: 150,
+  fontFamily: 'Noto Color Emoji',
+  fontFamilyFallback: ['Apple Color Emoji'],
+);
+
+/// As this phone draws it: other phones have others.
+ui.Image _emojiPicture(String sign) {
+  final painter = TextPainter(
+    text: TextSpan(text: sign, style: _emojis),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final scale = 196 / math.max(1, math.max(painter.width, painter.height));
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)
+    ..translate(100, 100)
+    ..scale(scale);
+  painter
+    ..paint(canvas, ui.Offset(-painter.width / 2, -painter.height / 2))
+    ..dispose();
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(200, 200);
+  picture.dispose();
+  return image;
+}
 
 ui.Image? _shapePicture(String id) {
   final shape = shapeOf(id);

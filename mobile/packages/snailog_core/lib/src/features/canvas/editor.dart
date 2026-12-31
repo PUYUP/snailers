@@ -14,6 +14,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'plan_page.dart';
+import 'planner.dart' show DayMood, MoodFace;
 import 'shelf.dart';
 import 'small_pictures.dart';
 import 'skeletons.dart';
@@ -428,13 +429,37 @@ class CanvasEditor extends ChangeNotifier {
   };
 
   /// It's set out otherwise than the other pages.
-  bool get isOwn => day != null && PlanPage.isOwn(things, paper);
+  bool get isOwn => day != null && (PlanPage.isOwn(things, paper) || _ownMoods(things).isNotEmpty);
+
+  /// The moods among [some] that look otherwise on this page than on the others.
+  Set<DayMood> _ownMoods(Iterable<Thing> some) => {
+    for (final one in some)
+      if (moodIn(one.id) case final mood?
+          when shelf.plans.ownFace(mood, shelf.current.id, day!) != null)
+        mood,
+  };
+
+  /// The moods that are chosen, when nothing else is.
+  Set<DayMood> get moods {
+    final all = [for (final one in chosenThings) moodIn(one.id)];
+    return day == null || all.contains(null) ? const {} : {...all.nonNulls};
+  }
+
+  /// How [mood] looks on this page.
+  MoodFace faceOf(DayMood mood) =>
+      shelf.plans.ownFace(mood, shelf.current.id, day!) ?? shelf.plans.faceOf(mood);
+
+  /// [mood] looks like that, on this page only.
+  Future<void> showMoods(Map<DayMood, MoodFace> faces) {
+    final on = day!;
+    return _everywhere(() => shelf.showMoodsOn(shelf.current, on, faces));
+  }
 
   /// By what's on the page since: what was done to all pages of the planner then, back and
   /// again.
   final _steps = Expando<(Undo, Undo)>();
 
-  Future<void> _everywhere(Future<Undo> Function() work, String said) async {
+  Future<void> _everywhere(Future<Undo> Function() work, [String? said]) async {
     if (!await save() || _closed) return;
     final page = _page;
     final Undo undo;
@@ -453,7 +478,7 @@ class CanvasEditor extends ChangeNotifier {
     _kept = (things: things, paper: paper);
     _steps[things] = (undo, () => work().then((_) {}));
     _changed();
-    tell(said);
+    if (said != null) tell(said);
   }
 
   /// All of what's chosen look like that on every page.
@@ -477,6 +502,12 @@ class CanvasEditor extends ChangeNotifier {
   /// What's chosen, or the whole page, as the planner has it.
   Future<void> plainAgain({bool all = false}) async {
     final (page, on) = (_page, day!);
+    if (_ownMoods(all ? things : planned) case final own when own.isNotEmpty) {
+      await _everywhere(
+        () => shelf.showMoodsOn(shelf.current, on, {for (final mood in own) mood: null}),
+      );
+      if (_closed || page != _page) return;
+    }
     final leaf = Leaf(paper: paper, things: things);
     final out = await shelf.setOut(shelf.current, on, leaf);
     if (_closed || page != _page || !identical(things, leaf.things)) return;
@@ -1395,7 +1426,10 @@ class CanvasEditor extends ChangeNotifier {
 
   /// What of things of several kinds can be given one colour together.
   Iterable<Thing> get _paintable =>
-      chosenThings.where((one) => !one.locked && (one is Frame || one is Ink || one is Words));
+      // Moods have colours of their own, that tell which one was chosen.
+      chosenThings.where(
+        (one) => !one.locked && !isMood(one.id) && (one is Frame || one is Ink || one is Words),
+      );
   bool get canPaint => _paintable.isNotEmpty;
   Color? get paintNow => switch (_paintable.firstOrNull) {
     Frame(:final line, :final filled) => line ?? filled,

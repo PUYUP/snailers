@@ -23,6 +23,7 @@ from apps.journal.models import (
     Layout,
     Lettering,
     Mood,
+    MoodIcon,
     Page,
     Palette,
     Paper,
@@ -253,7 +254,7 @@ THINGS: dict[str, Shape] = {
         {"roll": ("roll", key), "width": ("width", number), "line": ("line", points)},
         {"seed": ("seed", whole), **_MARKS},
     ),
-    "sticker": Shape({"picture": ("picture", key)}, _MARKS),
+    "sticker": Shape({"picture": ("picture", key)}, {"pale": ("pale", yes), **_MARKS}),
     "photo": Shape(
         {"picture": ("picture", key)},
         {
@@ -598,6 +599,20 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     ),
     "habitday": (HabitDay, Shape({"habit": ("habit", key), "day": ("day", day)})),
     "mood": (Mood, Shape({"day": ("day", day), "mood": ("mood", word)})),
+    "moodicon": (
+        MoodIcon,
+        Shape(
+            {"mood": ("mood", word)},
+            {
+                "picture": ("picture", key),
+                "ratio": ("ratio", number),
+                "color": ("color", color),
+                "chosen": ("chosen_color", color),
+                "planner": ("planner", key),
+                "day": ("day", day),
+            },
+        ),
+    ),
 }
 PICTURE = Shape(
     {

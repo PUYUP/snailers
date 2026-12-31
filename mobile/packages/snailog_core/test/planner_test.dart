@@ -473,6 +473,156 @@ void main() {
     expect(shelf.plans.on('b1', day).tasks[3]!.text, 'water the plants');
   });
 
+  test('moods look as someone likes, everywhere or on one page', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final page = planPage('b1', day);
+    final other = await shelf.openDay(book, DateTime(2027, 1, 7));
+    Future<Thing> face(String page, String mood) async =>
+        on(await shelf.read(page), 'plan.face.$mood');
+    Future<Frame> ring(String page, String mood) async =>
+        on(await shelf.read(page), 'plan.mood.$mood') as Frame;
+    // To begin with five faces in the colour of the planner; one that's chosen is filled.
+    expect((await ring(page, 'awful')).line, const PlanLook().main);
+    await shelf.feel(book, day, DayMood.low);
+    expect((await ring(page, 'low')).filled, MoodFace.usual(DayMood.low).chosen);
+    expect((await ring(page, 'great')).filled, isNull);
+    expect((await ring(page, 'great')).line, isNot(const PlanLook().main));
+
+    const snail = MoodFace('emoji/🐌', chosen: Color(0xFF112233));
+    const cat = MoodFace('own_1', ratio: 2, chosen: Color(0xFF445566));
+    final undo = await shelf.showMoods({DayMood.great: snail});
+    await shelf.renewStale();
+    expect(await face(page, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isTrue));
+    expect(await face(other, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isFalse));
+    // On one page, whatever it is on the others.
+    final back = await shelf.showMoodsOn(book, day, {DayMood.great: cat});
+    final (one, two) = (
+      await face(page, 'great') as Sticker,
+      await face(other, 'great') as Sticker,
+    );
+    expect((one.picture, two.picture), ('own_1', 'emoji/🐌'));
+    expect(one.size.height, closeTo(one.size.width * 2, 0.01));
+    expect(shelf.plans.facePictures, containsAll(['own_1', 'emoji/🐌']));
+    expect(one.printed, isTrue);
+
+    // Moved by hand it stays there, with whatever it shows; the face goes along with its ring.
+    final leaf = await shelf.read(page);
+    final was = await ring(page, 'great');
+    await keep(shelf, page, but(but(leaf, 'plan.mood.great', down), 'plan.face.great', down));
+    expect(((await ring(page, 'great')).pose.at - was.pose.at).dy, closeTo(60, 0.01));
+    expect((await face(page, 'great')).printed, isTrue);
+    await shelf.feel(book, day, DayMood.great);
+    final felt = await ring(page, 'great');
+    expect((felt.filled, felt.printed), (lighter(cat.chosen), false));
+    expect(felt.size.width, greaterThan(was.size.width));
+    expect((await face(page, 'great') as Sticker).pose.at.dy, closeTo(felt.pose.at.dy, 0.1));
+
+    // The same after it was put away, and on another phone.
+    expect(await sync(shelf), isTrue);
+    final again = await phone('a');
+    final second = await phone('b');
+    await sync(second);
+    for (final one in [again, second]) {
+      expect(one.plans.faceOf(DayMood.great).isLike(snail), isTrue);
+      expect(one.plans.ownFace(DayMood.great, 'b1', day)!.isLike(cat), isTrue);
+    }
+    expect(await shelf.renew(page), isFalse);
+
+    // For all of them then; and all of it undone.
+    final all = await shelf.styleAll(book, day, [on(await shelf.read(page), 'plan.mood.great')]);
+    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+    expect((await face(other, 'great') as Sticker).picture, 'own_1');
+    await all();
+    expect((await face(other, 'great') as Sticker).picture, 'emoji/🐌');
+    await back();
+    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+    await undo();
+    await shelf.renewStale();
+    expect(await face(other, 'great'), isA<Ink>());
+
+    // Those of a page go with their planner.
+    await shelf.showMoodsOn(book, day, {DayMood.great: cat});
+    shelf.plans.forget('b1');
+    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+  });
+
+  test('a page from before the moods were on top is set out anew', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final page = planPage('b1', day);
+    final unit = book.size.page.width / 346;
+    final high = book.size.page.height / unit;
+    // Coloured by hand then, but never moved; and one that was.
+    final leaf = await shelf.read(page);
+    Thing own(Thing one, Offset at) => (one as Boxed).posed(Pose(at * unit)).marked(printed: false);
+    var before = leaf;
+    for (final (id, at) in [
+      ('plan.date.0', const Offset(254, 40)),
+      ('plan.mood.happy', Offset(328 - 89 + 13.5, high - 16 - 81 + 50)),
+      ('plan.mood.low', const Offset(100, 300)),
+      ('plan.habit.habit_read', Offset(181 + 16.5 + 38, high - 16 - 93 - 67 + 50.5)),
+    ]) {
+      before = but(before, id, (one) => own(one, at));
+    }
+    await shelf.write(page, before);
+    await shelf.save();
+    final kept = shelf.plansFile.readAsStringSync();
+    expect(kept, startsWith('{"laid":'));
+    shelf.plansFile.writeAsStringSync(kept.replaceFirst(RegExp('^{"laid":[0-9]+,'), '{'));
+
+    final again = await phone('a');
+    await again.renewStale();
+    final now = await again.read(page);
+    for (final id in ['plan.date.0', 'plan.mood.happy', 'plan.habit.habit_read']) {
+      final (one, was) = (on(now, id) as Boxed, on(leaf, id) as Boxed);
+      expect((one.pose.at - was.pose.at).distance, lessThan(0.05), reason: id);
+    }
+    final moved = on(now, 'plan.mood.low') as Boxed;
+    expect((moved.pose.at - const Offset(100, 300) * unit).distance, lessThan(0.05));
+  });
+
+  test('habits are beside the notes, and nothing lies over something else', () async {
+    final shelf = await phone('a');
+    for (final (index, sections) in [
+      const PlanLook().sections,
+      const {PlanSection.habit, PlanSection.note},
+      const {PlanSection.habit},
+      const {PlanSection.task, PlanSection.habit},
+      const {PlanSection.plan, PlanSection.habit, PlanSection.mood},
+      const {PlanSection.task, PlanSection.note},
+    ].indexed) {
+      final book = await planner(
+        shelf,
+        id: 'p$index',
+        look: const PlanLook().but(sections: {...sections}),
+      );
+      final leaf = await shelf.dayPage(book, day);
+      Rect? of(Set<String> roles) => leaf.things
+          .where((one) => isPlanned(one.id) && roles.contains(roleOf(one.id)))
+          .map((one) => one.bounds)
+          .fold(null, (all, one) => all?.expandToInclude(one) ?? one);
+      final parts = [
+        of({'day'}),
+        of({'mood', 'face'}),
+        of({'hour', 'rule', 'say'}),
+        of({'box', 'line', 'task'}),
+        of({'habit', 'icon'}),
+        of({'under', 'note'}),
+      ].nonNulls.toList();
+      for (final (at, one) in parts.indexed) {
+        expect((Offset.zero & book.size.page).contains(one.bottomRight), isTrue);
+        for (final other in parts.skip(at + 1)) {
+          expect(
+            one.deflate(0.5).overlaps(other.deflate(0.5)),
+            isFalse,
+            reason: '$index $one $other',
+          );
+        }
+      }
+    }
+  });
+
   test('hundreds of days', () async {
     final shelf = await phone('a');
     final book = await planner(shelf);

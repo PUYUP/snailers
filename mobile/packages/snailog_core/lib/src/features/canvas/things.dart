@@ -293,6 +293,7 @@ class Sticker extends Boxed {
     required this.picture,
     required super.pose,
     required super.size,
+    this.pale = false,
     super.locked,
     super.printed,
     super.group,
@@ -305,6 +306,7 @@ class Sticker extends Boxed {
       picture: json['picture']! as String,
       pose: box.pose,
       size: box.size,
+      pale: json['pale'] == true,
       locked: box.locked,
       printed: box.printed,
       group: box.group,
@@ -314,6 +316,9 @@ class Sticker extends Boxed {
   /// Which one of the sticker book.
   final String picture;
 
+  /// In grey: a mood that wasn't chosen.
+  final bool pale;
+
   @override
   Sticker _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
       Sticker(
@@ -321,13 +326,19 @@ class Sticker extends Boxed {
         picture: picture,
         pose: pose ?? this.pose,
         size: size,
+        pale: pale,
         locked: locked ?? this.locked,
         printed: printed ?? this.printed,
         group: group == null ? this.group : group(),
       );
 
   @override
-  Map<String, Object?> toJson() => {'kind': 'sticker', ..._json, 'picture': picture};
+  Map<String, Object?> toJson() => {
+    'kind': 'sticker',
+    ..._json,
+    'picture': picture,
+    if (pale) 'pale': true,
+  };
 }
 
 /// How a whole photo lies on the page, and the paper around it in millimetres.

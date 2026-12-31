@@ -740,7 +740,9 @@ class _HabitDialogState extends State<_HabitDialog> {
   /// Those that are signs on the page aren't habits.
   static final _icons = [
     for (final name in planIcons.keys)
-      if (!const {'bell', 'check', 'cross', 'happy', 'fine', 'low'}.contains(name)) name,
+      if (!const {'bell', 'check', 'cross'}.contains(name) &&
+          !DayMood.values.asNameMap().containsKey(name))
+        name,
   ];
 
   @override

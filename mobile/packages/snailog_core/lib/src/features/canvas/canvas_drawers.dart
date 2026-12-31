@@ -224,7 +224,7 @@ class _AllSheetState<T extends Object> extends State<_AllSheet<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!named)
+        if (!named && widget.title.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
             child: Text(widget.title, style: _heading(context)),
@@ -357,43 +357,55 @@ Widget _allRolls(
   },
 );
 
-Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticker}) =>
-    ListenableBuilder(
-      listenable: editor,
-      builder: (context, _) {
-        Widget pick(String id) => SizedBox.square(
-          dimension: 68,
-          child: _StickerPick(
-            editor,
-            id,
-            onTap: () => onSticker(id),
-            onLongPress: () => _stickerSheet(context, editor, id),
-          ),
-        );
-        final own = editor.shelf.stickers.reversed;
-        final cut = [...own.where((one) => !one.isPostage).map((one) => one.id)];
-        final postage = [...own.where((one) => one.isPostage).map((one) => one.id)];
-        return _AllSheet<String>(
-          title: tr('All stickers'),
-          pick: pick,
-          tip: tr('Hold one to give it a hashtag.'),
-          height: 72,
-          kind: editor.lastKind[Tool.stickers],
-          onKind: (kind) => _keepKind(editor, Tool.stickers, kind),
-          kinds: [
-            (tr('From your photos'), cut),
-            (tr('Postage stamps'), postage),
-            ..._byTag(editor, [...cut, ...postage, ...allStickers]),
-            ...stickersByPack,
-          ],
-          groups: [
-            (tr('From your photos'), cut),
-            (tr('Postage stamps'), postage),
-            (tr('From snailog'), allStickers),
-          ],
-        );
-      },
+/// [on] is the one that's chosen, if one is.
+Widget _allStickers(
+  CanvasEditor editor, {
+  required ValueChanged<String> onSticker,
+  String? title,
+  String? on,
+}) => ListenableBuilder(
+  listenable: editor,
+  builder: (context, _) {
+    Widget pick(String id) => Container(
+      width: 68,
+      height: 68,
+      decoration: id == on
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2.4),
+            )
+          : null,
+      child: _StickerPick(
+        editor,
+        id,
+        onTap: () => onSticker(id),
+        onLongPress: () => _stickerSheet(context, editor, id),
+      ),
     );
+    final own = editor.shelf.stickers.reversed;
+    final cut = [...own.where((one) => !one.isPostage).map((one) => one.id)];
+    final postage = [...own.where((one) => one.isPostage).map((one) => one.id)];
+    return _AllSheet<String>(
+      title: title ?? tr('All stickers'),
+      pick: pick,
+      tip: tr('Hold one to give it a hashtag.'),
+      height: 72,
+      kind: editor.lastKind[Tool.stickers],
+      onKind: (kind) => _keepKind(editor, Tool.stickers, kind),
+      kinds: [
+        (tr('From your photos'), cut),
+        (tr('Postage stamps'), postage),
+        ..._byTag(editor, [...cut, ...postage, ...allStickers]),
+        ...stickersByPack,
+      ],
+      groups: [
+        (tr('From your photos'), cut),
+        (tr('Postage stamps'), postage),
+        (tr('From snailog'), allStickers),
+      ],
+    );
+  },
+);
 
 /// The postage stamps made from photos, by hashtag, the newest first.
 Widget _allPostage(CanvasEditor editor, {required ValueChanged<String> onStamp}) =>

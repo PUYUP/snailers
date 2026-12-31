@@ -6,6 +6,7 @@ import '../../i18n/tr.dart';
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
+import 'plan_page.dart' show isPlanned;
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -62,7 +63,7 @@ Iterable<Used> usesOf(Thing thing) sync* {
   switch (thing) {
     case Tape():
       yield Used(UsedKind.washi, thing.roll, thing, amount: thing.length);
-    case Sticker():
+    case Sticker() when !isPlanned(thing.id):
       yield Used(UsedKind.sticker, thing.picture, thing, amount: 1);
     case Photo():
       yield Used(UsedKind.photo, '', thing, amount: 1);

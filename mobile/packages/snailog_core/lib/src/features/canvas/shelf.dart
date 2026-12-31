@@ -660,6 +660,9 @@ class Shelf {
   /// Pages of planners that something was changed for, and that still have to be set out anew.
   final Set<String> stale = {};
 
+  /// The pages of planners were set out by an app that did it otherwise.
+  bool _laidBefore = false;
+
   /// What was taken off a page while it was being decorated, to be there again as it was.
   final Map<String, PlanEntry> _letGo = {};
   Future<bool>? _renewing;
@@ -930,6 +933,7 @@ class Shelf {
 
       books.addAll((json['books']! as List<Object?>).map(bookOf));
       bin.addAll((json['bin'] as List<Object?>? ?? const []).map(bookOf));
+      if (_laidBefore) stale.addAll(_pagesFor(const [(null, null)]));
       burnt.addAll((json['burnt'] as List<Object?>? ?? const []).cast());
       for (final MapEntry(:key, :value)
           in (json['labels'] as Map<String, Object?>? ?? const {}).entries) {

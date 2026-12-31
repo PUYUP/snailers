@@ -817,6 +817,7 @@ class JournalKeeper {
     ...shelf.stamps,
     for (final one in shelf.papers) one.picture,
     for (final one in shelf.washi) ...one.pictures,
+    ...shelf.plans.facePictures,
     for (final one in shelf.layouts) ...picturesOn(Leaf(things: one.things)),
     for (final book in shelf.books) ...[?book.cover.photo, ?book.cover.source, ?book.cover.sticker],
   }.where(_name.hasMatch).toSet();

@@ -2,6 +2,9 @@ part of 'shelf.dart';
 
 const _planMark = 'plan_';
 
+/// Counted up when pages are set out in another way: then those there are get it too.
+const _wayOfLaying = 2;
+
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
 
@@ -28,6 +31,7 @@ extension Planning on Shelf {
       final json = jsonDecode(await plansFile.readAsString()) as Json;
       plans.read(json);
       stale.addAll((json['stale'] as List<Object?>? ?? const []).cast());
+      _laidBefore = json['laid'] != _wayOfLaying;
     } on Object {
       // The server has it too.
       await plansFile.copy('${plansFile.path}.${DateTime.now().millisecondsSinceEpoch}');
@@ -39,7 +43,8 @@ extension Planning on Shelf {
   Future<void>? _savePlans() {
     if (!plans.touched) return null;
     plans.touched = false;
-    final text = '{"stale":${jsonEncode([...stale])},${plans.text.substring(1)}';
+    final text =
+        '{"laid":$_wayOfLaying,"stale":${jsonEncode([...stale])},${plans.text.substring(1)}';
     final written = _next(() async {
       try {
         await Shelf._keepText(plansFile, text);
@@ -162,15 +167,7 @@ extension Planning on Shelf {
   /// Puts what's in [changes], by `kind id`, in its place; null takes it away. With [on], its
   /// page of [day] is there from now on.
   Future<Undo> plan(Map<String, Json?> changes, {Book? on, DateTime? day}) async {
-    final before = <String, Json?>{};
-    final others = <String>{};
-    for (final MapEntry(key: name, value: data) in changes.entries) {
-      final space = name.indexOf(' ');
-      final (kind, id) = (name.substring(0, space), name.substring(space + 1));
-      final had = plans.tell(kind, id);
-      before[name] = had == null ? null : jsonDecode(had) as Json;
-      others.addAll(_pagesFor(plans.take(kind, id, data)));
-    }
+    final (:before, pages: others) = _taken(changes);
     if (on != null && day != null) {
       final page = planPage(on.id, day);
       if (!on.pages.contains(page)) {
@@ -193,6 +190,20 @@ extension Planning on Shelf {
       );
     }
     return () async => plan(before, on: on, day: day);
+  }
+
+  /// Puts [changes] in their place: what was there before, and the pages that look otherwise now.
+  ({Map<String, Json?> before, Set<String> pages}) _taken(Map<String, Json?> changes) {
+    final before = <String, Json?>{};
+    final pages = <String>{};
+    for (final MapEntry(key: name, value: data) in changes.entries) {
+      final space = name.indexOf(' ');
+      final (kind, id) = (name.substring(0, space), name.substring(space + 1));
+      final had = plans.tell(kind, id);
+      before[name] = had == null ? null : jsonDecode(had) as Json;
+      pages.addAll(_pagesFor(plans.take(kind, id, data)));
+    }
+    return (before: before, pages: pages);
   }
 
   /// [now] in the place of [before], or taken away. One day of something that comes back isn't
@@ -310,6 +321,32 @@ extension Planning on Shelf {
     on: book,
     day: day,
   );
+
+  /// How moods look on every page that has none of its own; null for how they were to begin with.
+  Future<Undo> showMoods(Map<DayMood, MoodFace?> faces) => plan({
+    for (final MapEntry(:key, :value) in faces.entries)
+      if (Plans.faceChange(key, value) case (final name, final data)) name: data,
+  });
+
+  /// How they look on the page of [day] only; null for how they are everywhere. That page is set
+  /// out anew right away, also when it's the one that's open.
+  Future<Undo> showMoodsOn(Book book, DateTime day, Map<DayMood, MoodFace?> faces) async {
+    final page = planPage(book.id, day);
+    final leaf = await read(page);
+    Future<Map<String, Json?>> put(Map<String, Json?> changes, [Leaf? back]) async {
+      final before = _taken(changes).before;
+      await write(page, back ?? (await setOut(book, day, leaf)).over(leaf));
+      plans.touched = true;
+      await save();
+      return before;
+    }
+
+    final before = await put({
+      for (final MapEntry(:key, :value) in faces.entries)
+        if (Plans.faceChange(key, value, book.id, day) case (final name, final data)) name: data,
+    });
+    return () => put(before, leaf).then((_) {});
+  }
 
   static List<Habit> get _usualHabits => [
     for (final (place, (id, name, icon)) in [
@@ -451,8 +488,18 @@ extension Planning on Shelf {
   }
 
   /// All of the same kind look like [some], on every page; where they are stays. [some] are on
-  /// the page of [day].
+  /// the page of [day]. Moods that look otherwise on that page do so on all of them then.
   Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
+    final (:before, :pages) = _taken({
+      for (final mood in {for (final one in some) ?moodIn(one.id)})
+        if (plans.ownFace(mood, book.id, day) case final face?)
+          for (final (name, data) in [
+            Plans.faceChange(mood, face),
+            Plans.faceChange(mood, null, book.id, day),
+          ])
+            name: data,
+    });
+    stale.addAll(pages);
     final pattern = await read('$patternMark${book.id}');
     final looks = {
       for (final one in some)
@@ -472,7 +519,11 @@ extension Planning on Shelf {
     final leaf = await read(page);
     final out = _outWith(book, day, fresh, leaf);
     // Set out anew right away: it's the open one, which isn't written over while someone's at it.
-    return _setPattern(book, fresh, {page: out.over(out.alike(leaf, roles))});
+    final undo = await _setPattern(book, fresh, {page: out.over(out.alike(leaf, roles))});
+    return () async {
+      stale.addAll(_taken(before).pages);
+      await undo();
+    };
   }
 
   /// The pages from that of [day] on are set out like it, where nobody changed them. Those

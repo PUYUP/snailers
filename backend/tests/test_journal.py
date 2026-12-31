@@ -22,6 +22,7 @@ from apps.journal.models import (
     Label,
     Lettering,
     Mood,
+    MoodIcon,
     Page,
     Picture,
     PlanEntry,
@@ -40,7 +41,7 @@ from tests.test_feed import call, client_for, creation
 pytestmark = pytest.mark.django_db
 
 JOURNAL = "/api/v1/journal"
-PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood")
+PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood", "moodicon")
 
 ENTITIES: dict[str, dict[str, Any]] = {
     "sticker": {"ratio": 1.25},
@@ -106,6 +107,15 @@ ENTITIES: dict[str, dict[str, Any]] = {
     },
     "habitday": {"habit": "habit_1", "day": "2027-01-06"},
     "mood": {"day": "2027-01-06", "mood": "happy"},
+    "moodicon": {
+        "mood": "awful",
+        "picture": "emoji/😢",
+        "ratio": 1.0,
+        "color": 0xFF84492A,
+        "chosen": 0xFFD9534A,
+        "planner": "b1",
+        "day": "2027-01-06",
+    },
 }
 BOX: dict[str, Any] = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
 THINGS: list[dict[str, Any]] = [
@@ -119,7 +129,15 @@ THINGS: list[dict[str, Any]] = [
         "seed": 123456789012,
         "lock": True,
     },
-    {"id": "sticker", "kind": "sticker", "picture": "s1", "print": False, "group": "g", **BOX},
+    {
+        "id": "sticker",
+        "kind": "sticker",
+        "picture": "s1",
+        "print": False,
+        "group": "g",
+        "pale": True,
+    }
+    | BOX,
     {
         "id": "photo",
         "kind": "photo",
@@ -493,6 +511,7 @@ def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
         *({"kind": kind, "key": f"{kind}_1", "data": ENTITIES[kind]} for kind in PLANNED),
         {"kind": "entry", "key": "other", "data": ENTITIES["entry"] | {"planner": "b2"}},
         {"kind": "planner", "key": "b1", "data": ENTITIES["planner"]},
+        {"kind": "moodicon", "key": "happy", "data": {"mood": "happy", "picture": "line/star"}},
     )
     write(me, "pattern_b1", THINGS)
     seen = changed(me)["revision"]
@@ -505,6 +524,7 @@ def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
         ("planner", "b1"),
         ("entry", "entry_1"),
         ("routine", "routine_1"),
+        ("moodicon", "moodicon_1"),
     }
     # The phone says so as well: that's nothing new.
     (again,) = keep(me, {"kind": "entry", "key": "entry_1", "base": 0, "removed": True})
@@ -679,7 +699,7 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
         erase_owner_journal(me.user)  # type: ignore[attr-defined]
         me.user.delete()  # type: ignore[attr-defined]
     assert not default_storage.exists(file)
-    for model in (Shelf, Book, Page, Thing, Stroke, Picture, PlanEntry, HabitDay, Mood):
+    for model in (Shelf, Book, Page, Thing, Stroke, Picture, PlanEntry, HabitDay, Mood, MoodIcon):
         assert not model.objects.exists()
 
 

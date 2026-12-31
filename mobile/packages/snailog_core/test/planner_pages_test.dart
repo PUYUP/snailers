@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
+import 'package:snailog_core/src/features/canvas/plan_icons.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
 import 'package:snailog_core/src/features/canvas/planner.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
@@ -414,28 +415,55 @@ void main() {
     }
 
     final (happy, reading, hour, below) = (
-      const Offset(258, 570),
-      const Offset(240, 490),
+      const Offset(288, 166),
+      const Offset(239, 570),
       const Offset(33, 356),
       const Offset(33, 388),
     );
+    // The moods have their own way: an icon and two colours for each, on this page only.
     await tester.tapAt(happy);
-    await until(tester, find.byType(ColourRow));
+    await until(tester, find.text('Change the icon'));
+    expect(find.byType(ColourRow), findsNothing);
     await save(tester, 'pc1');
-    final green = await colour(1);
+    await tap(tester, find.text('Change the icon'));
+    await tap(tester, find.bySemanticsLabel('Icon 18'));
     await save(tester, 'pc2');
-    expect((await now())['plan.mood.happy'], isA<Frame>().having((one) => one.line, 'line', green));
-    expect((await now())['plan.face.happy'], isA<Ink>());
-    expect(((await now())['plan.face.happy']! as Ink).strokes.first.color, green);
+    await tap(tester, find.text('Colours').last);
+    await until(tester, find.byKey(const Key('mood-chosen')));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byKey(const Key('mood-chosen')),
+            matching: find.bySemanticsLabel(RegExp(r'^Colour \d')),
+          )
+          .first,
+    );
+    await settle(tester);
+    await save(tester, 'pc7');
+    Navigator.pop(tester.element(find.text('When it’s another one')));
+    final plans = shelf.plans;
+    await becomes(tester, () => plans.ownFace(DayMood.happy, 'b1', day)?.line, isNotNull);
+    final star = plans.ownFace(DayMood.happy, 'b1', day)!;
+    expect(star.chosen, MoodFace.usual(DayMood.awful).chosen);
+    expect(plans.faceOf(DayMood.happy).line, 'happy');
+    int lines(Map<String, Thing> all) => (all['plan.face.happy']! as Ink).strokes.length;
+    expect(lines(await now()), planIcons[star.line]!.length);
+    expect((await now())['plan.face.happy']!.printed, isTrue);
+    await save(tester, 'pc8');
+    // Undone in one go, and done again.
+    await tap(tester, find.byTooltip('Undo'));
+    await becomes(tester, () => plans.ownFace(DayMood.happy, 'b1', day), isNull);
+    expect(lines(await now()), planIcons['happy']!.length);
+    await tap(tester, find.byTooltip('Redo'));
+    await becomes(tester, () => plans.ownFace(DayMood.happy, 'b1', day)?.line, star.line);
     // On all of them.
+    await tester.tapAt(happy);
     await tap(tester, find.text('All alike'));
-    Color? low(Map<String, Thing> all) => (all['plan.mood.low']! as Frame).line;
-    for (var i = 0; i < 20 && low(await now()) != green; i++) {
-      await settle(tester, 4);
-    }
+    await becomes(tester, () => plans.faceOf(DayMood.happy).line, star.line);
+    expect(plans.ownFace(DayMood.happy, 'b1', day), isNull);
+    await settle(tester, 12);
+    expect(lines(await now()), planIcons[star.line]!.length);
     await save(tester, 'pc9');
-    expect(low(await now()), green);
-    expect(((await now())['plan.face.low']! as Ink).strokes.first.color, green);
     // A habit that was kept up: its sign stays in sight, and is as the ring when it isn't.
     await tap(tester, find.text('Done'));
     await tester.tapAt(reading);
@@ -481,9 +509,56 @@ void main() {
     await work(tester, () => shelf.feel(book(), day, DayMood.happy));
     await work(tester, () => shelf.keepHabit(book(), day, 'habit_read', kept: false));
     final after = await now();
-    expect((after['plan.mood.happy']! as Frame).filled, lighter(green));
+    expect((after['plan.mood.happy']! as Frame).filled, star.chosen);
     expect((after['plan.habit.habit_read']! as Frame).filled, isNull);
     expect(sign(after), other);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('five moods with the icons someone likes, on every page', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    await work(tester, () => shelf.feel(book(), day, DayMood.great));
+    await tap(tester, find.byTooltip('What to do with this planner'));
+    await tap(tester, find.text('Mood'));
+    await until(tester, find.text('Mood: Very happy'));
+    await save(tester, 'pm1');
+    // One that's in the list, and one from the keyboard.
+    await tap(tester, find.text('Emoji'));
+    await tap(tester, find.text('Animals'));
+    await tap(tester, find.bySemanticsLabel('🐌'));
+    await save(tester, 'pm2');
+    await tap(tester, find.bySemanticsLabel('Very sad').last);
+    await until(tester, find.text('Mood: Very sad'));
+    final typed = find.byKey(const Key('mood-emoji'));
+    await tester.enterText(typed, 'abc 1');
+    await settle(tester, 1);
+    await tester.enterText(typed, 'abc 👨‍👩‍👧');
+    await settle(tester);
+    await tap(tester, find.bySemanticsLabel('Sad').last);
+    await tap(tester, find.text('Stickers'));
+    await settle(tester, 10);
+    await save(tester, 'pm3');
+    await tap(tester, find.bySemanticsLabel('Sticker'));
+    await tap(tester, find.text('Colours'));
+    expect(find.text('Emoji and stickers keep their own colours.'), findsOneWidget);
+    await save(tester, 'pm4');
+    // Nothing is changed as long as it's open.
+    expect(shelf.plans.faceOf(DayMood.great).line, 'great');
+    Navigator.pop(tester.element(find.text('Mood: Sad')));
+    await becomes(tester, () => shelf.plans.faceOf(DayMood.great).sign, '🐌');
+    expect(shelf.plans.faceOf(DayMood.awful).sign, '👨‍👩‍👧');
+    expect(shelf.plans.faceOf(DayMood.low).picture, contains('/'));
+    expect(shelf.plans.faceOf(DayMood.fine).line, 'fine');
+    await settle(tester, 12);
+    final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
+    Sticker face(String mood) =>
+        leaf.things.firstWhere((one) => one.id == 'plan.face.$mood') as Sticker;
+    expect((face('great').picture, face('great').pale), ('emoji/🐌', false));
+    expect(face('awful').pale, isTrue);
+    await save(tester, 'pm5');
+    // And a way back.
+    await tap(tester, find.text('Undo'));
+    await becomes(tester, () => shelf.plans.faceOf(DayMood.great).line, 'great');
     expect(tester.takeException(), isNull);
   });
 

@@ -31,6 +31,10 @@ bool isWritten(String id) => isPlanned(id) && _written.contains(roleOf(id));
 /// Those that say which day it is.
 bool isDated(String id) => isPlanned(id) && const {'day', 'date'}.contains(roleOf(id));
 
+/// One of the five moods, or the circle around it.
+bool isMood(String id) => isPlanned(id) && const {'mood', 'face'}.contains(roleOf(id));
+DayMood? moodIn(String id) => isMood(id) ? DayMood.values.asNameMap()[id.split('.').last] : null;
+
 /// Where something is written: at an hour, or in a row.
 class PlanSpot {
   const PlanSpot(this.kind, {this.entry, this.begins, this.place});
@@ -375,31 +379,33 @@ class PlanPage {
       sections.contains(PlanSection.note),
       sections.contains(PlanSection.mood),
     );
-    const top = 92.0;
     var bottom = _high - 16;
+    if (mood) _moods();
     if (plans && look.hours.length > _manyHours) {
-      _plans(_left, tasks || habits || notes || mood ? _half : _right, top, bottom);
-      return _beside(top, bottom, tasks: tasks, habits: habits, notes: notes, mood: mood);
+      _plans(_left, tasks || habits || notes ? _half : _right, _top, bottom);
+      return _beside(_top, bottom, tasks: tasks, habits: habits, notes: notes);
     }
-    if (notes || mood) {
-      // Notes have more room when there's nothing above them.
-      final high = plans || tasks || habits ? 81.0 : bottom - top;
-      if (mood) _moods(notes ? _right - 89 : _left, bottom - high);
-      if (notes) _notes(_left, mood ? _right - 103 : _right, bottom - high, bottom);
-      bottom -= high + 12;
+    // Notes and habits lie below the rest, next to each other.
+    if (notes && (plans || tasks)) {
+      final (across, room) = habits ? _habitRoom(_half + 16) : (1, 0.0);
+      final top = bottom - math.max(_noteBand, room);
+      _notes(_left, habits ? _half : _right, top, bottom);
+      if (habits) _habits(_half + 16, top, across);
+      bottom = top - 12;
+    } else if (habits) {
+      final (across, high) = _habitRoom(_left);
+      final above = plans || tasks;
+      _habits(_left, above ? bottom - high : _top, across);
+      if (above) bottom -= high + 12;
+      if (notes) _notes(_left, _right, _top + high + 12, bottom);
+    } else if (notes) {
+      _notes(_left, _right, _top, bottom);
     }
-    final aside = tasks || habits;
-    if (plans) _plans(_left, aside ? _half : _right, top, bottom);
-    if (!aside) return;
-    final from = plans ? _half + 16 : _left;
-    var end = bottom;
-    if (habits) {
-      final (across, high) = _habitRoom(from);
-      _habits(from, tasks ? bottom - high : top, across);
-      end = bottom - high - 12;
-    }
-    if (tasks) _tasks(from, _right, top, end);
+    if (plans) _plans(_left, tasks ? _half : _right, _top, bottom);
+    if (tasks) _tasks(plans ? _half + 16 : _left, _right, _top, bottom);
   }
+
+  static const _top = 92.0, _noteBand = 81.0;
 
   /// The end of the left half, and how many hours fit there above the notes.
   static const _half = _left + (_right - _left - 16) / 2;
@@ -418,11 +424,10 @@ class PlanPage {
     required bool tasks,
     required bool habits,
     required bool notes,
-    required bool mood,
   }) {
     const from = _half + 16;
     final (across, high) = habits ? _habitRoom(from) : (1, 0.0);
-    var room = bottom - top - (habits ? high + 12 : 0) - (mood ? 64 + 12 : 0);
+    var room = bottom - top - (habits ? high + 12 : 0);
     // Four tasks at least, and two lines for a note; what's left is for the note.
     final written = !notes
         ? 0.0
@@ -439,10 +444,6 @@ class PlanPage {
       _habits(from, y, across);
       y += high + 12;
     }
-    if (mood) {
-      _moods(from, y);
-      y += 64 + 12;
-    }
     if (notes) _notes(from, _right, bottom - written, bottom);
   }
 
@@ -452,9 +453,9 @@ class PlanPage {
         '${_mark}day.0',
         weekdayNames[plan.day.weekday - 1],
         x: _left,
-        y: 38,
-        w: 158,
-        h: 50,
+        y: 31,
+        w: _dated,
+        h: 46,
         letters: 42,
         font: look.title,
         ink: look.main,
@@ -464,13 +465,12 @@ class PlanPage {
       _words(
         '${_mark}date.0',
         wholeDate(plan.day),
-        x: 180,
-        y: 40,
-        w: 148,
-        h: 26,
-        letters: 21,
+        x: _left,
+        y: 55,
+        w: _dated,
+        h: 24,
+        letters: 20,
         font: look.title,
-        align: TextAlign.right,
       ),
     );
     final roll = planColours.where((one) => one.main == look.main).firstOrNull?.roll ?? '/3';
@@ -490,6 +490,9 @@ class PlanPage {
       ),
     );
   }
+
+  /// How wide the day and the date can be: what's right of them is for the moods.
+  static const _dated = 154.0;
 
   void _title(PlanSection section, String text, double x, double y, double most) {
     final wide = math.min(most - 14, _wide(text, look.title) * 18 * 1.16 + 2);
@@ -828,35 +831,193 @@ class PlanPage {
     return _retold(own, _begin(text, style.font, size.width * 0.94 / letter, most));
   }
 
-  void _moods(double left, double top) {
-    _title(PlanSection.mood, tr('Mood'), left, top, 89);
+  static const _moodY = 41.0, _moodsApart = 30.4;
+
+  /// How wide the circle of a mood is; that of the chosen one is a little larger.
+  static const _moodWide = 25.0, _feltWide = 29.0;
+
+  /// The lines of a mood while another one is chosen.
+  static const _notFelt = Color(0xFFBDB5AB);
+
+  /// Beside the day, one after the other. How they look is said by the moods themselves; only
+  /// where they are, how large and how turned can be changed on the page.
+  void _moods() {
+    final all = switch (_pattern['${_mark}mood.*']) {
+      final Frame one => one.pose,
+      _ => null,
+    };
     for (final (index, mood) in DayMood.values.indexed) {
-      final at = Offset(left + 13.5 + index * 31, top + 27 + 9 + 14);
-      final group = '${_mark}feel.${mood.name}';
-      _put(
-        _frame(
-          '${_mark}mood.${mood.name}',
-          at: at,
-          w: 26,
-          form: FrameForm.circle,
-          line: look.main,
-          fill: plan.mood == mood ? look.soft : null,
-          wide: 0.8,
-          group: group,
-        ),
+      final pose = Pose(
+        Offset(_right - _moodWide / 2 - (DayMood.values.length - 1 - index) * _moodsApart, _moodY) *
+            _unit,
+        turn: all?.turn ?? 0,
+        scale: all?.scale ?? 1,
       );
-      _put(
-        _icon(
-          '${_mark}face.${mood.name}',
-          mood.name,
-          at: at,
-          side: 28,
-          color: look.main,
-          wide: 0.8,
-          group: group,
-        ),
-      );
+      final state = switch (plan.mood) {
+        null => null,
+        final felt => felt == mood,
+      };
+      moodThings(
+        mood,
+        plan.faceOf(mood),
+        felt: state,
+        main: look.main,
+        pose: pose,
+        unit: _unit,
+      ).forEach(_put);
     }
+  }
+
+  /// A mood in its circle: [felt] is null as long as none of them was chosen.
+  static List<Boxed> moodThings(
+    DayMood mood,
+    MoodFace face, {
+    required bool? felt,
+    required Color main,
+    Pose pose = const Pose(Offset.zero),
+    double unit = 1,
+  }) {
+    final (chosen, wide) = (felt ?? false, (felt ?? false) ? _feltWide : _moodWide);
+    final group = '${_mark}feel.${mood.name}';
+    final id = '${_mark}face.${mood.name}';
+    final line = felt == null ? face.color ?? main : _notFelt;
+    final drawn = face.line;
+    return [
+      Frame(
+        id: '${_mark}mood.${mood.name}',
+        form: FrameForm.circle,
+        pose: pose,
+        size: Size.square(wide * unit),
+        line: chosen
+            ? face.chosen
+            : drawn == null
+            ? null
+            : line,
+        filled: !chosen
+            ? null
+            : drawn == null
+            ? lighter(face.chosen)
+            : face.chosen,
+        wide: 0.8,
+        group: group,
+        printed: true,
+      ),
+      if (drawn != null)
+        _drawn(id, drawn, pose, wide * unit, chosen ? _seenOn(face.chosen) : line, group)
+      else
+        Sticker(
+          id: id,
+          picture: face.picture,
+          pose: pose,
+          size: _sized(face, wide * unit),
+          pale: felt == false,
+          group: group,
+          printed: true,
+        ),
+    ];
+  }
+
+  /// Emoji fill the picture they're in; around a sticker there's an edge.
+  static Size _sized(MoodFace face, double wide) {
+    final side = wide * (face.sign == null ? 0.92 : 0.8);
+    return face.ratio > 1 ? Size(side / face.ratio, side) : Size(side, side * face.ratio);
+  }
+
+  /// White or dark, whatever is seen best on [color].
+  static Color _seenOn(Color color) =>
+      color.computeLuminance() < 0.36 ? const Color(0xFFFFFFFF) : const Color(0xFF2B211B);
+
+  /// A mood drawn with lines, in a box as large as its circle: so another one is in the same
+  /// place, whatever it is.
+  static Ink _drawn(String id, String name, Pose pose, double wide, Color color, String group) {
+    final isFace = DayMood.values.asNameMap().containsKey(name);
+    final scale = wide * (isFace ? 1.08 : 0.62) / 240;
+    return Ink(
+      id: id,
+      strokes: [
+        for (final line in planIcons[name] ?? planIcons['star']!)
+          Stroke(
+            nib: Nib.rule,
+            color: color,
+            size: (isFace ? 0.8 : 0.6) / Nib.rule.size,
+            points: [
+              for (var i = 0; i < line.length; i += 2) Offset(line[i] * scale, line[i + 1] * scale),
+            ],
+          ),
+      ],
+      pose: pose,
+      size: Size.square(wide * 0.8),
+      group: group,
+      printed: true,
+    );
+  }
+
+  /// A mood where and how large someone wants it, and for the rest as it is now.
+  Thing _felt(Boxed own, Boxed fresh) {
+    // Longer or wider than the circle was, whether it was the chosen one then or not.
+    double side(double own, double fresh) =>
+        fresh > 0 && !const [_moodWide, _feltWide].any((one) => (one * _unit - own).abs() < 0.05)
+        ? own
+        : fresh;
+    final now = switch (fresh) {
+      final Frame frame => frame.sized(
+        Size(side(own.size.width, frame.size.width), side(own.size.height, frame.size.height)),
+        frame.pose,
+      ),
+      _ => fresh,
+    };
+    return now
+        .posed(own.pose)
+        .marked(locked: own.locked, printed: own.printed, group: () => own.group);
+  }
+
+  // --------------------------------------------------------------- pages from before ----
+
+  /// Where things were before the moods went to the top. What someone only coloured then has
+  /// that place as its own, and goes to the new one all the same.
+  late final Map<String, Offset> _before = () {
+    final below = sections.contains(PlanSection.note) || sections.contains(PlanSection.mood);
+    final (plans, tasks) = (
+      sections.contains(PlanSection.plan),
+      sections.contains(PlanSection.task),
+    );
+    final alone = !plans && !tasks && !_made.keys.any((id) => roleOf(id) == 'habit');
+    final high = alone ? _high - 16 - _top : _noteBand;
+    final left = sections.contains(PlanSection.note) ? _right - 89 : _left;
+    final from = plans ? _half + 16 : _left;
+    final bottom = _high - 16 - (below ? _noteBand + 12 : 0);
+    final (across, room) = _habitRoom(from);
+    final top = tasks ? bottom - room : _top;
+    return {
+      '${_mark}day.0': const Offset(97, 38),
+      '${_mark}date.0': const Offset(254, 40),
+      for (final (index, mood) in const [DayMood.happy, DayMood.fine, DayMood.low].indexed)
+        for (final role in ['mood', 'face'])
+          '$_mark$role.${mood.name}': Offset(left + 13.5 + index * 31, _high - 16 - high + 50),
+      for (final (index, (habit, _)) in plan.habits.indexed)
+        for (final role in ['habit', 'icon'])
+          '$_mark$role.${habit.id}': Offset(
+            from + 16.5 + index % across * 38,
+            top + 50.5 + index ~/ across * 38,
+          ),
+      '${_mark}title.habit': Offset(from, top + 13.5),
+    };
+  }();
+
+  Thing _broughtAlong(Thing own) {
+    final (before, now) = (_before[own.id], _made[own.id]);
+    if (before == null || own is! Boxed || now is! Boxed) return own;
+    final away = own.pose.at / _unit - before;
+    final isTitle = roleOf(own.id) == 'title';
+    final beside = isTitle ? away.dx < 0 || away.dx > 80 : away.dx.abs() > 4;
+    if (beside || away.dy.abs() > 4) return own;
+    final placed = own.posed(Pose(now.pose.at, turn: own.pose.turn, scale: own.pose.scale));
+    return switch (placed) {
+      final Words words when roleOf(own.id) == 'date' => words.changed(
+        style: words.style.copyWith(align: TextAlign.left),
+      ),
+      _ => placed,
+    };
   }
 
   // ------------------------------------------------- what someone made of it, over that ----
@@ -864,6 +1025,7 @@ class PlanPage {
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
   Thing _content(Thing own, Thing fresh, [Map<String, Thing> all = const {}]) =>
       switch ((own, fresh)) {
+        (final Boxed own, final Boxed fresh) when isMood(fresh.id) => _felt(own, fresh),
         (final Words own, final Words fresh) when fresh.id == noteId => _noted(own, fresh),
         (final Words own, final Words fresh)
             when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
@@ -912,15 +1074,14 @@ class PlanPage {
   static Color? _lightOf(Ink fresh) =>
       fresh.strokes.first.color.computeLuminance() > 0.6 ? fresh.strokes.first.color : null;
 
-  /// A habit that was kept up is filled, and the mood that was chosen.
-  static Frame _filled(Frame own, Frame fresh) => const {'habit', 'mood'}.contains(roleOf(fresh.id))
+  /// A habit that was kept up is filled.
+  static Frame _filled(Frame own, Frame fresh) => roleOf(fresh.id) == 'habit'
       ? own.coloured(
           filled: () => fresh.filled == null
               ? null
               : own.filled ??
                     switch (own.line) {
-                      final line? when roleOf(fresh.id) == 'habit' => line,
-                      final line? when line != fresh.line => lighter(line),
+                      final line? => line,
                       _ => fresh.filled,
                     },
         )
@@ -937,37 +1098,44 @@ class PlanPage {
     turn: to.pose.turn - from.pose.turn,
   );
 
-  Thing _ticked(Thing tick, Map<String, Thing> own) {
-    final id = tick.id.replaceFirst('tick', 'box');
-    return switch ((_made[id], own[id])) {
-      (final Boxed from, final Boxed to) => _along(tick, from, to),
-      _ => tick,
-    };
-  }
+  /// What a thing lies in and goes along with: a tick in its box, a face in its circle.
+  static String? _holderOf(String id) => switch (roleOf(id)) {
+    'tick' => id.replaceFirst('tick', 'box'),
+    'face' => id.replaceFirst('face', 'mood'),
+    _ => null,
+  };
+
+  /// [thing] where it belongs when what it lies in is one of [own].
+  Thing _heldIn(String holder, Thing thing, Map<String, Thing> all, Map<String, Thing> own) =>
+      switch ((all[holder], own[holder])) {
+        (final Boxed from, final Boxed to) => _along(
+          thing,
+          from,
+          isMood(holder) ? _felt(to, from) as Boxed : to,
+        ),
+        _ => thing,
+      };
 
   /// Everything that belongs to the planner, as it's set out for this day.
   late final Map<String, Thing> made = () {
-    final placed = _set ? _pattern : const <String, Thing>{};
+    final placed = {
+      if (_set)
+        for (final MapEntry(:key, :value) in _pattern.entries) key: _broughtAlong(value),
+    };
     return {
       for (final MapEntry(key: id, value: thing) in _made.entries)
-        id: switch (placed[id]) {
-          final own? => _content(own, thing).marked(printed: true),
-          _ when roleOf(id) == 'tick' => _ticked(thing, placed),
+        id: switch ((placed[id], _holderOf(id))) {
+          (final own?, _) => _content(own, thing).marked(printed: true),
+          (_, final holder?) => _heldIn(holder, thing, _made, placed),
           _ => thing,
         },
     };
   }();
 
   /// How it is on a page where someone changed [own] of them.
-  Thing _expected(String id, Map<String, Thing> own) => switch (made[id]!) {
-    final tick when roleOf(id) == 'tick' => () {
-      final box = id.replaceFirst('tick', 'box');
-      return switch ((made[box], own[box])) {
-        (final Boxed from, final Boxed to) => _along(tick, from, to),
-        _ => tick,
-      };
-    }(),
-    final thing => thing,
+  Thing _expected(String id, Map<String, Thing> own) => switch (_holderOf(id)) {
+    final holder? => _heldIn(holder, made[id]!, made, own),
+    _ => made[id]!,
   };
 
   /// The same but for what's lost when it's written down, or when it was taken along with
@@ -1016,7 +1184,9 @@ class PlanPage {
   /// stays as it is and where it is.
   Leaf over(Leaf? leaf) {
     final now = leaf ?? const Leaf();
-    final own = _ownOn(now);
+    final own = {
+      for (final MapEntry(:key, :value) in _ownOn(now).entries) key: _broughtAlong(value),
+    };
     final gone = {...now.paper.gone, if (_set) ...pattern.paper.gone}..removeWhere(own.containsKey);
     final fresh = {
       for (final id in made.keys)
