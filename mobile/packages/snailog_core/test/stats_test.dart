@@ -93,6 +93,7 @@ final nothing = statsJson({
   'shops': <Object>[],
   'creations': 0,
   'active_days': 0,
+  'days': <Object>[],
   'materials': <Object>[],
   'tools': <Object>[],
   'waiting_count': 0,

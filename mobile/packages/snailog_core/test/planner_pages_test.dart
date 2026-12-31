@@ -704,7 +704,13 @@ void main() {
     expect(shelf.plans.faceOf('b1', 'low').picture, contains('/'));
     expect(shelf.plans.faceOf('b1', 'fine').line, 'fine');
     await settle(tester, 12);
-    final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
+    var leaf = await work(tester, () => shelf.read(planPage('b1', day)));
+    // The page is written a while after it's drawn.
+    for (var i = 0; i < 200; i++) {
+      if (leaf.things.any((one) => one.id == 'plan.face.great' && one is Sticker)) break;
+      await settle(tester, 1);
+      leaf = await work(tester, () => shelf.read(planPage('b1', day)));
+    }
     Sticker face(String mood) =>
         leaf.things.firstWhere((one) => one.id == 'plan.face.$mood') as Sticker;
     expect((face('great').picture, face('great').pale), ('emoji/🐌', false));

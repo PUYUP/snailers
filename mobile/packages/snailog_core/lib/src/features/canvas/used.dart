@@ -438,10 +438,14 @@ class JournalSum {
     required this.used,
     required this.colours,
     required this.months,
+    this.begun = const [],
   });
 
   /// Those with something on them.
   final int pages;
+
+  /// Those pages, and the day each is of; the newest first.
+  final List<({String page, BookSize size, DateTime at})> begun;
   final List<Used> used;
 
   /// The most used first.
@@ -493,6 +497,7 @@ extension Counting on Shelf {
     final all = <List<Used>>[];
     final colours = <int, int>{};
     final months = <(int, int), int>{};
+    final begun = <({String page, BookSize size, DateTime at})>[];
     var pages = 0;
     void add(PageUse use, List<Used> used) {
       all.add(used);
@@ -506,7 +511,10 @@ extension Counting on Shelf {
         final use = await useOf(page);
         if (use.isEmpty) continue;
         pages++;
-        if (at != null) months[(at.year, at.month)] = (months[(at.year, at.month)] ?? 0) + 1;
+        if (at != null) {
+          months[(at.year, at.month)] = (months[(at.year, at.month)] ?? 0) + 1;
+          begun.add((page: page, size: book.size, at: at));
+        }
         add(use, use.used);
       }
       if (within(madeAt(book.id))) {
@@ -521,6 +529,7 @@ extension Counting on Shelf {
       pages: pages,
       used: usedOnAll(all),
       colours: [for (final one in favourites) Color(one.key)],
+      begun: begun..sort((a, b) => b.at.compareTo(a.at)),
       months: [
         if (places.isNotEmpty)
           for (var at = places.reduce(math.min); at <= places.reduce(math.max); at++)

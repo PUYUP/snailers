@@ -1,113 +1,27 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../core/network/api_errors.dart';
-import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
-import '../../ui/washi.dart';
+import '../../ui/washi.dart' show paperShadow;
 import '../../i18n/dates.dart';
-import '../collection/application/collection_providers.dart';
-import '../collection/presentation/collection_widgets.dart';
+import '../collection/presentation/collection_widgets.dart' show QuietMessage;
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../modules/hobbies.dart';
 import '../share/share_look.dart';
-import '../share/share_studio.dart';
 import 'stats_charts.dart' show SpentClock;
 import 'stats_page.dart' show Podium;
-import 'stats_providers.dart';
+import 'recap_paper.dart';
+import 'recaps.dart';
 import 'stats_words.dart';
 import '../../i18n/tr.dart';
-
-/// Today, for what depends on the season.
-final todayProvider = Provider.autoDispose<DateTime>((_) => DateTime.now());
-
-/// The year to look back on: this one in December, the last one in January, else none.
-int? yearToRecap(DateTime today) => switch (today.month) {
-  DateTime.december => today.year,
-  DateTime.january => today.year - 1,
-  _ => null,
-};
-
-StatsRange _yearRange(int year) =>
-    (preset: StatsPreset.custom, start: DateTime(year), end: DateTime(year, 12, 31));
-
-/// Photos of what was finished that year, newest first.
-final _yearPhotosProvider = FutureProvider.autoDispose.family<List<Item>, int>((ref, year) async {
-  final query = const ItemQuery(
-    kind: KindEnum.creation,
-    draft: false,
-  ).inModule(ref.watch(hobbyProvider).module);
-  final page = await ref.watch(itemsProvider(query).future);
-  final photos = [
-    for (final item in page.items)
-      if (item.publishedAt?.toLocal().year == year && item.coverPhoto != null) item,
-  ];
-  // Whoever makes a lot in January finds the year before further down.
-  if (photos.length < _onAPage && page.goesOn && page.items.length < 400) {
-    scheduleMicrotask(() {
-      if (ref.mounted) unawaited(ref.read(itemsProvider(query).notifier).loadMore());
-    });
-  }
-  return photos;
-});
-
-/// The most photos on one page of the year.
-const _onAPage = 6;
-
-/// The way to the year in review, while it's the season for it.
-class YearBanner extends ConsumerWidget {
-  const YearBanner({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final year = yearToRecap(ref.watch(todayProvider));
-    if (year == null) return const SizedBox.shrink();
-    return TapedPaper(
-      color: AppTheme.rose,
-      print: PaperPrint.dots,
-      tape: const Color(0xFFF5B63F),
-      pattern: WashiPattern.hearts,
-      tapeAt: const Alignment(-0.7, 0),
-      tilt: -0.7,
-      label: tr('Your {year} in review', {'year': year}),
-      onTap: () => context.push(Routes.year(year)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 14, 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('Your {year}', {'year': year}),
-                    style: AppTheme.handwritten(fontSize: 34, height: 1, color: AppTheme.ink),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    tr('All you made, page by page'),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Theme(data: AppTheme.onPaper(context), child: const Snail(width: 62)),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// A year looked back on, a page at a time: swiped or tapped through, and each page a
 /// picture to share.
@@ -144,14 +58,15 @@ class _YearPageState extends ConsumerState<YearPage> {
 
   @override
   Widget build(BuildContext context) {
-    final stats = ref.watch(statsProvider(_yearRange(widget.year)));
+    final range = yearRange(widget.year);
+    final recap = ref.watch(recapProvider(range));
     // Only decoration: without them the pages still say everything.
-    final photos = ref.watch(_yearPhotosProvider(widget.year));
+    final photos = ref.watch(recapPrintsProvider(range));
     return Scaffold(
       appBar: itemBar(context, title: tr('Your {year}', {'year': widget.year})),
-      body: switch (stats) {
+      body: switch (recap) {
         AsyncValue(:final value?) when photos.hasValue || !photos.isLoading =>
-          value.creations == 0 && value.activeDays == 0
+          value.isEmpty
               ? Center(
                   child: QuietMessage(
                     title: tr('A quiet year'),
@@ -167,7 +82,7 @@ class _YearPageState extends ConsumerState<YearPage> {
             title: tr('Couldn\'t load your year'),
             body: describeApiError(error),
             action: OutlinedButton(
-              onPressed: () => ref.invalidate(statsProvider(_yearRange(widget.year))),
+              onPressed: () => ref.invalidate(recapProvider(range)),
               child: Text(tr('Try again')),
             ),
           ),
@@ -179,7 +94,8 @@ class _YearPageState extends ConsumerState<YearPage> {
     );
   }
 
-  Widget _book(BuildContext context, Stats stats, List<Item> photos) {
+  Widget _book(BuildContext context, Recap recap, List<RecapPrint> photos) {
+    final stats = recap.stats;
     final hobby = ref.watch(hobbyProvider);
     final app = hobby.appName;
     final handle = ref.watch(myProfileProvider).value?.handle;
@@ -195,13 +111,31 @@ class _YearPageState extends ConsumerState<YearPage> {
         _Cover(year: widget.year, hobby: app.split(' ').last, photos: photos),
       ),
       if (stats.creations > 0)
-        ((AppTheme.peach, const Color(0xFF6FAFB8)), _Made(count: stats.creations, photos: photos)),
+        (
+          (AppTheme.peach, const Color(0xFF6FAFB8)),
+          _Made(
+            count: stats.creations,
+            words: stats.creations == 1
+                ? tr('thing, start to finish')
+                : tr('things, start to finish'),
+            photos: [...photos.where((print) => print.file == null)],
+          ),
+        ),
+      if (recap.pages > 0)
+        (
+          (AppTheme.sage, const Color(0xFFF5B63F)),
+          _Made(
+            count: recap.pages,
+            words: recap.pages == 1 ? tr('digital page') : tr('digital pages'),
+            photos: [...photos.where((print) => print.file != null)],
+          ),
+        ),
       if (stats.minutes > 0) ((AppTheme.lilac, const Color(0xFFF5B63F)), _Spent(stats: stats)),
       if (stats.materials.isNotEmpty)
         ((AppTheme.sage, const Color(0xFFE5766F)), _Loved(stats: stats)),
       if (months.any((month) => month.$2 > 0))
         ((AppTheme.rose, const Color(0xFF8E7BD8)), _Months(months: months, stats: stats)),
-      ((AppTheme.butter, const Color(0xFF8FAE6B)), _AllOfIt(year: widget.year, stats: stats)),
+      ((AppTheme.butter, const Color(0xFF8FAE6B)), _AllOfIt(year: widget.year, recap: recap)),
     ];
     final last = chapters.length - 1;
     return SafeArea(
@@ -231,21 +165,11 @@ class _YearPageState extends ConsumerState<YearPage> {
                           final to = _at + (back ? -1 : 1);
                           if (to >= 0 && to <= last) _go(to);
                         },
-                        child: Center(
-                          child: FittedBox(
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: DecoratedBox(
-                                decoration: const BoxDecoration(boxShadow: paperShadow),
-                                child: ClipRect(
-                                  child: _Paper(
-                                    paper: chapters[index].$1,
-                                    signature: signature,
-                                    child: chapters[index].$2,
-                                  ),
-                                ),
-                              ),
-                            ),
+                        child: RecapOnTable(
+                          sheet: RecapSheet(
+                            paper: chapters[index].$1,
+                            signature: signature,
+                            child: chapters[index].$2,
                           ),
                         ),
                       ),
@@ -263,10 +187,10 @@ class _YearPageState extends ConsumerState<YearPage> {
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => _SharePage(
+                          builder: (_) => RecapSharePage(
                             paper: chapters[_at].$1,
                             signature: signature,
-                            photos: [for (final item in photos.take(_onAPage)) ?item.coverPhoto],
+                            prints: photos.take(printsOnAPage).toList(),
                             child: chapters[_at].$2,
                           ),
                         ),
@@ -338,134 +262,20 @@ class _Trail extends StatelessWidget {
   }
 }
 
-/// A page of the year, always the same size: what's shared is what's seen.
-class _Paper extends StatelessWidget {
-  const _Paper({
-    required this.paper,
-    required this.signature,
-    required this.child,
-    this.look = ShareLook.washi,
-  });
-
-  final SharePaper paper;
-  final String signature;
-  final ShareLook look;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => LookPage(
-    look: look,
-    size: ShareShape.story.size,
-    paper: paper,
-    child: Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: SizedBox(width: 308, child: child),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          signature,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-        ),
-      ],
-    ),
-  );
-}
-
-/// One page of the year to share, in the look they choose.
-class _SharePage extends ConsumerWidget {
-  const _SharePage({
-    required this.paper,
-    required this.signature,
-    required this.photos,
-    required this.child,
-  });
-
-  final SharePaper paper;
-  final String signature;
-  final List<String> photos;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => ShareStudio(
-    photos: photos,
-    sample: const SnailSample(),
-    picture: _Paper(
-      paper: paper,
-      signature: signature,
-      look: ref.watch(shareLookProvider),
-      child: child,
-    ),
-  );
-}
-
-Widget _written(String text, {double size = 40}) => Text(
-  text,
-  style: AppTheme.handwritten(fontSize: size, height: 1, color: AppTheme.ink),
-);
-
-Widget _large(String text, {double size = 96}) => FittedBox(
-  fit: BoxFit.scaleDown,
-  child: Text(
-    text,
-    style: TextStyle(
-      fontSize: size,
-      height: 1.05,
-      fontWeight: FontWeight.w800,
-      color: AppTheme.ink,
-    ),
-  ),
-);
-
-/// Small photo prints lying across each other.
-class _Prints extends StatelessWidget {
-  const _Prints({required this.photos, required this.size});
-
-  final List<Item> photos;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.center,
-    spacing: 6,
-    runSpacing: 8,
-    children: [
-      for (final (index, item) in photos.indexed)
-        Transform.rotate(
-          angle: const [-5, 3, -2, 6, -4, 2][index % 6] * math.pi / 180,
-          child: Container(
-            width: size,
-            height: size * 1.14,
-            padding: const EdgeInsets.fromLTRB(5, 5, 5, 13),
-            decoration: const BoxDecoration(color: AppTheme.print, boxShadow: paperShadow),
-            child: ItemThumb(photoUrl: item.coverPhoto, kind: item.kind, radius: 2),
-          ),
-        ),
-    ],
-  );
-}
-
 class _Cover extends StatelessWidget {
   const _Cover({required this.year, required this.hobby, required this.photos});
 
   final int year;
   final String hobby;
-  final List<Item> photos;
+  final List<RecapPrint> photos;
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written(tr('My {hobby} year', {'hobby': tr(hobby)})),
-      _large('$year', size: 120),
+      recapWritten(tr('My {hobby} year', {'hobby': tr(hobby)})),
+      recapLarge('$year', size: 120),
       const SizedBox(height: 18),
-      if (photos.isNotEmpty) _Prints(photos: photos.take(3).toList(), size: 92),
+      if (photos.isNotEmpty) RecapPrints(prints: photos.take(3).toList(), size: 92),
       const SizedBox(height: 30),
       const Snail(width: 96),
     ],
@@ -473,19 +283,20 @@ class _Cover extends StatelessWidget {
 }
 
 class _Made extends StatelessWidget {
-  const _Made({required this.count, required this.photos});
+  const _Made({required this.count, required this.words, required this.photos});
 
   final int count;
-  final List<Item> photos;
+  final String words;
+  final List<RecapPrint> photos;
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written(tr('I made')),
-      _large('$count'),
-      Text(count == 1 ? tr('thing, start to finish') : tr('things, start to finish')),
+      recapWritten(tr('I made')),
+      recapLarge('$count'),
+      Text(words),
       const SizedBox(height: 26),
-      if (photos.isNotEmpty) _Prints(photos: photos.take(_onAPage).toList(), size: 94),
+      if (photos.isNotEmpty) RecapPrints(prints: photos.take(printsOnAPage).toList(), size: 94),
     ],
   );
 }
@@ -498,15 +309,15 @@ class _Spent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written(tr('and took my time')),
+      recapWritten(tr('and took my time')),
       const SizedBox(height: 26),
       SpentClock(minutes: stats.minutes, size: 168),
       const SizedBox(height: 22),
-      _large(spentTime(stats.minutes), size: 62),
+      recapLarge(spentTime(stats.minutes), size: 62),
       Text(tr('of making')),
       if (stats.longest > 0 && stats.timed > 1) ...[
         const SizedBox(height: 20),
-        _written(
+        recapWritten(
           tr('the longest took {spentTime}', {'spentTime': spentTime(stats.longest)}),
           size: 27,
         ),
@@ -523,12 +334,12 @@ class _Loved extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written(tr('What I kept reaching for'), size: 34),
+      recapWritten(tr('What I kept reaching for'), size: 34),
       const SizedBox(height: 30),
       Podium(top: stats.materials),
       if (stats.tools.firstOrNull case final tool?) ...[
         const SizedBox(height: 26),
-        _written(tr('and never without'), size: 27),
+        recapWritten(tr('and never without'), size: 27),
         const SizedBox(height: 4),
         Text(
           tool.item.name,
@@ -554,9 +365,9 @@ class _Months extends StatelessWidget {
     final rhythm = rhythmOf(stats);
     return Column(
       children: [
-        _written(tr('My busiest month was')),
+        recapWritten(tr('My busiest month was')),
         const SizedBox(height: 4),
-        _large(monthNames[best.$1 - 1], size: 62),
+        recapLarge(monthNames[best.$1 - 1], size: 62),
         Text('${best.$2} ${best.$2 == 1 ? tr('creation') : tr('creations')}'),
         const SizedBox(height: 26),
         SizedBox(
@@ -597,7 +408,7 @@ class _Months extends StatelessWidget {
         if (rhythm != null) ...[
           const SizedBox(height: 26),
           Icon(rhythm.icon, size: 34, color: AppTheme.ink),
-          _written(rhythm.name, size: 34),
+          recapWritten(rhythm.name, size: 34),
           Text(rhythm.when),
         ],
       ],
@@ -606,19 +417,22 @@ class _Months extends StatelessWidget {
 }
 
 class _AllOfIt extends StatelessWidget {
-  const _AllOfIt({required this.year, required this.stats});
+  const _AllOfIt({required this.year, required this.recap});
 
   final int year;
-  final Stats stats;
+  final Recap recap;
 
   @override
   Widget build(BuildContext context) {
+    final stats = recap.stats;
+    final active = recap.days.length;
     final facts = [
       if (stats.creations > 0)
         ('${stats.creations}', stats.creations == 1 ? tr('creation') : tr('creations')),
       if (stats.minutes > 0) (spentTime(stats.minutes), tr('of making')),
-      if (stats.activeDays > 0)
-        ('${stats.activeDays}', stats.activeDays == 1 ? tr('active day') : tr('active days')),
+      if (recap.pages > 0)
+        ('${recap.pages}', recap.pages == 1 ? tr('digital page') : tr('digital pages')),
+      if (active > 0) ('$active', active == 1 ? tr('active day') : tr('active days')),
       if (stats.bestStreak > 1) ('${stats.bestStreak}', tr('weeks in a row')),
       if (stats.likes > 0)
         ('${stats.likes}', stats.likes == 1 ? tr('like received') : tr('likes received')),
@@ -626,7 +440,7 @@ class _AllOfIt extends StatelessWidget {
     ];
     return Column(
       children: [
-        _written(tr('That was {year}', {'year': year}), size: 46),
+        recapWritten(tr('That was {year}', {'year': year}), size: 46),
         const SizedBox(height: 24),
         Wrap(
           alignment: WrapAlignment.center,
@@ -646,7 +460,7 @@ class _AllOfIt extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      _large(value, size: 28),
+                      recapLarge(value, size: 28),
                       Text(
                         label,
                         maxLines: 1,
@@ -662,7 +476,7 @@ class _AllOfIt extends StatelessWidget {
         const SizedBox(height: 34),
         const Snail(width: 84),
         const SizedBox(height: 10),
-        _written(tr('slowly on to {x}', {'x': year + 1}), size: 32),
+        recapWritten(tr('slowly on to {x}', {'x': year + 1}), size: 32),
       ],
     );
   }

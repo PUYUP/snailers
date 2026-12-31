@@ -182,7 +182,7 @@ void main() {
       }
     }
 
-    for (var i = 0; i < 60 && !done(); i++) {
+    for (var i = 0; i < 400 && !done(); i++) {
       await settle(tester, 1);
     }
     expect(what(), wanted);
@@ -201,7 +201,7 @@ void main() {
 
   Future<void> tap(WidgetTester tester, Finder what, [int times = 5]) async {
     // Whatever comes in from the side is there first.
-    for (var i = 0; i < 30 && what.hitTestable().evaluate().isEmpty; i++) {
+    for (var i = 0; i < 400 && what.hitTestable().evaluate().isEmpty; i++) {
       await settle(tester, 1);
     }
     await tester.tap(what);

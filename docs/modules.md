@@ -55,8 +55,9 @@ mobile/
   planner hanya kartu kecil untuk membuatnya; begitu ada planner pertama kartunya naik ke paling atas, sekali
   (`home_planner`), sesudah itu tetap di mana orangnya menaruhnya. Lalu Feed, My stats, dan sebaris Notifications + Account. Kartu ditahan lalu digeser untuk
   mengubah urutannya; urutan disimpan di HP itu (`home_order.dart`, kunci `home_order`), dan kartu
-  baru di versi berikutnya masuk di tempat asalnya. Kabar (yang live, versi baru, langkah pertama,
-  Your 2026) tetap di atas dan tidak ikut digeser.
+  baru di versi berikutnya masuk di tempat asalnya. Kabar (yang live, versi baru, langkah pertama)
+  tetap di atas dan tidak ikut digeser. Akhir bulan dan tahun diingatkan siput di kepala halaman
+  (lihat [stats.md](stats.md)).
   Yang belum punya apa-apa ditanya dulu "Where do you want to start?" (`start_paper.dart`): Paper
   memunculkan tiga cap langkah pertama, Digital membuka halaman pertama; kartu pilihannya naik. Tiap
   bagian selembar kertas yang ditempel washi tape (`ui/washi.dart`: `TapedPaper`, `WashiTape`),

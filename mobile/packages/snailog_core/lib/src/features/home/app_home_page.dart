@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -10,10 +8,8 @@ import 'package:snailog_api/api_v1.dart' show Home, KindEnum, StatsSummary;
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
-import '../../ui/brand.dart';
 import '../../ui/net_picture.dart';
 import '../../ui/quick_tile.dart';
-import '../../ui/snail.dart';
 import '../../ui/unfinished.dart';
 import '../../ui/washi.dart';
 import '../canvas/canvas_page.dart' show PlannerPaper, plannerTodayProvider;
@@ -28,7 +24,6 @@ import '../kept/what_waits.dart';
 import '../modules/hobbies.dart';
 import '../news/whats_new.dart';
 import '../notifications/application/notifications_providers.dart';
-import '../stats/year_page.dart';
 import '../stats/stats_words.dart' show spentTime;
 import '../store_talk/new_version.dart';
 import '../store_talk/rating.dart';
@@ -36,6 +31,7 @@ import 'first_steps.dart';
 import 'home_order.dart';
 import 'home_providers.dart';
 import 'live_paper.dart';
+import 'masthead.dart';
 import 'start_paper.dart';
 import '../../i18n/tr.dart';
 
@@ -119,7 +115,6 @@ class AppHomePage extends ConsumerWidget {
       onTap: () => open(Routes.stats),
       child: _StatsPaper(stats: peek?.stats),
     );
-    final season = yearToRecap(ref.watch(todayProvider)) != null;
     final paper = TapedPaper(
       color: AppTheme.peach,
       print: PaperPrint.lines,
@@ -222,7 +217,6 @@ class AppHomePage extends ConsumerWidget {
       if (newVersion) const NewVersionPaper(),
       if (asks) StartPaper(onOpen: open),
       if (firstSteps) FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
-      if (season && (peek == null || peek.creations.count > 0)) const YearBanner(),
     ];
     // No wider than is good to look at.
     Widget placed(Widget child) => Align(
@@ -242,7 +236,10 @@ class AppHomePage extends ConsumerWidget {
         child: Scaffold(
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(84),
-            child: SafeArea(bottom: false, child: _Masthead(name: hobby.appName)),
+            child: SafeArea(
+              bottom: false,
+              child: Masthead(name: hobby.appName, onOpen: open),
+            ),
           ),
           body: RefreshIndicator(
             onRefresh: () {
@@ -323,77 +320,6 @@ class AppHomePage extends ConsumerWidget {
   }
 
   static String _spoken(String label, int? count) => count == null ? label : '$label, $count';
-}
-
-/// The app's name over a strip of tape, the snail out for a walk on it: it comes in from
-/// the name, and turns around when tapped.
-class _Masthead extends StatefulWidget {
-  const _Masthead({required this.name});
-
-  final String name;
-
-  @override
-  State<_Masthead> createState() => _MastheadState();
-}
-
-class _MastheadState extends State<_Masthead> {
-  bool _right = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _right = true);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        LayoutBuilder(
-          builder: (context, box) => Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // All the room it needs, but for the snail's.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: math.max(0, box.maxWidth - 62)),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Semantics(header: true, child: Brand(widget.name, size: 33)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AnimatedAlign(
-                  alignment: _right ? Alignment.bottomRight : Alignment.bottomLeft,
-                  heightFactor: 1,
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 2600),
-                  curve: Curves.easeInOut,
-                  child: GestureDetector(
-                    onTap: () => setState(() => _right = !_right),
-                    child: Transform.flip(flipX: !_right, child: const Snail(width: 50)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        LayoutBuilder(
-          builder: (context, box) => WashiTape(
-            color: const Color(0xFFF5B63F),
-            pattern: WashiPattern.stripes,
-            width: box.maxWidth,
-            height: 14,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Three photos still to come.

@@ -158,6 +158,7 @@ void main() {
     final all = await shelf.sum();
     expect((all.pages, all.washi), (2, 254)); // the empty first one isn't counted
     expect([for (final one in all.months) one.pages], [1, 0, 1]);
+    expect([for (final one in all.begun) one.page], [id, '${old}abc']); // the newest first
     final today = DateTime(now.year, now.month, now.day);
     expect((await shelf.sum(from: today, to: today)).pages, 1);
     // Counted anew once it's written again.

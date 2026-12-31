@@ -60,6 +60,7 @@ const german = <String, String>{
   'a photo printer': 'ein Fotodrucker',
   'A private material': 'Ein privates Material',
   'A private {toLowerCase}': 'Privat: {toLowerCase}',
+  'A quiet month': 'Ein ruhiger Monat',
   'A quiet year': 'Ein ruhiges Jahr',
   'A second phone': 'Ein zweites Handy',
   'A shape by hand': 'Eine Form von Hand',
@@ -387,6 +388,7 @@ const german = <String, String>{
   'Correct stock': 'Bestand korrigieren',
   'Could not load your materials.': 'Deine Materialien konnten nicht geladen werden.',
   'Couldn\'t load this': 'Konnte nicht geladen werden',
+  'Couldn\'t load your month': 'Dein Monat konnte nicht geladen werden',
   'Couldn\'t load your stats': 'Deine Statistik konnte nicht geladen werden',
   'Couldn\'t load your year': 'Dein Jahr konnte nicht geladen werden',
   'Couldn\'t make the book. Try again.':
@@ -441,10 +443,13 @@ const german = <String, String>{
   'day': 'Tag',
   'Day': 'Tag',
   'Day by day': 'Tag für Tag',
+  'day of journaling': 'Journaltag',
   'Day planner': 'Tagesplaner',
   'Day {number}': 'Tag {number}',
   'Daylight maker': 'Tagsüber kreativ',
+  'days': 'Tage',
   'Days left: {count}': 'Noch {count} Tage',
+  'days of journaling': 'Journaltage',
   'December': 'Dezember',
   'Decorate a page by hand': 'Gestalte eine Seite von Hand',
   'Decorate like a page': 'Wie eine Seite gestalten',
@@ -474,6 +479,8 @@ const german = <String, String>{
   'Didn’t catch that. Try again, a little closer to the microphone.':
       'Das habe ich nicht verstanden. Versuche es noch einmal, etwas näher am Mikrofon.',
   'Digital journal': 'Digitales Journal',
+  'digital page': 'digitale Seite',
+  'digital pages': 'digitale Seiten',
   'Dinner': 'Abendessen',
   'Discard': 'Verwerfen',
   'Diwali': 'Diwali',
@@ -573,6 +580,8 @@ const german = <String, String>{
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Aus jeder Live-Session wird ein Film, ohne snailog-Logo. Kostenlos sind 2 im Monat.',
   'every month': 'jeden Monat',
+  'Every month and every year, on a page of its own':
+      'Jeder Monat und jedes Jahr auf einer eigenen Seite',
   'Every page has the new style.': 'Alle Seiten haben den neuen Stil.',
   'Every share look': 'Alle Stile zum Teilen',
   'Everyday': 'Alltag',
@@ -911,6 +920,8 @@ const german = <String, String>{
   'Larger': 'Größer',
   'Last 7 days': 'Letzte 7 Tage',
   'Last day': 'Letzter Tag',
+  'Last day of {month}!': 'Letzter Tag im {month}!',
+  'Last day of {year}!': 'Letzter Tag von {year}!',
   'Last end': 'Ende',
   'Last month’s book, or this week’s challenge: once a week at most':
       'Das Buch vom letzten Monat oder die Challenge der Woche: höchstens einmal pro Woche',
@@ -970,6 +981,7 @@ const german = <String, String>{
       'Gesperrt: Es bleibt, wo es ist. Tippe auf Gesperrt, um es zu lösen.',
   'Log a creation': 'Werk eintragen',
   'Long stripes': 'Längsstreifen',
+  'Looking back': 'Rückblick',
   'Looking for the thing…': 'Das Motiv wird gesucht …',
   'Lunch': 'Mittagessen',
   'lunch with a friend': 'Mittagessen mit Freunden',
@@ -1024,6 +1036,8 @@ const german = <String, String>{
   'More was used than there was, on a phone without a connection.':
       'Auf einem Handy ohne Verbindung wurde mehr verwendet, als da war.',
   'morning walk': 'Morgenspaziergang',
+  'Most of it on weekends: {x} of {y} days.': 'Am meisten am Wochenende: {x} von {y} Tagen.',
+  'Most of it on {day}: {x} of {y} days.': 'Am meisten am {day}: {x} von {y} Tagen.',
   'Move': 'Verschieben',
   'Move down': 'Nach unten',
   'Move here': 'Hierher verschieben',
@@ -1097,6 +1111,8 @@ const german = <String, String>{
       'Nichts gefunden. Umkreise es mit dem Finger.',
   'Nothing hidden': 'Nichts verborgen',
   'Nothing in the bin': 'Der Papierkorb ist leer',
+  'Nothing in {month} so far. One page is enough to begin.':
+      'Im {month} ist noch nichts. Eine Seite genügt für den Anfang.',
   'Nothing is lost': 'Nichts geht verloren',
   'Nothing is planned on this day yet.': 'An diesem Tag ist noch nichts geplant.',
   'Nothing of it stays on this phone or on our server.':
@@ -1105,6 +1121,7 @@ const german = <String, String>{
   'Nothing was recorded here': 'Hier wurde nichts aufgenommen',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
+  'Nothing was written down in {month}.': 'Im {month} wurde nichts aufgeschrieben.',
   'Nudity, violence or something shocking': 'Nacktheit, Gewalt oder Verstörendes',
   'On every page of this planner, also those to come.':
       'Auf jeder Seite dieses Planers, auch auf den kommenden.',
@@ -1127,6 +1144,8 @@ const german = <String, String>{
   'Every one of them too pretty to use.': 'Jeder zu schön, um ihn zu benutzen.',
   'One colour': 'Eine Farbe',
   'One day': 'Einen Tag',
+  'One day left in {month}': 'Noch ein Tag im {month}',
+  'One day left in {year}': 'Noch ein Tag in {year}',
   'One evening, a page.': 'Eines Abends eine Seite.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Live gemacht, langsam wie eine Schnecke. Jemand sah zu und schickte Sticker.',
@@ -1437,6 +1456,7 @@ const german = <String, String>{
   'Steps': 'Zubereitung',
   'Sticker': 'Sticker',
   'Sticker all over': 'Sticker überall verteilt',
+  'Still empty': 'Noch leer',
   'Still recording': 'Läuft noch',
   'Still there when your phone is lost or replaced': 'Noch da, wenn dein Handy weg ist oder neu',
   'Still to do from before: {count}': 'Noch offen von vorher: {count}',
@@ -2183,6 +2203,8 @@ const german = <String, String>{
       'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier.',
   'Turned off': 'Ausgeschaltet',
   'Turned on': 'Eingeschaltet',
+  'Two days left in {month}': 'Noch zwei Tage im {month}',
+  'Two days left in {year}': 'Noch zwei Tage in {year}',
   'Type your email address': 'Gib deine E-Mail-Adresse ein',
   'Unblock': 'Nicht mehr blockieren',
   'Underline': 'Unterstrichen',
@@ -2525,9 +2547,11 @@ const german = <String, String>{
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Deine ganze Sammlung mit Verlauf und Fotos wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
   'Your wishlist is empty': 'Deine Wunschliste ist leer',
   'Your year': 'Dein Jahr',
+  'Your {month}': 'Dein {month}',
+  'Your {month} is ready!': 'Dein {month} ist fertig!',
   'Your {toLowerCase}': 'Dein {toLowerCase}',
   'Your {year}': 'Dein {year}',
-  'Your {year} in review': 'Dein {year} im Rückblick',
+  'Your {year} is ready!': 'Dein {year} ist fertig!',
   'Yours until': 'Gültig bis',
   'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
       'Du findest sie ganz oben unter „Markiert“. Im Journal bleibt sie, wo sie ist.',
@@ -2541,6 +2565,7 @@ const german = <String, String>{
   '{changes} changes': '{changes} Änderungen',
   '{count} changes couldn’t be saved': '{count} Änderungen konnten nicht gespeichert werden',
   '{count} creations': '{count} Werke',
+  '{count} days in a row, your best run.': '{count} Tage am Stück, deine längste Serie.',
   '{count} days left': 'Noch {count} Tage',
   '{count} frames': '{count} Rahmen',
   '{count} minutes before': '{count} Minuten vorher',

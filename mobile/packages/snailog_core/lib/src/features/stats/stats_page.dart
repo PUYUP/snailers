@@ -27,9 +27,9 @@ import '../canvas/used.dart';
 import '../canvas/used_view.dart';
 import 'stats_charts.dart';
 import 'stats_providers.dart';
+import 'recaps_page.dart' show RecapsPaper;
 import 'stats_share_page.dart';
 import 'stats_words.dart';
-import 'year_page.dart';
 import '../../i18n/tr.dart';
 
 part 'stats_digital.dart';
@@ -253,9 +253,8 @@ class _Sheets extends ConsumerWidget {
             style: AppTheme.handwritten(fontSize: 23, color: colors.onSurface),
           ),
           const SizedBox(height: 22),
-          if (range.preset == StatsPreset.all && !empty)
-            if (yearToRecap(ref.watch(todayProvider)) != null)
-              const Padding(padding: EdgeInsets.only(bottom: 34), child: YearBanner()),
+          if (range.preset == StatsPreset.all && !(empty && digital == null))
+            const Padding(padding: EdgeInsets.only(bottom: 34), child: RecapsPaper()),
           if (empty && digital != null)
             _Digital(digital)
           else if (empty)

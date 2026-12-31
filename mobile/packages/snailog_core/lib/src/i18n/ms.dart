@@ -61,6 +61,7 @@ const malay = <String, String>{
   'a photo printer': 'pencetak foto',
   'A private material': 'Bahan peribadi',
   'A private {toLowerCase}': '{toLowerCase} peribadi',
+  'A quiet month': 'Bulan yang tenang',
   'A quiet year': 'Tahun yang tenang',
   'A second phone': 'Telefon kedua',
   'A shape by hand': 'Bentuk lukisan tangan',
@@ -390,6 +391,7 @@ const malay = <String, String>{
   'Correct stock': 'Betulkan stok',
   'Could not load your materials.': 'Bahan anda tidak dapat dimuatkan.',
   'Couldn\'t load this': 'Tidak dapat dimuatkan',
+  'Couldn\'t load your month': 'Bulan anda gagal dimuatkan',
   'Couldn\'t load your stats': 'Statistik anda tidak dapat dimuatkan',
   'Couldn\'t load your year': 'Tahun anda tidak dapat dimuatkan',
   'Couldn\'t make the book. Try again.': 'Buku tidak dapat dibuat. Cuba lagi.',
@@ -437,10 +439,13 @@ const malay = <String, String>{
   'day': 'hari',
   'Day': 'Harian',
   'Day by day': 'Hari demi hari',
+  'day of journaling': 'hari menulis',
   'Day planner': 'Planner harian',
   'Day {number}': 'Hari {number}',
   'Daylight maker': 'Berkarya siang hari',
+  'days': 'hari',
   'Days left: {count}': '{count} hari lagi',
+  'days of journaling': 'hari menulis',
   'December': 'Disember',
   'Decorate a page by hand': 'Hias halamannya dengan jari',
   'Decorate like a page': 'Hias seperti halaman',
@@ -470,6 +475,8 @@ const malay = <String, String>{
   'Didn’t catch that. Try again, a little closer to the microphone.':
       'Tidak dapat ditangkap. Cuba lagi, dekat sedikit dengan mikrofon.',
   'Digital journal': 'Jurnal digital',
+  'digital page': 'halaman digital',
+  'digital pages': 'halaman digital',
   'Dinner': 'Makan malam',
   'Discard': 'Buang',
   'Diwali': 'Deepavali',
@@ -568,6 +575,8 @@ const malay = <String, String>{
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Setiap live jadi filem, tanpa logo snailog. Versi percuma dapat 2 sebulan.',
   'every month': 'setiap bulan',
+  'Every month and every year, on a page of its own':
+      'Setiap bulan dan setiap tahun, pada halamannya sendiri',
   'Every page has the new style.': 'Semua halaman memakai gaya baharu.',
   'Every share look': 'Semua gaya perkongsian',
   'Everyday': 'Harian',
@@ -909,6 +918,8 @@ const malay = <String, String>{
   'Larger': 'Lebih besar',
   'Last 7 days': '7 hari lepas',
   'Last day': 'Hari terakhir',
+  'Last day of {month}!': 'Hari terakhir {month}!',
+  'Last day of {year}!': 'Hari terakhir {year}!',
   'Last end': 'Hujung akhir',
   'Last month’s book, or this week’s challenge: once a week at most':
       'Buku bulan lepas, atau cabaran minggu ini: paling banyak sekali seminggu',
@@ -967,6 +978,7 @@ const malay = <String, String>{
       'Dikunci, jadi ia kekal di tempatnya. Ketik Dikunci untuk membukanya.',
   'Log a creation': 'Catat karya',
   'Long stripes': 'Jalur memanjang',
+  'Looking back': 'Imbas kembali',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lunch': 'Makan tengah hari',
   'lunch with a friend': 'makan tengah hari dengan kawan',
@@ -1020,6 +1032,9 @@ const malay = <String, String>{
   'More was used than there was, on a phone without a connection.':
       'Lebih banyak digunakan daripada yang ada, pada telefon tanpa sambungan.',
   'morning walk': 'jalan pagi',
+  'Most of it on weekends: {x} of {y} days.':
+      'Paling rajin pada hujung minggu: {x} daripada {y} hari.',
+  'Most of it on {day}: {x} of {y} days.': 'Paling rajin pada hari {day}: {x} daripada {y} hari.',
   'Move': 'Pindahkan',
   'Move down': 'Alih ke bawah',
   'Move here': 'Pindahkan ke sini',
@@ -1094,6 +1109,8 @@ const malay = <String, String>{
       'Tidak dijumpai. Lingkari sendiri dengan jari.',
   'Nothing hidden': 'Tiada yang disembunyikan',
   'Nothing in the bin': 'Tong sampah kosong',
+  'Nothing in {month} so far. One page is enough to begin.':
+      'Belum ada apa-apa dalam {month}. Satu halaman cukup untuk bermula.',
   'Nothing is lost': 'Tiada yang hilang',
   'Nothing is planned on this day yet.': 'Belum ada rancangan pada hari ini.',
   'Nothing of it stays on this phone or on our server.':
@@ -1102,6 +1119,7 @@ const malay = <String, String>{
   'Nothing was recorded here': 'Bahagian ini tidak dirakam',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
+  'Nothing was written down in {month}.': 'Tiada apa yang dicatat dalam {month}.',
   'Nudity, violence or something shocking': 'Kebogelan, keganasan atau kandungan yang mengganggu',
   'On every page of this planner, also those to come.':
       'Pada setiap halaman planner ini, termasuk yang akan datang.',
@@ -1125,6 +1143,8 @@ const malay = <String, String>{
   'Every one of them too pretty to use.': 'Semuanya terlalu cantik untuk digunakan.',
   'One colour': 'Satu warna',
   'One day': 'Satu hari',
+  'One day left in {month}': '{month} tinggal 1 hari',
+  'One day left in {year}': '{year} tinggal 1 hari',
   'One evening, a page.': 'Suatu malam, satu halaman.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Dibuat secara live, perlahan seperti siput. Ada yang menonton dan menghantar pelekat.',
@@ -1431,6 +1451,7 @@ const malay = <String, String>{
   'Steps': 'Langkah',
   'Sticker': 'Pelekat',
   'Sticker all over': 'Pelekat bertaburan',
+  'Still empty': 'Masih kosong',
   'Still recording': 'Masih merakam',
   'Still there when your phone is lost or replaced':
       'Masih ada walaupun telefon hilang atau ditukar',
@@ -2182,6 +2203,8 @@ const malay = <String, String>{
       'Tukar foto anda menjadi pelekat, setem, washi dan kertas.',
   'Turned off': 'Dimatikan',
   'Turned on': 'Dihidupkan',
+  'Two days left in {month}': '{month} tinggal 2 hari',
+  'Two days left in {year}': '{year} tinggal 2 hari',
   'Type your email address': 'Taip e-mel anda',
   'Unblock': 'Nyahsekat',
   'Underline': 'Garis bawah',
@@ -2520,9 +2543,11 @@ const malay = <String, String>{
       'Seluruh koleksi, sejarah dan foto anda dipadam selama-lamanya. Ini tidak boleh dibatalkan.',
   'Your wishlist is empty': 'Senarai hajat anda kosong',
   'Your year': 'Tahun anda',
+  'Your {month}': '{month} anda',
+  'Your {month} is ready!': '{month} anda sudah siap!',
   'Your {toLowerCase}': '{toLowerCase} anda',
   'Your {year}': '{year} anda',
-  'Your {year} in review': 'Imbas kembali {year} anda',
+  'Your {year} is ready!': '{year} anda sudah siap!',
   'Yours until': 'Milik anda sehingga',
   'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
       'Muncul paling atas, di “Ditanda”. Tempatnya dalam jurnal tetap sama.',
@@ -2536,6 +2561,7 @@ const malay = <String, String>{
   '{changes} changes': '{changes} perubahan',
   '{count} changes couldn’t be saved': '{count} perubahan tidak dapat disimpan',
   '{count} creations': '{count} karya',
+  '{count} days in a row, your best run.': '{count} hari berturut-turut, rekod bulan ini.',
   '{count} days left': '{count} hari lagi',
   '{count} frames': '{count} bingkai',
   '{count} minutes before': '{count} minit sebelumnya',

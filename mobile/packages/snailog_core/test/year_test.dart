@@ -18,13 +18,6 @@ import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
 
 void main() {
-  test('December looks back on this year, January on the last', () {
-    expect(yearToRecap(DateTime(2026, 12, 1)), 2026);
-    expect(yearToRecap(DateTime(2027, 1, 31)), 2026);
-    expect(yearToRecap(DateTime(2027, 2, 1)), isNull);
-    expect(yearToRecap(DateTime(2026, 11, 30)), isNull);
-  });
-
   Future<List<Uint8List>> pump(WidgetTester tester, Map<String, Object?> json) async {
     final shared = <Uint8List>[];
     tester.view

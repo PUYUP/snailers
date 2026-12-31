@@ -40,6 +40,8 @@ import '../features/book/book_page.dart';
 import '../features/canvas/canvas_page.dart';
 import '../features/canvas/shelf.dart' show PageLabel;
 import '../features/stats/stats_page.dart';
+import '../features/stats/month_page.dart';
+import '../features/stats/recaps_page.dart';
 import '../features/stats/year_page.dart';
 import '../features/packs/pack_page.dart';
 import '../features/safety/safety_page.dart';
@@ -77,6 +79,12 @@ abstract final class Routes {
 
   /// A year looked back on.
   static String year(int year) => '/stats/year/$year';
+
+  /// A month looked back on.
+  static String month(int year, int month) => '/stats/month/$year/$month';
+
+  /// All the months and years to look back on.
+  static const recaps = '/stats/back';
 
   /// Journals to decorate with a finger. Only there with [AppConfig.journalCanvas].
   static const canvas = '/canvas';
@@ -255,6 +263,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             int.tryParse(state.pathParameters['year']!) == null ? Routes.stats : null,
         builder: (_, state) => YearPage(year: int.parse(state.pathParameters['year']!)),
       ),
+      GoRoute(
+        path: '/stats/month/:year/:month',
+        redirect: (_, state) {
+          final month = int.tryParse(state.pathParameters['month']!) ?? 0;
+          return int.tryParse(state.pathParameters['year']!) == null || month < 1 || month > 12
+              ? Routes.stats
+              : null;
+        },
+        builder: (_, state) => MonthPage(
+          year: int.parse(state.pathParameters['year']!),
+          month: int.parse(state.pathParameters['month']!),
+        ),
+      ),
+      GoRoute(path: Routes.recaps, builder: (_, _) => const RecapsPage()),
       GoRoute(
         path: '/notifications',
         builder: (_, state) => NotificationsPage(

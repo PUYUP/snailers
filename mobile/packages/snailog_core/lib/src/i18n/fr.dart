@@ -60,6 +60,7 @@ const french = <String, String>{
   'a photo printer': 'une imprimante photo',
   'A private material': 'Un matériau privé',
   'A private {toLowerCase}': 'Privé : {toLowerCase}',
+  'A quiet month': 'Un mois calme',
   'A quiet year': 'Une année calme',
   'A second phone': 'Un second téléphone',
   'A shape by hand': 'Une forme à la main',
@@ -388,6 +389,7 @@ const french = <String, String>{
   'Correct stock': 'Corriger le stock',
   'Could not load your materials.': 'Impossible de charger tes matériaux.',
   'Couldn\'t load this': 'Chargement impossible',
+  'Couldn\'t load your month': 'Impossible de charger ton mois',
   'Couldn\'t load your stats': 'Impossible de charger tes stats',
   'Couldn\'t load your year': 'Impossible de charger ton année',
   'Couldn\'t make the book. Try again.': 'Impossible de faire le livre. Réessaie.',
@@ -436,10 +438,13 @@ const french = <String, String>{
   'day': 'jour',
   'Day': 'Jour',
   'Day by day': 'Jour après jour',
+  'day of journaling': 'jour de journal',
   'Day planner': 'Planner du jour',
   'Day {number}': 'Jour {number}',
   'Daylight maker': 'Crée en journée',
+  'days': 'jours',
   'Days left: {count}': 'Jours restants : {count}',
+  'days of journaling': 'jours de journal',
   'December': 'Décembre',
   'Decorate a page by hand': 'Décore une page à la main',
   'Decorate like a page': 'Décorer comme une page',
@@ -469,6 +474,8 @@ const french = <String, String>{
   'Didn’t catch that. Try again, a little closer to the microphone.':
       'Je n’ai pas compris. Réessaie, un peu plus près du micro.',
   'Digital journal': 'Journal numérique',
+  'digital page': 'page numérique',
+  'digital pages': 'pages numériques',
   'Dinner': 'Dîner',
   'Discard': 'Abandonner',
   'Diwali': 'Diwali',
@@ -567,6 +574,8 @@ const french = <String, String>{
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Chaque direct devient un film, sans le logo snailog. La version gratuite en a 2 par mois.',
   'every month': 'chaque mois',
+  'Every month and every year, on a page of its own':
+      'Chaque mois et chaque année, sur sa propre page',
   'Every page has the new style.': 'Toutes les pages ont le nouveau style.',
   'Every share look': 'Tous les styles de partage',
   'Everyday': 'Quotidien',
@@ -910,6 +919,8 @@ const french = <String, String>{
   'Larger': 'Plus grand',
   'Last 7 days': '7 derniers jours',
   'Last day': 'Dernier jour',
+  'Last day of {month}!': 'Dernier jour en {month} !',
+  'Last day of {year}!': 'Dernier jour de {year} !',
   'Last end': 'Dernier bout',
   'Last month’s book, or this week’s challenge: once a week at most':
       'Le livre du mois dernier ou le défi de la semaine : une fois par semaine au plus',
@@ -967,6 +978,7 @@ const french = <String, String>{
       'Verrouillé : ça ne bouge plus. Touche Verrouillé pour le libérer.',
   'Log a creation': 'Noter une création',
   'Long stripes': 'Rayures en long',
+  'Looking back': 'Rétrospective',
   'Looking for the thing…': 'Recherche de l’objet…',
   'Lunch': 'Déjeuner',
   'lunch with a friend': 'déjeuner entre amis',
@@ -1021,6 +1033,8 @@ const french = <String, String>{
   'More was used than there was, on a phone without a connection.':
       'On en a utilisé plus qu’il n’y en avait, sur un téléphone sans connexion.',
   'morning walk': 'balade du matin',
+  'Most of it on weekends: {x} of {y} days.': 'Surtout le week-end : {x} jours sur {y}.',
+  'Most of it on {day}: {x} of {y} days.': 'Surtout le {day} : {x} jours sur {y}.',
   'Move': 'Déplacer',
   'Move down': 'Descendre',
   'Move here': 'Déplacer ici',
@@ -1095,6 +1109,8 @@ const french = <String, String>{
       'Rien trouvé. Entoure-le avec le doigt.',
   'Nothing hidden': 'Rien de masqué',
   'Nothing in the bin': 'La corbeille est vide',
+  'Nothing in {month} so far. One page is enough to begin.':
+      'Rien en {month} pour l’instant. Une page suffit pour commencer.',
   'Nothing is lost': 'Rien n’est perdu',
   'Nothing is planned on this day yet.': 'Rien n’est encore prévu ce jour-là.',
   'Nothing of it stays on this phone or on our server.':
@@ -1103,6 +1119,7 @@ const french = <String, String>{
   'Nothing was recorded here': 'Rien n’a été enregistré ici',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Rien n’a encore été enregistré ici. Travaille sur cette page, puis regarde.',
+  'Nothing was written down in {month}.': 'Rien n’a été noté en {month}.',
   'Nudity, violence or something shocking': 'Nudité, violence ou contenu choquant',
   'On every page of this planner, also those to come.':
       'Sur toutes les pages de ce planner, même celles à venir.',
@@ -1125,6 +1142,8 @@ const french = <String, String>{
   'Every one of them too pretty to use.': 'Tous trop jolis pour être utilisés.',
   'One colour': 'Une couleur',
   'One day': 'Un jour',
+  'One day left in {month}': 'Plus qu’un jour en {month}',
+  'One day left in {year}': 'Plus qu’un jour en {year}',
   'One evening, a page.': 'Un soir, une page.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Faite en direct, lente comme un escargot. Quelqu’un a regardé et envoyé des stickers.',
@@ -1433,6 +1452,7 @@ const french = <String, String>{
   'Steps': 'Étapes',
   'Sticker': 'Sticker',
   'Sticker all over': 'Stickers partout',
+  'Still empty': 'Encore vide',
   'Still recording': 'Encore en cours',
   'Still there when your phone is lost or replaced':
       'Toujours là si ton téléphone est perdu ou remplacé',
@@ -2188,6 +2208,8 @@ const french = <String, String>{
       'Transforme tes photos en stickers, timbres-poste, washi et papier.',
   'Turned off': 'Désactivés',
   'Turned on': 'Activés',
+  'Two days left in {month}': 'Plus que deux jours en {month}',
+  'Two days left in {year}': 'Plus que deux jours en {year}',
   'Type your email address': 'Saisis ton adresse e-mail',
   'Unblock': 'Débloquer',
   'Underline': 'Souligné',
@@ -2531,9 +2553,11 @@ const french = <String, String>{
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Toute ta collection, son historique et ses photos sont effacés pour de bon. C’est irréversible.',
   'Your wishlist is empty': 'Ta liste d’envies est vide',
   'Your year': 'Ton année',
+  'Your {month}': 'Ton {month}',
+  'Your {month} is ready!': 'Ton {month} est prêt !',
   'Your {toLowerCase}': '{toLowerCase} sans nom',
   'Your {year}': 'Ton {year}',
-  'Your {year} in review': 'Ton {year} en revue',
+  'Your {year} is ready!': 'Ton {year} est prêt !',
   'Yours until': 'Valable jusqu’au',
   'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
       'Tu la retrouves tout en haut, sous « Marquées ». Dans le journal, elle reste à sa place.',
@@ -2547,6 +2571,7 @@ const french = <String, String>{
   '{changes} changes': '{changes} modifications',
   '{count} changes couldn’t be saved': '{count} modifications n’ont pas pu être enregistrées',
   '{count} creations': '{count} créations',
+  '{count} days in a row, your best run.': '{count} jours d’affilée, ta plus longue série.',
   '{count} days left': 'Encore {count} jours',
   '{count} frames': '{count} cadres',
   '{count} minutes before': '{count} minutes avant',

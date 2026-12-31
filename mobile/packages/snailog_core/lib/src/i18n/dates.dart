@@ -56,6 +56,13 @@ String shortWeekday(int weekday) {
   };
 }
 
+/// "M", "月": at the head of a column.
+String weekdayLetter(int weekday) => switch (appLanguage) {
+  AppLanguage.chinese => shortWeekday(weekday).substring(1),
+  AppLanguage.thai => shortWeekday(weekday).replaceAll('.', ''),
+  _ => _start(shortWeekday(weekday), 1),
+};
+
 /// A month or day as it's written inside a sentence.
 String nameInside(String name) => switch (appLanguage) {
   AppLanguage.french ||

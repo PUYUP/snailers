@@ -28,6 +28,7 @@ import 'package:snailog_core/src/features/home/home_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_card.dart';
 import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
+import 'package:snailog_core/src/features/stats/recaps.dart' show todayProvider;
 import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
@@ -115,6 +116,7 @@ Future<void> pumpHome(
   SharedPreferences? preferences,
   bool digital = AppConfig.journalCanvas,
   PlannerToday? planners,
+  DateTime? today,
 }) async {
   // Tall enough to hold every paper: those out of sight aren't built.
   tester.view
@@ -126,6 +128,7 @@ Future<void> pumpHome(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         hasDigitalProvider.overrideWithValue(digital),
+        todayProvider.overrideWithValue(today ?? DateTime(2027, 1, 20)),
         videoStoreProvider.overrideWith((_) async => NoVideos()),
         tokenStorageProvider.overrideWithValue(NoTokens()),
         if (digital) ...[

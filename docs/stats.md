@@ -34,5 +34,31 @@ Belanja per toko dan biaya tiap karya kosong tanpa PRO, setelah PRO dijual ([pro
 `year_page.dart` (`/stats/year/{tahun}`): tahun itu diceritakan halaman demi halaman (sampul, jumlah
 karya, waktu, bahan favorit, bulan tersibuk, penutup), digeser atau diketuk seperti *story*; tiap
 halaman bisa dibagikan sebagai gambar 9:16. Datanya dari `GET /stats/` dengan rentang 1 Jan – 31 Des,
-tanpa endpoint baru; halaman yang tidak ada datanya dilewati. Pintunya (`YearBanner`, di Home dan My
-stats) hanya muncul pada Desember (tahun ini) dan Januari (tahun lalu): `yearToRecap`.
+tanpa endpoint baru, ditambah halaman jurnal digital di HP itu (`recaps.dart`: `recapProvider`,
+`recapPrintsProvider`; hari aktif = gabungan keduanya); halaman yang tidak ada datanya dilewati.
+
+## Kilas balik bulan
+
+`month_page.dart` (`/stats/month/{tahun}/{bulan}`): satu halaman berisi hari menulis, karya, halaman
+digital, kalender bulan itu dengan hari yang terisi, satu kalimat (`monthInWords`: akhir pekan, hari
+berturut-turut, atau hari tersibuk) dan tiga foto terbaru; bisa dibagikan. Halaman planner dihitung,
+tapi tidak dipakai sebagai foto.
+
+Semua bulan dan tahun ada di **Kilas balik** (`/stats/back`, `recaps_page.dart`), dibuka dari kartu di
+My stats: satu tahun sekali tampil, dari yang pertama ada isinya sampai sekarang.
+
+## Siput yang mengingatkan
+
+Di kepala home (`home/masthead.dart`, `home/reminder.dart`) siput membawa kalender kecil:
+
+| Hari | Balon | Membuka |
+|---|---|---|
+| 3 hari terakhir bulan | "Januari tinggal 2 hari" | bulan itu |
+| tanggal 1–5 | "Januari-mu sudah jadi!" | bulan lalu |
+| 29–31 Desember | "2026 tinggal 2 hari" | tahun itu |
+| 1–10 Januari | "2026-mu sudah jadi!" | tahun lalu |
+
+Balon menutupi nama app sampai balon atau kalendernya diketuk pertama kali (`recap_seen` di HP itu).
+Sesudah itu nama kembali dan kalender diberi titik merah sampai masanya lewat. Tiap pesan dihitung
+sendiri. "Sudah jadi" hanya muncul bila ada isinya; "tinggal" tidak untuk yang baru mulai. Animasinya
+sekali, dan tidak ada bila HP meminta gerakan dikurangi. Tidak ada notifikasi dari HP.
