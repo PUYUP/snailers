@@ -896,6 +896,7 @@ const japanese = <String, String>{
   'Mark': '目印',
   'Mark page {number}': '{number}ページに目印',
   'Mark pages ({count})': 'ページに目印（{count}）',
+  'Mark this page': 'このページに目印を付ける',
   'Marked': '目印つき',
   'Marked as read': '既読にした',
   'Marked this month': '今月の目印',
@@ -1135,6 +1136,7 @@ const japanese = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.': '写真に枠を置くと、その中が切手になります。',
   'Put a photo on the page': 'ページに写真を貼る',
   'Put back': 'もとに戻す',
+  'Put back with a tap': 'タップで元に戻す',
   'Put in the bin': 'ゴミ箱に入れる',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '紙から10〜15cm離し、マイクを手のほうへ向けて置いてください。',
@@ -1826,6 +1828,7 @@ const japanese = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '購入した{bought}{last}にはすでに含まれているため、在庫に追加されます。',
   'Then one with just a finger.': '次は、指だけで一ページ。',
+  'There are none now, so they’re not on the page.': '今はひとつもないので、ページには出ていません。',
   'There’s no running snailog PRO on this store account.': 'このストアアカウントに有効なsnailog PROはありません。',
   'There’s not enough room on this phone for that.': 'このスマホには空き容量が足りません。',
   'There’s nothing left to cut there.': 'そこにはもう切り抜くものがありません。',

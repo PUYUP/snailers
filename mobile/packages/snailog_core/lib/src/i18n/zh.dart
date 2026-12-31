@@ -881,6 +881,7 @@ const chinese = <String, String>{
   'Mark': '標記',
   'Mark page {number}': '標記第 {number} 頁',
   'Mark pages ({count})': '標記頁面（{count}）',
+  'Mark this page': '標記這一頁',
   'Marked': '已標記',
   'Marked as read': '標為已讀',
   'Marked this month': '這個月標記的',
@@ -1118,6 +1119,7 @@ const chinese = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.': '在照片上放一個框，框內就會變成郵票。',
   'Put a photo on the page': '把照片貼到頁面上',
   'Put back': '放回去',
+  'Put back with a tap': '點一下就能放回',
   'Put in the bin': '放進垃圾桶',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '放在離紙 10–15 公分處，麥克風朝向你的手。',
@@ -1801,6 +1803,7 @@ const chinese = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '你買的 {bought}{last}已經有它，所以會加入庫存。',
   'Then one with just a finger.': '接著，只用手指做一頁。',
+  'There are none now, so they’re not on the page.': '目前沒有任何習慣，所以頁面上不會顯示。',
   'There’s no running snailog PRO on this store account.': '這個商店帳號沒有使用中的 snailog PRO。',
   'There’s not enough room on this phone for that.': '這支手機的空間不夠。',
   'There’s nothing left to cut there.': '那裡已經沒有東西可剪了。',

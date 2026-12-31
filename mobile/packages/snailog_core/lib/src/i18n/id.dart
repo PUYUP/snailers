@@ -945,6 +945,7 @@ const indonesian = <String, String>{
   'Mark': 'Tandai',
   'Mark page {number}': 'Tandai halaman {number}',
   'Mark pages ({count})': 'Tandai halaman ({count})',
+  'Mark this page': 'Tandai halaman ini',
   'Marked': 'Ditandai',
   'Marked as read': 'Ditandai sudah dibaca',
   'Marked this month': 'Ditandai bulan ini',
@@ -1198,6 +1199,7 @@ const indonesian = <String, String>{
       'Pasang bingkai di foto, dan isinya jadi perangko.',
   'Put a photo on the page': 'Tempel foto di halaman',
   'Put back': 'Kembalikan',
+  'Put back with a tap': 'Ketuk untuk memasukkan lagi',
   'Put in the bin': 'Masukkan ke tempat sampah',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Taruh 10–15 cm dari kertas, dengan mikrofon menghadap ke tanganmu.',
@@ -1915,6 +1917,8 @@ const indonesian = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '{bought} {last} yang sudah kamu beli juga memuatnya, jadi ikut ditambahkan ke stok.',
   'Then one with just a finger.': 'Lalu satu lagi, cukup pakai jari.',
+  'There are none now, so they’re not on the page.':
+      'Belum ada kebiasaan, jadi tidak tampil di halaman.',
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
   'There’s not enough room on this phone for that.': 'Ruang di HP ini tidak cukup untuk itu.',

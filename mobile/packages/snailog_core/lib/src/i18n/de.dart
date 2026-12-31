@@ -949,6 +949,7 @@ const german = <String, String>{
   'Mark': 'Markieren',
   'Mark page {number}': 'Seite {number} markieren',
   'Mark pages ({count})': 'Seiten markieren ({count})',
+  'Mark this page': 'Diese Seite markieren',
   'Marked': 'Markiert',
   'Marked as read': 'Als gelesen markiert',
   'Marked this month': 'Diesen Monat markiert',
@@ -1206,6 +1207,7 @@ const german = <String, String>{
       'Leg einen Rahmen auf ein Foto, und was darin ist, wird zur Briefmarke.',
   'Put a photo on the page': 'Foto auf die Seite kleben',
   'Put back': 'Zurücksetzen',
+  'Put back with a tap': 'Mit einem Tippen zurückholen',
   'Put in the bin': 'In den Papierkorb',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Leg es 10–15 cm neben das Papier, mit dem Mikrofon zu deinen Händen.',
@@ -1925,6 +1927,8 @@ const german = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Die gekauften {bought} {last} enthalten es schon, also kommen sie in den Bestand.',
   'Then one with just a finger.': 'Dann eine nur mit dem Finger.',
+  'There are none now, so they’re not on the page.':
+      'Gerade gibt es keine, darum stehen sie nicht auf der Seite.',
   'There’s no running snailog PRO on this store account.':
       'In diesem Store-Konto läuft kein snailog PRO.',
   'There’s not enough room on this phone for that.':

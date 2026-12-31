@@ -949,6 +949,7 @@ const polish = <String, String>{
   'Mark': 'Oznacz',
   'Mark page {number}': 'Oznacz stronę {number}',
   'Mark pages ({count})': 'Oznacz strony ({count})',
+  'Mark this page': 'Oznacz tę stronę',
   'Marked': 'Oznaczone',
   'Marked as read': 'Oznaczone jako przeczytane',
   'Marked this month': 'Oznaczone w tym miesiącu',
@@ -1204,6 +1205,7 @@ const polish = <String, String>{
       'Nałóż ramkę na zdjęcie, a to, co w środku, stanie się znaczkiem.',
   'Put a photo on the page': 'Umieść zdjęcie na stronie',
   'Put back': 'Odłóż',
+  'Put back with a tap': 'Przywróć dotknięciem',
   'Put in the bin': 'Do kosza',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
@@ -1920,6 +1922,8 @@ const polish = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Kupione {bought} {last} już to zawierają, więc trafią do zapasu.',
   'Then one with just a finger.': 'Potem jedna samym palcem.',
+  'There are none now, so they’re not on the page.':
+      'Teraz nie ma żadnych, więc nie widać ich na stronie.',
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'There’s not enough room on this phone for that.': 'Na tym telefonie nie ma na to dość miejsca.',

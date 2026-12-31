@@ -946,6 +946,7 @@ const french = <String, String>{
   'Mark': 'Marquer',
   'Mark page {number}': 'Marquer la page {number}',
   'Mark pages ({count})': 'Marquer des pages ({count})',
+  'Mark this page': 'Marquer cette page',
   'Marked': 'Marquées',
   'Marked as read': 'Marqué comme lu',
   'Marked this month': 'Marquées ce mois-ci',
@@ -1204,6 +1205,7 @@ const french = <String, String>{
       'Pose un cadre sur une photo : son contenu devient un timbre.',
   'Put a photo on the page': 'Mettre une photo sur la page',
   'Put back': 'Remettre',
+  'Put back with a tap': 'Remettre d’un geste',
   'Put in the bin': 'Mettre à la corbeille',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Pose-le à 10–15 cm du papier, le micro tourné vers tes mains.',
@@ -1929,6 +1931,8 @@ const french = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Les {bought} {last} achetés le contiennent déjà, ils sont donc ajoutés au stock.',
   'Then one with just a finger.': 'Puis une, juste avec le doigt.',
+  'There are none now, so they’re not on the page.':
+      'Il n’y en a pas pour l’instant, donc rien sur la page.',
   'There’s no running snailog PRO on this store account.': 'Aucun snailog PRO actif sur ce compte.',
   'There’s not enough room on this phone for that.':
       'Il n’y a pas assez de place sur ce téléphone pour ça.',

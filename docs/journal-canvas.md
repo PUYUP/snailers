@@ -190,6 +190,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     itu saja: tersimpan sebagai tanda `plan.add.*` dan `plan.off.*` di `Paper.gone` halamannya. Jam kosong yang
     ada di semua hari ditanya dulu: hari ini saja atau setiap hari (`PlanLook.hours`). Jam yang diubah dari
     barisnya membawa barisnya.
+  - Tanpa kebiasaan, bagiannya hilang dari halaman; tombol "Kebiasaan" di bawah halaman tetap ada, dan yang pernah
+    dihapus (atau bawaan awal) bisa dimasukkan lagi dengan sekali ketuk.
   - Semua 24 jam bisa dipilih. Di atas 16 jam, jadwal memakai seluruh sisi kiri dan bagian lain di kanan.
   - Catatan ditulis di halaman tersendiri, sampai 5000 huruf. Di planner (juga PDF dan gambar) yang tidak muat
     tampil awalnya saja dengan "…"; utuhnya ada di data, di pencarian, dan lewat "Baca catatan lengkap".

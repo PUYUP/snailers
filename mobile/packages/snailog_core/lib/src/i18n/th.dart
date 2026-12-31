@@ -923,6 +923,7 @@ const thai = <String, String>{
   'Mark': 'ติดแท็บ',
   'Mark page {number}': 'ติดแท็บหน้า {number}',
   'Mark pages ({count})': 'ติดแท็บหน้า ({count})',
+  'Mark this page': 'ติดแท็บหน้านี้',
   'Marked': 'ติดแท็บไว้',
   'Marked as read': 'ทำเครื่องหมายว่าอ่านแล้ว',
   'Marked this month': 'ที่ทำเครื่องหมายเดือนนี้',
@@ -1171,6 +1172,7 @@ const thai = <String, String>{
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
   'Put back': 'ใส่กลับ',
+  'Put back with a tap': 'แตะเพื่อใส่กลับ',
   'Put in the bin': 'ใส่ถังขยะ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
@@ -1882,6 +1884,7 @@ const thai = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '{bought} {last}ที่คุณซื้อมีสิ่งนี้อยู่แล้ว จึงเข้าสต็อกไปเลย',
   'Then one with just a finger.': 'แล้วก็อีกหน้า ด้วยนิ้วเดียว',
+  'There are none now, so they’re not on the page.': 'ตอนนี้ยังไม่มี จึงไม่แสดงบนหน้า',
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'There’s not enough room on this phone for that.': 'พื้นที่ในโทรศัพท์เครื่องนี้ไม่พอ',

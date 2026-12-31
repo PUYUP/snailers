@@ -942,6 +942,7 @@ const spanish = <String, String>{
   'Mark': 'Marcar',
   'Mark page {number}': 'Marcar la página {number}',
   'Mark pages ({count})': 'Marcar páginas ({count})',
+  'Mark this page': 'Marcar esta página',
   'Marked': 'Marcadas',
   'Marked as read': 'Marcado como leído',
   'Marked this month': 'Marcadas este mes',
@@ -1195,6 +1196,7 @@ const spanish = <String, String>{
       'Pon un marco en una foto y lo que haya dentro será un sello.',
   'Put a photo on the page': 'Poner una foto en la página',
   'Put back': 'Devolver',
+  'Put back with a tap': 'Vuelve a ponerlo con un toque',
   'Put in the bin': 'A la papelera',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Ponlo a 10–15 cm del papel, con el micrófono hacia tus manos.',
@@ -1914,6 +1916,8 @@ const spanish = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Los {bought} {last} que compraste ya lo traen, así que se suman a tus existencias.',
   'Then one with just a finger.': 'Luego, otra solo con el dedo.',
+  'There are none now, so they’re not on the page.':
+      'Ahora no hay ninguno, así que no salen en la página.',
   'There’s no running snailog PRO on this store account.':
       'No hay un snailog PRO activo en esta cuenta.',
   'There’s not enough room on this phone for that.':

@@ -643,9 +643,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _bookSheet(
       book,
       first: [
+        if (_shelf.tabOf(_page) == null)
+          (Icons.bookmark_border_rounded, tr('Mark this page'), () => unawaited(_mark()))
+        else
+          (Icons.bookmark_rounded, tr('Edit tab'), () => unawaited(_mark())),
         (Icons.auto_stories_outlined, tr('All pages'), () => unawaited(_all())),
         (Icons.format_paint_outlined, tr('Planner style'), () => unawaited(_style())),
-        (Icons.task_alt_rounded, tr('Habits'), () => unawaited(_habits())),
       ],
       onEdit: () => unawaited(() async {
         await _toCover(book);
@@ -1121,9 +1124,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                   const SizedBox(height: 8),
                   _Doings(ground: theme.colorScheme.surfaceContainerLow, [
                     (Icons.brush_outlined, tr('Decorate the page'), _decorate),
-                    tab == null
-                        ? (Icons.bookmark_border_rounded, tr('Mark'), _mark)
-                        : (Icons.bookmark_rounded, tr('Edit tab'), _mark),
+                    // Without any there's nothing of them on the page to tap.
+                    if (_seen!.out.sections.contains(PlanSection.habit))
+                      (Icons.event_repeat_rounded, tr('Habits'), _habits),
                   ]),
                 ],
               ],

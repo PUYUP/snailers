@@ -947,6 +947,7 @@ const malay = <String, String>{
   'Mark': 'Tanda',
   'Mark page {number}': 'Tanda halaman {number}',
   'Mark pages ({count})': 'Tanda halaman ({count})',
+  'Mark this page': 'Tanda halaman ini',
   'Marked': 'Ditanda',
   'Marked as read': 'Ditanda sudah dibaca',
   'Marked this month': 'Ditanda bulan ini',
@@ -1203,6 +1204,7 @@ const malay = <String, String>{
       'Letak bingkai pada foto, dan isinya jadi setem.',
   'Put a photo on the page': 'Tampal foto pada halaman',
   'Put back': 'Kembalikan',
+  'Put back with a tap': 'Ketik untuk letak semula',
   'Put in the bin': 'Masukkan ke tong sampah',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Letakkan 10–15 cm dari kertas, dengan mikrofon menghadap tangan anda.',
@@ -1924,6 +1926,8 @@ const malay = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '{bought} {last} yang anda beli sudah mengandunginya, jadi semuanya masuk ke stok.',
   'Then one with just a finger.': 'Kemudian satu lagi, hanya dengan jari.',
+  'There are none now, so they’re not on the page.':
+      'Tiada tabiat sekarang, jadi tidak ada pada halaman.',
   'There’s no running snailog PRO on this store account.':
       'Tiada snailog PRO aktif pada akaun ini.',
   'There’s not enough room on this phone for that.':

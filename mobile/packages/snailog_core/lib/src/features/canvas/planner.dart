@@ -389,6 +389,12 @@ class Habit {
     until: until ?? this.until,
   );
 
+  /// New from [day] on.
+  Habit from(DateTime day) => Habit(id: id, name: name, icon: icon, place: place, since: day);
+
+  /// Wanted again, as the last one.
+  Habit again(int place) => Habit(id: id, name: name, icon: icon, place: place, since: since);
+
   Json toJson() => {
     'name': name,
     'icon': icon,

@@ -899,6 +899,7 @@ const korean = <String, String>{
   'Mark': '표시',
   'Mark page {number}': '{number}페이지 표시',
   'Mark pages ({count})': '페이지 표시 ({count})',
+  'Mark this page': '이 페이지 표시하기',
   'Marked': '표시함',
   'Marked as read': '읽음으로 표시',
   'Marked this month': '이번 달 표시한 날',
@@ -1139,6 +1140,7 @@ const korean = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.': '사진에 틀을 놓으면 그 안이 우표가 됩니다.',
   'Put a photo on the page': '페이지에 사진 붙이기',
   'Put back': '되돌려 넣기',
+  'Put back with a tap': '탭하면 다시 넣어요',
   'Put in the bin': '휴지통에 넣기',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '종이에서 10~15cm 떨어진 곳에, 마이크가 손을 향하게 두세요.',
@@ -1835,6 +1837,7 @@ const korean = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '구매한 {bought}{last}에 이미 들어 있어서 재고에 추가돼요.',
   'Then one with just a finger.': '이번엔 손가락 하나로 한 페이지.',
+  'There are none now, so they’re not on the page.': '지금은 하나도 없어서 페이지에 보이지 않아요.',
   'There’s no running snailog PRO on this store account.': '이 스토어 계정에는 이용 중인 snailog PRO가 없어요.',
   'There’s not enough room on this phone for that.': '이 폰에 공간이 부족해요.',
   'There’s nothing left to cut there.': '그곳에는 더 오려낼 것이 없어요.',

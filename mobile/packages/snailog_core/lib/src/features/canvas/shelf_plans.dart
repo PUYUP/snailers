@@ -308,18 +308,42 @@ extension Planning on Shelf {
     day: day,
   );
 
+  static List<Habit> get _usualHabits => [
+    for (final (place, (id, name, icon)) in [
+      ('habit_water', tr('Drink water'), 'glass'),
+      ('habit_read', tr('Read'), 'book'),
+      ('habit_move', tr('Exercise'), 'shoe'),
+      ('habit_sleep', tr('Enough sleep'), 'moon'),
+    ].indexed)
+      Habit(id: id, name: name, icon: icon, place: place),
+  ];
+
+  /// Those that can be had back on [day]: what was taken away last first, and then the usual
+  /// ones that aren't there. As many as can be looked over.
+  List<Habit> habitsBefore(DateTime day, {int most = 8}) {
+    final here = {for (final one in plans.habitsOn(day)) one.name.toLowerCase()};
+    final gone = [
+      for (final one in plans.habits.values)
+        if (one.until?.isBefore(day) ?? false) one,
+    ]..sort((a, b) => b.until!.compareTo(a.until!));
+    return [
+      for (final one in [
+        ...gone,
+        for (final one in _usualHabits)
+          if (!plans.habits.containsKey(one.id)) one.from(day),
+      ])
+        // The same name once.
+        if (here.add(one.name.toLowerCase())) one,
+    ].take(most).toList();
+  }
+
   /// A new planner, open at [day].
   Future<void> addPlanner(Book added, PlanLook look, DateTime day) async {
     plans.take('planner', added.id, look.toJson());
     if (plans.habits.isEmpty) {
       // To begin with: they can be changed and left out.
-      for (final (place, (id, name, icon)) in [
-        ('habit_water', tr('Drink water'), 'glass'),
-        ('habit_read', tr('Read'), 'book'),
-        ('habit_move', tr('Exercise'), 'shoe'),
-        ('habit_sleep', tr('Enough sleep'), 'moon'),
-      ].indexed) {
-        plans.take('habit', id, Habit(id: id, name: name, icon: icon, place: place).toJson());
+      for (final one in _usualHabits) {
+        plans.take('habit', one.id, one.toJson());
       }
     }
     try {

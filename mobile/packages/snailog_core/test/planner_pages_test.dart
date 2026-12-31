@@ -92,7 +92,12 @@ void main() {
     late T out;
     var done = false;
     await tester.runAsync(() async => unawaited(what().then((one) => (out, done) = (one, true))));
-    await becomes(tester, () => done, true);
+    // Many files are written there: on a busy computer that takes a while.
+    for (var i = 0; i < 600 && !done; i++) {
+      await settle(tester, 1);
+    }
+    expect(done, isTrue);
+    await settle(tester, 2);
     return out;
   }
 
@@ -334,7 +339,6 @@ void main() {
 
   testWidgets('habits: another one, and one less', (tester) async {
     await begin(tester, PlannerPage('b1', day: day), filled: true);
-    await tap(tester, find.byTooltip('What to do with this planner'));
     await tap(tester, find.text('Habits'));
     final before = shelf.plans.habitsOn(day).length;
     await save(tester, 'pp16');
@@ -349,6 +353,48 @@ void main() {
     await becomes(tester, () => shelf.plans.habitsOn(day).length, before);
     await tap(tester, find.text('Undo'));
     await becomes(tester, () => shelf.plans.habitsOn(day).length, before + 1);
+  });
+
+  testWidgets('the page is marked from the menu', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    expect(find.text('Mark'), findsNothing);
+    await tap(tester, find.byTooltip('What to do with this planner'));
+    await save(tester, 'pm1');
+    await tap(tester, find.text('Mark this page'));
+    await until(tester, find.text('Put the tab on'));
+    await save(tester, 'pm2');
+    await tap(tester, find.text('Put the tab on'));
+    await becomes(tester, () => shelf.tabOf(planPage('b1', day)) == null, isFalse);
+    await save(tester, 'pm3');
+    await tap(tester, find.byTooltip('What to do with this planner'));
+    await until(tester, find.text('Edit tab'));
+    expect(find.text('Mark this page'), findsNothing);
+  });
+
+  testWidgets('all habits taken away, and some of them back', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    List<String> names() => [for (final one in shelf.plans.habitsOn(day)) one.name];
+    await tap(tester, find.text('Habits'));
+    for (final name in names()) {
+      await tap(tester, find.widgetWithText(ListTile, name));
+      await tap(tester, find.text('Take away'));
+      await becomes(tester, () => names().contains(name), isFalse);
+    }
+    await save(tester, 'ps1');
+    Navigator.pop(tester.element(find.text('New habit')));
+    await becomes(tester, () => said('Change the habits').evaluate().length, 0);
+    await save(tester, 'ps2');
+    // Nothing of them is on the page, and still there's a way.
+    await tap(tester, find.text('Habits'));
+    await tap(tester, find.text('Read'));
+    await becomes(tester, names, ['Read']);
+    await tap(tester, find.text('Drink water'));
+    await becomes(tester, names, ['Read', 'Drink water']);
+    await save(tester, 'ps3');
+    Navigator.pop(tester.element(find.text('New habit')));
+    await until(tester, said('Change the habits'));
+    await save(tester, 'ps4');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('decorated: an hour moved, all alike, as on the next pages, and plain again', (

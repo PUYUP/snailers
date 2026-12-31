@@ -945,6 +945,7 @@ const italian = <String, String>{
   'Mark': 'Segna',
   'Mark page {number}': 'Segna la pagina {number}',
   'Mark pages ({count})': 'Segna pagine ({count})',
+  'Mark this page': 'Segna questa pagina',
   'Marked': 'Segnate',
   'Marked as read': 'Segnato come letto',
   'Marked this month': 'Segnate questo mese',
@@ -1201,6 +1202,7 @@ const italian = <String, String>{
       'Metti una cornice su una foto: quello che c’è dentro diventa un francobollo.',
   'Put a photo on the page': 'Metti una foto sulla pagina',
   'Put back': 'Rimetti',
+  'Put back with a tap': 'Rimetti con un tocco',
   'Put in the bin': 'Metti nel cestino',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Mettilo a 10–15 cm dalla carta, con il microfono verso le tue mani.',
@@ -1924,6 +1926,8 @@ const italian = <String, String>{
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'I {bought} {last} che hai comprato lo contengono già, quindi vanno nelle scorte.',
   'Then one with just a finger.': 'Poi una, solo con un dito.',
+  'There are none now, so they’re not on the page.':
+      'Ora non ce ne sono, quindi non sono sulla pagina.',
   'There’s no running snailog PRO on this store account.':
       'Nessun snailog PRO attivo con questo account.',
   'There’s not enough room on this phone for that.':

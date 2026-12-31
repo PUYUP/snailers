@@ -586,18 +586,22 @@ class _HabitSheetState extends State<_HabitSheet> {
       if (undo != null && mounted) setState(() => _undo = undo);
       return;
     }
-    final all = _all;
     final now =
         old?.but(name: said.name, icon: said.icon) ??
         Habit(
           id: 'habit_${freshId()}',
           name: said.name,
           icon: said.icon,
-          place: all.isEmpty ? 0 : all.last.place + 1,
+          place: _next,
           since: _from,
         );
     await _put({'habit ${now.id}': now.toJson()});
   }
+
+  int get _next => switch (_all) {
+    [] => 0,
+    final all => all.last.place + 1,
+  };
 
   Future<void> _order(int from, int to) async {
     final all = [..._all];
@@ -613,6 +617,7 @@ class _HabitSheetState extends State<_HabitSheet> {
   Widget build(BuildContext context) {
     final all = _all;
     final theme = Theme.of(context);
+    final before = all.length < Habit.most ? widget.shelf.habitsBefore(_from) : const <Habit>[];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -624,7 +629,9 @@ class _HabitSheetState extends State<_HabitSheet> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: Text(
-            tr('The same in all your planners. Tap one to change it.'),
+            all.isEmpty
+                ? tr('There are none now, so they’re not on the page.')
+                : tr('The same in all your planners. Tap one to change it.'),
             style: theme.textTheme.bodyLarge,
           ),
         ),
@@ -635,6 +642,35 @@ class _HabitSheetState extends State<_HabitSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             itemCount: all.length,
             onReorderItem: (from, to) => unawaited(_order(from, to)),
+            footer: before.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          tr('Put back with a tap'),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final one in before)
+                              _Pill(
+                                icon: Icons.add_rounded,
+                                label: one.name,
+                                field: true,
+                                onTap: () =>
+                                    unawaited(_put({'habit ${one.id}': one.again(_next).toJson()})),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
             itemBuilder: (context, index) {
               final one = all[index];
               return ListTile(
