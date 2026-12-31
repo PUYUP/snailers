@@ -13,6 +13,7 @@ const korean = <String, String>{
   '1 hour before': '1시간 전',
   '1 moment': '순간 1개',
   '1 new page this month': '이번 달 새 페이지 1장',
+  '1 page you filled in already changes along.': '이미 작성한 1페이지도 함께 바뀌어요.',
   '1 person': '1명',
   '1 person takes part': '1명 참여 중',
   '1 person took it.': '1명이 가져갔어요.',
@@ -616,6 +617,7 @@ const korean = <String, String>{
   'From page {first} to {last}': '{first}쪽부터 {last}쪽까지',
   'From snailog': 'snailog 제공',
   'From your photos': '내 사진에서',
+  'From {day} on, the pages are set out like this one.': '{day}부터 페이지가 이 페이지처럼 배치돼요.',
   'Fruit and vegetables': '과일과 채소',
   'Full recordings are': '전체 녹음이 있는 곳',
   'Full session': '전체 세션',
@@ -769,6 +771,7 @@ const korean = <String, String>{
   'Its removal is noted in the history.': '삭제한 사실은 기록에 남아요.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       '이제 초안이에요. 보는 사람에게는 다시 온라인이 되면 종료돼요.',
+  'It’s as in the planner again.': '플래너와 같게 되돌렸어요.',
   'It’s full. Take something out to make room.': '가득 찼어요. 무언가를 빼서 자리를 만드세요.',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       '클라우드에 있고, 지우면 영영 사라져요. 만든 것은 그대로 남아요.',
@@ -1051,6 +1054,7 @@ const korean = <String, String>{
   'Only the line': '선만',
   'Only their followers can comment here.': '팔로워만 댓글을 달 수 있어요.',
   'Only this day': '이날만',
+  'Only this page changes.': '이 페이지만 바뀌어요.',
   'Only to look at': '보기만 하기',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       '고른 것만 여기에 보여요. 다른 사람이 써도 되는지는 하나씩 정할 수 있어요.',
@@ -1086,6 +1090,8 @@ const korean = <String, String>{
   'Page {number}': '{number}페이지',
   'Page {number} is in the bin.': '{number}페이지를 휴지통에 넣었어요.',
   'Pages': '페이지',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      '이전 페이지와 다른 페이지에서 직접 옮긴 것은 그대로예요.',
   'Pages in it: {count}.': '{count}페이지가 들어 있어요.',
   'Pages in the bin: {count}.': '{count}페이지를 휴지통에 넣었어요.',
   'Pages in this post: {count}': '이 게시물의 페이지: {count}',
@@ -1189,6 +1195,7 @@ const korean = <String, String>{
   'Recordings in this journal': '이 저널의 녹음',
   'Recordings: {count}': '녹음 {count}개',
   'Redo': '다시 실행',
+  'Redone, on the other pages too.': '다른 페이지까지 다시 실행했어요.',
   'Redone.': '다시 실행했어요.',
   'Remind me when they go live': '라이브하면 알려 주기',
   'Reminders': '리마인더',
@@ -1323,6 +1330,7 @@ const korean = <String, String>{
   'Taken back: {what}': '취소함: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       '단계마다 앞뒤 소리를 담았어요. 먼저 들어 보고 공유하고 싶지 않은 것은 꺼 주세요.',
+  'Taken off the page.': '페이지에서 뺐어요.',
   'Taken off the plan.': '계획에서 뺐어요.',
   'Tap a few things, or drag a box around them.': '몇 개를 탭하거나 둘레를 끌어 고르세요.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -1901,6 +1909,8 @@ const korean = <String, String>{
   'This month’s creations are used up. With PRO there’s no limit.': '이번 달 작품을 다 썼어요. PRO는 제한이 없어요.',
   'This one and all after it': '이날과 이후 모두',
   'This one is only to look at.': '이것은 보기만 할 수 있어요.',
+  'This page back to the planner style?': '이 페이지를 플래너 스타일로 되돌릴까요?',
+  'This page has the planner style again.': '이 페이지가 플래너 스타일로 돌아왔어요.',
   'This page isn’t in a journal here any more.': '이 페이지는 이제 여기 저널에 없어요.',
   'This phone': '이 휴대폰',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2002,6 +2012,7 @@ const korean = <String, String>{
   'Unblock': '차단 해제',
   'Underline': '밑줄',
   'Undo': '실행 취소',
+  'Undone, on the other pages too.': '다른 페이지까지 되돌렸어요.',
   'Undone.': '되돌렸어요.',
   'Ungroup': '그룹 해제',
   'Unit': '단위',
@@ -2040,6 +2051,7 @@ const korean = <String, String>{
   'Use my mix': '내 믹스 사용',
   'Use my mix with PRO': 'PRO로 내 믹스 사용',
   'Use this arrangement': '이 배치 사용',
+  'Use this arrangement?': '이 배치를 사용할까요?',
   'Use this colour': '이 색 사용하기',
   'Use this layout': '이 레이아웃 쓰기',
   'Use this phone': '이 휴대폰 쓰기',
@@ -2097,6 +2109,8 @@ const korean = <String, String>{
   'washi tape': '마스킹 테이프',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       '떨어지지 않는 마스킹 테이프, 한 달 영상 30개, PDF 등.',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      '마스킹 테이프, 스티커, 펜은 이 페이지에만 남아요. 계획한 내용은 바뀌지 않아요.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       '와시, 스티커, 사진, 잉크까지. 어디서나 쓰는 디지털 저널.',
   'Watch': '보기',
@@ -2144,6 +2158,10 @@ const korean = <String, String>{
   'What you filled in will be lost.': '입력한 내용이 사라져요.',
   'What you get with PRO + Recording': 'PRO + 레코딩에 담긴 것',
   'What you make on paper': '종이에 만든 것',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      '여기서 옮기거나 색을 바꾸거나 뺀 것이 다른 페이지와 같아져요.',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      '계획한 내용은 그대로이고, 직접 붙인 마스킹 테이프, 스티커, 펜도 남아요.',
   'What you report shows here, with what the moderators decided.': '신고한 것과 운영자의 결정이 여기에 보여요.',
   'What you spent per shop, what each creation cost, any days you like.': '가게별 지출, 작품별 비용, 원하는 기간.',
   'What you write': '쓰는 글',
@@ -2238,6 +2256,7 @@ const korean = <String, String>{
   'You can leave it empty': '비워 둬도 돼요',
   'You can pause it on the main phone too.': '주 휴대폰에서도 일시정지할 수 있어요.',
   'You can put it back for {days} days.': '{days}일 동안 되돌릴 수 있어요.',
+  'You can undo it right after.': '바로 뒤에 되돌릴 수 있어요.',
   'You can’t comment here.': '여기에는 댓글을 달 수 없어요.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       '페이지를 꾸미며 3개를 써요. 그 작품에 추가하세요.',
@@ -2323,6 +2342,7 @@ const korean = <String, String>{
   '{count} more on this day': '이날 {count}개 더',
   '{count} more: type a few letters to find them.': '{count}개 더 있어요. 몇 글자를 입력해 찾아보세요.',
   '{count} pages': '{count}페이지',
+  '{count} pages you filled in already change along.': '이미 작성한 {count}페이지도 함께 바뀌어요.',
   '{count} pages, A5, ready to print': '{count}쪽, A5, 인쇄용',
   '{count} people': '{count}명',
   '{count} people take part': '{count}명 참여 중',

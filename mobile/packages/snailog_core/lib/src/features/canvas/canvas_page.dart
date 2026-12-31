@@ -828,8 +828,11 @@ class _TopBar extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
+    final back = editor.wayBack;
     return _ForAMoment(
       say,
+      turn: editor.told,
+      longer: back != null,
       builder: (context, said, away) => ColoredBox(
         color: _table(context).withValues(alpha: 0.94),
         child: SafeArea(
@@ -853,7 +856,7 @@ class _TopBar extends StatelessWidget {
                                 tr('Cover'),
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                               )
-                            : _Told(said, onAway: away),
+                            : _Told(said, onAway: away, back: back),
                       ),
                     if (page) ...[
                       button(
@@ -912,7 +915,10 @@ class _TopBar extends StatelessWidget {
                                 child: Align(alignment: Alignment.centerLeft, child: record),
                               ),
                               if (said != null && recording)
-                                Expanded(flex: 3, child: _Told(said, onAway: away))
+                                Expanded(
+                                  flex: 3,
+                                  child: _Told(said, onAway: away, back: back),
+                                )
                               else ...[
                                 if (editor.zoomed) _fit(context),
                                 _Clock(editor),
@@ -921,7 +927,9 @@ class _TopBar extends StatelessWidget {
                           ),
                         ),
                         if (said != null && !recording)
-                          Positioned.fill(child: _Told(said, onAway: away)),
+                          Positioned.fill(
+                            child: _Told(said, onAway: away, back: back),
+                          ),
                       ],
                     ),
                   ),
@@ -1260,9 +1268,15 @@ String _help(CanvasEditor editor) {
 
 /// Something to say, that goes away by itself or when it's tapped.
 class _ForAMoment extends StatefulWidget {
-  const _ForAMoment(this.text, {required this.builder});
+  const _ForAMoment(this.text, {required this.builder, this.turn = 0, this.longer = false});
 
   final String text;
+
+  /// Another one for the same text said once more.
+  final int turn;
+
+  /// There's something to tap beside it, so it stays longer.
+  final bool longer;
 
   /// Null once it's been said.
   final Widget Function(BuildContext context, String? said, VoidCallback away) builder;
@@ -1278,7 +1292,7 @@ class _ForAMomentState extends State<_ForAMoment> {
   void _start() {
     _timer?.cancel();
     _shown = widget.text.isNotEmpty;
-    if (_shown) _timer = Timer(const Duration(milliseconds: 2800), _away);
+    if (_shown) _timer = Timer(Duration(milliseconds: widget.longer ? 7000 : 2800), _away);
   }
 
   void _away() {
@@ -1295,7 +1309,7 @@ class _ForAMomentState extends State<_ForAMoment> {
   @override
   void didUpdateWidget(_ForAMoment old) {
     super.didUpdateWidget(old);
-    if (old.text != widget.text) _start();
+    if (old.text != widget.text || old.turn != widget.turn) _start();
   }
 
   @override
@@ -1310,13 +1324,59 @@ class _ForAMomentState extends State<_ForAMoment> {
 
 /// What's said, in a row that's only so high: a long text gets smaller, so none is cut off.
 class _Told extends StatelessWidget {
-  const _Told(this.text, {required this.onAway});
+  const _Told(this.text, {required this.onAway, this.back});
 
   final String text;
   final VoidCallback onAway;
 
+  /// When it's about something that was just done: how to have it as it was.
+  final ({String label, VoidCallback act})? back;
+
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => back == null ? _said(context) : _done(context, back!);
+
+  /// Stands out, so a tap by mistake is seen, and put right with one more.
+  Widget _done(BuildContext context, ({String label, VoidCallback act}) back) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.onSurface,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          const SizedBox(width: 14),
+          Expanded(
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: colors.surface),
+              child: _said(context),
+            ),
+          ),
+          InkWell(
+            onTap: back.act,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 64),
+              height: double.infinity,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+              child: Text(
+                back.label,
+                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.butter,
+                  decoration: TextDecoration.underline,
+                  decorationColor: AppTheme.butter,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _said(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: onAway,
     child: Semantics(
@@ -1675,12 +1735,113 @@ class _Dock extends StatelessWidget {
   }
 }
 
+/// Asks before something that changes much at once, and says what does and what doesn't.
+Future<bool> _surely(
+  BuildContext context, {
+  required String title,
+  required String action,
+  required List<(IconData, String)> points,
+}) async =>
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: _heading(context)),
+            const SizedBox(height: 14),
+            for (final (icon, text) in [
+              ...points,
+              (Icons.undo_rounded, tr('You can undo it right after.')),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 14,
+                  children: [
+                    Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
+                    Expanded(child: Text(text, style: const TextStyle(fontSize: 16, height: 1.35))),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 6),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+            const SizedBox(height: 4),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          ],
+        ),
+      ),
+    ) ??
+    false;
+
 /// On a page of a planner that's set out otherwise than the others: the next ones can be like
 /// it, or this one like them again.
 class _Arranged extends StatelessWidget {
   const _Arranged(this.editor);
 
   final CanvasEditor editor;
+
+  /// It's to be seen on other pages than this one: said before, with how many there are.
+  Future<void> _arrange(BuildContext context) async {
+    final day = editor.day!;
+    final after = editor.shelf.current.pages.where((page) {
+      final at = planIn(page)?.$2;
+      return at != null && at.isAfter(day);
+    }).length;
+    final sure = await _surely(
+      context,
+      title: tr('Use this arrangement?'),
+      action: tr('Use this arrangement'),
+      points: [
+        (
+          Icons.auto_stories_outlined,
+          [
+            tr('From {day} on, the pages are set out like this one.', {
+              'day': _dayInWords(context, day),
+            }),
+            if (after == 1) tr('1 page you filled in already changes along.'),
+            if (after > 1)
+              tr('{count} pages you filled in already change along.', {'count': after}),
+          ].join(' '),
+        ),
+        (
+          Icons.history_rounded,
+          tr('Pages before that stay as they are, and so does what you moved yourself on another.'),
+        ),
+        (
+          Icons.push_pin_outlined,
+          tr('Washi, stickers and pen stay on this page only. What you planned doesn’t change.'),
+        ),
+      ],
+    );
+    if (sure) await editor.arrangeNext();
+  }
+
+  Future<void> _plain(BuildContext context) async {
+    final sure = await _surely(
+      context,
+      title: tr('This page back to the planner style?'),
+      action: tr('Back to the planner style'),
+      points: [
+        (
+          Icons.settings_backup_restore_rounded,
+          tr('What you moved, coloured or took off here is as on the other pages again.'),
+        ),
+        (
+          Icons.push_pin_outlined,
+          tr('What you planned stays, and so do your own washi, stickers and pen.'),
+        ),
+        (Icons.auto_stories_outlined, tr('Only this page changes.')),
+      ],
+    );
+    if (sure) await editor.plainAgain(all: true);
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -1694,7 +1855,7 @@ class _Arranged extends StatelessWidget {
               minimumSize: const Size(0, 62),
               padding: const EdgeInsets.symmetric(horizontal: 12),
             ),
-            onPressed: () => unawaited(editor.arrangeNext()),
+            onPressed: () => unawaited(_arrange(context)),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(
@@ -1712,7 +1873,7 @@ class _Arranged extends StatelessWidget {
         ),
         IconButton.filledTonal(
           tooltip: tr('The whole page back to the planner style'),
-          onPressed: () => unawaited(editor.plainAgain(all: true)),
+          onPressed: () => unawaited(_plain(context)),
           icon: const Icon(Icons.settings_backup_restore_rounded),
           style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
         ),

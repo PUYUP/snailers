@@ -13,6 +13,7 @@ const portuguese = <String, String>{
   '1 hour before': '1 hora antes',
   '1 moment': '1 momento',
   '1 new page this month': '1 página nova este mês',
+  '1 page you filled in already changes along.': '1 página que você já preencheu também muda.',
   '1 person': '1 pessoa',
   '1 person takes part': '1 pessoa participa',
   '1 person took it.': '1 pessoa pegou.',
@@ -644,6 +645,8 @@ const portuguese = <String, String>{
   'From page {first} to {last}': 'Da página {first} à {last}',
   'From snailog': 'Do snailog',
   'From your photos': 'Das suas fotos',
+  'From {day} on, the pages are set out like this one.':
+      'A partir de {day}, as páginas ficam dispostas como esta.',
   'Fruit and vegetables': 'Frutas e verduras',
   'Full recordings are': 'As gravações completas ficam',
   'Full session': 'A sessão completa',
@@ -806,6 +809,7 @@ const portuguese = <String, String>{
   'Its materials, at what you paid for them.': 'Os materiais dela, pelo preço que você pagou.',
   'Its removal is noted in the history.': 'A remoção fica anotada no histórico.',
   'It’s a draft now. For who’s watching it ends once you’re online again.': 'Agora é um rascunho. Para quem está assistindo, termina assim que você ficar online de novo.',
+  'It’s as in the planner again.': 'Voltou a ser como no planner.',
   'It’s full. Take something out to make room.': 'Está cheia. Tire algo para abrir espaço.',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       'Está na nuvem e vai sumir de vez. O que você fez continua como está.',
@@ -1097,6 +1101,7 @@ const portuguese = <String, String>{
   'Only the line': 'Só a linha',
   'Only their followers can comment here.': 'Só quem segue esta conta pode comentar aqui.',
   'Only this day': 'Só este dia',
+  'Only this page changes.': 'Só esta página muda.',
   'Only to look at': 'Só para olhar',
   'Only what you choose is seen here. You decide for each one whether others may use it.': 'Aqui só aparece o que você escolher. Em cada item, você decide se outras pessoas podem usar.',
   'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Só com conexão: começar uma live, fazer um vídeo, pegar o que outros compartilham, PRO, e baixar ou excluir seus dados.',
@@ -1134,6 +1139,8 @@ const portuguese = <String, String>{
   'Page {number}': 'Página {number}',
   'Page {number} is in the bin.': 'A página {number} está na lixeira.',
   'Pages': 'Páginas',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'As páginas anteriores ficam como estão, e também o que você moveu em outras.',
   'Pages in it: {count}.': 'Páginas nele: {count}.',
   'Pages in the bin: {count}.': 'Páginas na lixeira: {count}.',
   'Pages in this post: {count}': 'Páginas nesta publicação: {count}',
@@ -1244,6 +1251,7 @@ const portuguese = <String, String>{
   'Recordings in this journal': 'Gravações deste journal',
   'Recordings: {count}': 'Gravações: {count}',
   'Redo': 'Refazer',
+  'Redone, on the other pages too.': 'Refeito, também nas outras páginas.',
   'Redone.': 'Refeito.',
   'Remind me when they go live': 'Avise quando entrar ao vivo',
   'Reminders': 'Lembretes',
@@ -1380,6 +1388,7 @@ const portuguese = <String, String>{
   'Taken back: {what}': 'Desfeito: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       'Tirados de volta de cada passo. Ouça antes e desligue o que não quiser compartilhar.',
+  'Taken off the page.': 'Tirado da página.',
   'Taken off the plan.': 'Tirado do plano.',
   'Tap a few things, or drag a box around them.':
       'Toque em algumas coisas ou arraste uma caixa em volta.',
@@ -1984,6 +1993,8 @@ const portuguese = <String, String>{
       'As criações deste mês acabaram. Com o PRO não há limite.',
   'This one and all after it': 'Este e todos os seguintes',
   'This one is only to look at.': 'Este é só para olhar.',
+  'This page back to the planner style?': 'Voltar esta página ao estilo do planner?',
+  'This page has the planner style again.': 'Esta página voltou ao estilo do planner.',
   'This page isn’t in a journal here any more.': 'Esta página não está mais em um diário aqui.',
   'This phone': 'Este celular',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2087,6 +2098,7 @@ const portuguese = <String, String>{
   'Unblock': 'Desbloquear',
   'Underline': 'Sublinhado',
   'Undo': 'Desfazer',
+  'Undone, on the other pages too.': 'Desfeito, também nas outras páginas.',
   'Undone.': 'Desfeito.',
   'Ungroup': 'Desagrupar',
   'Unit': 'Unidade',
@@ -2125,6 +2137,7 @@ const portuguese = <String, String>{
   'Use my mix': 'Usar minha mistura',
   'Use my mix with PRO': 'Usar minha mistura com PRO',
   'Use this arrangement': 'Usar esta disposição',
+  'Use this arrangement?': 'Usar esta disposição?',
   'Use this colour': 'Usar esta cor',
   'Use this layout': 'Usar este layout',
   'Use this phone': 'Usar este celular',
@@ -2183,6 +2196,8 @@ const portuguese = <String, String>{
   'washi tape': 'washi tape',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       'Washi que nunca acaba, 30 vídeos por mês, PDF e o resto.',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      'Washi, adesivos e caneta ficam só nesta página. O que você planejou não muda.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, adesivos, fotos e tinta: um journal digital para qualquer lugar.',
   'Watch': 'Assistir',
@@ -2232,6 +2247,10 @@ const portuguese = <String, String>{
   'What you filled in will be lost.': 'O que você preencheu será perdido.',
   'What you get with PRO + Recording': 'O que você ganha com PRO + Gravação',
   'What you make on paper': 'O que você faz no papel',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'O que você moveu, coloriu ou tirou aqui volta a ficar como nas outras páginas.',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      'O que você planejou fica, e também seu washi, seus adesivos e sua caneta.',
   'What you report shows here, with what the moderators decided.':
       'O que você denuncia aparece aqui, com a decisão da moderação.',
   'What you spent per shop, what each creation cost, any days you like.':
@@ -2329,6 +2348,7 @@ const portuguese = <String, String>{
   'You can leave it empty': 'Pode ficar vazio',
   'You can pause it on the main phone too.': 'Você também pode pausar no celular principal.',
   'You can put it back for {days} days.': 'Você pode devolver durante {days} dias.',
+  'You can undo it right after.': 'Você pode desfazer logo depois.',
   'You can’t comment here.': 'Você não pode comentar aqui.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Você enfeita uma página e usa 3. Adicione-os àquela criação.',
@@ -2422,6 +2442,8 @@ const portuguese = <String, String>{
   '{count} more: type a few letters to find them.':
       'Mais {count}: digite algumas letras para encontrar.',
   '{count} pages': '{count} páginas',
+  '{count} pages you filled in already change along.':
+      '{count} páginas que você já preencheu também mudam.',
   '{count} pages, A5, ready to print': '{count} páginas, A5, prontas para imprimir',
   '{count} people': '{count} pessoas',
   '{count} people take part': '{count} pessoas participam',

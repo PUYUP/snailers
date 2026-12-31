@@ -13,6 +13,7 @@ const spanish = <String, String>{
   '1 hour before': '1 hora antes',
   '1 moment': '1 momento',
   '1 new page this month': '1 página nueva este mes',
+  '1 page you filled in already changes along.': '1 página que ya rellenaste cambia también.',
   '1 person': '1 persona',
   '1 person takes part': 'Participa 1 persona',
   '1 person took it.': '1 persona se lo ha llevado.',
@@ -643,6 +644,8 @@ const spanish = <String, String>{
   'From page {first} to {last}': 'De la página {first} a la {last}',
   'From snailog': 'De snailog',
   'From your photos': 'De tus fotos',
+  'From {day} on, the pages are set out like this one.':
+      'Desde el {day}, las páginas se disponen como esta.',
   'Fruit and vegetables': 'Fruta y verdura',
   'Full recordings are': 'Las grabaciones completas están',
   'Full session': 'La sesión completa',
@@ -808,6 +811,7 @@ const spanish = <String, String>{
   'Its removal is noted in the history.': 'Quedará anotado en el historial.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'Ahora es un borrador. Para quienes lo ven termina cuando vuelvas a tener conexión.',
+  'It’s as in the planner again.': 'Vuelve a estar como en la agenda.',
   'It’s full. Take something out to make room.': 'Está llena. Saca algo para hacer sitio.',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       'Está en la nube y desaparecerá para siempre. Lo que hiciste queda como está.',
@@ -1100,6 +1104,7 @@ const spanish = <String, String>{
   'Only the line': 'Solo la línea',
   'Only their followers can comment here.': 'Aquí solo pueden comentar quienes siguen esta cuenta.',
   'Only this day': 'Solo este día',
+  'Only this page changes.': 'Solo cambia esta página.',
   'Only to look at': 'Solo para mirar',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Aquí solo se ve lo que elijas. En cada caso decides si otras personas pueden usarlo.',
@@ -1137,6 +1142,8 @@ const spanish = <String, String>{
   'Page {number}': 'Página {number}',
   'Page {number} is in the bin.': 'La página {number} está en la papelera.',
   'Pages': 'Páginas',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'Las páginas anteriores quedan como están, y también lo que moviste en otras.',
   'Pages in it: {count}.': 'Páginas que tiene: {count}.',
   'Pages in the bin: {count}.': 'Páginas en la papelera: {count}.',
   'Pages in this post: {count}': 'Páginas en esta publicación: {count}',
@@ -1247,6 +1254,7 @@ const spanish = <String, String>{
   'Recordings in this journal': 'Grabaciones de este diario',
   'Recordings: {count}': 'Grabaciones: {count}',
   'Redo': 'Rehacer',
+  'Redone, on the other pages too.': 'Rehecho, también en las demás páginas.',
   'Redone.': 'Rehecho.',
   'Remind me when they go live': 'Avísame cuando esté en vivo',
   'Reminders': 'Recordatorios',
@@ -1382,6 +1390,7 @@ const spanish = <String, String>{
   'Taken back: {what}': 'Deshecho: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       'Tomados alrededor de cada paso. Escúchalos antes y desactiva lo que no quieras compartir.',
+  'Taken off the page.': 'Quitado de la página.',
   'Taken off the plan.': 'Quitado del plan.',
   'Tap a few things, or drag a box around them.': 'Toca varias cosas o traza un cuadro alrededor.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Toca una línea para escribir y una casilla para marcarla. Separa dos dedos para verlo más grande.',
@@ -1985,6 +1994,8 @@ const spanish = <String, String>{
       'Ya usaste las creaciones de este mes. Con PRO no hay límite.',
   'This one and all after it': 'Este y todos los siguientes',
   'This one is only to look at.': 'Este es solo para mirar.',
+  'This page back to the planner style?': '¿Devolver esta página al estilo de la agenda?',
+  'This page has the planner style again.': 'Esta página vuelve a tener el estilo de la agenda.',
   'This page isn’t in a journal here any more.': 'Esta página ya no está en ningún diario de aquí.',
   'This phone': 'Este teléfono',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2087,6 +2098,7 @@ const spanish = <String, String>{
   'Unblock': 'Desbloquear',
   'Underline': 'Subrayado',
   'Undo': 'Deshacer',
+  'Undone, on the other pages too.': 'Deshecho, también en las demás páginas.',
   'Undone.': 'Deshecho.',
   'Ungroup': 'Desagrupar',
   'Unit': 'Unidad',
@@ -2126,6 +2138,7 @@ const spanish = <String, String>{
   'Use my mix': 'Usar mi mezcla',
   'Use my mix with PRO': 'Usar mi mezcla con PRO',
   'Use this arrangement': 'Usar esta disposición',
+  'Use this arrangement?': '¿Usar esta disposición?',
   'Use this colour': 'Usar este color',
   'Use this layout': 'Usar este diseño',
   'Use this phone': 'Usar este teléfono',
@@ -2185,6 +2198,7 @@ const spanish = <String, String>{
   'washi tape': 'washi tape',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       'Washi que no se acaba, 30 videos al mes, PDF y lo demás.',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.': 'El washi, los stickers y el bolígrafo se quedan solo en esta página. Lo que planeaste no cambia.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, stickers, fotos y tinta: un journal digital para cualquier lugar.',
   'Watch': 'Mirar',
@@ -2234,6 +2248,10 @@ const spanish = <String, String>{
   'What you filled in will be lost.': 'Perderás lo que escribiste.',
   'What you get with PRO + Recording': 'Lo que tienes con PRO + Grabación',
   'What you make on paper': 'Lo que haces en papel',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'Lo que moviste, coloreaste o quitaste aquí vuelve a estar como en las demás páginas.',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      'Lo que planeaste se queda, y también tu washi, tus stickers y tu bolígrafo.',
   'What you report shows here, with what the moderators decided.':
       'Aquí aparece lo que denuncias y lo que decidió la moderación.',
   'What you spent per shop, what each creation cost, any days you like.':
@@ -2330,6 +2348,7 @@ const spanish = <String, String>{
   'You can leave it empty': 'Puedes dejarlo vacío',
   'You can pause it on the main phone too.': 'También puedes pausarlo en el teléfono principal.',
   'You can put it back for {days} days.': 'Puedes devolverlo durante {days} días.',
+  'You can undo it right after.': 'Puedes deshacerlo justo después.',
   'You can’t comment here.': 'No puedes comentar aquí.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Decoras una página y usas 3. Agrégalos a esa creación.',
@@ -2424,6 +2443,8 @@ const spanish = <String, String>{
   '{count} more: type a few letters to find them.':
       '{count} más: escribe unas letras para encontrarlos.',
   '{count} pages': '{count} páginas',
+  '{count} pages you filled in already change along.':
+      '{count} páginas que ya rellenaste cambian también.',
   '{count} pages, A5, ready to print': '{count} páginas, A5, listas para imprimir',
   '{count} people': '{count} personas',
   '{count} people take part': 'Participan {count} personas',

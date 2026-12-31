@@ -13,6 +13,7 @@ const thai = <String, String>{
   '1 hour before': '1 ชั่วโมงก่อน',
   '1 moment': '1 ช่วงเวลา',
   '1 new page this month': 'หน้าใหม่ 1 หน้าเดือนนี้',
+  '1 page you filled in already changes along.': '1 หน้าที่คุณกรอกไว้แล้วจะเปลี่ยนตามด้วย',
   '1 person': '1 คน',
   '1 person takes part': 'เข้าร่วม 1 คน',
   '1 person took it.': 'มี 1 คนหยิบไป',
@@ -633,6 +634,8 @@ const thai = <String, String>{
   'From page {first} to {last}': 'จากหน้า {first} ถึง {last}',
   'From snailog': 'จาก snailog',
   'From your photos': 'จากรูปของคุณ',
+  'From {day} on, the pages are set out like this one.':
+      'ตั้งแต่ {day} เป็นต้นไป หน้าต่าง ๆ จะจัดวางเหมือนหน้านี้',
   'Fruit and vegetables': 'ผักและผลไม้',
   'Full recordings are': 'เสียงบันทึกเต็มอยู่ที่',
   'Full session': 'ทั้งเซสชัน',
@@ -790,6 +793,7 @@ const thai = <String, String>{
   'Its removal is noted in the history.': 'การลบจะยังอยู่ในประวัติ',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'ตอนนี้เป็นฉบับร่างแล้ว สำหรับคนที่ดูอยู่จะจบเมื่อคุณกลับมาออนไลน์',
+  'It’s as in the planner again.': 'กลับเหมือนในแพลนเนอร์แล้ว',
   'It’s full. Take something out to make room.': 'เต็มแล้ว ลบบางอย่างออกเพื่อให้มีที่ว่าง',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       'อยู่ในคลาวด์ และจะหายไปถาวร สิ่งที่คุณทำไว้ยังอยู่เหมือนเดิม',
@@ -1078,6 +1082,7 @@ const thai = <String, String>{
   'Only the line': 'เส้นอย่างเดียว',
   'Only their followers can comment here.': 'เฉพาะผู้ติดตามเท่านั้นที่แสดงความคิดเห็นได้',
   'Only this day': 'เฉพาะวันนี้',
+  'Only this page changes.': 'เปลี่ยนแค่หน้านี้',
   'Only to look at': 'ดูได้อย่างเดียว',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'ที่นี่จะเห็นเฉพาะสิ่งที่คุณเลือก และคุณกำหนดได้ทีละชิ้นว่าคนอื่นใช้ได้หรือไม่',
@@ -1114,6 +1119,8 @@ const thai = <String, String>{
   'Page {number}': 'หน้า {number}',
   'Page {number} is in the bin.': 'หน้า {number} อยู่ในถังขยะแล้ว',
   'Pages': 'หน้า',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'หน้าก่อนหน้านั้นยังเหมือนเดิม และสิ่งที่คุณย้ายเองในหน้าอื่นก็เช่นกัน',
   'Pages in it: {count}.': 'มี {count} หน้าอยู่ข้างใน',
   'Pages in the bin: {count}.': '{count} หน้าอยู่ในถังขยะแล้ว',
   'Pages in this post: {count}': 'หน้าในโพสต์นี้: {count}',
@@ -1223,6 +1230,7 @@ const thai = <String, String>{
   'Recordings in this journal': 'เสียงที่บันทึกในเจอร์นัลนี้',
   'Recordings: {count}': 'เสียงที่อัด: {count}',
   'Redo': 'ทำซ้ำ',
+  'Redone, on the other pages too.': 'ทำซ้ำแล้ว รวมถึงหน้าอื่นด้วย',
   'Redone.': 'ทำซ้ำแล้ว',
   'Remind me when they go live': 'เตือนฉันเมื่อเขาไลฟ์',
   'Reminders': 'การเตือน',
@@ -1357,6 +1365,7 @@ const thai = <String, String>{
   'Taken back: {what}': 'ยกเลิก: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       'ตัดมาจากช่วงรอบ ๆ แต่ละขั้น ลองฟังก่อน แล้วปิดช่วงที่ไม่อยากแชร์',
+  'Taken off the page.': 'เอาออกจากหน้าแล้ว',
   'Taken off the plan.': 'เอาออกจากแผนแล้ว',
   'Tap a few things, or drag a box around them.': 'แตะหลายชิ้น หรือลากกรอบล้อมไว้',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -1952,6 +1961,8 @@ const thai = <String, String>{
       'ใช้สิทธิ์ผลงานของเดือนนี้หมดแล้ว ถ้าเป็น PRO จะไม่จำกัด',
   'This one and all after it': 'วันนี้และหลังจากนี้ทั้งหมด',
   'This one is only to look at.': 'ชิ้นนี้ดูได้อย่างเดียว',
+  'This page back to the planner style?': 'ให้หน้านี้กลับเป็นสไตล์ของแพลนเนอร์ไหม',
+  'This page has the planner style again.': 'หน้านี้กลับเป็นสไตล์ของแพลนเนอร์แล้ว',
   'This page isn’t in a journal here any more.': 'หน้านี้ไม่อยู่ในสมุดที่นี่แล้ว',
   'This phone': 'โทรศัพท์เครื่องนี้',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2056,6 +2067,7 @@ const thai = <String, String>{
   'Unblock': 'เลิกบล็อก',
   'Underline': 'ขีดเส้นใต้',
   'Undo': 'เลิกทำ',
+  'Undone, on the other pages too.': 'เลิกทำแล้ว รวมถึงหน้าอื่นด้วย',
   'Undone.': 'เลิกทำแล้ว',
   'Ungroup': 'แยกกลุ่ม',
   'Unit': 'หน่วย',
@@ -2095,6 +2107,7 @@ const thai = <String, String>{
   'Use my mix': 'ใช้สีผสมของฉัน',
   'Use my mix with PRO': 'ใช้สีผสมของฉันด้วย PRO',
   'Use this arrangement': 'ใช้การจัดวางนี้',
+  'Use this arrangement?': 'ใช้การจัดวางนี้ไหม',
   'Use this colour': 'ใช้สีนี้',
   'Use this layout': 'ใช้เลย์เอาต์นี้',
   'Use this phone': 'ใช้เครื่องนี้',
@@ -2152,6 +2165,8 @@ const thai = <String, String>{
   'washi tape': 'วาชิเทป',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       'วาชิไม่มีหมด วิดีโอเดือนละ 30 รายการ PDF และอื่น ๆ',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      'วาชิ สติกเกอร์ และลายปากกาจะอยู่แค่หน้านี้ สิ่งที่คุณวางแผนไว้ไม่เปลี่ยน',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'วาชิ สติกเกอร์ รูปถ่าย และหมึก: สมุดบันทึกดิจิทัล ทำได้ทุกที่',
   'Watch': 'ดู',
@@ -2201,6 +2216,10 @@ const thai = <String, String>{
   'What you filled in will be lost.': 'สิ่งที่คุณกรอกไว้จะหายไป',
   'What you get with PRO + Recording': 'สิ่งที่คุณได้จาก PRO + บันทึก',
   'What you make on paper': 'สิ่งที่คุณทำบนกระดาษ',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'สิ่งที่คุณย้าย เปลี่ยนสี หรือเอาออกในหน้านี้จะกลับเหมือนหน้าอื่น',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      'สิ่งที่คุณวางแผนไว้ยังอยู่ รวมถึงวาชิ สติกเกอร์ และลายปากกาของคุณ',
   'What you report shows here, with what the moderators decided.':
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
   'What you spent per shop, what each creation cost, any days you like.':
@@ -2299,6 +2318,7 @@ const thai = <String, String>{
   'You can leave it empty': 'เว้นว่างไว้ได้',
   'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
   'You can put it back for {days} days.': 'นำกลับได้ภายใน {days} วัน',
+  'You can undo it right after.': 'เลิกทำได้ทันทีหลังจากนั้น',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'คุณตกแต่งหน้าหนึ่งและใช้ 3 ชิ้น เพิ่มลงในผลงานนั้น',
@@ -2389,6 +2409,8 @@ const thai = <String, String>{
   '{count} more: type a few letters to find them.':
       'มีอีก {count} รายการ พิมพ์ไม่กี่ตัวอักษรเพื่อค้นหา',
   '{count} pages': '{count} หน้า',
+  '{count} pages you filled in already change along.':
+      '{count} หน้าที่คุณกรอกไว้แล้วจะเปลี่ยนตามด้วย',
   '{count} pages, A5, ready to print': '{count} หน้า ขนาด A5 พร้อมพิมพ์',
   '{count} people': '{count} คน',
   '{count} people take part': 'เข้าร่วม {count} คน',

@@ -13,6 +13,7 @@ const italian = <String, String>{
   '1 hour before': '1 ora prima',
   '1 moment': '1 momento',
   '1 new page this month': '1 pagina nuova questo mese',
+  '1 page you filled in already changes along.': 'Cambia anche 1 pagina che hai già compilato.',
   '1 person': '1 persona',
   '1 person takes part': 'Partecipa 1 persona',
   '1 person took it.': '1 persona l’ha preso.',
@@ -644,6 +645,8 @@ const italian = <String, String>{
   'From page {first} to {last}': 'Da pagina {first} a {last}',
   'From snailog': 'Da snailog',
   'From your photos': 'Dalle tue foto',
+  'From {day} on, the pages are set out like this one.':
+      'Da {day} in poi le pagine sono disposte come questa.',
   'Fruit and vegetables': 'Frutta e verdura',
   'Full recordings are': 'Le registrazioni complete sono',
   'Full session': 'La sessione completa',
@@ -809,6 +812,7 @@ const italian = <String, String>{
   'Its removal is noted in the history.': 'La rimozione resta nella cronologia.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'Ora è una bozza. Per chi guarda finisce appena sei di nuovo online.',
+  'It’s as in the planner again.': 'È di nuovo come nel planner.',
   'It’s full. Take something out to make room.': 'È pieno. Togli qualcosa per fare spazio.',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       'È nel cloud e sparirà per sempre. Ciò che hai creato resta com’è.',
@@ -1105,6 +1109,7 @@ const italian = <String, String>{
   'Only the line': 'Solo la linea',
   'Only their followers can comment here.': 'Qui possono commentare solo i follower.',
   'Only this day': 'Solo questo giorno',
+  'Only this page changes.': 'Cambia solo questa pagina.',
   'Only to look at': 'Solo da guardare',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Qui si vede solo ciò che scegli. Per ogni cosa decidi se gli altri possono usarla.',
@@ -1143,6 +1148,8 @@ const italian = <String, String>{
   'Page {number}': 'Pagina {number}',
   'Page {number} is in the bin.': 'La pagina {number} è nel cestino.',
   'Pages': 'Pagine',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'Le pagine precedenti restano come sono, e anche ciò che hai spostato su altre.',
   'Pages in it: {count}.': 'Pagine dentro: {count}.',
   'Pages in the bin: {count}.': 'Pagine nel cestino: {count}.',
   'Pages in this post: {count}': 'Pagine in questo post: {count}',
@@ -1253,6 +1260,7 @@ const italian = <String, String>{
   'Recordings in this journal': 'Registrazioni di questo journal',
   'Recordings: {count}': 'Registrazioni: {count}',
   'Redo': 'Ripeti',
+  'Redone, on the other pages too.': 'Ripetuto, anche sulle altre pagine.',
   'Redone.': 'Ripetuto.',
   'Remind me when they go live': 'Avvisami quando va in live',
   'Reminders': 'Promemoria',
@@ -1388,6 +1396,7 @@ const italian = <String, String>{
   'Taken back: {what}': 'Annullato: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       'Presi intorno a ogni passo. Ascolta prima e disattiva ciò che non vuoi condividere.',
+  'Taken off the page.': 'Tolto dalla pagina.',
   'Taken off the plan.': 'Tolto dal programma.',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
@@ -1995,6 +2004,8 @@ const italian = <String, String>{
       'Le creazioni di questo mese sono finite. Con PRO non c’è limite.',
   'This one and all after it': 'Questo e tutti i successivi',
   'This one is only to look at.': 'Questo è solo da guardare.',
+  'This page back to the planner style?': 'Riportare questa pagina allo stile del planner?',
+  'This page has the planner style again.': 'Questa pagina ha di nuovo lo stile del planner.',
   'This page isn’t in a journal here any more.': 'Questa pagina non è più in un diario qui.',
   'This phone': 'Questo telefono',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2097,6 +2108,7 @@ const italian = <String, String>{
   'Unblock': 'Sblocca',
   'Underline': 'Sottolineato',
   'Undo': 'Annulla',
+  'Undone, on the other pages too.': 'Annullato, anche sulle altre pagine.',
   'Undone.': 'Annullato.',
   'Ungroup': 'Separa',
   'Unit': 'Unità',
@@ -2136,6 +2148,7 @@ const italian = <String, String>{
   'Use my mix': 'Usa il mio mix',
   'Use my mix with PRO': 'Usa il mio mix con PRO',
   'Use this arrangement': 'Usa questa disposizione',
+  'Use this arrangement?': 'Usare questa disposizione?',
   'Use this colour': 'Usa questo colore',
   'Use this layout': 'Usa questo layout',
   'Use this phone': 'Usa questo telefono',
@@ -2194,6 +2207,8 @@ const italian = <String, String>{
   'washi tape': 'washi tape',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       'Washi che non finisce mai, 30 video al mese, PDF e il resto.',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      'Washi, sticker e penna restano solo su questa pagina. Ciò che hai pianificato non cambia.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, sticker, foto e inchiostro: un journal digitale, ovunque.',
   'Watch': 'Guarda',
@@ -2243,6 +2258,10 @@ const italian = <String, String>{
   'What you filled in will be lost.': 'Ciò che hai scritto andrà perso.',
   'What you get with PRO + Recording': 'Cosa hai con PRO + Registrazione',
   'What you make on paper': 'Quello che fai su carta',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'Ciò che hai spostato, colorato o tolto qui torna come sulle altre pagine.',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      'Ciò che hai pianificato resta, e anche i tuoi washi, sticker e tratti di penna.',
   'What you report shows here, with what the moderators decided.':
       'Ciò che segnali appare qui, con la decisione della moderazione.',
   'What you spent per shop, what each creation cost, any days you like.':
@@ -2341,6 +2360,7 @@ const italian = <String, String>{
   'You can pause it on the main phone too.':
       'Puoi metterla in pausa anche dal telefono principale.',
   'You can put it back for {days} days.': 'Puoi rimetterlo a posto per {days} giorni.',
+  'You can undo it right after.': 'Puoi annullare subito dopo.',
   'You can’t comment here.': 'Non puoi commentare qui.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Decori una pagina e ne usi 3. Aggiungili a quella creazione.',
@@ -2435,6 +2455,8 @@ const italian = <String, String>{
   '{count} more: type a few letters to find them.':
       'Altri {count}: scrivi qualche lettera per trovarli.',
   '{count} pages': '{count} pagine',
+  '{count} pages you filled in already change along.':
+      'Cambiano anche {count} pagine che hai già compilato.',
   '{count} pages, A5, ready to print': '{count} pagine, A5, pronte da stampare',
   '{count} people': '{count} persone',
   '{count} people take part': 'Partecipano {count} persone',

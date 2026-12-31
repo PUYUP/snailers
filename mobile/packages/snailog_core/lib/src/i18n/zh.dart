@@ -13,6 +13,7 @@ const chinese = <String, String>{
   '1 hour before': '1 小時前',
   '1 moment': '1 個時刻',
   '1 new page this month': '本月 1 頁新作品',
+  '1 page you filled in already changes along.': '已填寫的 1 頁也會跟著改變。',
   '1 person': '1 人',
   '1 person takes part': '1 人參加',
   '1 person took it.': '有 1 人拿走。',
@@ -605,6 +606,7 @@ const chinese = <String, String>{
   'From page {first} to {last}': '從第 {first} 頁到第 {last} 頁',
   'From snailog': '來自 snailog',
   'From your photos': '來自你的照片',
+  'From {day} on, the pages are set out like this one.': '從{day}起，頁面都會照這一頁排列。',
   'Fruit and vegetables': '蔬菜水果',
   'Full recordings are': '完整錄音存放在',
   'Full session': '完整過程',
@@ -754,6 +756,7 @@ const chinese = <String, String>{
   'Its removal is noted in the history.': '移除會記在紀錄中。',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       '現在是草稿了。對觀看的人來說，等你重新連線後才會結束。',
+  'It’s as in the planner again.': '已恢復成和計畫本一樣。',
   'It’s full. Take something out to make room.': '已經滿了，移除一些來騰出空間。',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       '它存放在雲端，刪除後就找不回來了。你做的東西不受影響。',
@@ -1030,6 +1033,7 @@ const chinese = <String, String>{
   'Only the line': '只有線條',
   'Only their followers can comment here.': '只有追蹤者可以在這裡留言。',
   'Only this day': '只有這天',
+  'Only this page changes.': '只有這一頁會改變。',
   'Only to look at': '只供欣賞',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       '這裡只會出現你選的作品，每一件都能決定別人可不可以使用。',
@@ -1064,6 +1068,8 @@ const chinese = <String, String>{
   'Page {number}': '第 {number} 頁',
   'Page {number} is in the bin.': '第 {number} 頁已放進垃圾桶。',
   'Pages': '頁數',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      '之前的頁面不變，你在其他頁自己移動過的也不變。',
   'Pages in it: {count}.': '裡面有 {count} 頁。',
   'Pages in the bin: {count}.': '{count} 頁已放進垃圾桶。',
   'Pages in this post: {count}': '這則貼文的頁數：{count}',
@@ -1167,6 +1173,7 @@ const chinese = <String, String>{
   'Recordings in this journal': '這本手帳的錄音',
   'Recordings: {count}': '{count} 段錄音',
   'Redo': '重做',
+  'Redone, on the other pages too.': '已重做，其他頁也一樣。',
   'Redone.': '已重做。',
   'Remind me when they go live': '直播時提醒我',
   'Reminders': '提醒',
@@ -1298,6 +1305,7 @@ const chinese = <String, String>{
   'Taken back: {what}': '已收回：{what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       '取自每個步驟前後。先聽聽看，把不想分享的關掉。',
+  'Taken off the page.': '已從頁面拿掉。',
   'Taken off the plan.': '已從計畫移除。',
   'Tap a few things, or drag a box around them.': '點選幾個物件，或拖曳框選。',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -1863,6 +1871,8 @@ const chinese = <String, String>{
   'This month’s creations are used up. With PRO there’s no limit.': '本月的作品額度已用完。使用 PRO 則沒有限制。',
   'This one and all after it': '這次和之後全部',
   'This one is only to look at.': '這件只供欣賞。',
+  'This page back to the planner style?': '要讓這一頁恢復計畫本的樣式嗎？',
+  'This page has the planner style again.': '這一頁已恢復計畫本的樣式。',
   'This page isn’t in a journal here any more.': '這一頁已經不在這裡的手帳中了。',
   'This phone': '這支手機',
   'This phone has no room left for sound. What was recorded is kept.': '這支手機沒有空間存聲音了。已錄下的會保留。',
@@ -1959,6 +1969,7 @@ const chinese = <String, String>{
   'Unblock': '解除封鎖',
   'Underline': '底線',
   'Undo': '復原',
+  'Undone, on the other pages too.': '已復原，其他頁也一樣。',
   'Undone.': '已復原。',
   'Ungroup': '取消群組',
   'Unit': '單位',
@@ -1997,6 +2008,7 @@ const chinese = <String, String>{
   'Use my mix': '使用我的混色',
   'Use my mix with PRO': '用 PRO 使用我的混色',
   'Use this arrangement': '使用這個排列',
+  'Use this arrangement?': '要套用這個排列嗎？',
   'Use this colour': '使用這個顏色',
   'Use this layout': '使用這個版面',
   'Use this phone': '用這支手機',
@@ -2052,6 +2064,8 @@ const chinese = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.': '基本款免費。PRO 可使用其他款式和之後的新款。',
   'washi tape': '紙膠帶',
   'Washi that never runs out, 30 videos a month, PDF and the rest.': '用不完的紙膠帶、每月 30 部影片、PDF 等等。',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      '紙膠帶、貼紙和筆跡只留在這一頁。你的計畫內容不會改變。',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.': '紙膠帶、貼紙、照片和墨水：隨處可做的數位手帳。',
   'Watch': '觀看',
   'Watch a page being made again, and share it as a video.': '重看一頁是怎麼完成的，並分享成影片。',
@@ -2096,6 +2110,10 @@ const chinese = <String, String>{
   'What you filled in will be lost.': '你填寫的內容會消失。',
   'What you get with PRO + Recording': 'PRO + 錄製 有什麼',
   'What you make on paper': '你在紙上做的作品',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      '你在這裡移動、上色或拿掉的，都會恢復成和其他頁一樣。',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      '你的計畫內容會保留，自己的紙膠帶、貼紙和筆跡也會保留。',
   'What you report shows here, with what the moderators decided.': '你檢舉的內容和管理員的決定會出現在這裡。',
   'What you spent per shop, what each creation cost, any days you like.': '各店花費、每件作品的成本，任選日期。',
   'What you write': '你寫的字',
@@ -2189,6 +2207,7 @@ const chinese = <String, String>{
   'You can leave it empty': '可以留空',
   'You can pause it on the main phone too.': '也可以在主要手機上暫停。',
   'You can put it back for {days} days.': '{days} 天內都可以放回去。',
+  'You can undo it right after.': '之後可以馬上復原。',
   'You can’t comment here.': '你無法在這裡留言。',
   'You decorate a page and use 3 of them. Add them to that creation.': '你裝飾一頁用了 3 個，就加到那件作品。',
   'You don’t have to wait: it comes by itself, also later.': '不用等：它會自己傳來，晚一點也可以。',
@@ -2272,6 +2291,7 @@ const chinese = <String, String>{
   '{count} more on this day': '這天還有 {count} 項',
   '{count} more: type a few letters to find them.': '還有 {count} 個：輸入幾個字就能找到。',
   '{count} pages': '{count} 頁',
+  '{count} pages you filled in already change along.': '已填寫的 {count} 頁也會跟著改變。',
   '{count} pages, A5, ready to print': '{count} 頁，A5，可列印',
   '{count} people': '{count} 人',
   '{count} people take part': '{count} 人參加',

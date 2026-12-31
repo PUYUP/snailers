@@ -13,6 +13,7 @@ const japanese = <String, String>{
   '1 hour before': '1時間前',
   '1 moment': '1場面',
   '1 new page this month': '今月の新しいページ1枚',
+  '1 page you filled in already changes along.': '記入済みの1ページも変わります。',
   '1 person': '1人',
   '1 person takes part': '1人が参加',
   '1 person took it.': '1人がもらいました。',
@@ -615,6 +616,7 @@ const japanese = <String, String>{
   'From page {first} to {last}': '{first}ページから{last}ページまで',
   'From snailog': 'snailogから',
   'From your photos': '自分の写真から',
+  'From {day} on, the pages are set out like this one.': '{day}以降のページがこのページと同じ配置になります。',
   'Fruit and vegetables': '野菜と果物',
   'Full recordings are': '録音全体の保存先',
   'Full session': 'セッション全体',
@@ -767,6 +769,7 @@ const japanese = <String, String>{
   'Its removal is noted in the history.': '削除は履歴に残ります。',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       '下書きになりました。見ている人には、オンラインに戻ったときに終了します。',
+  'It’s as in the planner again.': 'プランナーと同じに戻しました。',
   'It’s full. Take something out to make room.': 'いっぱいです。何かを消すと空きができます。',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
       'クラウドにあり、消すと元に戻せません。作ったものはそのまま残ります。',
@@ -1046,6 +1049,7 @@ const japanese = <String, String>{
   'Only the line': '線だけ',
   'Only their followers can comment here.': 'フォロワーだけがコメントできます。',
   'Only this day': 'この日だけ',
+  'Only this page changes.': '変わるのはこのページだけです。',
   'Only to look at': '見るだけ',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'ここに出るのは、選んだものだけです。ほかの人が使えるかどうかは、ひとつずつ決められます。',
@@ -1081,6 +1085,8 @@ const japanese = <String, String>{
   'Page {number}': '{number}ページ',
   'Page {number} is in the bin.': '{number}ページをゴミ箱に入れました。',
   'Pages': 'ページ',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'それより前のページと、ほかのページで自分で動かしたものはそのままです。',
   'Pages in it: {count}.': '{count}ページ入っています。',
   'Pages in the bin: {count}.': '{count}ページをゴミ箱に入れました。',
   'Pages in this post: {count}': 'この投稿のページ：{count}',
@@ -1184,6 +1190,7 @@ const japanese = <String, String>{
   'Recordings in this journal': 'このジャーナルの録音',
   'Recordings: {count}': '録音：{count}件',
   'Redo': 'やり直す',
+  'Redone, on the other pages too.': 'ほかのページも含めてやり直しました。',
   'Redone.': 'やり直しました。',
   'Remind me when they go live': 'ライブが始まったら知らせる',
   'Reminders': 'リマインダー',
@@ -1318,6 +1325,7 @@ const japanese = <String, String>{
   'Taken back: {what}': '取り消し：{what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
       '各ステップの前後から取っています。先に聞いて、共有したくないものはオフにしてください。',
+  'Taken off the page.': 'ページから外しました。',
   'Taken off the plan.': '予定から外しました。',
   'Tap a few things, or drag a box around them.': 'いくつかタップするか、囲んで選びます。',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -1891,6 +1899,8 @@ const japanese = <String, String>{
   'This month’s creations are used up. With PRO there’s no limit.': '今月の作品分は使い切りました。PRO なら無制限です。',
   'This one and all after it': 'これ以降すべて',
   'This one is only to look at.': 'これは見るだけのものです。',
+  'This page back to the planner style?': 'このページをプランナーのスタイルに戻しますか？',
+  'This page has the planner style again.': 'このページをプランナーのスタイルに戻しました。',
   'This page isn’t in a journal here any more.': 'このページはもうここの手帳にありません。',
   'This phone': 'このスマホ',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -1990,6 +2000,7 @@ const japanese = <String, String>{
   'Unblock': 'ブロック解除',
   'Underline': '下線',
   'Undo': '元に戻す',
+  'Undone, on the other pages too.': 'ほかのページも含めて元に戻しました。',
   'Undone.': '元に戻しました。',
   'Ungroup': 'グループ解除',
   'Unit': '単位',
@@ -2028,6 +2039,7 @@ const japanese = <String, String>{
   'Use my mix': 'わたしのミックスを使う',
   'Use my mix with PRO': 'PROでわたしのミックスを使う',
   'Use this arrangement': 'この配置を使う',
+  'Use this arrangement?': 'この配置を使いますか？',
   'Use this colour': 'この色を使う',
   'Use this layout': 'このレイアウトを使う',
   'Use this phone': 'このスマホを使う',
@@ -2084,6 +2096,8 @@ const japanese = <String, String>{
       '基本のマステは無料。PROならほかの柄と、これから増える柄も使えます。',
   'washi tape': 'マステ',
   'Washi that never runs out, 30 videos a month, PDF and the rest.': 'なくならないマステ、月30本の動画、PDF など。',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.':
+      'マステ、シール、ペンはこのページだけに残ります。予定の内容は変わりません。',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'マステ、シール、写真、インク。どこでも作れるデジタルジャーナル。',
   'Watch': '見る',
@@ -2130,6 +2144,10 @@ const japanese = <String, String>{
   'What you filled in will be lost.': '入力した内容は失われます。',
   'What you get with PRO + Recording': 'PRO + レコーディング でできること',
   'What you make on paper': '紙で作ったもの',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'ここで動かしたり、色を変えたり、外したりしたものが、ほかのページと同じに戻ります。',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      '予定の内容はそのまま。自分のマステ、シール、ペンも残ります。',
   'What you report shows here, with what the moderators decided.': '報告したものと、モデレーターの判断がここに出ます。',
   'What you spent per shop, what each creation cost, any days you like.': 'お店ごとの支出、作品ごとの費用、好きな期間。',
   'What you write': '書く文字',
@@ -2224,6 +2242,7 @@ const japanese = <String, String>{
   'You can leave it empty': '空のままでも大丈夫',
   'You can pause it on the main phone too.': 'メインのスマホからも一時停止できます。',
   'You can put it back for {days} days.': '{days}日間は元に戻せます。',
+  'You can undo it right after.': 'あとからすぐ元に戻せます。',
   'You can’t comment here.': 'ここにはコメントできません。',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'ページを飾って3枚使います。その作品に追加しましょう。',
@@ -2309,6 +2328,7 @@ const japanese = <String, String>{
   '{count} more on this day': 'この日にあと{count}件',
   '{count} more: type a few letters to find them.': 'ほかに{count}件あります。何文字か入力すると見つかります。',
   '{count} pages': '{count}ページ',
+  '{count} pages you filled in already change along.': '記入済みの{count}ページも変わります。',
   '{count} pages, A5, ready to print': '{count}ページ、A5、印刷用',
   '{count} people': '{count}人',
   '{count} people take part': '{count}人が参加',

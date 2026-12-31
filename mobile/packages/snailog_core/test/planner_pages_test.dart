@@ -672,13 +672,36 @@ void main() {
     await save(tester, 'pp19');
     await tester.dragFrom(hour, const Offset(0, 60));
     await settle(tester, 10);
-    Future<Thing> thing(DateTime on, String id) async =>
-        (await tester.runAsync(() => shelf.dayPage(book(), on)))!.things
-            .firstWhere((one) => one.id == id);
+    Future<Thing> thing(DateTime on, String id) async => (await work(
+      tester,
+      () => shelf.dayPage(book(), on),
+    )).things.firstWhere((one) => one.id == id);
     await tester.tapAt(const Offset(180, 760 / 2 + 250)); // beside everything
     await settle(tester, 10);
     await save(tester, 'pp19b');
+    // It's asked first: a tap by mistake changes nothing.
     await tap(tester, find.text('Use this arrangement'));
+    await until(tester, find.text('Use this arrangement?'));
+    await save(tester, 'pu1');
+    await tap(tester, find.text('Cancel'));
+    await settle(tester, 12);
+    Future<double> after() async =>
+        (await thing(dayAfter(day, 3), 'plan.hour.1200') as Boxed).pose.at.dy;
+    final was = await after();
+    expect(was, lessThan((await thing(day, 'plan.hour.1200') as Boxed).pose.at.dy - 10));
+    // Used, told, undone with what's beside that, and done again the same way.
+    await tap(tester, find.text('Use this arrangement'));
+    await until(tester, find.text('Use this arrangement?'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Use this arrangement').last);
+    await until(tester, find.text('The pages from here on are set out like this one.'));
+    await save(tester, 'pu2');
+    await tap(tester, find.text('Undo'));
+    await until(tester, find.text('Undone, on the other pages too.'));
+    await save(tester, 'pu3');
+    await settle(tester, 6);
+    expect(await after(), closeTo(was, 0.05));
+    expect(find.text('Use this arrangement'), findsOneWidget);
+    await tap(tester, find.text('Redo'));
     await settle(tester, 20);
     final low = (await thing(day, 'plan.hour.1200') as Boxed).pose.at.dy;
     final next = (await thing(dayAfter(day, 3), 'plan.hour.1200') as Boxed).pose.at.dy;
@@ -695,6 +718,36 @@ void main() {
     ], isEmpty);
     await save(tester, 'pp19c');
     await becomes(tester, () => find.text('Use this arrangement').evaluate().length, 0);
+
+    // Back to the planner's style is asked too, and undone in one go, moods and all.
+    await work(tester, () => shelf.showFacesOn(book(), day, {'happy': const Face('line/star')}));
+    await tap(tester, find.byIcon(Icons.arrow_back_rounded));
+    await tap(tester, find.text('Decorate the page'));
+    await until(tester, find.byType(CanvasPage));
+    const line = Offset(33, 416);
+    await tester.tapAt(line);
+    await until(tester, find.text('All alike'));
+    await tester.dragFrom(line, const Offset(40, 0));
+    await settle(tester, 12);
+    // By its corner: it's larger, and turned.
+    final large = (await thing(day, 'plan.hour.1600') as Boxed).pose.scale;
+    await tester.tapAt(const Offset(180, 760 / 2 + 250));
+    await settle(tester, 10);
+    await tap(tester, find.byTooltip('The whole page back to the planner style'));
+    await until(tester, find.text('This page back to the planner style?'));
+    await save(tester, 'pu4');
+    await tap(tester, find.widgetWithText(FilledButton, 'Back to the planner style'));
+    await until(tester, find.text('This page has the planner style again.'));
+    await save(tester, 'pu5');
+    await becomes(tester, () => shelf.plans.ownFace('happy', 'b1', day), isNull);
+    await settle(tester, 12);
+    expect((await thing(day, 'plan.hour.1600') as Boxed).pose.scale, lessThan(large / 2));
+    await tap(tester, find.byTooltip('Undo'));
+    await until(tester, find.text('Undone.'));
+    await becomes(tester, () => shelf.plans.ownFace('happy', 'b1', day)?.line, 'star');
+    await settle(tester, 12);
+    expect((await thing(day, 'plan.hour.1600') as Boxed).pose.scale, closeTo(large, 0.1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('every hour of the day, written on up close', (tester) async {

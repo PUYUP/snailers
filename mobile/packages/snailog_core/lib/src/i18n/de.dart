@@ -13,6 +13,8 @@ const german = <String, String>{
   '1 hour before': '1 Stunde vorher',
   '1 moment': '1 Moment',
   '1 new page this month': '1 neue Seite diesen Monat',
+  '1 page you filled in already changes along.':
+      '1 Seite, die du schon ausgefüllt hast, ändert sich mit.',
   '1 person': '1 Person',
   '1 person takes part': '1 Person macht mit',
   '1 person took it.': '1 Person hat es mitgenommen.',
@@ -649,6 +651,8 @@ const german = <String, String>{
   'From page {first} to {last}': 'Von Seite {first} bis {last}',
   'From snailog': 'Von snailog',
   'From your photos': 'Aus deinen Fotos',
+  'From {day} on, the pages are set out like this one.':
+      'Ab {day} sind die Seiten so angeordnet wie diese.',
   'Fruit and vegetables': 'Obst und Gemüse',
   'Full recordings are': 'Ganze Aufnahmen sind',
   'Full session': 'Die ganze Sitzung',
@@ -813,6 +817,7 @@ const german = <String, String>{
   'Its removal is noted in the history.': 'Das Entfernen wird im Verlauf vermerkt.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'Es ist jetzt ein Entwurf. Für alle, die zusehen, endet es, sobald du wieder online bist.',
+  'It’s as in the planner again.': 'Es ist wieder wie im Planer.',
   'It’s full. Take something out to make room.':
       'Sie ist voll. Nimm etwas heraus, um Platz zu schaffen.',
   'It’s in the cloud, and gone for good then. What you made stays as it is.':
@@ -1109,6 +1114,7 @@ const german = <String, String>{
   'Only the line': 'Nur die Linie',
   'Only their followers can comment here.': 'Hier können nur Follower kommentieren.',
   'Only this day': 'Nur dieser Tag',
+  'Only this page changes.': 'Nur diese Seite ändert sich.',
   'Only to look at': 'Nur zum Ansehen',
   'Only what you choose is seen here. You decide for each one whether others may use it.': 'Hier sieht man nur, was du auswählst. Bei jedem Stück entscheidest du, ob andere es benutzen dürfen.',
   'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Nur mit Verbindung: live gehen, ein Video machen, Geteiltes von anderen übernehmen, PRO, und deine Daten herunterladen oder löschen.',
@@ -1147,6 +1153,8 @@ const german = <String, String>{
   'Page {number}': 'Seite {number}',
   'Page {number} is in the bin.': 'Seite {number} liegt im Papierkorb.',
   'Pages': 'Seiten',
+  'Pages before that stay as they are, and so does what you moved yourself on another.':
+      'Frühere Seiten bleiben, wie sie sind, ebenso was du auf anderen selbst verschoben hast.',
   'Pages in it: {count}.': 'Seiten darin: {count}.',
   'Pages in the bin: {count}.': 'Seiten im Papierkorb: {count}.',
   'Pages in this post: {count}': 'Seiten in diesem Beitrag: {count}',
@@ -1258,6 +1266,7 @@ const german = <String, String>{
   'Recordings in this journal': 'Aufnahmen in diesem Journal',
   'Recordings: {count}': 'Aufnahmen: {count}',
   'Redo': 'Wiederholen',
+  'Redone, on the other pages too.': 'Wiederholt, auch auf den anderen Seiten.',
   'Redone.': 'Wiederholt.',
   'Remind me when they go live': 'Erinnere mich, wenn’s live wird',
   'Reminders': 'Erinnerungen',
@@ -1391,6 +1400,7 @@ const german = <String, String>{
   'Taken away. The days it was ticked stay.': 'Entfernt. Die abgehakten Tage bleiben.',
   'Taken back: {what}': 'Zurückgenommen: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Rund um jeden Schritt genommen. Hör erst rein und schalte aus, was du nicht teilen möchtest.',
+  'Taken off the page.': 'Von der Seite genommen.',
   'Taken off the plan.': 'Aus dem Plan genommen.',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
@@ -1996,6 +2006,8 @@ const german = <String, String>{
       'Die Werke für diesen Monat sind aufgebraucht. Mit PRO gibt es keine Grenze.',
   'This one and all after it': 'Dieser und alle danach',
   'This one is only to look at.': 'Das hier ist nur zum Ansehen.',
+  'This page back to the planner style?': 'Diese Seite zurück zum Planer-Stil?',
+  'This page has the planner style again.': 'Diese Seite hat wieder den Planer-Stil.',
   'This page isn’t in a journal here any more.': 'Diese Seite ist hier in keinem Journal mehr.',
   'This phone': 'Dieses Handy',
   'This phone has no room left for sound. What was recorded is kept.':
@@ -2099,6 +2111,7 @@ const german = <String, String>{
   'Unblock': 'Nicht mehr blockieren',
   'Underline': 'Unterstrichen',
   'Undo': 'Rückgängig',
+  'Undone, on the other pages too.': 'Rückgängig gemacht, auch auf den anderen Seiten.',
   'Undone.': 'Rückgängig gemacht.',
   'Ungroup': 'Gruppe lösen',
   'Unit': 'Einheit',
@@ -2138,6 +2151,7 @@ const german = <String, String>{
   'Use my mix': 'Meine Mischung nehmen',
   'Use my mix with PRO': 'Meine Mischung mit PRO nehmen',
   'Use this arrangement': 'Diese Anordnung nehmen',
+  'Use this arrangement?': 'Diese Anordnung verwenden?',
   'Use this colour': 'Diese Farbe nehmen',
   'Use this layout': 'Dieses Layout verwenden',
   'Use this phone': 'Dieses Handy nutzen',
@@ -2197,6 +2211,7 @@ const german = <String, String>{
   'washi tape': 'Washi-Tape',
   'Washi that never runs out, 30 videos a month, PDF and the rest.':
       'Washi, das nie ausgeht, 30 Videos im Monat, PDF und alles andere.',
+  'Washi, stickers and pen stay on this page only. What you planned doesn’t change.': 'Washi, Sticker und Stift bleiben nur auf dieser Seite. Was du geplant hast, ändert sich nicht.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.',
   'Watch': 'Ansehen',
@@ -2246,6 +2261,10 @@ const german = <String, String>{
   'What you filled in will be lost.': 'Was du ausgefüllt hast, geht verloren.',
   'What you get with PRO + Recording': 'Was du mit PRO + Aufnahme bekommst',
   'What you make on paper': 'Was du auf Papier machst',
+  'What you moved, coloured or took off here is as on the other pages again.':
+      'Was du hier verschoben, gefärbt oder entfernt hast, ist wieder wie auf den anderen Seiten.',
+  'What you planned stays, and so do your own washi, stickers and pen.':
+      'Was du geplant hast, bleibt, ebenso deine Washi, Sticker und Stiftstriche.',
   'What you report shows here, with what the moderators decided.':
       'Was du meldest, siehst du hier, samt Entscheidung der Moderation.',
   'What you spent per shop, what each creation cost, any days you like.':
@@ -2342,6 +2361,7 @@ const german = <String, String>{
   'You can leave it empty': 'Kann leer bleiben',
   'You can pause it on the main phone too.': 'Du kannst auch am Haupthandy pausieren.',
   'You can put it back for {days} days.': 'Du kannst es {days} Tage lang zurücklegen.',
+  'You can undo it right after.': 'Du kannst es gleich danach rückgängig machen.',
   'You can’t comment here.': 'Du kannst hier nicht kommentieren.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Du verzierst eine Seite und benutzt 3 davon. Füge sie dem Werk hinzu.',
@@ -2434,6 +2454,8 @@ const german = <String, String>{
   '{count} more: type a few letters to find them.':
       '{count} weitere: Tippe ein paar Buchstaben, um sie zu finden.',
   '{count} pages': '{count} Seiten',
+  '{count} pages you filled in already change along.':
+      '{count} Seiten, die du schon ausgefüllt hast, ändern sich mit.',
   '{count} pages, A5, ready to print': '{count} Seiten, A5, druckfertig',
   '{count} people': '{count} Personen',
   '{count} people take part': '{count} Personen machen mit',

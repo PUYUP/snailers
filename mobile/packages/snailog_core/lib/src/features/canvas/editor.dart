@@ -255,6 +255,7 @@ class CanvasEditor extends ChangeNotifier {
             things = leaf.things;
             paper = leaf.paper;
             if (_steps[was] case final step? when !identical(was, things)) _steps[things] = step;
+            if (identical(_offeredFor, was)) _offeredFor = things;
             _kept = now = (things: things, paper: paper);
             if (other) _mapStickers();
             if (!_closed) notifyListeners();
@@ -391,11 +392,16 @@ class CanvasEditor extends ChangeNotifier {
     // What was done to every page is undone on every page.
     final undone = identical(from, _undo);
     final step = _steps[undone ? things : state.things];
-    if (step != null) unawaited((undone ? step.$1 : step.$2)().onError((_, _) {}));
+    if (step != null) unawaited((undone ? step.undo : step.redo)().onError((_, _) {}));
     things = state.things;
     paper = state.paper;
     chosen = {};
-    message = null;
+    _offer(switch ((undone, step?.wide ?? false)) {
+      (true, true) => tr('Undone, on the other pages too.'),
+      (true, false) => tr('Undone.'),
+      (false, true) => tr('Redone, on the other pages too.'),
+      (false, false) => tr('Redone.'),
+    }, redo: undone);
     _changed();
   }
 
@@ -458,12 +464,12 @@ class CanvasEditor extends ChangeNotifier {
   /// They look like that, on this page only.
   Future<void> showFaces(Map<Faced, Face> faces) {
     final on = day!;
-    return _everywhere(() => shelf.showFacesOn(shelf.current, on, faces));
+    return _everywhere(() => shelf.showFacesOn(shelf.current, on, faces), wide: false);
   }
 
   /// By what's on the page since: what was done to all pages of the planner then, back and
   /// again.
-  final _steps = Expando<(Undo, Undo)>();
+  final _steps = Expando<({Undo undo, Undo redo, bool wide})>();
 
   /// How many of those are being done. They go one after the other, and undo waits for them, or
   /// it would be what came before that's undone.
@@ -471,14 +477,15 @@ class CanvasEditor extends ChangeNotifier {
   Future<void> _spread = Future.value();
   VoidCallback? _afterwards;
 
-  Future<void> _everywhere(Future<Undo> Function() work, [String? said]) async {
+  /// [wide] if it's to be seen on other pages than the open one.
+  Future<void> _everywhere(Future<Undo> Function() work, {String? said, bool wide = true}) async {
     final page = _page;
     final (before, done) = (_spread, Completer<void>());
     _spread = done.future;
     _spreading++;
     try {
       await before;
-      if (!_closed && page == _page) await _doEverywhere(work, said);
+      if (!_closed && page == _page) await _doEverywhere(work, said, wide);
     } finally {
       _spreading--;
       done.complete();
@@ -489,7 +496,7 @@ class CanvasEditor extends ChangeNotifier {
     if (!_closed && page == _page) next?.call();
   }
 
-  Future<void> _doEverywhere(Future<Undo> Function() work, String? said) async {
+  Future<void> _doEverywhere(Future<Undo> Function() work, String? said, bool wide) async {
     if (!await save() || _closed) return;
     final page = _page;
     final Undo undo;
@@ -506,9 +513,10 @@ class CanvasEditor extends ChangeNotifier {
     things = leaf.things;
     paper = leaf.paper;
     _kept = (things: things, paper: paper);
-    _steps[things] = (undo, () => work().then((_) {}));
+    _steps[things] = (undo: undo, redo: () => work().then((_) {}), wide: wide);
     _changed();
-    if (said != null) tell(said);
+    if (said != null) _offer(said);
+    notifyListeners();
   }
 
   /// All of what's chosen look like that on every page.
@@ -516,7 +524,7 @@ class CanvasEditor extends ChangeNotifier {
     final (some, on) = (planned, day!);
     return _everywhere(
       () => shelf.styleAll(shelf.current, on, some),
-      tr('They all look like this now, on every page.'),
+      said: tr('They all look like this now, on every page.'),
     );
   }
 
@@ -525,31 +533,45 @@ class CanvasEditor extends ChangeNotifier {
     final on = day!;
     return _everywhere(
       () => shelf.arrangeLike(shelf.current, on),
-      tr('The pages from here on are set out like this one.'),
+      said: tr('The pages from here on are set out like this one.'),
     );
   }
 
   /// What's chosen, or the whole page, as the planner has it.
   Future<void> plainAgain({bool all = false}) async {
     final (page, on) = (_page, day!);
+    ({Undo undo, Undo redo, bool wide})? faces;
     if (_ownFaces(all ? things : planned) case final own when own.isNotEmpty) {
       await _everywhere(
         () => shelf.showFacesOn(shelf.current, on, {for (final faced in own) faced: null}),
+        said: tr('It’s as in the planner again.'),
+        wide: false,
       );
       if (_closed || page != _page) return;
+      faces = _steps[things];
     }
     final leaf = Leaf(paper: paper, things: things);
     final out = await shelf.setOut(shelf.current, on, leaf);
     if (_closed || page != _page || !identical(things, leaf.things)) return;
-    if (all) {
-      _remember();
-      final bare = out.bare(leaf);
-      things = bare.things;
-      paper = bare.paper;
-      return _changed();
-    }
-    final plain = out.plain(leaf, [for (final one in planned) one.id]);
-    if (plain.isNotEmpty) _act(() => _replace(plain));
+    final now = all
+        ? out.bare(leaf)
+        : switch (out.plain(leaf, [for (final one in planned) one.id])) {
+            final plain when plain.isEmpty => null,
+            final plain => Leaf(
+              paper: paper,
+              things: [for (final one in things) plain[one.id] ?? one],
+            ),
+          };
+    if (now == null) return;
+    // One tap is one step, also when the moods and habits were put back first.
+    if (faces == null) _remember();
+    things = now.things;
+    paper = now.paper;
+    if (faces != null) _steps[things] = faces;
+    _offer(
+      all ? tr('This page has the planner style again.') : tr('It’s as in the planner again.'),
+    );
+    _changed();
   }
 
   void usePaper(Paper paper) {
@@ -1031,6 +1053,33 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? _offered;
+  bool _redoes = false;
+
+  /// What was on the page then: with anything else on it, it's about something older.
+  List<Thing>? _offeredFor;
+
+  /// Told apart when the same is said twice: undone, and undone once more.
+  int told = 0;
+
+  /// What was just done, with the way back beside it: nobody has to wonder what a tap did.
+  void _offer(String text, {bool redo = false}) {
+    message = _offered = text;
+    _redoes = redo;
+    _offeredFor = things;
+    told++;
+  }
+
+  /// The way back from what [message] says; null when it isn't about something that was done.
+  ({String label, VoidCallback act})? get wayBack =>
+      message == null || message != _offered || !identical(_offeredFor, things)
+      ? null
+      : _redoes
+      ? (canRedo ? (label: tr('Redo'), act: redo) : null)
+      : canUndo
+      ? (label: tr('Undo'), act: undo)
+      : null;
+
   void tell(String text) {
     message = text;
     notifyListeners();
@@ -1147,10 +1196,14 @@ class CanvasEditor extends ChangeNotifier {
     things = [...chosenThings, ...things.where((one) => !chosen.contains(one.id))];
   });
 
-  void remove() => _act(() {
-    things = [...things.where((one) => !chosen.contains(one.id))];
-    unawaited(HapticFeedback.lightImpact());
-  });
+  void remove() {
+    _act(() {
+      things = [...things.where((one) => !chosen.contains(one.id))];
+      unawaited(HapticFeedback.lightImpact());
+    });
+    _offer(tr('Taken off the page.'));
+    notifyListeners();
+  }
 
   bool get allLocked => chosenThings.every((thing) => thing.locked);
   void lock() => _act(() {
@@ -2402,7 +2455,6 @@ class CanvasEditor extends ChangeNotifier {
           back ? undo() : redo();
           if (any) {
             unawaited(HapticFeedback.selectionClick());
-            message = back ? tr('Undone.') : tr('Redone.');
           }
         } else if (things && _marked) {
           _keepOnPaper();

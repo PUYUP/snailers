@@ -176,7 +176,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     hilang dari halaman itu (`Paper.gone`). Hari dan tanggal selalu mengikuti halamannya.
   - Ketuk biasa untuk mengisi; "Hias halaman" membuka kanvas. "Semua begini" berlaku untuk semua yang sejenis,
     "Pakai susunan ini" untuk halaman mulai hari itu (halaman contoh `pattern_<buku>`), "Gaya planner"
-    mengembalikan. Tempelan sendiri tidak ikut. Washi bawaan gaya tidak memakai gulungan.
+    mengembalikan. Tempelan sendiri tidak ikut. "Pakai susunan ini" dan "Gaya planner" untuk sehalaman
+    bertanya dulu: apa yang berubah, berapa halaman, dan apa yang tetap. Washi bawaan gaya tidak memakai gulungan.
   - Halamannya tidak dipindah, dibuang satu per satu, atau ditambah sendiri; jurnal lain tidak bisa menaruh
     halaman di planner.
   - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)
@@ -221,6 +222,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Font** (`fonts.dart`): deretan di alat teks dan daftar "Pilih font" menampilkan tulisannya sendiri dalam tiap
   font. Setiap font ditunggu sendiri-sendiri. `fontStyle` sengaja tidak mewarisi gaya di sekitarnya: huruf aplikasi
   berasal dari paket, dan font unduhan yang ikut memakai nama paket itu tidak akan ketemu.
+- **Yang baru saja terjadi** (`_offer`, `wayBack` di `editor.dart`): Batalkan/Ulangi, membuang, "Semua begini", "Polos",
+  dan susunan halaman selalu disebut di baris bawah toolbar, dengan jalan kembalinya di sampingnya selama 7 detik.
+  Bukan di atas kertas. Kalau ada yang berubah lagi setelahnya, tombolnya hilang.
 - **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
   kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan
   aksen tidak berpengaruh. Tanpa kata: per bulan. Isi halaman dibaca sekali di isolate lain dan diingat di
