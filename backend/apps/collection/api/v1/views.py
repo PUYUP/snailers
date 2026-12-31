@@ -194,18 +194,26 @@ class ItemViewSet(
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_queryset(self) -> QuerySet[Item]:
-        # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
-        queryset = Item.objects.filter(owner=_me(self.request)).prefetch_related(  # type: ignore[misc]
-            "tags", "parts", queries.first_photos() if self.action == "list" else "photos"
-        )
-        queryset = queryset.select_related("live_session")
-        if self.action != "retrieve":  # those of the digital journal have their own place
-            queryset = queryset.exclude(kind=Item.Kind.PAGE)
+        mine = Item.objects.filter(owner=_me(self.request))
         if self.action == "retrieve":
-            queryset = queryset.prefetch_related("lots")
-        if self.action in ("list", "retrieve"):
-            queryset = queryset.annotate(times_used=queries.times_used())
-        return queryset
+            return self._with_all_of_it(mine)
+        mine = mine.exclude(kind=Item.Kind.PAGE)  # the digital journal has its own place
+        if self.action == "list":
+            return self._for_cards(mine, queries.first_photos())
+        # Something is done with one of them, or only a part of it is asked for: what was made
+        # live has hundreds of photos, and nobody looks at them here.
+        return mine
+
+    def _for_cards(self, items: QuerySet[Item], photos: Any) -> QuerySet[Item]:
+        # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
+        return (
+            items.select_related("live_session")
+            .prefetch_related("tags", "parts", photos)  # type: ignore[misc]
+            .annotate(times_used=queries.times_used())
+        )
+
+    def _with_all_of_it(self, items: QuerySet[Item]) -> QuerySet[Item]:
+        return self._for_cards(items, "photos").prefetch_related("lots")
 
     def filter_queryset(self, queryset: Any) -> Any:
         # Filters are for lists. One that's asked for by its id is there, archived or not.
@@ -237,12 +245,7 @@ class ItemViewSet(
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _detail(self, item: Item, status_code: int = status.HTTP_200_OK) -> Response:
-        item = (
-            self.get_queryset()
-            .prefetch_related("lots")
-            .annotate(times_used=queries.times_used())
-            .get(pk=item.pk)
-        )
+        item = self._with_all_of_it(Item.objects.filter(owner=_me(self.request))).get(pk=item.pk)
         return Response(
             ItemDetailSerializer(item, context={"request": self.request}).data, status_code
         )

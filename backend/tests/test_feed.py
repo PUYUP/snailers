@@ -18,6 +18,7 @@ from rest_framework.test import APIClient
 from apps.collection import services
 from apps.collection.models import Item, ItemEvent
 from apps.feed import services as feed
+from apps.feed.api.v1.views import ReportThrottle
 from apps.feed.models import Block, Like, QuietTag, Report
 from apps.users.models import Profile, User
 from tests.device import uploaded
@@ -509,3 +510,15 @@ def test_nobody_follows_hashtags_without_end(ana, monkeypatch):
     call(ana, "post", f"{FEED}/tags/one/follow/")
     call(ana, "post", f"{FEED}/tags/two/follow/", status=400)
     call(ana, "post", f"{FEED}/tags/{'x' * 101}/follow/", status=404)
+
+
+@pytest.mark.django_db
+def test_moderators_are_not_flooded(ana, budi, settings, monkeypatch):
+    """A mail goes out for each: no more of them in an hour than anybody means."""
+    monkeypatch.setitem(ReportThrottle.THROTTLE_RATES, "reports", "3/hour")
+    page = creation(ana, "Tuesday page")
+    pages = [creation(ana, f"Page {n}") for n in range(3)]
+    for one in pages:
+        call(budi, "post", f"{FEED}/{one['id']}/report/", {"reason": "spam"}, 204)
+    call(budi, "post", f"{FEED}/{page['id']}/report/", {"reason": "spam"}, 429)
+    call(budi, "post", f"{FEED}/authors/ana/report/", {"reason": "spam"}, 429)

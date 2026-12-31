@@ -80,12 +80,13 @@ def test_live_goes_in_once_when_it_starts_and_once_when_it_finishes(ana, budi):
 
 
 @pytest.mark.django_db
-def test_a_cancelled_session_keeps_only_that_it_went_live(ana, budi):
+def test_a_cancelled_session_is_a_draft_again(ana, budi):
     session = call(ana, "post", f"{LIVE}/", {"name": "Thursday page"}, 201)
-    call(ana, "post", f"{LIVE}/{session['id']}/cancel/")
     assert stream(budi) == [("went_live", "Thursday page")]
-    private = call(ana, "post", f"{LIVE}/", {"name": "Secret", "visibility": "private"}, 201)
-    call(ana, "post", f"{LIVE}/{private['id']}/cancel/")
+    call(ana, "post", f"{LIVE}/{session['id']}/cancel/")
+    assert stream(budi) == []
+    # Finished later on, it was made live after all.
+    Item.objects.filter(pk=session["creation_id"]).update(published_at=timezone.now())
     assert stream(budi) == [("went_live", "Thursday page")]
 
 

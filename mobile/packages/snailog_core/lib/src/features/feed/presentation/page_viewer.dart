@@ -316,8 +316,8 @@ class PagePicture extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       // The small one is here already, from the feed.
-      Image.network(
-        photo.thumbnail,
+      Image(
+        image: pictureAt(context, photo.thumbnail),
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => const SizedBox(),
       ),
@@ -328,8 +328,8 @@ class PagePicture extends StatelessWidget {
         errorBuilder: (_, _, _) => const SizedBox(),
       ),
       if (near)
-        Image.network(
-          photo.image,
+        Image(
+          image: pictureAt(context, photo.image),
           fit: BoxFit.cover,
           excludeFromSemantics: true,
           errorBuilder: (_, _, _) => const SizedBox(),

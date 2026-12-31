@@ -10,6 +10,7 @@ import 'aac.dart';
 import 'share/share_wish.dart';
 import 'sound_piece.dart';
 import 'two/room_log.dart';
+import '../../core/json.dart';
 
 /// Where recordings are on this phone. An evening of sound is large, so nothing of it is ever
 /// held in the memory: it's written as it comes.
@@ -86,7 +87,7 @@ class FileSoundStore implements SoundStore {
     await for (final file in (await _ready).list()) {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
-        final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
+        final json = jsonOf(await file.readAsBytes()) as Map<String, Object?>;
         final piece = SoundPiece.fromJson(json);
         pieces.add(piece);
         if (piece.open) continue;
@@ -180,7 +181,7 @@ class FileSoundStore implements SoundStore {
     await for (final file in folder.list()) {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
-        logs.add(RoomLog.fromJson((jsonDecode(await file.readAsString()) as Map).cast()));
+        logs.add(RoomLog.fromJson((jsonOf(await file.readAsBytes()) as Map).cast()));
       } on Object catch (error) {
         debugPrint('Sounds: ${file.path}: $error');
       }
@@ -219,7 +220,7 @@ class FileSoundStore implements SoundStore {
     await for (final file in folder.list()) {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
-        final json = (jsonDecode(await file.readAsString()) as Map).cast<String, Object?>();
+        final json = (jsonOf(await file.readAsBytes()) as Map).cast<String, Object?>();
         found.add((file.lastModifiedSync(), ShareWish.fromJson(json)));
       } on Object catch (error) {
         debugPrint('Sounds: ${file.path}: $error');

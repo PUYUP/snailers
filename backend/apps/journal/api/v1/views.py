@@ -331,7 +331,7 @@ class ReportMadeView(APIView):
         summary="Report it to moderators", request=ReportSerializer, responses={204: None}
     )
     def post(self, request: Request, pk: uuid.UUID) -> Response:
-        return send_report(request, get_object_or_404(made.seen_by(_me(request)), pk=pk))
+        return send_report(request, get_object_or_404(made.seen_by(_me(request)), pk=pk), self)
 
 
 @extend_schema(tags=["journal"])

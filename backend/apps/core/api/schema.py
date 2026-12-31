@@ -2,7 +2,7 @@ from drf_spectacular.extensions import OpenApiAuthenticationExtension
 
 
 class AllauthJWTAuthenticationScheme(OpenApiAuthenticationExtension):
-    target_class = "allauth.headless.contrib.rest_framework.authentication.JWTTokenAuthentication"
+    target_class = "apps.core.api.authentication.AccountAuthentication"
     name = "jwtAuth"
 
     def get_security_definition(self, auto_schema):

@@ -7,6 +7,7 @@ see through, and none of them has a thumbnail. A picture never changes under its
 import struct
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from django.core import signing
@@ -50,12 +51,38 @@ def start(
     return answer
 
 
+@dataclass(frozen=True)
+class _Sent:
+    """One that's in `incoming/`, going by its token."""
+
+    name: str
+    file: str
+    size: int
+    kind: str
+
+
 def claim(owner: User, tokens: Sequence[str]) -> None:
-    for token in tokens:
-        _claim(owner, token)
+    """They're here, says the app. Those that are right are kept, also when another isn't."""
+    sent = {one.name: one for one in (_read(owner, token) for token in tokens)}
+    mine = Picture.objects.filter(owner=owner, removed_at=None)
+    # The answer didn't arrive the last time.
+    here = set(mine.filter(key__in=sent).values_list("key", flat=True))
+    new = [one for one in sent.values() if one.name not in here]
+    if new and not has_room(Picture, owner):
+        raise ValidationError({"pictures": ["Too many."]})
+    tried = uploads.in_storage(_moved, new)
+    found = [(one, *it) for one, it in zip(new, tried, strict=True) if isinstance(it, tuple)]
+    if found:
+        try:
+            _keep(owner, found)
+        except BaseException:
+            uploads.in_storage(default_storage.delete, [file for _, file, _ in found])
+            raise
+    if wrong := next((it for it in tried if isinstance(it, Exception)), None):
+        raise wrong
 
 
-def _claim(owner: User, token: str) -> None:
+def _read(owner: User, token: str) -> _Sent:
     refused = ValidationError({"pictures": ["This upload can't be used. Send it again."]})
     try:
         data = signing.loads(token, salt=_TOKEN, max_age=uploads.TOKEN_SECONDS)
@@ -63,38 +90,40 @@ def _claim(owner: User, token: str) -> None:
         raise refused from error
     if data["o"] != str(owner.pk):
         raise refused
-    mine = Picture.objects.filter(owner=owner)
-    if mine.filter(
-        key=data["n"], removed_at=None
-    ).exists():  # the answer didn't arrive the last time
-        return
-    start_of_it, size = uploads.head(data["f"])
-    shape = (png_shape if data["t"] == PNG else uploads.jpeg_shape)(start_of_it)
-    if size != data["s"] or shape is None or max(shape) > LONGEST:
-        raise ValidationError({"pictures": ["This isn't a picture we can keep."]})
-    if not has_room(Picture, owner):
-        raise ValidationError({"pictures": ["Too many."]})
-    ending = ENDINGS[data["t"]]
-    file = uploads.move(data["f"], f"journal/{uuid.uuid7().hex}.{ending}")
+    return _Sent(data["n"], data["f"], data["s"], data["t"])
+
+
+def _moved(one: _Sent) -> tuple[str, tuple[int, int]] | Exception:
+    """Where it is from now on, and how large it is."""
     try:
-        with writing(owner) as turn:
+        start_of_it, size = uploads.head(one.file)
+        shape = (png_shape if one.kind == PNG else uploads.jpeg_shape)(start_of_it)
+        if size != one.size or shape is None or max(shape) > LONGEST:
+            return ValidationError({"pictures": ["This isn't a picture we can keep."]})
+        ending = ENDINGS[one.kind]
+        return uploads.move(one.file, f"journal/{uuid.uuid7().hex}.{ending}"), shape
+    except Exception as error:
+        return error
+
+
+def _keep(owner: User, found: Sequence[tuple[_Sent, str, tuple[int, int]]]) -> None:
+    with writing(owner) as turn:
+        for one, file, (width, height) in found:
             Picture.objects.update_or_create(  # it can have been here before
                 owner=owner,
-                key=data["n"],
+                key=one.name,
                 defaults={
                     "revision": turn.next(),
                     "removed_at": None,
                     "file": file,
-                    "content_type": data["t"],
-                    "size": size,
-                    "width": shape[0],
-                    "height": shape[1],
+                    "content_type": one.kind,
+                    "size": one.size,
+                    "width": width,
+                    "height": height,
                 },
             )
-            showing.arrived(owner, data["n"], turn.next)
-    except BaseException:
-        default_storage.delete(file)
-        raise
+        for one, *_ in found:
+            showing.arrived(owner, one.name, turn.next)
 
 
 def addresses(

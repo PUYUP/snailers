@@ -104,7 +104,7 @@ class RoomLine {
   Future<void> _connect() async {
     if (_closed) return;
     try {
-      final tokens = await _ref.read(tokenStorageProvider).read();
+      final tokens = await _ref.read(freshTokensProvider).read();
       if (tokens == null || _closed) return;
       final wire = await _ref.read(wireProvider)(
         address(tokens.access, _ref.read(phoneIdProvider), room),

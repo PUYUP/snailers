@@ -3,33 +3,21 @@ are told to the watchers, and a photo removed from the creation leaves the timel
 
 from typing import Any
 
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
-from apps.collection.models import ItemPhoto, Usage, UsageReversal
+from apps.collection.models import ItemPhoto
+from apps.collection.signals import materials_changed
 from apps.core.media import forget_files
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate, LiveVideo
 
 
-def _announce_for(creation_id: Any) -> None:
+@receiver(materials_changed)
+def materials_told(sender: Any, creation_id: Any, **kwargs: Any) -> None:
     session = LiveSession.objects.filter(creation_id=creation_id, ended_at__isnull=True).first()
     if session is not None:
         realtime.announce(session.pk)
-
-
-@receiver(post_save, sender=Usage)
-def usage_saved(sender: type[Usage], instance: Usage, created: bool, **kwargs: Any) -> None:
-    if created:
-        _announce_for(instance.creation_id)
-
-
-@receiver(post_save, sender=UsageReversal)
-def reversal_saved(
-    sender: type[UsageReversal], instance: UsageReversal, created: bool, **kwargs: Any
-) -> None:
-    if created:
-        _announce_for(instance.usage.creation_id)
 
 
 @receiver(post_delete, sender=ItemPhoto)

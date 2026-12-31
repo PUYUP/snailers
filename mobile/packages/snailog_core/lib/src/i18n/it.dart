@@ -58,6 +58,8 @@ const italian = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Non è stato possibile caricare una foto, quindi il libro non è finito. Controlla la connessione e riprova.',
   'A photo every {spoken}': 'Una foto ogni {spoken}',
   'a photo printer': 'una stampante fotografica',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Un planner per il giorno, la settimana o il mese, con ogni parte dove vuoi tu.',
   'A private material': 'Un materiale privato',
   'A private {toLowerCase}': 'Privato: {toLowerCase}',
   'A quiet month': 'Un mese tranquillo',
@@ -1555,6 +1557,8 @@ const italian = <String, String>{
   'The second phone listens': 'Il secondo telefono ascolta',
   'The second phone listens · battery {percent}%':
       'Il secondo telefono ascolta · batteria {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'La lumaca ti avvisa quando c’è un mese o un anno da ripercorrere.',
   'The sound as it was': 'Il suono originale',
   'The sound is faster too': 'Anche il suono è più veloce',
   'The sound is slower too': 'Anche il suono è più lento',
@@ -2199,8 +2203,8 @@ const italian = <String, String>{
   'Turn all off': 'Disattiva tutti',
   'Turn off this page': 'Disattiva questa pagina',
   'Turn on': 'Attiva',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Trasforma le tue foto in sticker, francobolli, washi e carta.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'Trasforma le tue foto in sticker, francobolli, washi e carta, o ritagliane un pezzo.',
   'Turned off': 'Disattivati',
   'Turned on': 'Attivati',
   'Two days left in {month}': 'Ancora due giorni di {month}',

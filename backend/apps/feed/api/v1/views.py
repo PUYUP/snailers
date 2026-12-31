@@ -9,9 +9,10 @@ from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, Throttled
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection import services as collection
@@ -53,7 +54,16 @@ def taken_back() -> Response:
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def send_report(request: Request, target: Item | Made | Comment | User) -> Response:
+class ReportThrottle(UserRateThrottle):
+    """A moderator hears of each."""
+
+    scope = "reports"
+
+
+def send_report(request: Request, target: Item | Made | Comment | User, view: APIView) -> Response:
+    limit = ReportThrottle()
+    if not limit.allow_request(request, view):
+        raise Throttled(limit.wait())
     serializer = ReportSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     services.report(
@@ -194,7 +204,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        return send_report(request, self.get_object())
+        return send_report(request, self.get_object(), self)
 
 
 @extend_schema(tags=["feed"])
@@ -267,7 +277,7 @@ class DrawerViewSet(
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        return send_report(request, self.get_object())
+        return send_report(request, self.get_object(), self)
 
 
 @extend_schema(tags=["feed"])
@@ -322,7 +332,7 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, handle: str) -> Response:
-        return send_report(request, self.get_object())
+        return send_report(request, self.get_object(), self)
 
     @extend_schema(
         summary="Follow (POST) or unfollow (DELETE): hear when they publish or go live",

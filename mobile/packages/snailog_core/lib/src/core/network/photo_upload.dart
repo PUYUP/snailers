@@ -10,6 +10,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../config/app_config.dart';
 import '../../i18n/tr.dart';
 import 'api_providers.dart';
+import 'line.dart';
 
 /// A photo as it's stored: upright, not bigger than needed, and a JPEG that says nothing
 /// about where, when or with what it was taken.
@@ -193,7 +194,6 @@ final photoUploaderProvider = Provider<PhotoUploader>((ref) {
       sendTimeout: const Duration(minutes: 5),
       receiveTimeout: const Duration(seconds: 30),
     ),
-  );
-  ref.onDispose(storage.close);
+  )..httpClientAdapter = sharedLine;
   return PhotoUploader(ref.watch(snailogApiProvider).uploads, storage);
 });

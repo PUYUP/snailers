@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../../core/uuid.dart';
 import '../../i18n/tr.dart';
+import '../../core/json.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -448,7 +449,7 @@ class KeptRules {
     if (!_before.containsKey(id)) {
       final now = item(id)!;
       _before[id] = _changed[id];
-      _changed[id] = jsonDecode(jsonEncode(now)) as Json;
+      _changed[id] = copyOfJson(now) as Json;
     }
     return _changed[id]!;
   }

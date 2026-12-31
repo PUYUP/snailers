@@ -280,4 +280,4 @@ class CommentViewSet(viewsets.GenericViewSet[Comment]):
         responses={204: None},
     )
     def report(self, request: Request, id: uuid.UUID) -> Response:
-        return send_report(request, self.get_object())
+        return send_report(request, self.get_object(), self)

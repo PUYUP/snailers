@@ -34,3 +34,19 @@ def test_an_item_with_its_history(ana, boss, client):  # noqa: F811
     answer = client.get(reverse("admin:collection_item_change", args=[page["id"]]))
     assert answer.status_code == 200
     assert "Tuesday page" in answer.content.decode()
+
+
+def test_passwords_of_the_admin_cannot_be_guessed(boss, client, settings):
+    settings.ALLAUTH_TRUSTED_PROXY_COUNT = 1
+    login = reverse("admin:login")
+
+    def guess(password: str, address: str) -> bool:
+        sent = {"username": boss.email, "password": password}
+        client.post(login, sent, headers={"X-Forwarded-For": address})
+        return "_auth_user_id" in client.session
+
+    assert guess("Sn4il-stamp-pw!", "1.1.1.1")
+    client.logout()
+    assert not any(guess(f"wrong {n}", "1.1.1.1") for n in range(10))
+    assert not guess("Sn4il-stamp-pw!", "1.1.1.1")  # from there no more, for a while
+    assert guess("Sn4il-stamp-pw!", "2.2.2.2")

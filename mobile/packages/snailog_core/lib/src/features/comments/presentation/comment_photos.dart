@@ -195,8 +195,8 @@ class _PhotoLookState extends State<PhotoLook> {
                   fit: StackFit.expand,
                   children: [
                     // The small one is here already.
-                    Image.network(
-                      photos[index].thumbnail,
+                    Image(
+                      image: pictureAt(context, photos[index].thumbnail),
                       fit: BoxFit.cover,
                       excludeFromSemantics: true,
                       errorBuilder: (_, _, _) => const SizedBox(),

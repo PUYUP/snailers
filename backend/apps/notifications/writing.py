@@ -180,7 +180,7 @@ def _wrote_that_day(one: WritingReminder, last: dt.datetime | None, at: dt.datet
 
 def send(ids: Iterable[int]) -> int:
     """To their phones with that hobby's app, each in its own language."""
-    sent = 0
+    messages: list[tuple[Device, dict[str, Any]]] = []
     reminders = WritingReminder.objects.filter(pk__in=ids).in_bulk()
     phones = Device.objects.filter(user__in={one.user_id for one in reminders.values()})
     theirs: dict[Any, list[Device]] = {}
@@ -193,13 +193,13 @@ def send(ids: Iterable[int]) -> int:
                 continue
             with translation.override(phone.language):
                 title, body = texts.time_to_write(there)
-            sent += services.deliver(
-                phone,
-                title=title,
-                body=body,
-                data={"type": "time_to_write", "module": one.app},
-                ttl=GOOD_FOR,
-                tag="time_to_write",
-                channel=push.MOMENTS,
-            )
-    return sent
+            message = {
+                "title": title,
+                "body": body,
+                "data": {"type": "time_to_write", "module": one.app},
+                "ttl": GOOD_FOR,
+                "tag": "time_to_write",
+                "channel": push.MOMENTS,
+            }
+            messages.append((phone, message))
+    return services.deliver(messages)

@@ -723,3 +723,7 @@ msgstr "這個時刻不是影片。"
 #: apps/live/services.py
 msgid "This session hasn't been published yet."
 msgstr "這場直播尚未發布。"
+
+#: apps/users/admin_login.py
+msgid "Too many attempts. Try again later."
+msgstr "嘗試次數過多，請稍後再試。"

@@ -58,6 +58,8 @@ const french = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Une photo n’a pas pu être chargée, le livre n’est donc pas terminé. Vérifie ta connexion et réessaie.',
   'A photo every {spoken}': 'Une photo toutes les {spoken}',
   'a photo printer': 'une imprimante photo',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Un planner pour le jour, la semaine ou le mois, avec chaque élément là où tu le veux.',
   'A private material': 'Un matériau privé',
   'A private {toLowerCase}': 'Privé : {toLowerCase}',
   'A quiet month': 'Un mois calme',
@@ -1558,6 +1560,8 @@ const french = <String, String>{
   'The second phone listens': 'Le second téléphone écoute',
   'The second phone listens · battery {percent}%':
       'Le second téléphone écoute · batterie {percent} %',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'L’escargot te prévient quand un mois ou une année est prêt à être revu.',
   'The sound as it was': 'Le son d’origine',
   'The sound is faster too': 'Le son accélère aussi',
   'The sound is slower too': 'Le son ralentit aussi',
@@ -2206,8 +2210,7 @@ const french = <String, String>{
   'Turn all off': 'Tout désactiver',
   'Turn off this page': 'Désactiver cette page',
   'Turn on': 'Activer',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Transforme tes photos en stickers, timbres-poste, washi et papier.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.': 'Transforme tes photos en stickers, timbres-poste, washi et papier, ou découpes-en un morceau.',
   'Turned off': 'Désactivés',
   'Turned on': 'Activés',
   'Two days left in {month}': 'Plus que deux jours en {month}',

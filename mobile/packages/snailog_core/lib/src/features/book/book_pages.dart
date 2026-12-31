@@ -12,6 +12,7 @@ import '../../ui/washi.dart';
 import '../stats/stats_words.dart' show spentTime;
 import 'book_choice.dart';
 import '../../i18n/tr.dart';
+import '../../ui/net_picture.dart';
 
 /// A page, A5 upright. All its sizes are of this, on the screen and on paper.
 const bookPageSize = Size(300, 426);
@@ -443,11 +444,14 @@ class _Photo extends StatelessWidget {
       size: size,
       child: url == null
           ? blank
-          : Image.network(
-              url,
+          : Image(
+              image: ResizeImage.resizeIfNeeded(
+                // No sharper than it's printed.
+                small ? null : 1500,
+                null,
+                pictureAt(context, url),
+              ),
               fit: BoxFit.cover,
-              // No sharper than it's printed.
-              cacheWidth: small ? null : 1500,
               filterQuality: FilterQuality.medium,
               errorBuilder: (_, _, _) => blank,
               frameBuilder: (_, child, frame, sync) =>

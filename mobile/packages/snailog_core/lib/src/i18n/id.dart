@@ -58,6 +58,8 @@ const indonesian = <String, String>{
   "A photo couldn't be loaded, so the book isn't finished. Check your connection and try again.": 'Ada foto yang tidak bisa dimuat, jadi bukunya belum selesai. Periksa koneksimu, lalu coba lagi.',
   'A photo every {spoken}': 'Satu foto tiap {spoken}',
   'a photo printer': 'printer foto',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Planner harian, mingguan, atau bulanan, dengan setiap bagiannya di tempat yang kamu mau.',
   'A private material': 'Bahan privat',
   'A private {toLowerCase}': 'Satu {toLowerCase} privat',
   'A quiet month': 'Bulan yang tenang',
@@ -1549,6 +1551,8 @@ const indonesian = <String, String>{
       'HP kedua tidak bisa dihubungi. HP itu tetap merekam sendiri.',
   'The second phone listens': 'HP kedua merekam',
   'The second phone listens · battery {percent}%': 'HP kedua merekam · baterai {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'Siput memberi tahu saat ada bulan atau tahun yang siap kamu kenang.',
   'The sound as it was': 'Suara asli',
   'The sound is faster too': 'Suara ikut lebih cepat',
   'The sound is slower too': 'Suara ikut melambat',
@@ -2190,8 +2194,8 @@ const indonesian = <String, String>{
   'Turn all off': 'Matikan semua',
   'Turn off this page': 'Matikan halaman ini',
   'Turn on': 'Aktifkan',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Ubah fotomu jadi stiker, perangko, washi, dan kertas.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'Ubah fotomu jadi stiker, perangko, washi, dan kertas, atau gunting sebagiannya.',
   'Turned off': 'Dimatikan',
   'Turned on': 'Dinyalakan',
   'Two days left in {month}': '{month} tinggal 2 hari',

@@ -119,6 +119,7 @@ Future<void> pumpHome(
   bool digital = AppConfig.journalCanvas,
   PlannerToday? planners,
   DateTime? today,
+  Home? before,
 }) async {
   // Tall enough to hold every paper: those out of sight aren't built.
   tester.view
@@ -140,6 +141,7 @@ Future<void> pumpHome(
         if (preferences != null) preferencesProvider.overrideWithValue(preferences),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
         homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
+        homeBeforeProvider.overrideWith((ref) async => before),
         myProfileProvider.overrideWith(
           (ref) async => const Profile(
             handle: 'ana',
@@ -503,6 +505,24 @@ void main() {
     expect(find.text('Three stamps to start'), findsNothing);
     double top(String label) => tester.getTopLeft(find.text(label)).dy;
     expect(top('Digital journal'), lessThan(top('Paper journal')));
+  });
+
+  testWidgets('it’s there at once as it was the last time, until the server has said', (
+    tester,
+  ) async {
+    final said = Completer<Home>();
+    await pumpHome(
+      tester,
+      journalApp,
+      digital: false,
+      before: homePeek(creations: 12, materials: 34),
+      peek: () => said.future,
+    );
+    expect(find.text('My stats'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Paper journal.*12')), findsOneWidget);
+    said.complete(homePeek(creations: 13, materials: 34));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('Paper journal.*13')), findsOneWidget);
   });
 
   testWidgets('who has something already is not asked', (tester) async {

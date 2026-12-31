@@ -105,6 +105,7 @@ import 'thumbs.dart' show motifPicture;
 import 'turned_frame.dart';
 import 'used.dart';
 import 'used_view.dart';
+import '../../core/network/line.dart';
 
 export 'own_kind.dart';
 

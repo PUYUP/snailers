@@ -56,6 +56,8 @@ const korean = <String, String>{
       '사진을 불러오지 못해 책을 완성하지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
   'A photo every {spoken}': '{spoken}마다 사진 한 장',
   'a photo printer': '포토 프린터',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      '일간, 주간, 월간 플래너. 모든 요소를 원하는 자리에 놓을 수 있어요.',
   'A private material': '비공개 재료',
   'A private {toLowerCase}': '비공개 {toLowerCase}',
   'A quiet month': '조용한 한 달',
@@ -1470,6 +1472,8 @@ const korean = <String, String>{
   'The second phone can’t be reached. It goes on by itself.': '두 번째 휴대폰에 연결할 수 없어요. 녹음은 계속돼요.',
   'The second phone listens': '두 번째 휴대폰이 듣고 있어요',
   'The second phone listens · battery {percent}%': '두 번째 휴대폰이 듣는 중 · 배터리 {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      '돌아볼 한 달이나 한 해가 준비되면 달팽이가 알려 줘요.',
   'The sound as it was': '원래 소리',
   'The sound is faster too': '소리도 빨라져요',
   'The sound is slower too': '소리도 느려져요',
@@ -2092,8 +2096,8 @@ const korean = <String, String>{
   'Turn all off': '모두 끄기',
   'Turn off this page': '이 페이지 끄기',
   'Turn on': '켜기',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      '내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들어요.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      '내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들거나 원하는 부분만 오려 내요.',
   'Turned off': '꺼짐',
   'Turned on': '켜짐',
   'Two days left in {month}': '{month} 이틀 남았어요',

@@ -19,7 +19,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.collection.models import Item, ItemPhoto, Lot, Usage
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.modules.registry import BY_SLUG
 
 
@@ -89,8 +89,8 @@ def public_item(
         "owner_name": item.owner.name or _("A collector"),
         "photos": [
             {
-                "image": signed_url(photo.image, request),
-                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "image": shown_url(photo.image, request),
+                "thumbnail": shown_url(photo.thumbnail or photo.image, request),
                 "caption": photo.caption,
             }
             for photo in (item.photos.all() if photos is None else photos)
@@ -114,15 +114,19 @@ def public_item(
     }
 
 
-def shared_items() -> QuerySet[Item]:
-    """Items others may see (the query form of `is_shared`)."""
-    return Item.objects.filter(
+def shared() -> Q:
+    """What others may see (`is_shared`, for a query)."""
+    return Q(
         Q(published_at__isnull=False) | ~Q(kind__in=Item.MADE),
         archived_at__isnull=True,
         taken_down_at__isnull=True,
         owner__is_active=True,
         visibility__in=[Item.Visibility.UNLISTED, Item.Visibility.PUBLIC],
     )
+
+
+def shared_items() -> QuerySet[Item]:
+    return Item.objects.filter(shared())
 
 
 def shared_item_or_404(pk: Any) -> Item:

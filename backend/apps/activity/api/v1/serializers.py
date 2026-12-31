@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 from apps.activity.models import Activity
 from apps.collection.models import Item
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed.api.v1.serializers import (
     AuthorSerializer,
     DrawerItemSerializer,
@@ -71,4 +71,4 @@ class ActivitySerializer(serializers.Serializer[Any]):
         latest = next(iter(activity.live_session.updates.all()), None)
         if latest is None:
             return None
-        return signed_url(latest.thumbnail or latest.image, self.context.get("request"))
+        return shown_url(latest.thumbnail or latest.image, self.context.get("request"))

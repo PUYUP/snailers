@@ -11,6 +11,7 @@ import '../../modules/presentation/module_scope.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart' show AuthorAvatar;
 import '../../../i18n/tr.dart';
+import '../../../ui/net_picture.dart';
 
 /// A few makers of this hobby for someone who follows hardly anyone; nothing after that.
 class MakersToFollow extends ConsumerStatefulWidget {
@@ -213,8 +214,8 @@ class _Print extends StatelessWidget {
       borderRadius: BorderRadius.circular(4),
       child: ColoredBox(
         color: AppTheme.sand,
-        child: Image.network(
-          url,
+        child: Image(
+          image: pictureAt(context, url),
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,

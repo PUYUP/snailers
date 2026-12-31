@@ -11,6 +11,7 @@ import '../../features/kept/kept_transport.dart';
 import '../../i18n/tr.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
+import 'line.dart';
 import 'once_more.dart';
 import '../../features/modules/hobbies.dart';
 
@@ -30,7 +31,7 @@ Dio createDio() {
       connectTimeout: AppConfig.connectTimeout,
       receiveTimeout: AppConfig.receiveTimeout,
     ),
-  );
+  )..httpClientAdapter = sharedLine;
   // The server's own words, and its emails, in the language of the app.
   dio.interceptors.add(
     InterceptorsWrapper(
@@ -52,21 +53,25 @@ final authDioProvider = Provider<Dio>((ref) => createDio());
 /// Generated django-allauth headless client (`openapi/auth.yaml`).
 final authApiProvider = Provider<auth.AuthApi>((ref) => auth.AuthApi(ref.watch(authDioProvider)));
 
+/// Who is signed in, with tokens that work.
+final freshTokensProvider = Provider<FreshTokens>((ref) {
+  final authApi = ref.watch(authApiProvider);
+  return FreshTokens(
+    storage: ref.watch(tokenStorageProvider),
+    refresh: (refreshToken) => refreshTokens(authApi, refreshToken),
+    onSessionExpired: () => ref.read(authControllerProvider.notifier).sessionExpired(),
+  );
+});
+
 /// Authenticated transport for the domain API: bearer token + silent refresh.
 final apiDioProvider = Provider<Dio>((ref) {
-  final authApi = ref.watch(authApiProvider);
   final dio = createDio();
   // Which hobby's app this is: the server scopes the inbox and push devices by it.
   dio.options.headers['X-Snailog-App'] = ref.watch(hobbyProvider).module.toJson();
   return dio
     ..interceptors.insert(
       0,
-      AuthInterceptor(
-        storage: ref.watch(tokenStorageProvider),
-        retryClient: createDio(),
-        refresh: (refreshToken) => refreshTokens(authApi, refreshToken),
-        onSessionExpired: () => ref.read(authControllerProvider.notifier).sessionExpired(),
-      ),
+      AuthInterceptor(tokens: ref.watch(freshTokensProvider), retryClient: createDio()),
     )
     ..interceptors.add(OnceMore(dio));
 });

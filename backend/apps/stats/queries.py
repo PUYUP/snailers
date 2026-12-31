@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import cached_property
 from typing import Any
 
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Min, Q, QuerySet, Sum
@@ -125,34 +126,36 @@ class Hobby:
             for page in pages
         ]
 
+    @property
+    def _priced(self) -> QuerySet[Lot]:
+        return Lot.objects.filter(item__in=self.items, unit_price__isnull=False).order_by()
+
+    @cached_property
+    def _lots(self) -> list[Any]:
+        """Asked once: of this period, of the one before it, and which currency it mostly is."""
+        fields = ("acquired_on", "created_at", "currency", "unit_price", "units", "place")
+        return list(self._priced.values_list(*fields))
+
     def purchases(self, period: Period) -> list[Purchase]:
         """Those with a price, on the day written down (else the day they were added)."""
-        lots = Lot.objects.filter(item__in=self.items, unit_price__isnull=False).order_by()
         rows = []
-        for acquired_on, created_at, currency, price, units, place in lots.values_list(
-            "acquired_on", "created_at", "currency", "unit_price", "units", "place"
-        ):
+        for acquired_on, created_at, currency, price, units, place in self._lots:
             day = acquired_on or period.day(created_at)
             if day in period:
-                rows.append(Purchase(day, currency, (price or Decimal()) * units, place))
+                rows.append(Purchase(day, currency, price * units, place))
         return rows
-
-    def spent(self, currency: str) -> Decimal:
-        """All of it, ever."""
-        lots = Lot.objects.filter(item__in=self.items, currency=currency)
-        price = ExpressionWrapper(F("unit_price") * F("units"), DecimalField())
-        return lots.order_by().aggregate(all=Sum(price))["all"] or Decimal()
 
     def currency(self) -> str:
         """The one they mostly pay in, whatever the period."""
-        most = (
-            Lot.objects.filter(item__in=self.items, unit_price__isnull=False)
-            .values("currency")
-            .annotate(n=Count("id"))
-            .order_by("-n", "currency")
-            .first()
-        )
-        return most["currency"] if most else ""
+        paid = Counter(lot[2] for lot in self._lots)
+        return min(paid, key=lambda one: (-paid[one], one), default="")
+
+    def spent(self) -> tuple[str, Decimal]:
+        """That one, and all that went out in it, ever."""
+        price = ExpressionWrapper(F("unit_price") * F("units"), DecimalField())
+        paid = self._priced.values("currency").annotate(n=Count("id"), all=Sum(price))
+        most = paid.order_by("-n", "currency").first()
+        return (most["currency"], most["all"]) if most else ("", Decimal())
 
     # ---------------------------------------------------------------- answers ----
 
@@ -396,10 +399,10 @@ def summary(me: User, module: str | None) -> dict[str, Any]:
     """The few numbers for the home page, of all time."""
     hobby = Hobby(me, module)
     ever = Period(None, None, dt.UTC)
-    currency = hobby.currency()
+    currency, spent = hobby.spent()
     return {
         "minutes": round(sum(minutes for _, minutes in hobby.timed(ever))),
-        "spent": hobby.spent(currency),
+        "spent": spent,
         "currency": currency,
         "creations": hobby.creations(ever).count(),
         "favourites": [r["item"] for r in hobby.favourites(ever, Item.Kind.CONSUMABLE)[:3]],

@@ -266,7 +266,7 @@ HEADLESS_FRONTEND_URLS = {
 # --------------------------------------------------------------------------------------
 REST_FRAMEWORK: dict[str, Any] = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "allauth.headless.contrib.rest_framework.authentication.JWTTokenAuthentication",
+        "apps.core.api.authentication.AccountAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
@@ -298,6 +298,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "live_stickers": "90/min",
         "live_videos": "20/hour",
         "pro_refresh": "30/hour",
+        "reports": "30/hour",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }

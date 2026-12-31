@@ -3,7 +3,7 @@ from typing import Any
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.live.api.v1.serializers import LiveSessionSerializer
 from apps.live.models import LiveSession
@@ -41,7 +41,7 @@ class ReplaySerializer(serializers.Serializer[Any]):
         if len(photos) > MOST:
             photos = [photos[round(i * (len(photos) - 1) / (MOST - 1))] for i in range(MOST)]
         request = self.context.get("request")
-        return [signed_url(photo.thumbnail or photo.image, request) for photo in photos]
+        return [shown_url(photo.thumbnail or photo.image, request) for photo in photos]
 
 
 class HomeSerializer(serializers.Serializer[Any]):

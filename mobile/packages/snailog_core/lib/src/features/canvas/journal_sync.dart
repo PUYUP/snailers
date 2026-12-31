@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/app_config.dart';
 import '../../core/network/api_providers.dart';
+import '../../core/network/auth_interceptor.dart' show claimsOf;
 import '../../core/storage/token_storage.dart';
 import '../home/home_order.dart' show hasDigitalProvider;
 import 'journal_keeper.dart';
@@ -14,6 +14,7 @@ import 'journal_stock.dart';
 import 'plan_rings.dart';
 import 'shelf.dart';
 import 'showing.dart';
+import '../../core/network/line.dart';
 
 /// How far the journals are with going to the server.
 enum JournalKept { saving, saved, waiting }
@@ -26,8 +27,7 @@ final journalStorageProvider = Provider<Dio>((ref) {
       sendTimeout: const Duration(minutes: 2),
       receiveTimeout: const Duration(minutes: 2),
     ),
-  );
-  ref.onDispose(storage.close);
+  )..httpClientAdapter = sharedLine;
   return storage;
 });
 
@@ -181,12 +181,6 @@ final journalSyncProvider = NotifierProvider<JournalSync, JournalKept>(JournalSy
 /// it's known without internet.
 Future<String?> accountOf(TokenStorage storage) async {
   final token = (await storage.read())?.access;
-  if (token == null) return null;
-  try {
-    final claims = utf8.decode(base64Url.decode(base64Url.normalize(token.split('.')[1])));
-    final id = '${(jsonDecode(claims) as Map<String, Object?>)['sub']!}';
-    return RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(id) ? id : null;
-  } on Object {
-    return null;
-  }
+  final id = token == null ? null : claimsOf(token)?['sub'];
+  return id != null && RegExp(r'^[A-Za-z0-9_-]+$').hasMatch('$id') ? '$id' : null;
 }

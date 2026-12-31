@@ -16,6 +16,8 @@ from channels.layers import get_channel_layer
 from django.core.cache import cache
 from django.db import transaction
 
+from apps.live import shown
+
 WATCHERS_TTL = 6 * 60 * 60  # a forgotten count (a crashed server) goes after a while
 
 
@@ -55,4 +57,9 @@ def send(session_id: uuid.UUID | str, event: str, **data: Any) -> None:
 
 def announce(session_id: uuid.UUID | str, event: str = "changed") -> None:
     """Once the current transaction commits: something about the session changed."""
-    transaction.on_commit(lambda: send(session_id, event))
+
+    def tell() -> None:
+        shown.changed(uuid.UUID(str(session_id)))
+        send(session_id, event)
+
+    transaction.on_commit(tell)

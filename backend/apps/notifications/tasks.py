@@ -7,7 +7,7 @@ from django.utils import translation
 from apps.core.media import signed_url
 from apps.live.models import LiveSession
 from apps.notifications import discovery, push, reminders, services, texts, writing
-from apps.notifications.models import Notification
+from apps.notifications.models import Device, Notification
 
 
 def _handle(notification: Notification) -> str:
@@ -58,7 +58,7 @@ def send_push(notification_ids: list[str]) -> int:
     notifications = Notification.objects.filter(
         pk__in=notification_ids, read_at__isnull=True
     ).select_related("actor", "actor__profile", "item", "live_session__creation", "comment")
-    sent = 0
+    messages: list[tuple[Device, dict[str, Any]]] = []
     pictures: dict[Any, str | None] = {}  # of the sessions: the same one for all who follow
     for notification, device in services.with_devices(services.wanted_on_phones(notifications)):
         session = notification.live_session
@@ -69,11 +69,10 @@ def send_push(notification_ids: list[str]) -> int:
             pictures[notification.live_session_id] = _picture(session)
         with translation.override(device.language):
             title, body = texts.headline(notification)
-        sent += services.deliver(
-            device,
-            title=title,
-            body=body,
-            data={
+        message = {
+            "title": title,
+            "body": body,
+            "data": {
                 "notification_id": str(notification.pk),
                 "type": notification.type,
                 "module": notification.module or "",
@@ -85,12 +84,13 @@ def send_push(notification_ids: list[str]) -> int:
                 "month": notification.payload.get("month") or "",
                 "tag": notification.payload.get("tag") or "",
             },
-            image=pictures[notification.live_session_id] if live else None,
-            ttl=LIVE_TTL if live else None,
+            "image": pictures[notification.live_session_id] if live else None,
+            "ttl": LIVE_TTL if live else None,
             # A creation many people talk about takes one line on the phone, not fifty.
-            tag=f"commented-{notification.item_id}"
+            "tag": f"commented-{notification.item_id}"
             if notification.type == Notification.Type.COMMENTED
             else None,
-            channel=services.CHANNEL.get(notification.type, push.NEWS),
-        )
-    return sent
+            "channel": services.CHANNEL.get(notification.type, push.NEWS),
+        }
+        messages.append((device, message))
+    return services.deliver(messages)

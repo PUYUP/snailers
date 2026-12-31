@@ -5,7 +5,6 @@ import datetime as dt
 import re
 import uuid
 from collections.abc import Iterable, Sequence
-from contextlib import ExitStack
 
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
@@ -19,7 +18,7 @@ from apps.comments import queries
 from apps.comments.models import Comment, CommentLike, CommentPhoto
 from apps.core.api.errors import AlreadyThere
 from apps.core.media import forget_files
-from apps.core.uploads import StoredPhoto, claimed
+from apps.core.uploads import StoredPhoto, claimed_together
 from apps.feed.models import Hide
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
@@ -57,9 +56,8 @@ def say(
     text = _tidy(text)
     if not text and not photos:
         raise ValidationError(_("Write something or add a photo."))
-    with ExitStack() as files:
-        # Before anything is locked: the storage takes its time.
-        stored = [files.enter_context(claimed(author, token, "comments")) for token in photos]
+    # Before anything is locked: the storage takes its time.
+    with claimed_together(author, photos, "comments") as stored:
         return _say(author, item, text, parent, stored, id or uuid.uuid7())
 
 

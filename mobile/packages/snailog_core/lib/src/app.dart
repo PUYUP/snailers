@@ -73,6 +73,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         unawaited(ref.read(keptProvider.notifier).start());
         _sounds();
       } else if (next.hasValue) {
+        _lookedInCloud = null;
         ref.read(journalSyncProvider.notifier).stop();
         unawaited(ref.read(soundRecorderProvider.notifier).stop());
         ref.read(secondPhoneProvider.notifier).leave();
@@ -95,7 +96,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     ref.listenManual(keptProvider.select((now) => now.offline), (before, offline) {
       if (!(before ?? false) || offline) return;
       unawaited(ref.read(journalSyncProvider.notifier).now());
-      _sounds();
+      _sounds(sure: true);
     });
     ref.listenManual(secondPhoneProvider.select((now) => now.phase), (before, phase) {
       if (before != SecondPhase.none || phase != SecondPhase.asked) return;
@@ -122,14 +123,27 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
 
   /// What was recorded with two phones gets to where it belongs, and what others may hear to
   /// them; and perhaps this one is needed.
-  void _sounds() {
+  void _sounds({bool sure = false}) {
     unawaited(ref.read(arrivalsProvider.notifier).start());
     unawaited(ref.read(passingProvider.notifier).go());
     unawaited(ref.read(secondPhoneProvider.notifier).look());
     unawaited(ref.read(sharingProvider.notifier).go());
+    final now = DateTime.now(), before = _lookedInCloud;
+    // Back after a moment in another app nothing is new there, and what's recorded here says so
+    // by itself. What waits for something doesn't wait for this.
+    if (!sure &&
+        before != null &&
+        now.difference(before) < const Duration(minutes: 2) &&
+        ref.read(cloudProvider).stop == null &&
+        ref.read(videoCloudProvider).hold == null) {
+      return;
+    }
+    _lookedInCloud = now;
     unawaited(ref.read(cloudProvider.notifier).go());
     unawaited(ref.read(videoCloudProvider.notifier).go());
   }
+
+  DateTime? _lookedInCloud;
 
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) async =>

@@ -43,6 +43,15 @@ final homeProvider = FutureProvider.autoDispose<Home>((ref) async {
 
 const _note = 'home';
 
+/// As it was the last time, to show at once until it's read; null when that isn't known. Who
+/// was live by then may be long done.
+final homeBeforeProvider = FutureProvider.autoDispose<Home?>((ref) async {
+  final before = await ref.watch(keptProvider.notifier).remembered(_note);
+  return before == null ? null : Home.fromJson({...before, ..._nobodyLive});
+});
+
+const _nobodyLive = <String, Object?>{'live': 0, 'live_now': <Object?>[], 'replay': <Object?>[]};
+
 Future<Home?> _without(KeptCollection kept, String module) async {
   final before = await kept.remembered(_note);
   if (before == null) return null;
@@ -64,8 +73,6 @@ Future<Home?> _without(KeptCollection kept, String module) async {
     'materials': ?await part({'kind': 'consumable', 'status': 'active'}),
     'tools': ?await part({'kind': 'durable', 'status': 'active'}),
     'creations': ?await part({'kind': 'creation', 'draft': false}),
-    'live': 0,
-    'live_now': const <Object?>[],
-    'replay': const <Object?>[],
+    ..._nobodyLive,
   });
 }

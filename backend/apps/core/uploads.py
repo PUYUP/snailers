@@ -18,7 +18,7 @@ while after the claim, which is why the photo moves: nobody can swap it afterwar
 import secrets
 import struct
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -35,6 +35,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
 
+from apps.core.parallel import AT_ONCE, side_by_side
 from apps.users.models import User
 
 CONTENT_TYPE = "image/jpeg"
@@ -126,15 +127,41 @@ def receive(request: HttpRequest, token: str) -> HttpResponse:
 # ----------------------------------------------------------------------------- claim ----
 
 
+def in_storage[T, R](do: Callable[[T], R], things: Iterable[T]) -> list[R]:
+    """Several things for the storage to do, next to each other: a bucket is far away and
+    takes its time for each."""
+    return side_by_side(do, things, at_once=AT_ONCE if settings.MEDIA_SIGNED_BY_STORAGE else 1)
+
+
 @contextmanager
 def claimed(owner: User, token: str, folder: str, *, square: bool = False) -> Iterator[StoredPhoto]:
     """The photo, moved into `folder`. If what's done with it fails, it's deleted again."""
-    stored = _claim(owner, token, folder, square=square)
+    with claimed_together(owner, [token], folder, square=square) as (stored,):
+        yield stored
+
+
+@contextmanager
+def claimed_together(
+    owner: User, tokens: Sequence[str], folder: str, *, square: bool = False
+) -> Iterator[list[StoredPhoto]]:
+    """The same with several: all of them, or none."""
+
+    def claim(token: str) -> StoredPhoto | Exception:
+        try:
+            return _claim(owner, token, folder, square=square)
+        except Exception as error:
+            return error
+
+    claims = in_storage(claim, tokens)
+    stored = [one for one in claims if isinstance(one, StoredPhoto)]
     try:
+        for one in claims:
+            if isinstance(one, Exception):
+                raise one
         yield stored
     except BaseException:
-        for name in (stored.image, stored.thumbnail):
-            default_storage.delete(name)
+        files = [name for one in stored for name in (one.image, one.thumbnail)]
+        in_storage(default_storage.delete, files)
         raise
 
 
@@ -150,19 +177,20 @@ def _claim(owner: User, token: str, folder: str, *, square: bool) -> StoredPhoto
     if data["o"] != str(owner.pk):
         raise _refuse(_("This upload has expired. Add the photo again."))
     incoming = _incoming(data["k"])
-    shapes = [
-        _checked(name, size, longest)
-        for name, size, longest in zip(
-            incoming, data["s"], (FULL_SIZE, THUMBNAIL_SIZE), strict=True
-        )
-    ]
+    shapes = in_storage(
+        lambda it: _checked(*it),
+        zip(incoming, data["s"], (FULL_SIZE, THUMBNAIL_SIZE), strict=True),
+    )
     if square and abs(shapes[0] - 1) > 0.02:
         raise _refuse(_("This photo has to be a square."))
     if abs(shapes[0] / shapes[1] - 1) > 0.05:
         raise _refuse(_("This photo and its thumbnail don't have the same shape."))
     name = uuid.uuid7().hex
-    image = move(incoming[0], f"{folder}/{name}.jpg")
-    return StoredPhoto(image, move(incoming[1], f"{folder}/{name}_thumb.jpg"), shapes[0])
+    image, thumbnail = in_storage(
+        lambda it: move(*it),
+        zip(incoming, (f"{folder}/{name}.jpg", f"{folder}/{name}_thumb.jpg"), strict=True),
+    )
+    return StoredPhoto(image, thumbnail, shapes[0])
 
 
 def _checked(name: str, size: int, longest: int) -> float:

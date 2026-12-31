@@ -58,6 +58,8 @@ const german = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Ein Foto konnte nicht geladen werden, darum ist das Buch nicht fertig. Prüfe deine Verbindung und versuche es noch einmal.',
   'A photo every {spoken}': 'Ein Foto alle {spoken}',
   'a photo printer': 'ein Fotodrucker',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Ein Planer für den Tag, die Woche oder den Monat, jedes Teil da, wo du es haben willst.',
   'A private material': 'Ein privates Material',
   'A private {toLowerCase}': 'Privat: {toLowerCase}',
   'A quiet month': 'Ein ruhiger Monat',
@@ -1555,6 +1557,8 @@ const german = <String, String>{
       'Das zweite Handy ist nicht erreichbar. Es macht von selbst weiter.',
   'The second phone listens': 'Das zweite Handy hört zu',
   'The second phone listens · battery {percent}%': 'Das zweite Handy hört zu · Akku {percent} %',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'Die Schnecke sagt dir, wenn es einen Monat oder ein Jahr zum Zurückblicken gibt.',
   'The sound as it was': 'Der Ton, wie er war',
   'The sound is faster too': 'Der Ton ist auch schneller',
   'The sound is slower too': 'Der Ton ist auch langsamer',
@@ -2201,8 +2205,7 @@ const german = <String, String>{
   'Turn all off': 'Alle ausschalten',
   'Turn off this page': 'Diese Seite ausschalten',
   'Turn on': 'Einschalten',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.': 'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier, oder schneide ein Stück heraus.',
   'Turned off': 'Ausgeschaltet',
   'Turned on': 'Eingeschaltet',
   'Two days left in {month}': 'Noch zwei Tage im {month}',

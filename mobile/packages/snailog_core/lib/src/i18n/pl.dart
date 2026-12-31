@@ -57,6 +57,8 @@ const polish = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Nie udało się wczytać zdjęcia, więc książka nie jest gotowa. Sprawdź połączenie i spróbuj ponownie.',
   'A photo every {spoken}': 'Zdjęcie co {spoken}',
   'a photo printer': 'drukarka do zdjęć',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Planer na dzień, tydzień lub miesiąc, a każdy element tam, gdzie chcesz.',
   'A private material': 'Prywatny materiał',
   'A private {toLowerCase}': 'Prywatne: {toLowerCase}',
   'A quiet month': 'Spokojny miesiąc',
@@ -1553,6 +1555,8 @@ const polish = <String, String>{
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
   'The second phone listens': 'Drugi telefon słucha',
   'The second phone listens · battery {percent}%': 'Drugi telefon słucha · bateria {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'Ślimak da ci znać, gdy miesiąc lub rok jest gotowy do wspominania.',
   'The sound as it was': 'Oryginalny dźwięk',
   'The sound is faster too': 'Dźwięk też jest szybszy',
   'The sound is slower too': 'Dźwięk też jest wolniejszy',
@@ -2196,8 +2200,8 @@ const polish = <String, String>{
   'Turn all off': 'Wyłącz wszystkie',
   'Turn off this page': 'Wyłącz tę stronę',
   'Turn on': 'Włącz',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Zamień swoje zdjęcia w naklejki, znaczki, washi i papier.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'Zamień swoje zdjęcia w naklejki, znaczki, washi i papier albo wytnij kawałek.',
   'Turned off': 'Wyłączone',
   'Turned on': 'Włączone',
   'Two days left in {month}': '{month}: zostały dwa dni',

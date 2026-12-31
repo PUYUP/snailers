@@ -58,8 +58,7 @@ final madePictureProvider = Provider<Future<Uint8List> Function(String url)>((re
       receiveTimeout: const Duration(minutes: 1),
       responseType: ResponseType.bytes,
     ),
-  );
-  ref.onDispose(storage.close);
+  )..httpClientAdapter = sharedLine;
   return (url) async => Uint8List.fromList((await storage.get<List<int>>(url)).data!);
 });
 

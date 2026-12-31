@@ -9,7 +9,8 @@ BACKEND = Path(__file__).resolve().parents[1]
 PROBE = (
     "import django, json; django.setup(); from django.conf import settings as s; "
     "print(json.dumps({'debug': s.DEBUG, 'mailer': s.MAILERS['default']['BACKEND'], "
-    "'hsts': s.SECURE_HSTS_SECONDS, 'ssl_redirect': s.SECURE_SSL_REDIRECT}))"
+    "'hsts': s.SECURE_HSTS_SECONDS, 'ssl_redirect': s.SECURE_SSL_REDIRECT, "
+    "'proxies': [s.ALLAUTH_TRUSTED_PROXY_COUNT, s.REST_FRAMEWORK['NUM_PROXIES']]}))"
 )
 
 
@@ -45,5 +46,5 @@ def test_production_is_hardened():
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == (
         '{"debug": false, "mailer": "apps.core.mail.CeleryEmailBackend", '
-        '"hsts": 31536000, "ssl_redirect": true}'
+        '"hsts": 31536000, "ssl_redirect": true, "proxies": [1, 1]}'
     )

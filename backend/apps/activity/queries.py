@@ -18,7 +18,9 @@ def stream(viewer: User) -> QuerySet[Activity]:
     by someone they blocked or who blocked them, not on items they hid or reported. A
     creation only counts once it's published, except while it's being made live; materials
     and tools (new in a drawer) never are."""
-    unfinished_ok = Q(type__in=[Activity.Type.WENT_LIVE, Activity.Type.SHOWED])
+    unfinished_ok = Q(type=Activity.Type.SHOWED) | Q(
+        type=Activity.Type.WENT_LIVE, live_session__ended_at__isnull=True
+    )
     return (
         Activity.objects.filter(
             item__visibility=Item.Visibility.PUBLIC,

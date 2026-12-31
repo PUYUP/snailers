@@ -5,7 +5,7 @@ from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed.web import page_url
 from apps.modules.clients import hobby_of
 from apps.users.handles import is_reserved
@@ -67,7 +67,7 @@ class ProfileSerializer(serializers.Serializer[Profile]):
         return page_url(profile, self._hobby, self.context.get("request"))
 
     def get_avatar(self, profile: Profile) -> str | None:
-        return signed_url(profile.avatar, self.context.get("request"))
+        return shown_url(profile.avatar, self.context.get("request"))
 
     def validate_handle(self, value: str | None) -> str | None:
         if value is None:

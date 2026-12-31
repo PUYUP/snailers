@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'outbox_store.dart';
+import '../../../core/json.dart';
 
 OutboxStore outboxStore() => FileOutboxStore(() async {
   final support = await getApplicationSupportDirectory();
@@ -32,7 +33,7 @@ class FileOutboxStore implements OutboxStore {
       }
       try {
         moments.add(
-          PendingMoment.fromJson(jsonDecode(await file.readAsString()) as Map<String, Object?>),
+          PendingMoment.fromJson(jsonOf(await file.readAsBytes()) as Map<String, Object?>),
         );
       } on Object catch (error) {
         debugPrint('Live outbox: $error');

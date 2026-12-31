@@ -25,4 +25,7 @@ class JSONParser(parsers.JSONParser):
         body = stream.read()
         if _NUL.search(body):
             raise ParseError
-        return super().parse(io.BytesIO(body), media_type, parser_context)
+        try:
+            return super().parse(io.BytesIO(body), media_type, parser_context)
+        except RecursionError as error:  # thousands of lists in each other
+            raise ParseError from error

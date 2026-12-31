@@ -52,7 +52,8 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 
 - **Karya baru beserta bahannya:** `POST items/` dengan `kind: creation` boleh membawa
   `materials` ([{material, part?, quantity?}]); karya dan semua pemakaiannya disimpan dalam
-  satu transaksi. Satu bahan gagal (mis. stok kurang) = tidak ada yang tersimpan, dan
+  satu transaksi, dibaca dan ditulis sekaligus (`_Table` di `services.py`): 30 bahan sama banyak query-nya
+  dengan satu. Satu bahan gagal (mis. stok kurang) = tidak ada yang tersimpan, dan
   errornya menyebut bahan mana (`"Kucing & Kawan: Only 5 left…"`).
 - **Pemakaian** mengambil stok dari pembelian terlama dulu (FIFO); pembelian tanpa tanggal
   dihitung dari tanggal dicatat. Stok tidak pernah minus; yang terjadi tanpa koneksi lihat
@@ -90,10 +91,14 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 - File **tidak pernah publik**: hanya bisa diakses lewat URL bertanda tangan yang kedaluwarsa
   (berlaku sampai akhir jendela 6 jam berikutnya). Tokennya tidak memuat waktu penandatanganan,
   jadi URL-nya **identik selama jendela itu** dan app bisa men-cache gambar per URL.
-  Semua URL berbentuk `/media/<token>/` (`apps/core/media.py`). Lokal: view itu menyajikan
-  filenya. Produksi: set `MEDIA_S3_*` (S3, R2, MinIO), bucket privat; view itu me-redirect
-  ke URL presigned storage yang dibuat saat itu (URL presigned sendiri berubah tiap detik,
-  jadi tidak pernah dikirim langsung ke app).
+  Foto koleksi sendiri: `/media/<token>/` (`signed_url` di `apps/core/media.py`), pendek karena ikut disimpan
+  di HP. Lokal: view itu menyajikan filenya. Produksi: set `MEDIA_S3_*` (S3, R2, MinIO), bucket privat;
+  view itu me-redirect ke URL presigned storage.
+  Foto yang dilihat banyak orang (feed, komentar, foto profil, live, kilas balik): `shown_url`, **langsung ke
+  storage** tanpa mampir ke server. Tanda tangannya memakai waktu awal jendela, bukan waktu sekarang, jadi
+  tetap identik selama jendela itu.
+- Di belakang `#` ada nama fotonya, yang tidak pernah berubah: dengan itu app menyimpan foto di HP. Foto dari luar
+  koleksi sendiri diberi `+` di depan.
 - Grid memakai thumbnail; ganti caption, jadikan cover (urutan 0), hapus (file ikut dihapus).
 
 ## Berbagi (privasi)
@@ -185,7 +190,7 @@ halaman tetap dijawab salinan sampai koneksinya cukup cepat lagi.
 | `kept_rules.dart` | aturan server di HP: menjawab daftar, detail, riwayat, dan menerapkan perubahan |
 | `kept_collection.dart` | kapan server dan kapan salinan yang menjawab, antrean, pengiriman, foto kecil |
 | `kept_store.dart`, `kept_files.dart` | yang disimpan di HP, per akun: baris JSON yang hanya ditambah di belakang, aman kalau app mati di tengah menulis |
-| `kept_pictures.dart`, `picture_files.dart` | foto di HP: yang kecil maks. 250 MB, yang besar 120 MB; yang paling lama tidak dilihat dibuang lebih dulu |
+| `kept_pictures.dart`, `picture_files.dart` | foto di HP: yang kecil maks. 250 MB, yang besar 120 MB; dari luar koleksi (feed, komentar, foto profil) 60 + 60 MB di folder sendiri, jadi tidak pernah menggeser foto milik sendiri; yang paling lama tidak dilihat dibuang lebih dulu |
 | `kept_bar.dart`, `kept_page.dart` | pita di atas halaman, tanda awan di kartu, dan halaman "Tanpa internet" (`/profile/kept`) |
 | `what_waits.dart` | satu hitungan untuk semua yang belum terkirim, lewat jalan mana pun |
 | `errand.dart`, `errand_rules.dart`, `errand_gate.dart`, `errand_echo.dart` | yang bukan koleksi: sebutannya, apa yang boleh menunggu dan digabung, giliran siapa, dan halaman mana yang membaca ulang sesudahnya |

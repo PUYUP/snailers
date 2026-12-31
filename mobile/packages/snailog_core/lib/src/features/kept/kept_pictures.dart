@@ -6,26 +6,39 @@ import 'package:flutter/painting.dart';
 
 import 'kept_rules.dart' show Json, KeptRules;
 
-/// The pictures of one's own things that this phone has, by the name that stands behind the `#`
-/// of an address. The address is another one every few hours, the name stays.
+/// The pictures this phone has, by the name that stands behind the `#` of an address. The
+/// address is another one every few hours, the name stays.
 abstract interface class KeptPictures {
   /// A small one, for the lists. The others are big ones that were looked at.
   static bool isSmall(String name) => name.endsWith('_thumb');
 
-  static String? nameOf(String url) {
-    final at = url.indexOf('#');
-    final name = at < 0 ? '' : url.substring(at + 1);
-    return _name.hasMatch(name) ? name : null;
+  /// Of a picture of one's own collection.
+  static String? nameOf(String url) => _checked(_behind(url));
+
+  /// Of one from elsewhere as well: the feed, a comment, a face. Those have a `+` in front.
+  static String? anyNameOf(String url) {
+    final name = _behind(url);
+    return _checked(name.startsWith('+') ? name.substring(1) : name);
   }
+
+  static String _behind(String url) {
+    final at = url.indexOf('#');
+    return at < 0 ? '' : url.substring(at + 1);
+  }
+
+  static String? _checked(String name) => _name.hasMatch(name) ? name : null;
 
   static final _name = RegExp(r'^[A-Za-z0-9_-]{1,120}$');
 
+  /// Of one's own things.
   Future<Set<String>> names();
 
   Future<Uint8List?> read(String name);
 
-  /// Those that weren't looked at for the longest make room when there are too many.
-  Future<void> put(String name, Uint8List bytes);
+  /// Those that weren't looked at for the longest make room when there are too many. Those
+  /// from [elsewhere] only for each other: looking at the feed costs nobody a picture of their
+  /// own.
+  Future<void> put(String name, Uint8List bytes, {bool elsewhere = false});
 
   /// In bytes.
   int get size;
@@ -122,7 +135,7 @@ typedef ReadPicture = Future<(Uint8List bytes, bool itself)> Function(String url
 /// A picture that needn't come from the net. The same one under every address it has.
 @immutable
 class KeptPicture extends ImageProvider<KeptPicture> {
-  KeptPicture(this.url, this._read) : _name = KeptPictures.nameOf(url)!;
+  KeptPicture(this.url, this._read) : _name = KeptPictures.anyNameOf(url)!;
 
   final String url;
   final String _name;
@@ -172,7 +185,7 @@ class KeptPicture extends ImageProvider<KeptPicture> {
 
 /// As long as the app is open. For tests.
 class MemoryPictures implements KeptPictures {
-  final all = <String, Uint8List>{};
+  final all = <String, Uint8List>{}, seen = <String, Uint8List>{};
   @override
   bool isFull = false;
 
@@ -180,11 +193,12 @@ class MemoryPictures implements KeptPictures {
   Future<Set<String>> names() async => all.keys.toSet();
 
   @override
-  Future<Uint8List?> read(String name) async => all[name];
+  Future<Uint8List?> read(String name) async => all[name] ?? seen[name];
 
   @override
-  Future<void> put(String name, Uint8List bytes) async => all[name] = bytes;
+  Future<void> put(String name, Uint8List bytes, {bool elsewhere = false}) async =>
+      (elsewhere ? seen : all)[name] = bytes;
 
   @override
-  int get size => all.values.fold(0, (sum, bytes) => sum + bytes.length);
+  int get size => [...all.values, ...seen.values].fold(0, (sum, bytes) => sum + bytes.length);
 }

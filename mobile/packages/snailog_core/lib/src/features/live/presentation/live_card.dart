@@ -13,6 +13,7 @@ import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import 'live_tab.dart' show duration;
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import '../../../ui/net_picture.dart';
 
 const _red = Color(0xFFC93A2B);
 
@@ -255,8 +256,8 @@ class LiveSlides extends StatelessWidget {
             opacity: i <= current ? 1 : 0,
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : fade,
             curve: Curves.easeInOut,
-            child: Image.network(
-              url,
+            child: Image(
+              image: pictureAt(context, url),
               fit: BoxFit.cover,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -437,8 +438,8 @@ class _Used extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(9),
-          child: Image.network(
-            url,
+          child: Image(
+            image: pictureAt(context, url),
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),

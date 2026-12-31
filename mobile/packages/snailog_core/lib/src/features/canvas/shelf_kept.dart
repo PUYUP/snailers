@@ -166,7 +166,7 @@ extension KeptShelf on Shelf {
     if (_fresh[page] case final leaf?) return leaf;
     await _writing;
     try {
-      return Leaf.fromJson(jsonDecode(await _leafFile(page).readAsString()) as Json);
+      return Leaf.fromJson(jsonOf(await _leafFile(page).readAsBytes()) as Json);
     } on Object {
       return null;
     }

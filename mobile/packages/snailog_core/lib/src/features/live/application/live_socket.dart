@@ -63,9 +63,9 @@ class LiveSocket extends Notifier<int?> {
 
   Future<void> _connect() async {
     if (_closed) return;
-    final tokens = await ref.read(tokenStorageProvider).read();
-    if (tokens == null || _closed) return;
     try {
+      final tokens = await ref.read(freshTokensProvider).read();
+      if (tokens == null || _closed) return;
       final channel = connectLive(liveSocketUri(sessionId, tokens.access));
       _channel = channel;
       await channel.ready;

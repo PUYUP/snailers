@@ -14,6 +14,7 @@ from django.utils.translation import get_language
 from apps.collection.models import Item
 from apps.collection.queries import first_photos
 from apps.comments.models import Comment
+from apps.core.parallel import side_by_side
 from apps.live.models import LiveSession
 from apps.notifications import push
 from apps.notifications.models import Device, Notification, NotificationSettings
@@ -284,17 +285,28 @@ def with_devices(notifications: Iterable[Notification]) -> list[tuple[Notificati
     ]
 
 
-def deliver(device: Device, **message: Any) -> bool:
-    """A push to one phone, which is forgotten when it doesn't have the app any more."""
-    try:
-        push.send(device.token, **message)
-    except push.TokenGone:
-        device.delete()
-    except OSError:  # network trouble: this one is lost, the inbox still has it
-        logger.warning("push failed", exc_info=True)
-    else:
+PHONES_AT_ONCE = 16
+
+
+def deliver(messages: Iterable[tuple[Device, dict[str, Any]]]) -> int:
+    """Pushes to phones, many at the same time: each is mostly waiting for Google. Returns how
+    many went. A phone that doesn't have the app any more is forgotten."""
+
+    def one(message: tuple[Device, dict[str, Any]]) -> Device | bool:
+        device, what = message
+        try:
+            push.send(device.token, **what)
+        except push.TokenGone:
+            return device
+        except OSError:  # network trouble: this one is lost, the inbox still has it
+            logger.warning("push failed", exc_info=True)
+            return False
         return True
-    return False
+
+    went = side_by_side(one, messages, at_once=PHONES_AT_ONCE)
+    if gone := [device.pk for device in went if isinstance(device, Device)]:
+        Device.objects.filter(pk__in=gone).delete()
+    return went.count(True)
 
 
 def unregister_device(user: User, token: str) -> None:

@@ -57,6 +57,8 @@ const portuguese = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Não foi possível carregar uma foto, então o livro não ficou pronto. Verifique sua conexão e tente de novo.',
   'A photo every {spoken}': 'Uma foto a cada {spoken}',
   'a photo printer': 'uma impressora de fotos',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Um planner para o dia, a semana ou o mês, com cada parte onde você quiser.',
   'A private material': 'Um material privado',
   'A private {toLowerCase}': 'Privado: {toLowerCase}',
   'A quiet month': 'Um mês tranquilo',
@@ -1545,6 +1547,8 @@ const portuguese = <String, String>{
   'The second phone listens': 'O segundo celular está ouvindo',
   'The second phone listens · battery {percent}%':
       'O segundo celular está ouvindo · bateria {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'O caracol avisa quando há um mês ou um ano para relembrar.',
   'The sound as it was': 'O som original',
   'The sound is faster too': 'O som também fica mais rápido',
   'The sound is slower too': 'O som também fica mais lento',
@@ -2188,8 +2192,8 @@ const portuguese = <String, String>{
   'Turn all off': 'Desligar todos',
   'Turn off this page': 'Desativar esta página',
   'Turn on': 'Ativar',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Transforme suas fotos em adesivos, selos postais, washi e papel.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'Transforme suas fotos em adesivos, selos postais, washi e papel, ou recorte um pedaço.',
   'Turned off': 'Desligados',
   'Turned on': 'Ligados',
   'Two days left in {month}': 'Faltam dois dias de {month}',

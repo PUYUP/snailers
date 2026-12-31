@@ -11,6 +11,7 @@ import 'rolls.dart' show ownWashi;
 import 'shelf.dart';
 import 'things.dart';
 import 'used.dart';
+import '../../core/json.dart';
 
 /// Pages of a journal in the feed: the pages themselves and a few words, nothing else. What
 /// others see are pictures of them, made here and brought to the server with the other
@@ -124,7 +125,7 @@ extension Showing on Shelf {
 
   Future<Map<String, String>> _readShown() async {
     try {
-      return (jsonDecode(await shownFile.readAsString()) as Map<String, Object?>).cast();
+      return (jsonOf(await shownFile.readAsBytes()) as Map<String, Object?>).cast();
     } on Object {
       return {};
     }

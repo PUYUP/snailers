@@ -723,3 +723,7 @@ msgstr "이 순간은 동영상이 아니에요."
 #: apps/live/services.py
 msgid "This session hasn't been published yet."
 msgstr "이 세션은 아직 게시되지 않았어요."
+
+#: apps/users/admin_login.py
+msgid "Too many attempts. Try again later."
+msgstr "시도 횟수가 너무 많습니다. 나중에 다시 시도해 주세요."

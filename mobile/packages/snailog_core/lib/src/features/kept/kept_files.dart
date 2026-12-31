@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
@@ -11,6 +12,7 @@ import 'kept_pictures.dart';
 import 'kept_rules.dart' show Json;
 import 'kept_store.dart';
 import 'picture_files.dart';
+import '../../core/json.dart';
 
 Future<KeptStore?> openKept(String account) async {
   final support = await getApplicationSupportDirectory();
@@ -61,7 +63,7 @@ class KeptFiles implements KeptStore {
   static Future<Json?> _markOf(Directory folder) async {
     try {
       final file = _in(folder, 'mark.json');
-      return file.existsSync() ? jsonDecode(await file.readAsString()) as Json : null;
+      return file.existsSync() ? jsonOf(await file.readAsBytes()) as Json : null;
     } on Object catch (error) {
       debugPrint('kept: $error');
       return null;
@@ -244,15 +246,17 @@ class KeptFiles implements KeptStore {
       utf8.decode(file.readAsBytesSync(), allowMalformed: true),
     )) {
       if (!line.contains(item)) continue;
-      final event = _row(line);
+      final event = _row(utf8.encode(line));
       if (event != null && event['item'] == item) found['${event['id']}'] = event;
     }
     return found.values.toList();
   }
 
-  static Json? _row(String line) {
+  static const _newLine = 10;
+
+  static Json? _row(Uint8List line) {
     try {
-      return jsonDecode(line) as Json;
+      return jsonOf(line) as Json;
     } on Object {
       return null; // half a line
     }
@@ -268,11 +272,14 @@ class KeptFiles implements KeptStore {
       if (!file.existsSync()) return {};
       final rows = <String, Json>{};
       final bytes = file.readAsBytesSync();
-      var lines = 0;
-      for (final line in const LineSplitter().convert(utf8.decode(bytes, allowMalformed: true))) {
-        lines++;
-        final row = _row(line);
+      var lines = 0, from = 0;
+      while (from < bytes.length) {
+        var end = bytes.indexOf(_newLine, from);
+        if (end < 0) end = bytes.length;
+        final row = _row(Uint8List.sublistView(bytes, from, end));
         if (row != null && (fits == null || fits(row))) rows['${row['id']}'] = row;
+        from = end + 1;
+        lines++;
       }
       if (lines > rows.length * 2 && (lines > 200 || bytes.length > 1 << 20)) {
         final next = File('${file.path}.next')
@@ -307,7 +314,7 @@ class KeptFiles implements KeptStore {
     await for (final file in _acts.list()) {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
-        acts.add(KeptAct.fromJson(jsonDecode(await file.readAsString()) as Json));
+        acts.add(KeptAct.fromJson(jsonOf(await file.readAsBytes()) as Json));
       } on Object catch (error) {
         debugPrint('kept: an act can’t be read: $error');
       }
@@ -359,7 +366,7 @@ class KeptFiles implements KeptStore {
   Future<Json?> note(String name) async {
     try {
       final file = _note(name);
-      return file.existsSync() ? jsonDecode(await file.readAsString()) as Json : null;
+      return file.existsSync() ? jsonOf(await file.readAsBytes()) as Json : null;
     } on Object catch (error) {
       debugPrint('kept: $error');
       return null;

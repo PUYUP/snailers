@@ -504,3 +504,46 @@ def test_another_picture_of_a_video_becomes_the_cover(
         ItemPhoto.objects.first().image.name == LiveUpdate.objects.get(video_ms=60_000).image.name
     )
     assert ItemPhoto.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_what_was_called_off_is_only_its_makers(ana, budi):
+    session = start(ana)
+    url = f"{LIVE}/{session['id']}/"
+    call(ana, "post", f"{url}cancel/")
+    assert names(budi, "recent") == []
+    assert call(budi, "get", url)["is_live"] is False  # who was watching sees that it's over
+    LiveSession.objects.update(ended_at=timezone.now() - dt.timedelta(minutes=11))
+    call(budi, "get", url, status=404)
+    assert call(ana, "get", url)["finished"] is False
+    Item.objects.filter(pk=session["creation_id"]).update(published_at=timezone.now())
+    call(budi, "get", url)
+
+
+@pytest.mark.django_db
+def test_it_is_put_together_once_for_all_who_watch(
+    ana, budi, django_assert_max_num_queries, django_capture_on_commit_callbacks
+):
+    session = start(ana)
+    url = f"{LIVE}/{session['id']}/"
+
+    def note(words: str) -> None:
+        with django_capture_on_commit_callbacks(execute=True):
+            call(ana, "post", f"{url}updates/", {"note": words}, 201)
+
+    for n in range(5):
+        note(f"Note {n}")
+    first = call(budi, "get", url)
+    cici = client_for("cici@example.com", "cici")
+    call(cici, "post", f"{FEED}/authors/ana/follow/")
+    with django_assert_max_num_queries(3):
+        again = call(cici, "get", url)
+    assert again == {**first, "is_following": True}
+    assert not first["mine"]
+    # Each new thing is there at once; what the maker sees is never shared.
+    note("Now the corner")
+    assert [one["note"] for one in call(cici, "get", url)["timeline"]][-1] == "Now the corner"
+    assert call(ana, "get", url)["mine"]
+    with django_capture_on_commit_callbacks(execute=True):
+        call(ana, "patch", url, {"visibility": "private"})
+    call(cici, "get", url, status=404)

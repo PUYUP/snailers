@@ -60,6 +60,8 @@ const thai = <String, String>{
       'โหลดรูปไม่ได้ หนังสือจึงยังไม่เสร็จ ตรวจสอบการเชื่อมต่อแล้วลองใหม่',
   'A photo every {spoken}': 'ถ่ายรูปทุก {spoken}',
   'a photo printer': 'เครื่องพิมพ์รูป',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'แพลนเนอร์รายวัน รายสัปดาห์ หรือรายเดือน จัดวางทุกส่วนได้ตามใจคุณ',
   'A private material': 'วัสดุส่วนตัว',
   'A private {toLowerCase}': '{toLowerCase}ส่วนตัว',
   'A quiet month': 'เดือนที่เงียบสงบ',
@@ -1515,6 +1517,8 @@ const thai = <String, String>{
       'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
   'The second phone listens': 'เครื่องที่สองกำลังอัด',
   'The second phone listens · battery {percent}%': 'เครื่องที่สองกำลังอัด · แบตเตอรี่ {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'หอยทากจะบอกคุณเมื่อมีเดือนหรือปีให้ย้อนดู',
   'The sound as it was': 'เสียงตามจริง',
   'The sound is faster too': 'เสียงเร็วขึ้นด้วย',
   'The sound is slower too': 'เสียงช้าลงด้วย',
@@ -2153,8 +2157,8 @@ const thai = <String, String>{
   'Turn all off': 'ปิดทั้งหมด',
   'Turn off this page': 'ปิดหน้านี้',
   'Turn on': 'เปิด',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ หรือตัดเอาบางส่วน',
   'Turned off': 'ปิดอยู่',
   'Turned on': 'เปิดอยู่',
   'Two days left in {month}': '{month}เหลืออีก 2 วัน',

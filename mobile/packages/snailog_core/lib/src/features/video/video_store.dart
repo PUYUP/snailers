@@ -9,6 +9,7 @@ import '../../core/network/api_providers.dart' show tokenStorageProvider;
 import '../auth/application/auth_controller.dart';
 import '../canvas/journal_sync.dart' show accountOf;
 import 'video_piece.dart';
+import '../../core/json.dart';
 
 /// Where the videos are on this phone: `videos/<account>/`, with for each piece the video (`.mp4`)
 /// and what it is (`.json`), which is written last. Only what has both is there.
@@ -32,7 +33,7 @@ class VideoStore {
     await for (final file in (await _ready).list()) {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
-        final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
+        final json = jsonOf(await file.readAsBytes()) as Map<String, Object?>;
         pieces.add(VideoPiece.fromJson(json));
       } on Object catch (error) {
         // Of a newer app, perhaps. What was recorded is never thrown away for it.

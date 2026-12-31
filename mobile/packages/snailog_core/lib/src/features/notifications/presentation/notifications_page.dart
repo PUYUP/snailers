@@ -13,6 +13,7 @@ import '../../feed/presentation/activity_list.dart' show PagedCards;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/notifications_providers.dart';
 import '../../../i18n/tr.dart';
+import '../../../ui/net_picture.dart';
 
 /// A bell with the unread count of this app's inbox.
 class NotificationsBell extends ConsumerWidget {
@@ -321,8 +322,8 @@ class _NotificationRow extends ConsumerWidget {
                   const SizedBox(width: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      url,
+                    child: Image(
+                      image: pictureAt(context, url),
                       width: 50,
                       height: 50,
                       fit: BoxFit.cover,

@@ -8,6 +8,7 @@ import '../../i18n/dates.dart';
 import 'plan_page.dart' show isPlanned, isWritten;
 import 'shelf.dart';
 import 'showing.dart';
+import '../../core/json.dart';
 
 /// What there is on a page to find it by: the words on it, and what was used that can have a
 /// hashtag.
@@ -104,7 +105,7 @@ class Finding extends ChangeNotifier {
     final things = <String>{};
     var bare = true;
     try {
-      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      final json = jsonOf(file.readAsBytesSync()) as Map<String, Object?>;
       if (json['paper'] case {'photo': final String paper}) things.add('paper:$paper');
       for (final thing in json['things'] as List<Object?>? ?? const []) {
         bare = false;
@@ -133,7 +134,7 @@ class Finding extends ChangeNotifier {
 
   Future<void> _remembered() async {
     try {
-      final json = jsonDecode(await _file.readAsString()) as Map<String, Object?>;
+      final json = jsonOf(await _file.readAsBytes()) as Map<String, Object?>;
       if (json['v'] != 1) return;
       for (final MapEntry(:key, :value) in (json['pages']! as Map<String, Object?>).entries) {
         final [stamp, bare, words, things] = value! as List<Object?>;

@@ -15,8 +15,10 @@ from django.contrib.auth.models import AnonymousUser
 def _user_for(token: str) -> Any:
     from allauth.headless.tokens.strategies.jwt import internal
 
+    from apps.core.api.authentication import is_here
+
     result = internal.validate_access_token(token)
-    if result is None or not result.user.is_active:
+    if result is None or not is_here(result.user):
         return AnonymousUser()
     return result.user
 

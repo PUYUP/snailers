@@ -10,7 +10,7 @@ from itertools import batched, pairwise
 from typing import Any, cast
 
 from django.db import models, transaction
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Prefetch, Q, prefetch_related_objects
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -65,6 +65,7 @@ MAX_KEPT_DAILY = 100_000  # of what someone can fill in many times a day, for ye
 MAX_NAMES = 200_000  # the same, with those that were thrown away
 MAX_PAGES_IN_BOOK = 2_000
 MAX_READ = 3_000_000  # characters, about: how much of the pages asked for goes in one answer
+PAGES_AT_ONCE = 8  # read together, before looking whether that's enough
 NAMES_STAY = dt.timedelta(days=60)
 BIN_STAYS = dt.timedelta(days=30)
 
@@ -412,16 +413,22 @@ def read_pages(owner: User, keys: Sequence[str]) -> tuple[list[Json], list[str]]
         here = {page.key: page for page in mine.filter(key__in=keys)}
         found: list[Json] = []
         size = 0
-        for page in (here[key] for key in dict.fromkeys(keys) if key in here):
+        wanted = [here[key] for key in dict.fromkeys(keys) if key in here]
+        for at, page in enumerate(wanted):
             if size > MAX_READ:
                 break
-            things = page.things.select_related("lettering").prefetch_related("strokes")
+            if at % PAGES_AT_ONCE == 0:
+                prefetch_related_objects(
+                    wanted[at : at + PAGES_AT_ONCE],
+                    Prefetch("things", Thing.objects.select_related("lettering")),
+                    "things__strokes",
+                )
             found.append(
                 {
                     "key": page.key,
                     "revision": page.revision,
                     "paper": PAPER.give(page),
-                    "things": [thing_data(thing) for thing in things],
+                    "things": [thing_data(thing) for thing in page.things.all()],
                 }
             )
             size += sum(

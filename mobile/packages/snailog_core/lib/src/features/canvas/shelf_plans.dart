@@ -28,7 +28,7 @@ extension Planning on Shelf {
   Future<void> _readPlans() async {
     try {
       if (!plansFile.existsSync()) return;
-      final json = jsonDecode(await plansFile.readAsString()) as Json;
+      final json = jsonOf(await plansFile.readAsBytes()) as Json;
       plans.read(json);
       stale.addAll((json['stale'] as List<Object?>? ?? const []).cast());
       _laidBefore = json['laid'] != _wayOfLaying;

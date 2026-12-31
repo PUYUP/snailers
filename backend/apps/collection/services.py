@@ -31,7 +31,7 @@ from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.fields import IntegerField
 
 from apps.activity import services as activity
@@ -46,6 +46,7 @@ from apps.collection.models import (
     Usage,
     UsageReversal,
 )
+from apps.collection.signals import materials_changed
 from apps.core.media import forget_files
 from apps.core.models import UUIDTaggedItem
 from apps.core.tags import normalize_tag
@@ -169,24 +170,21 @@ def create_item(
     if item.published_at is not None:
         activity.record(owner, Activity.Type.PUBLISHED, item, occurred_at=item.published_at)
     _shown([item], owner)
-    for entry in materials:
-        material: Item = entry["material"]
-        try:
-            use_material(
-                owner,
-                creation=item,
-                material=material,
-                part=entry.get("part"),
-                quantity=entry.get("quantity"),
-                note=entry.get("note", ""),
-                id=entry.get("id"),
-                occurred_at=occurred_at,
-                late=late,
-            )
-        except ValidationError as error:
-            raise ValidationError(
-                {"materials": [f"{material}: {_first_message(error)}"]}
-            ) from error
+    if materials:
+        table = _Table(
+            owner,
+            item,
+            [entry["material"] for entry in materials],
+            occurred_at=occurred_at,
+            late=late,
+        )
+        for entry in materials:
+            try:
+                table.use(**entry)
+            except ValidationError as error:
+                named = f"{entry['material']}: {_first_message(error)}"
+                raise ValidationError({"materials": [named]}) from error
+        table.write_down()
     if purchase is not None:
         add_lot(item, owner, **{"occurred_at": occurred_at, **purchase})
         item.refresh_from_db()
@@ -395,17 +393,26 @@ def add_lot(
         lot.id = id
     lot.save()
 
-    added = []
+    added, bought = [], []
     if item.tracks_stock:
-        for part in ItemPart.objects.select_for_update().filter(item=item):
-            _move(
-                part,
-                units * part.per_unit,
-                StockMovement.Reason.ACQUIRED,
-                lot=lot,
-                occurred_at=occurred_at,
+        at = occurred_at or timezone.now()
+        parts = list(ItemPart.objects.select_for_update().filter(item=item))
+        for part in parts:
+            units_of_it = units * part.per_unit
+            _count(part, units_of_it)
+            part.updated_at = timezone.now()
+            added.append({"part": part.name, "quantity": units_of_it})
+            bought.append(
+                StockMovement(
+                    part=part,
+                    lot=lot,
+                    delta=units_of_it,
+                    reason=StockMovement.Reason.ACQUIRED,
+                    occurred_at=at,
+                )
             )
-            added.append({"part": part.name, "quantity": units * part.per_unit})
+        StockMovement.objects.bulk_create(bought, batch_size=500)
+        ItemPart.objects.bulk_update(parts, ["quantity", "updated_at"], batch_size=500)
 
     _event(
         item,
@@ -470,91 +477,197 @@ def use_material(
     occurred_at: dt.datetime | None = None,
     late: bool = False,
 ) -> Usage:
-    if creation.kind != Item.Kind.CREATION:
-        raise ValidationError({"creation": [_("Materials can only be used in a creation.")]})
-    if material.pk == creation.pk:
-        raise ValidationError({"material": [_("A creation can't be made from itself.")]})
-    if material.module != creation.module:
-        raise ValidationError(
-            {
-                "material": [
-                    _("%(material)s belongs to another hobby than %(creation)s.")
-                    % {"material": material, "creation": creation}
-                ]
-            }
-        )
-    material = Item.objects.select_for_update().get(pk=material.pk)
-    if material.status != Item.Status.ACTIVE and not late:
-        raise ValidationError(
-            {
-                "material": [
-                    _("This item is %(status)s.") % {"status": _(material.get_status_display())}
-                ]
-            }
-        )
-    if _is_made_from(material, creation):
-        raise ValidationError(
-            {
-                "material": [
-                    _("%(material)s is itself made from %(creation)s.")
-                    % {"material": material, "creation": creation}
-                ]
-            }
-        )
+    table = _Table(actor, creation, [material], occurred_at=occurred_at, late=late)
+    usage = table.use(material, part, quantity, note, id)
+    table.write_down()
+    return usage
 
-    if not material.tracks_stock:
-        if quantity is not None or part is not None:
-            raise ValidationError({"quantity": [_("Durable items are used without a quantity.")]})
-    else:
-        part = _resolve_part(material, part)
-        if not quantity or quantity < 1:
-            raise ValidationError({"quantity": [_("Enter how many were used.")]})
 
-    usage = Usage(
-        creation=creation,
-        material=material,
-        part=part,
-        quantity=quantity,
-        note=note,
-        actor=actor,
-        occurred_at=occurred_at or timezone.now(),
-    )
-    if id is not None:
-        usage.id = id
-    usage.save()
+class _Table:
+    """What lies ready to make a creation from. The materials are taken from the shelf all at
+    once (and locked), used one after the other, and what happened to them is written down
+    all at once: thirty materials cost as many questions to the database as one."""
 
-    if part is not None and quantity:
-        part = ItemPart.objects.select_for_update().get(pk=part.pk)
-        # A creation is there once, and in one place.
-        if late and part.quantity < quantity and material.kind != Item.Kind.CREATION:
-            _make_up_for(part, quantity - part.quantity, material, actor, usage.occurred_at)
-        for lot_id, taken in _take_fifo(part, quantity):
-            _move(
-                part,
-                -taken,
-                StockMovement.Reason.USED,
-                lot_id=lot_id,
-                usage=usage,
-                occurred_at=usage.occurred_at,
+    def __init__(
+        self,
+        actor: User,
+        creation: Item,
+        materials: Iterable[Item],
+        *,
+        occurred_at: dt.datetime | None,
+        late: bool,
+    ) -> None:
+        self.actor, self.creation, self.late = actor, creation, late
+        self.occurred_at = occurred_at
+        self.at = occurred_at or timezone.now()
+        wanted = {material.pk for material in materials}
+        rows = Item.objects.select_for_update().filter(pk__in=wanted).order_by("pk")
+        self.items = {item.pk: item for item in rows}
+        self.parts: dict[uuid.UUID, list[ItemPart]] = defaultdict(list)
+        stocked = [item.pk for item in self.items.values() if item.tracks_stock]
+        for part in ItemPart.objects.select_for_update().filter(item__in=stocked).order_by("pk"):
+            self.parts[part.item_id].append(part)
+        self.made_from_it = _made_from(creation, self.items.values())
+        self.stock = _Stock([part for parts in self.parts.values() for part in parts])
+        self.usages: list[Usage] = []
+        self.movements: list[StockMovement] = []
+        self.events: list[ItemEvent] = []
+        self.touched: dict[uuid.UUID, ItemPart] = {}
+        self.used_up: list[Item] = []
+
+    def use(
+        self,
+        material: Item,
+        part: ItemPart | None = None,
+        quantity: int | None = None,
+        note: str = "",
+        id: uuid.UUID | None = None,
+    ) -> Usage:
+        creation = self.creation
+        self._can_be_used(material)
+        material = self.items[material.pk]
+        if not material.tracks_stock:
+            if quantity is not None or part is not None:
+                raise ValidationError(
+                    {"quantity": [_("Durable items are used without a quantity.")]}
+                )
+        else:
+            part = self._part_of(material, part)
+            if not quantity or quantity < 1:
+                raise ValidationError({"quantity": [_("Enter how many were used.")]})
+
+        # One a moment later than the other: they're listed in the order they were given.
+        self.at = self.occurred_at or timezone.now()
+        usage = Usage(
+            id=id or uuid.uuid7(),
+            creation=creation,
+            material=material,
+            part=part,
+            quantity=quantity,
+            note=note,
+            actor=self.actor,
+            occurred_at=self.at,
+        )
+        self.usages.append(usage)
+        if part is not None and quantity:
+            self._take(material, part, quantity, usage)
+
+        detail = {"usage": str(usage.id), "part": part.name if part else None, "quantity": quantity}
+        self._tell(material, ItemEvent.Type.USED, {**detail, "creation": _ref(creation)})
+        self._tell(creation, ItemEvent.Type.MATERIAL_ADDED, {**detail, "material": _ref(material)})
+        in_stock = any(part.quantity > 0 for part in self.parts[material.pk])
+        if diff := _new_status(material, in_stock=in_stock):
+            self.used_up.append(material)
+            self._tell(material, ItemEvent.Type.UPDATED, {"changes": diff, "automatic": True})
+        return usage
+
+    def write_down(self) -> None:
+        Usage.objects.bulk_create(self.usages, batch_size=500)
+        StockMovement.objects.bulk_create(self.movements, batch_size=500)
+        ItemEvent.objects.bulk_create(self.events, batch_size=500)
+        now = timezone.now()
+        changed: list[ItemPart | Item] = [*self.touched.values(), *self.used_up]
+        for thing in changed:
+            thing.updated_at = now
+        ItemPart.objects.bulk_update(
+            self.touched.values(), ["quantity", "updated_at"], batch_size=500
+        )
+        Item.objects.bulk_update(self.used_up, ["status", "updated_at"], batch_size=500)
+        materials_changed.send(sender=Usage, creation_id=self.creation.pk)
+
+    def _can_be_used(self, material: Item) -> None:
+        creation = self.creation
+        if creation.kind != Item.Kind.CREATION:
+            raise ValidationError({"creation": [_("Materials can only be used in a creation.")]})
+        if material.pk == creation.pk:
+            raise ValidationError({"material": [_("A creation can't be made from itself.")]})
+        if material.module != creation.module:
+            raise ValidationError(
+                {
+                    "material": [
+                        _("%(material)s belongs to another hobby than %(creation)s.")
+                        % {"material": material, "creation": creation}
+                    ]
+                }
+            )
+        if material.pk not in self.items:  # thrown away just now
+            raise NotFound
+        material = self.items[material.pk]
+        if material.status != Item.Status.ACTIVE and not self.late:
+            raise ValidationError(
+                {
+                    "material": [
+                        _("This item is %(status)s.") % {"status": _(material.get_status_display())}
+                    ]
+                }
+            )
+        if material.pk in self.made_from_it:
+            raise ValidationError(
+                {
+                    "material": [
+                        _("%(material)s is itself made from %(creation)s.")
+                        % {"material": material, "creation": creation}
+                    ]
+                }
             )
 
-    detail = {"usage": str(usage.id), "part": part.name if part else None, "quantity": quantity}
-    _event(
-        material,
-        actor,
-        ItemEvent.Type.USED,
-        {**detail, "creation": _ref(creation)},
-        usage.occurred_at,
-    )
-    _event(
-        creation,
-        actor,
-        ItemEvent.Type.MATERIAL_ADDED,
-        {**detail, "material": _ref(material)},
-        usage.occurred_at,
-    )
-    _sync_status(material, actor, occurred_at=usage.occurred_at)
-    return usage
+    def _part_of(self, material: Item, part: ItemPart | None) -> ItemPart:
+        parts = self.parts[material.pk]
+        if part is None:
+            if len(parts) != 1:
+                raise ValidationError({"part": [_("Choose which part of this item was used.")]})
+            return parts[0]
+        for its in parts:
+            if its.pk == part.pk:
+                return its
+        raise ValidationError({"part": [_("This part belongs to another item.")]})
+
+    def _take(self, material: Item, part: ItemPart, quantity: int, usage: Usage) -> None:
+        missing = quantity - part.quantity
+        # A creation is there once, and in one place.
+        if self.late and missing > 0 and material.kind != Item.Kind.CREATION:
+            # There was more of it than written down, or it couldn't have been used.
+            self._move(part, missing, StockMovement.Reason.ADJUSTED)
+            self._tell(
+                material,
+                ItemEvent.Type.STOCK_ADJUSTED,
+                {
+                    "part": part.name,
+                    "delta": missing,
+                    "reason": StockMovement.Reason.ADJUSTED,
+                    "note": "",
+                    "automatic": True,
+                },
+            )
+        for lot_id, taken in self.stock.oldest_first(part, quantity):
+            self._move(part, -taken, StockMovement.Reason.USED, lot_id, usage)
+
+    def _move(
+        self,
+        part: ItemPart,
+        delta: int,
+        reason: str,
+        lot_id: uuid.UUID | None = None,
+        usage: Usage | None = None,
+    ) -> None:
+        self.movements.append(
+            StockMovement(
+                part=part,
+                lot_id=lot_id,
+                delta=delta,
+                reason=reason,
+                usage=usage,
+                occurred_at=self.at,
+            )
+        )
+        self.stock.changed(part, lot_id, delta)
+        _count(part, delta)
+        self.touched[part.pk] = part
+
+    def _tell(self, item: Item, type: str, payload: dict[str, Any]) -> None:
+        self.events.append(
+            ItemEvent(item=item, actor=self.actor, type=type, payload=payload, occurred_at=self.at)
+        )
 
 
 @transaction.atomic
@@ -609,36 +722,24 @@ def reverse_usage(
         reversal.occurred_at,
     )
     _sync_status(material, actor, stock_added=True, occurred_at=reversal.occurred_at)
+    materials_changed.send(sender=UsageReversal, creation_id=usage.creation_id)
     return reversal
 
 
-def _resolve_part(material: Item, part: ItemPart | None) -> ItemPart:
-    parts = list(material.parts.all())
-    if part is None:
-        if len(parts) != 1:
-            raise ValidationError({"part": [_("Choose which part of this item was used.")]})
-        return parts[0]
-    if part.item_id != material.pk:
-        raise ValidationError({"part": [_("This part belongs to another item.")]})
-    return part
-
-
-def _is_made_from(item: Item, ancestor: Item) -> bool:
-    """Whether `ancestor` is (transitively) one of `item`'s materials."""
-    frontier, seen = {item.pk}, set()
-    while frontier:
-        seen |= frontier
-        frontier = (
-            set(
-                Usage.objects.standing()
-                .filter(creation_id__in=frontier)
-                .values_list("material_id", flat=True)
-            )
-            - seen
-        )
-        if ancestor.pk in frontier:
-            return True
-    return False
+def _made_from(creation: Item, materials: Iterable[Item]) -> set[uuid.UUID]:
+    """Those of the materials that are themselves made from the creation, at once or by way of
+    another one. Only creations are made from anything."""
+    found = set()
+    for material in materials:
+        frontier = {material.pk} if material.kind == Item.Kind.CREATION else set()
+        seen: set[uuid.UUID] = set()
+        while frontier and material.pk not in found:
+            seen |= frontier
+            used = Usage.objects.standing().filter(creation_id__in=frontier)
+            frontier = set(used.values_list("material_id", flat=True)) - seen
+            if creation.pk in frontier:
+                found.add(material.pk)
+    return found
 
 
 # ---------------------------------------------------------------------------- stock ----
@@ -677,7 +778,7 @@ def adjust_stock(
     if delta > 0:
         allocation = [(None, delta)]
     else:
-        allocation = [(lot_id, -n) for lot_id, n in _take_fifo(part, -delta)]
+        allocation = [(lot_id, -n) for lot_id, n in _Stock([part]).oldest_first(part, -delta)]
     movements = [
         _move(part, n, reason, lot_id=lot_id, note=note, occurred_at=occurred_at)
         for lot_id, n in allocation
@@ -694,58 +795,50 @@ def adjust_stock(
     return movements
 
 
-def _make_up_for(
-    part: ItemPart, missing: int, item: Item, actor: User, occurred_at: dt.datetime
-) -> None:
-    """There was more of it than written down, or it couldn't have been used. The caller must
-    hold a lock on `part`, and takes the units right away."""
-    _move(part, missing, StockMovement.Reason.ADJUSTED, occurred_at=occurred_at)
-    _event(
-        item,
-        actor,
-        ItemEvent.Type.STOCK_ADJUSTED,
-        {
-            "part": part.name,
-            "delta": missing,
-            "reason": StockMovement.Reason.ADJUSTED,
-            "note": "",
-            "automatic": True,
-        },
-        occurred_at,
-    )
+class _Stock:
+    """From which purchases the units of the parts are, as far as they're still there. The
+    caller must hold a lock on the parts."""
 
-
-def _take_fifo(part: ItemPart, quantity: int) -> list[tuple[uuid.UUID | None, int]]:
-    """Which lots `quantity` units come from: oldest first, then lot-less stock.
-    The caller must hold a lock on `part`."""
-    if part.quantity < quantity:
-        raise ValidationError(
-            {
-                "quantity": [
-                    _("Only %(left)s left of %(part)s; can't use %(quantity)s.")
-                    % {"left": part.quantity, "part": part, "quantity": quantity}
-                ]
-            }
+    def __init__(self, parts: Iterable[ItemPart]) -> None:
+        self.left: dict[uuid.UUID, dict[uuid.UUID | None, int]] = defaultdict(dict)
+        rows = StockMovement.objects.filter(part__in=[part.pk for part in parts])
+        for part_id, lot_id, total in (
+            rows.order_by().values_list("part_id", "lot_id").annotate(total=Sum("delta"))
+        ):
+            self.left[part_id][lot_id] = total
+        lots = {lot_id for left in self.left.values() for lot_id in left if lot_id}
+        # Oldest purchase first; one without a date counts from when it was recorded.
+        self.order = list(
+            Lot.objects.filter(pk__in=lots)
+            .order_by(Coalesce("acquired_on", TruncDate("created_at")), "created_at")
+            .values_list("pk", flat=True)
         )
-    remaining: dict[uuid.UUID | None, int] = defaultdict(int)
-    for row in part.movements.values("lot_id").annotate(total=Sum("delta")):
-        remaining[row["lot_id"]] = row["total"]
-    # Oldest purchase first; one without a date counts from when it was recorded.
-    lot_order = list(
-        Lot.objects.filter(pk__in=[k for k in remaining if k])
-        .order_by(Coalesce("acquired_on", TruncDate("created_at")), "created_at")
-        .values_list("pk", flat=True)
-    )
 
-    allocation, needed = [], quantity
-    for lot_id in [*lot_order, None]:
-        if needed == 0:
-            break
-        taken = min(needed, max(remaining.get(lot_id, 0), 0))
-        if taken:
-            allocation.append((lot_id, taken))
-            needed -= taken
-    return allocation
+    def changed(self, part: ItemPart, lot_id: uuid.UUID | None, delta: int) -> None:
+        left = self.left[part.pk]
+        left[lot_id] = left.get(lot_id, 0) + delta
+
+    def oldest_first(self, part: ItemPart, quantity: int) -> list[tuple[uuid.UUID | None, int]]:
+        """Which purchases that many units come from: the oldest first, then what was never
+        bought."""
+        if part.quantity < quantity:
+            raise ValidationError(
+                {
+                    "quantity": [
+                        _("Only %(left)s left of %(part)s; can't use %(quantity)s.")
+                        % {"left": part.quantity, "part": part, "quantity": quantity}
+                    ]
+                }
+            )
+        left = self.left[part.pk]
+        allocation, needed = [], quantity
+        for lot_id in [*(lot_id for lot_id in self.order if lot_id in left), None]:
+            if needed == 0:
+                break
+            if taken := min(needed, max(left.get(lot_id, 0), 0)):
+                allocation.append((lot_id, taken))
+                needed -= taken
+        return allocation
 
 
 def _move(
@@ -759,9 +852,7 @@ def _move(
     note: str = "",
     occurred_at: dt.datetime | None = None,
 ) -> StockMovement:
-    if part.quantity + delta > ItemPart.MOST:
-        too_many = IntegerField.default_error_messages["max_value"]
-        raise ValidationError(too_many.format(max_value=ItemPart.MOST))
+    _count(part, delta)
     movement = StockMovement.objects.create(
         part=part,
         lot_id=lot.pk if lot else lot_id,
@@ -771,9 +862,15 @@ def _move(
         note=note,
         occurred_at=occurred_at or timezone.now(),
     )
-    part.quantity += delta
     part.save(update_fields=["quantity", "updated_at"])
     return movement
+
+
+def _count(part: ItemPart, delta: int) -> None:
+    if part.quantity + delta > ItemPart.MOST:
+        too_many = IntegerField.default_error_messages["max_value"]
+        raise ValidationError(too_many.format(max_value=ItemPart.MOST))
+    part.quantity += delta
 
 
 def _sync_status(
@@ -790,16 +887,25 @@ def _sync_status(
     if item.kind != Item.Kind.CONSUMABLE:
         return
     in_stock = item.parts.filter(quantity__gt=0).exists()
+    if diff := _new_status(item, in_stock=in_stock, stock_added=stock_added):
+        item.save(update_fields=["status", "updated_at"])
+        payload = {"changes": diff, "automatic": True}
+        _event(item, actor, ItemEvent.Type.UPDATED, payload, occurred_at)
+
+
+def _new_status(item: Item, *, in_stock: bool, stock_added: bool = False) -> dict[str, Any]:
+    """Sets the status that goes with the stock, and says what changed: nothing, mostly."""
+    if item.kind != Item.Kind.CONSUMABLE:
+        return {}
     if item.status == Item.Status.ACTIVE and not in_stock:
         new = Item.Status.USED_UP
     elif item.status == Item.Status.USED_UP and in_stock and stock_added:
         new = Item.Status.ACTIVE
     else:
-        return
+        return {}
     diff = {"status": {"old": item.status, "new": new}}
     item.status = new
-    item.save(update_fields=["status", "updated_at"])
-    _event(item, actor, ItemEvent.Type.UPDATED, {"changes": diff, "automatic": True}, occurred_at)
+    return diff
 
 
 # --------------------------------------------------------------------------- photos ----
@@ -880,6 +986,10 @@ def update_photo(
     photo: ItemPhoto, actor: User, *, occurred_at: dt.datetime | None = None, **changes: Any
 ) -> ItemPhoto:
     """Caption, and/or position (0 = cover): the other photos shift to make room."""
+    photos = list(photo.item.photos.select_for_update())
+    old = next((i for i, p in enumerate(photos) if p.pk == photo.pk), None)
+    if old is None:  # taken away at the same moment
+        raise NotFound
     diff: dict[str, dict[str, Any]] = {}
     if "caption" in changes and changes["caption"] != photo.caption:
         diff["caption"] = {"old": photo.caption, "new": changes["caption"]}
@@ -887,8 +997,6 @@ def update_photo(
         photo.save(update_fields=["caption", "updated_at"])
 
     if "position" in changes:
-        photos = list(photo.item.photos.select_for_update())
-        old = next(i for i, p in enumerate(photos) if p.pk == photo.pk)
         new = max(0, min(changes["position"], len(photos) - 1))
         if new != old:
             photos.insert(new, photos.pop(old))

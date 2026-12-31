@@ -5,7 +5,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.api.timed import ClientTimed
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed.api.v1.serializers import profile_of
 from apps.modules.registry import Module
 from apps.notifications import texts, writing
@@ -63,7 +63,7 @@ class NotificationSerializer(serializers.Serializer[Any]):
 
     def get_actor_avatar(self, notification: Notification) -> str | None:
         profile = profile_of(notification.actor) if notification.actor else None
-        return signed_url(profile.avatar, self.context.get("request")) if profile else None
+        return shown_url(profile.avatar, self.context.get("request")) if profile else None
 
     def get_item_mine(self, notification: Notification) -> bool:
         return notification.item is not None and (
@@ -79,7 +79,7 @@ class NotificationSerializer(serializers.Serializer[Any]):
         photo = next(iter(item.photos.all()), None) if item and not item.sensitive else None
         if photo is None:
             return None
-        return signed_url(photo.thumbnail or photo.image, self.context.get("request"))
+        return shown_url(photo.thumbnail or photo.image, self.context.get("request"))
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_month(self, notification: Notification) -> str | None:

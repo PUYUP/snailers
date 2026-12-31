@@ -55,6 +55,8 @@ const japanese = <String, String>{
       '写真を読み込めず、本が完成しませんでした。接続を確認してもう一度お試しください。',
   'A photo every {spoken}': '{spoken}ごとに写真1枚',
   'a photo printer': 'フォトプリンター',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'デイリー、ウィークリー、マンスリーのプランナー。どのパーツも好きな場所に置けます。',
   'A private material': '非公開の素材',
   'A private {toLowerCase}': '非公開の{toLowerCase}',
   'A quiet month': '静かなひと月',
@@ -1462,6 +1464,8 @@ const japanese = <String, String>{
   'The second phone can’t be reached. It goes on by itself.': '2台目のスマホにつながりません。録音はそのまま続いています。',
   'The second phone listens': '2台目のスマホで録音中',
   'The second phone listens · battery {percent}%': '2台目のスマホで録音中・電池 {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      '月や年のふりかえりができると、かたつむりがお知らせします。',
   'The sound as it was': 'そのままの音',
   'The sound is faster too': '音も速くなります',
   'The sound is slower too': '音もゆっくりになります',
@@ -2080,7 +2084,8 @@ const japanese = <String, String>{
   'Turn all off': 'すべてオフ',
   'Turn off this page': 'このページを閉じる',
   'Turn on': 'オンにする',
-  'Turn your photos into stickers, postage stamps, washi and paper.': '写真からシール、切手、マステ、紙が作れます。',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      '写真からシール、切手、マステ、紙が作れます。好きな形に切り抜くこともできます。',
   'Turned off': 'オフ',
   'Turned on': 'オン',
   'Two days left in {month}': '{month}はあと2日',

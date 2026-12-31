@@ -431,7 +431,13 @@ void main() {
     await tester.runAsync(() => recorder().start(about));
     // The timer of the recorder is a real one there: the clock alone decides.
     clock = clock.add(const Duration(minutes: 5, seconds: 1));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1300)));
+    // The piece is really written meanwhile: that takes longer on a busy computer.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 500 && (log.length < 4 || now().done.isEmpty); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      await pumpEventQueue();
+    });
     expect(log, ['open video heard', 'film', 'cut', 'film']);
     expect(now().films, isTrue);
     expect(now().done, hasLength(1));

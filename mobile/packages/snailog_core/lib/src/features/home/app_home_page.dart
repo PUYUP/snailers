@@ -49,9 +49,11 @@ class AppHomePage extends ConsumerWidget {
     final unread = ref.watch(unreadCountProvider).value?.count ?? 0;
     // Keeps showing what it had while it's read again.
     final read = ref.watch(homeProvider);
-    final peek = read.value; // null as well when it can't be read: home works without
-    // Not read yet: blanks in the photos' places, so nothing moves when they come.
-    final waiting = !read.hasValue && !read.hasError;
+    // Until then it's as it was the last time. Null as well when it can't be read: home works
+    // without.
+    final peek = read.hasValue || read.hasError ? read.value : ref.watch(homeBeforeProvider).value;
+    // Never read yet: blanks in the photos' places, so nothing moves when they come.
+    final waiting = peek == null && !read.hasError;
     final profile = ref.watch(myProfileProvider).value;
     final newVersion = ref.watch(newVersionProvider).value != null;
     ref.listen(homeProvider, (before, now) {

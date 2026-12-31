@@ -93,6 +93,10 @@ dc exec -T postgres dropdb -U snailstamp restore_try
 managed ones (failover, point-in-time recovery): remove that line and set `DATABASE_URL` /
 `REDIS_URL`. The backups work with those too.
 
+Something else in front of Caddy (Cloudflare "proxied", a load balancer) needs `DJANGO_PROXIES=2`:
+the limits on wrong passwords go by the address of the person, and the last proxy is the only one
+whose word counts. See [auth.md](auth.md).
+
 ## Photos: Cloudflare R2
 
 The app sends photos straight to the bucket and gets them straight from it; the server only

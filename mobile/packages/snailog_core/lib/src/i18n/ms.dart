@@ -59,6 +59,8 @@ const malay = <String, String>{
       'Satu foto tidak dapat dimuatkan, jadi buku belum siap. Semak sambungan anda dan cuba lagi.',
   'A photo every {spoken}': 'Satu foto setiap {spoken}',
   'a photo printer': 'pencetak foto',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      'Planner harian, mingguan atau bulanan, dengan setiap bahagiannya di tempat yang anda mahu.',
   'A private material': 'Bahan peribadi',
   'A private {toLowerCase}': '{toLowerCase} peribadi',
   'A quiet month': 'Bulan yang tenang',
@@ -1553,6 +1555,8 @@ const malay = <String, String>{
       'Telefon kedua tidak dapat dihubungi. Ia terus merakam sendiri.',
   'The second phone listens': 'Telefon kedua merakam',
   'The second phone listens · battery {percent}%': 'Telefon kedua merakam · bateri {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.':
+      'Siput memberitahu anda apabila ada bulan atau tahun untuk dikenang.',
   'The sound as it was': 'Bunyi asal',
   'The sound is faster too': 'Bunyi turut lebih laju',
   'The sound is slower too': 'Bunyi turut lebih perlahan',
@@ -2201,8 +2205,8 @@ const malay = <String, String>{
   'Turn all off': 'Matikan semua',
   'Turn off this page': 'Matikan halaman ini',
   'Turn on': 'Hidupkan',
-  'Turn your photos into stickers, postage stamps, washi and paper.':
-      'Tukar foto anda menjadi pelekat, setem, washi dan kertas.',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      'Tukar foto anda menjadi pelekat, setem, washi dan kertas, atau gunting sebahagiannya.',
   'Turned off': 'Dimatikan',
   'Turned on': 'Dihidupkan',
   'Two days left in {month}': '{month} tinggal 2 hari',

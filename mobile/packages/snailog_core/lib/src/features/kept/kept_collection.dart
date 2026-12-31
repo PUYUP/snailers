@@ -26,6 +26,8 @@ import 'kept_rules.dart';
 import 'kept_stats.dart';
 import 'kept_store.dart';
 import 'kept_transport.dart' show Asking;
+import '../../core/network/line.dart';
+import '../../core/json.dart';
 
 /// [runSnailog] gives the device's own. Without one every question goes to the server.
 final openKeptProvider = Provider<OpenKept?>((_) => null);
@@ -38,8 +40,7 @@ final pictureFromNetProvider = Provider<Future<Uint8List> Function(String url)>(
       receiveTimeout: AppConfig.receiveTimeout,
       responseType: ResponseType.bytes,
     ),
-  );
-  ref.onDispose(net.close);
+  )..httpClientAdapter = sharedLine;
   return (url) async => (await net.get<List<int>>(url)).data! as Uint8List;
 });
 
@@ -339,7 +340,7 @@ class KeptCollection extends Notifier<KeptNow> {
 
   static Response<dynamic> _response(String path, Said said) => Response<dynamic>(
     // As it comes over the line: nobody can write in what's kept.
-    data: said.body == null ? null : jsonDecode(jsonEncode(said.body)),
+    data: said.body == null ? null : copyOfJson(said.body),
     statusCode: said.status,
     requestOptions: RequestOptions(path: path),
   );
@@ -1184,13 +1185,16 @@ class KeptCollection extends Notifier<KeptNow> {
 
   /// What a picture with a lasting name is read with; null for any other.
   KeptPicture? picture(String url) =>
-      KeptPictures.nameOf(url) != null && (isOn || url.startsWith(KeptRules.phone))
+      KeptPictures.anyNameOf(url) != null && (isOn || url.startsWith(KeptRules.phone))
       ? KeptPicture(url, _read)
       : null;
 
+  /// Asked for at the same time, in several sizes: fetched once.
+  final _coming = <String, Future<Uint8List>>{};
+
   Future<(Uint8List, bool)> _read(String url) async {
     await _opening;
-    final name = KeptPictures.nameOf(url)!, pictures = _store?.pictures;
+    final name = KeptPictures.anyNameOf(url)!, pictures = _store?.pictures;
     if (url.startsWith(KeptRules.phone)) {
       final small = KeptPictures.isSmall(name);
       final id = small ? name.substring(0, name.length - '_thumb'.length) : name;
@@ -1198,8 +1202,12 @@ class KeptCollection extends Notifier<KeptNow> {
     }
     if (await pictures?.read(name) case final here?) return (here, true);
     try {
-      final bytes = await ref.read(pictureFromNetProvider)(url);
-      if (pictures != null) unawaited(pictures.put(name, bytes));
+      final bytes = await (_coming[name] ??= ref.read(pictureFromNetProvider)(url).whenComplete(() {
+        // Not `=> remove`: that's this one itself, and it would wait for its own end.
+        unawaited(_coming.remove(name));
+      }));
+      final elsewhere = KeptPictures.nameOf(url) == null;
+      if (pictures != null) unawaited(pictures.put(name, bytes, elsewhere: elsewhere));
       return (bytes, true);
     } on Object {
       // Not so sharp, but better than nothing.

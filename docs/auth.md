@@ -2,7 +2,7 @@
 
 - **django-allauth headless**, client `app`, strategi **JWT** (RS256). Access token 5 menit,
   refresh token 180 hari (`JWT_REFRESH_TOKEN_DAYS`), jadi yang membuka app sekali dalam setengah tahun
-  tetap masuk. Validasi stateless (tanpa query DB per request).
+  tetap masuk. Validasi stateless: tidak ada sesi yang dicari per request, hanya akunnya sendiri.
 - Refresh token diganti tiap dipakai (`PhoneTokenStrategy` di `apps/users/tokens.py`). Yang lama
   **tetap berlaku sampai yang baru dipakai**: jawaban yang hilang di jalan (sinyal putus, app
   ditidurkan HP) tidak membuat orang keluar sendiri. Paling banyak 5 token yang belum terpakai per sesi.
@@ -10,9 +10,16 @@
   sudah lewat dihapus tiap malam (`apps.users.tasks.clear_sessions`).
 - Login hanya dengan email. Verifikasi email dan reset password memakai **kode**, jadi tidak perlu
   deep link.
-- DRF memakai `JWTTokenAuthentication` milik allauth, sehingga satu token berlaku untuk semua endpoint.
-- Flutter: `AuthInterceptor` (Dio `QueuedInterceptor`) menyisipkan bearer token dan melakukan
-  refresh **sekali** walaupun banyak request kena 401 bersamaan. Kalau refresh ditolak, user
+- Satu token berlaku untuk semua endpoint (`AccountAuthentication`, di atas milik allauth). Akun yang dihapus
+  atau ditangguhkan langsung ditolak (401), juga selama token lamanya masih berlaku; WebSocket sama.
+- Batas percobaan masuk dihitung per alamat orangnya, bukan per alamat Caddy: `DJANGO_PROXIES` (bawaan 1) =
+  berapa proxy di depan Django. Kalau nanti ditambah satu lagi (mis. Cloudflare "proxied"), naikkan jadi 2.
+  Terlalu besar = orang bisa memalsukan alamatnya, terlalu kecil = semua orang berbagi satu batas.
+  Halaman masuk admin punya batas sendiri (`apps/users/admin_login.py`): 10 kali salah per alamat dan
+  20 per akun dalam 15 menit.
+- Flutter: `FreshTokens` memperbarui token **sebelum** kedaluwarsa, sekali untuk semua request yang sedang menunggu,
+  dan menyesuaikan diri dengan jam HP yang salah. `AuthInterceptor` menyisipkannya; kalau server tetap menjawab
+  401, token diperbarui dan request diulang sekali. Kalau refresh ditolak, user
   di-logout. Kalau sedang offline, user **tidak** di-logout. Token disimpan di Keychain/Keystore
   dan tidak ikut cadangan Android (`allowBackup=false`): kuncinya tidak ikut pindah ke HP lain.
 

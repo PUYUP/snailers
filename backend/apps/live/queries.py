@@ -15,20 +15,30 @@ from apps.feed.models import Block, Hide, Like, Sticker
 from apps.live.models import LiveReminder, LiveSession, LiveUpdate, PlannedLive
 from apps.users.models import User
 
+# Who was watching when it was called off still sees that it ended.
+STILL_THERE = dt.timedelta(minutes=10)
 
-def visible(viewer: User) -> QuerySet[LiveSession]:
-    """Sessions of shared, live-able creations, minus people blocked either way and what
-    they hid or reported."""
+
+def _seen_by(viewer: User) -> Q:
     return (
-        LiveSession.objects.filter(
+        Q(
+            Q(ended_at__isnull=True)
+            | Q(creation__published_at__isnull=False)
+            | Q(ended_at__gte=timezone.now() - STILL_THERE),
             creation__archived_at__isnull=True,
             creation__taken_down_at__isnull=True,
             owner__is_active=True,
         )
-        .exclude(creation__in=Hide.objects.filter(user=viewer).values("item"))
-        .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
-        .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
+        & ~Q(creation__in=Hide.objects.filter(user=viewer).values("item"))
+        & ~Q(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
+        & ~Q(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
     )
+
+
+def visible(viewer: User) -> QuerySet[LiveSession]:
+    """Sessions of shared, live-able creations, minus people blocked either way and what
+    they hid or reported. One that was called off is a draft again: only its maker's."""
+    return LiveSession.objects.filter(_seen_by(viewer))
 
 
 PHOTOS_ON_CARDS = 5
@@ -63,8 +73,8 @@ def for_timeline(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
 
 def reachable(viewer: User) -> QuerySet[LiveSession]:
     """By id: public or unlisted, or the viewer's own (even private)."""
-    shared = visible(viewer).exclude(creation__visibility=Item.Visibility.PRIVATE)
-    return LiveSession.objects.filter(Q(owner=viewer) | Q(pk__in=shared.values("pk")))
+    shared = _seen_by(viewer) & ~Q(creation__visibility=Item.Visibility.PRIVATE)
+    return LiveSession.objects.filter(Q(owner=viewer) | shared)
 
 
 # A maker may be late; after this the plan is off.

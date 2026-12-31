@@ -8,7 +8,7 @@ from rest_framework import serializers
 from apps.comments import services
 from apps.comments.models import Comment
 from apps.core.api.timed import ClientTimed
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.users.models import WhoComments
 
@@ -69,8 +69,8 @@ class CommentSerializer(serializers.Serializer[Any]):
         request = self.context.get("request")
         return [
             {
-                "image": signed_url(photo.image, request),
-                "thumbnail": signed_url(photo.thumbnail, request),
+                "image": shown_url(photo.image, request),
+                "thumbnail": shown_url(photo.thumbnail, request),
                 "aspect_ratio": photo.aspect_ratio,
             }
             for photo in comment.photos.all()

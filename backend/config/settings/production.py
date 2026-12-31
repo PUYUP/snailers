@@ -26,6 +26,14 @@ CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = "DENY"
 
+# --- Who is asking ---
+# So many proxies of ours stand in front (Caddy). Without it the limits on signing in would
+# count all people together, as they all come from the proxy; with a number that's too high
+# anybody can say they're somebody else.
+PROXIES = env.int("DJANGO_PROXIES", default=1)
+ALLAUTH_TRUSTED_PROXY_COUNT = PROXIES
+REST_FRAMEWORK["NUM_PROXIES"] = PROXIES
+
 # --- Email is sent from Celery so requests never block on SMTP ---
 MAILERS = {
     "default": {"BACKEND": "apps.core.mail.CeleryEmailBackend", "OPTIONS": {"transport": "smtp"}},

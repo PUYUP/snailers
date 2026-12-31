@@ -91,11 +91,21 @@ class WhatsNewSheet extends StatelessWidget {
         tr('Washi, stickers, photos and ink: a digital journal, for anywhere.'),
       ),
       (
-        Icons.add_a_photo_outlined,
-        tr('Turn your photos into stickers, postage stamps, washi and paper.'),
+        Icons.event_note_outlined,
+        tr('A planner for the day, the week or the month, with every part where you want it.'),
+      ),
+      (
+        Icons.content_cut_rounded,
+        tr(
+          'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.',
+        ),
       ),
       (Icons.movie_outlined, tr('Watch a page being made again, and share it as a video.')),
       (Icons.tag_rounded, tr('Follow hashtags, and join the challenge of the week.')),
+      (
+        Icons.calendar_month_outlined,
+        tr('The snail tells you when a month or a year is ready to look back on.'),
+      ),
     ];
     return SafeArea(
       child: Column(

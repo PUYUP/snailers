@@ -1001,6 +1001,31 @@ void main() {
     expect(store.pictures.all.keys, unorderedEquals(['its$its', 'its${its}_thumb']));
   });
 
+  test(
+    'a picture from the feed comes from the net once, whatever its address is by then',
+    () async {
+      await ready();
+      got.clear();
+      String at(int hour, [String size = '_thumb']) => 'https://r2.test/ab.jpg?sig=$hour#+ab$size';
+      final both = await Future.wait([
+        kept().picture(at(1))!.read(),
+        kept().picture(at(1))!.read(),
+      ]);
+      expect(both.map((one) => one.$2), everyElement(isTrue));
+      expect(got, ['+ab_thumb'], reason: 'asked for twice at the same time');
+      await settle();
+      server.unreachable = true;
+      await kept().picture(at(7))!.read();
+      expect(got, hasLength(1));
+      // The sharp one isn't here: the small one until it can be had.
+      expect((await kept().picture(at(7, ''))!.read()).$2, isFalse);
+      // Not among those of the collection, and the same picture as one's own of that name.
+      expect(await store.pictures.names(), isNot(contains('ab_thumb')));
+      expect(kept().picture(at(7)), kept().picture('https://api.test/x#ab_thumb'));
+      expect(kept().picture('https://r2.test/ab.jpg?sig=1'), isNull);
+    },
+  );
+
   test('it says what each change was, and leaves out what changed nothing', () async {
     await ready();
     final id = await washi();

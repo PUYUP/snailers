@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any, cast
 
-from django.db.models import F, QuerySet
+from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -20,7 +20,8 @@ from apps.collection.queries import first_photos
 from apps.core.api.pagination import PlainListPagination
 from apps.feed.api.v1.serializers import ReportSerializer
 from apps.feed.api.v1.views import send_report, taken_back
-from apps.live import plans, queries, services, videos
+from apps.feed.models import Follow
+from apps.live import plans, queries, realtime, services, shown, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
     EndLiveSerializer,
@@ -92,13 +93,14 @@ class LiveViewSet(
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
         if self.action == "list":
-            public = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
+            public = queries.visible(me).filter(
+                Q(ended_at__isnull=True) | Q(creation__published_at__isnull=False),
+                creation__visibility=Item.Visibility.PUBLIC,
+            )
             listed = self._in_state(by_module(public, self.request, "creation__module"))
             return queries.for_cards(listed)
         # By id: public or unlisted, or my own (even private).
         reachable = queries.reachable(me)
-        if self.action == "retrieve":
-            return queries.for_timeline(reachable)
         return reachable.select_related("owner", "creation")
 
     def _in_state(self, sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
@@ -117,6 +119,24 @@ class LiveViewSet(
         fresh = queries.for_timeline(LiveSession.objects.all()).get(pk=session.pk)
         return Response(
             LiveSessionDetailSerializer(fresh, context=self.get_serializer_context()).data, code
+        )
+
+    def retrieve(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        session, me = self.get_object(), _me(request)
+        if session.owner_id == me.pk:
+            return self._detail(session)
+
+        def make() -> dict[str, Any]:
+            return dict(self._detail(session).data)
+
+        return Response(
+            {
+                **shown.to_others(session.pk, request.get_host(), make),
+                "watching": realtime.watchers(session.pk) if session.is_live else 0,
+                "is_following": Follow.objects.filter(
+                    follower=me, followed=session.owner_id
+                ).exists(),
+            }
         )
 
     @extend_schema(
@@ -231,7 +251,7 @@ class LiveViewSet(
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        return send_report(request, self.get_object().creation)
+        return send_report(request, self.get_object().creation, self)
 
     @extend_schema(
         methods=["GET"],

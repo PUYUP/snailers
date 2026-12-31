@@ -17,6 +17,7 @@ import '../sound_store.dart';
 import '../sounds.dart';
 import 'room_line.dart';
 import 'room_log.dart';
+import '../../../core/network/line.dart';
 
 /// To and from the storage itself, without our sign-in: the address is the key.
 final soundFilesProvider = Provider<Dio>((ref) {
@@ -26,8 +27,7 @@ final soundFilesProvider = Provider<Dio>((ref) {
       sendTimeout: const Duration(minutes: 30),
       receiveTimeout: const Duration(minutes: 2),
     ),
-  );
-  ref.onDispose(files.close);
+  )..httpClientAdapter = sharedLine;
   return files;
 });
 

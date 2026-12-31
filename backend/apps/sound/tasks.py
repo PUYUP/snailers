@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from celery import shared_task
 from django.utils import translation
@@ -22,18 +23,18 @@ def ask_other_phones(user_id: str, but: str, title: str) -> int:
     for the app there. `but`: the token of the phone that asks."""
     if not push.is_configured():
         return 0
-    sent = 0
+    messages: list[tuple[Device, dict[str, Any]]] = []
     for phone in Device.objects.filter(user_id=uuid.UUID(user_id)).exclude(token=but):
         with translation.override(phone.language):
             asks = _("Use this phone as the microphone?")
             why = _("You're at your journal on another phone. Tap to record its sound from here.")
-        sent += services.deliver(
-            phone,
-            title=asks,
-            body=f"{title}: {why}" if title else why,
-            data={"type": "microphone", "module": phone.app},
-            ttl=GOOD_FOR,
-            tag="microphone",
-            channel=push.MOMENTS,
-        )
-    return sent
+        message = {
+            "title": asks,
+            "body": f"{title}: {why}" if title else why,
+            "data": {"type": "microphone", "module": phone.app},
+            "ttl": GOOD_FOR,
+            "tag": "microphone",
+            "channel": push.MOMENTS,
+        }
+        messages.append((phone, message))
+    return services.deliver(messages)

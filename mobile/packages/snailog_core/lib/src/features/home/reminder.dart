@@ -6,7 +6,7 @@ import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../canvas/journal_paper.dart' show journalPeekProvider;
 import '../stats/recaps.dart';
-import '../stats/stats_providers.dart' show StatsRange;
+import '../stats/stats_providers.dart' show StatsRange, journalSumProvider, statsHereProvider;
 import 'home_order.dart' show hasDigitalProvider;
 import 'home_providers.dart';
 
@@ -103,13 +103,23 @@ Reminder? reminderOn(DateTime today) {
   return null;
 }
 
+/// Whether there's something of those days. This phone knows, mostly; the server is only asked
+/// when it knows of nothing, and not each time the app is opened.
+final _anythingInProvider = FutureProvider.autoDispose.family<bool, StatsRange>((ref, range) async {
+  final digital = await ref.watch(journalSumProvider(range).future);
+  if ((digital?.pages ?? 0) > 0) return true;
+  final here = await ref.watch(statsHereProvider(range).future);
+  if (here != null && !Recap(here, digital, ref.watch(todayProvider)).isEmpty) return true;
+  return !(await ref.watch(recapProvider(range).future)).isEmpty;
+});
+
 /// The one for today; null too when there's nothing to look back on.
 final reminderProvider = FutureProvider.autoDispose<Reminder?>((ref) async {
   final reminder = reminderOn(ref.watch(todayProvider));
   if (reminder == null) return null;
   if (reminder.left == null) {
     try {
-      return (await ref.watch(recapProvider(reminder.range).future)).isEmpty ? null : reminder;
+      return await ref.watch(_anythingInProvider(reminder.range).future) ? reminder : null;
     } on Object {
       return null; // nothing on this phone, and no internet
     }

@@ -723,3 +723,7 @@ msgstr "Ce moment n’est pas une vidéo."
 #: apps/live/services.py
 msgid "This session hasn't been published yet."
 msgstr "Cette session n’est pas encore publiée."
+
+#: apps/users/admin_login.py
+msgid "Too many attempts. Try again later."
+msgstr "Trop de tentatives. Réessaie plus tard."

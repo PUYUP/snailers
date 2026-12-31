@@ -75,4 +75,27 @@ void main() {
     await pictures.put('b_thumb', bytes(3));
     expect(folder.existsSync(), isFalse);
   });
+
+  test('those seen elsewhere are here too, and cost none of one’s own', () async {
+    final pictures = PictureFiles(folder, mostSmall: 100, mostSeen: 50);
+    for (var n = 0; n < 5; n++) {
+      await pictures.put('mine${n}_thumb', bytes(10));
+    }
+    for (var n = 0; n < 30; n++) {
+      await pictures.put('feed${n}_thumb', bytes(10), elsewhere: true);
+      await pictures.put('feed$n', bytes(12), elsewhere: true);
+    }
+    expect(await pictures.names(), {for (var n = 0; n < 5; n++) 'mine${n}_thumb'});
+    expect(await pictures.read('feed29_thumb'), bytes(10));
+    expect(await pictures.read('feed29'), bytes(12));
+    expect(await pictures.read('feed0_thumb'), isNull);
+    expect(pictures.size, lessThanOrEqualTo(50 + 50 + 50));
+
+    final later = PictureFiles(folder, mostSmall: 100, mostSeen: 50);
+    expect(await later.read('feed29_thumb'), bytes(10));
+    expect(await later.names(), hasLength(5));
+    expect(later.size, pictures.size);
+    await later.clear();
+    expect(folder.existsSync(), isFalse);
+  });
 }

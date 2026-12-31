@@ -16,6 +16,7 @@ import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 import 'used.dart' show PageUse, madeAt;
 import 'thumbs.dart';
+import '../../core/json.dart';
 
 part 'shelf_bin.dart';
 part 'shelf_kept.dart';
@@ -896,7 +897,7 @@ class Shelf {
     await _readPlans();
     try {
       if (recordedFile.existsSync()) {
-        final marks = jsonDecode(await recordedFile.readAsString()) as Map<String, Object?>;
+        final marks = jsonOf(await recordedFile.readAsBytes()) as Map<String, Object?>;
         recordedMarks.addAll(marks.cast());
       }
     } on Object {
@@ -904,13 +905,13 @@ class Shelf {
     }
     try {
       if (timesFile.existsSync()) {
-        times.addAll((jsonDecode(await timesFile.readAsString()) as Map<String, Object?>).cast());
+        times.addAll((jsonOf(await timesFile.readAsBytes()) as Map<String, Object?>).cast());
       }
     } on Object {
       // The server knows them too.
     }
     try {
-      final json = jsonDecode(await _index.readAsString()) as Map<String, Object?>;
+      final json = jsonOf(await _index.readAsBytes()) as Map<String, Object?>;
       Book bookOf(Object? one) {
         final book = one! as Map<String, Object?>;
         return Book(
@@ -1180,7 +1181,7 @@ class Shelf {
     final file = _leafFile(page);
     if (!await file.exists()) return const Leaf();
     try {
-      return Leaf.fromJson(jsonDecode(await file.readAsString()) as Map<String, Object?>);
+      return Leaf.fromJson(jsonOf(await file.readAsBytes()) as Map<String, Object?>);
     } on Object {
       // Not to be read: put aside, so an empty page doesn't land on top of it.
       await file.copy('${file.path}.${DateTime.now().millisecondsSinceEpoch}');

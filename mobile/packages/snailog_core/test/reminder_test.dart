@@ -111,6 +111,7 @@ void main() {
     String at = '/',
     bool still = false,
     ThemeData? theme,
+    bool here = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -131,6 +132,7 @@ void main() {
             asked.add(range);
             return Stats.fromJson(json ?? month);
           }),
+          if (here) statsHereProvider.overrideWith((_, _) async => Stats.fromJson(json ?? month)),
           journalSumProvider.overrideWith((_, _) async => digital),
           collectionApiProvider.overrideWithValue(emptyCollection()),
           myProfileProvider.overrideWith(
@@ -193,6 +195,13 @@ void main() {
     expect(find.text('JAN'), findsNothing);
     expect(dot, findsNothing);
     expect(asked, isEmpty); // nothing is asked for it
+  });
+
+  testWidgets('what this phone knows is enough: the server isn’t asked for it', (tester) async {
+    final asked = await pump(tester, DateTime(2027, 2, 1), here: true);
+    await tester.pumpAndSettle();
+    expect(find.text('Your January is ready!'), findsOneWidget);
+    expect(asked, isEmpty);
   });
 
   testWidgets('the balloon stays until it is tapped, then there is a dot', (tester) async {

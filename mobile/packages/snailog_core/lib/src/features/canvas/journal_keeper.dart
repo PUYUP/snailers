@@ -29,6 +29,7 @@ import 'recording.dart';
 import 'shelf.dart';
 import 'things.dart';
 import 'thumbs.dart' show picturesOn;
+import '../../core/json.dart';
 
 /// What the server had of a page the last time, thing by thing.
 class _KeptPage {
@@ -82,7 +83,7 @@ class _KeptFile {
   const _KeptFile(this.json, this.kept, this.pages);
 
   factory _KeptFile.read(String path) {
-    final json = jsonDecode(File(path).readAsStringSync()) as Json;
+    final json = jsonOf(File(path).readAsBytesSync()) as Json;
     final kept = <String, (int, String?)>{};
     for (final MapEntry(:key, :value) in (json.remove('kept')! as Json).entries) {
       final [revision, data] = value! as List<Object?>;
@@ -1018,7 +1019,7 @@ class JournalKeeper {
 
   static ({String data, int began, List<String> pictures}) _pieceIn(String path) {
     final bytes = File(path).readAsBytesSync();
-    final piece = jsonDecode(utf8.decode(gzip.decode(bytes))) as Json;
+    final piece = jsonOf(gzip.decode(bytes)) as Json;
     return (
       data: base64Encode(bytes),
       began: (piece['began']! as num).toInt(),

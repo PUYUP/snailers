@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 from apps.collection.api.v1.serializers import ItemRefSerializer, UtcOffsetSerializer
 from apps.collection.models import Item
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.live.api.v1.serializers import note_of
 from apps.stats import book
 
@@ -202,8 +202,8 @@ class BookCreationSerializer(serializers.Serializer[Any]):
         taken = {update.image.name for update in session.updates.all()} if session else set()
         return [
             {
-                "image": signed_url(photo.image, request),
-                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "image": shown_url(photo.image, request),
+                "thumbnail": shown_url(photo.thumbnail or photo.image, request),
                 "aspect_ratio": photo.aspect_ratio,
                 "caption": photo.caption,
                 "live": photo.image.name in taken,
@@ -226,8 +226,8 @@ class BookCreationSerializer(serializers.Serializer[Any]):
             {
                 "at": update.created_at,
                 "note": note_of(update, captions),
-                "image": signed_url(update.image, request),
-                "thumbnail": signed_url(update.thumbnail or update.image, request),
+                "image": shown_url(update.image, request),
+                "thumbnail": shown_url(update.thumbnail or update.image, request),
             }
             for update in session.updates.all()
             if update.note or update.image

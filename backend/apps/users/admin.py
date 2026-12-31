@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from apps.users.admin_login import CarefulLoginForm
 from apps.users.models import User
+
+admin.site.login_form = CarefulLoginForm
 
 
 @admin.register(User)

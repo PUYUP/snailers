@@ -232,3 +232,39 @@ def test_emails_are_from_snailog_and_about_the_app(client, user):
             code = re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4}\b", text)
             assert code
             assert code.group() in html
+
+
+# ------------------------------------------------- who may ask, and how often ----
+
+
+def _guess(client, email: str, password: str, address: str) -> str:
+    sent = {"email": email, "password": password}
+    said = client.post(f"{AUTH}/auth/login", sent, headers={"X-Forwarded-For": address}).json()
+    return "in" if said["status"] == 200 else said["errors"][0]["code"]
+
+
+@pytest.mark.django_db
+def test_somebody_guessing_passwords_locks_out_nobody_else(api_client, user, settings):
+    """Everybody comes in through the same proxy. Counted by its address, a few wrong
+    passwords of one were wrong passwords of all."""
+    settings.ACCOUNT_RATE_LIMITS = {"login_failed": "3/m/ip"}
+    settings.ALLAUTH_TRUSTED_PROXY_COUNT = 1
+    tried = [_guess(api_client, f"n{n}@example.com", "wrong-one", "1.1.1.1") for n in range(5)]
+    assert tried == ["email_password_mismatch"] * 3 + ["too_many_login_attempts"] * 2
+    # What they say about themselves doesn't count, only what our proxy says.
+    trick = _guess(api_client, user.email, PASSWORD, "9.9.9.9, 1.1.1.1")
+    assert trick == "too_many_login_attempts"
+    assert _guess(api_client, user.email, PASSWORD, "2.2.2.2") == "in"
+
+
+@pytest.mark.django_db
+def test_a_token_of_somebody_who_left_or_was_suspended(api_client, user):
+    response = api_client.post(f"{AUTH}/auth/login", {"email": user.email, "password": PASSWORD})
+    headers = {"Authorization": f"Bearer {response.json()['meta']['access_token']}"}
+    assert api_client.get("/api/v1/users/me/", headers=headers).status_code == 200
+    user.is_active = False
+    user.save()
+    assert api_client.get("/api/v1/users/me/", headers=headers).status_code == 401
+    user.delete()
+    assert api_client.get("/api/v1/users/me/", headers=headers).status_code == 401
+    assert api_client.get("/api/v1/feed/", headers=headers).status_code == 401

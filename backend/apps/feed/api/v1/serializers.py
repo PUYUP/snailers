@@ -10,7 +10,7 @@ from rest_framework import serializers
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import in_drawer, is_shared, share_url
 from apps.comments import queries as comments
-from apps.core.media import signed_url
+from apps.core.media import shown_url
 from apps.feed import challenges, queries
 from apps.feed.models import Report, Sticker
 from apps.feed.services import NAMELESS
@@ -44,12 +44,12 @@ class AuthorSerializer(serializers.Serializer[Any]):
 
     def get_avatar(self, user: User) -> str | None:
         profile = profile_of(user)
-        return signed_url(profile.avatar, self.context.get("request")) if profile else None
+        return shown_url(profile.avatar, self.context.get("request")) if profile else None
 
 
 def cover_of(item: Item, request: Any) -> str | None:
     photo = next(iter(item.photos.all()), None)
-    return signed_url(photo.thumbnail or photo.image, request) if photo else None
+    return shown_url(photo.thumbnail or photo.image, request) if photo else None
 
 
 class DrawerItemSerializer(serializers.Serializer[Any]):
@@ -132,7 +132,7 @@ class SuggestedAuthorSerializer(AuthorSerializer):
     @extend_schema_field(serializers.ListField(child=serializers.URLField()))
     def get_photos(self, user: User) -> list[str | None]:
         request = self.context.get("request")
-        return [signed_url(photo.thumbnail or photo.image, request) for photo in self._taste(user)]
+        return [shown_url(photo.thumbnail or photo.image, request) for photo in self._taste(user)]
 
     def _taste(self, user: User) -> list[ItemPhoto]:
         return self.context["taste"].get(user.pk, [])
@@ -141,8 +141,8 @@ class SuggestedAuthorSerializer(AuthorSerializer):
 def photos_of(photos: Iterable[ItemPhoto], request: Any) -> list[dict[str, Any]]:
     return [
         {
-            "image": signed_url(photo.image, request),
-            "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+            "image": shown_url(photo.image, request),
+            "thumbnail": shown_url(photo.thumbnail or photo.image, request),
             "aspect_ratio": photo.aspect_ratio,
             "caption": photo.caption,
         }
@@ -334,7 +334,7 @@ class FeedItemSerializer(_StickersMixin):
                 "quantity": u.quantity,
                 "thumbnail": next(
                     (
-                        signed_url(p.thumbnail or p.image, self._request())
+                        shown_url(p.thumbnail or p.image, self._request())
                         for p in u.material.photos.all()
                     ),
                     None,

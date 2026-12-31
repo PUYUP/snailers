@@ -4,6 +4,7 @@ Everything is in a recording, also what was undone or thrown away, so others onl
 its maker says so (`Post.making`)."""
 
 import json
+import threading
 import zlib
 from collections.abc import Sequence
 from typing import Any
@@ -24,6 +25,9 @@ MAX_OPENED = 24 * 1024 * 1024
 MAX_PAGE = 24 * 1024 * 1024  # all pieces of a page together, gzipped
 AT_ONCE = 6 * 1024 * 1024  # in one answer
 LONGEST_PAUSE = 60_000  # milliseconds without a change, until the clock stands still
+
+# Opened it takes many times its size in memory: never several of them next to each other.
+_one_open = threading.Lock()
 
 
 def seconds_in(events: Sequence[Any]) -> int:
@@ -55,7 +59,7 @@ def keep(
 ) -> None:
     """One more piece. What's here already stays as it is, and of a page that was torn out
     nothing is kept."""
-    events = _check(data)
+    seconds = _checked(data)
     with writing(owner):  # one after the other, and after the page itself
         if Recording.objects.filter(owner=owner, key=key).exists():
             return
@@ -71,16 +75,22 @@ def keep(
             began=began,
             data=data,
             size=len(data),
-            seconds=seconds_in(events),
+            seconds=seconds,
             pictures=list(names),
         )
 
 
-def _check(data: bytes) -> list[Any]:
-    """What happens in it, if another phone can read it, without filling up its memory."""
-    wrong = ValidationError({"data": ["Not a recording."]})
+def _checked(data: bytes) -> int:
+    """How long it took, if another phone can read it."""
     if len(data) > MAX_PIECE:
         raise ValidationError({"data": ["Too large."]})
+    with _one_open:
+        return seconds_in(_events(data))
+
+
+def _events(data: bytes) -> list[Any]:
+    """What happens in it, without filling up our memory."""
+    wrong = ValidationError({"data": ["Not a recording."]})
     opener = zlib.decompressobj(wbits=31)
     try:
         opened = opener.decompress(data, MAX_OPENED)

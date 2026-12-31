@@ -13,6 +13,7 @@ import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
 import 'thumbs.dart' show picturesOn;
+import '../../core/json.dart';
 
 /// Writes down how a page is made while it's being made: every strip that's pulled, all that's
 /// moved, turned, thrown away, undone and done again. Not a film but what happened to each
@@ -528,7 +529,7 @@ class Recording {
     final all = <Map<String, Object?>>[];
     for (final piece in pieces) {
       try {
-        all.add(jsonDecode(utf8.decode(gzip.decode(piece))) as Map<String, Object?>);
+        all.add(jsonOf(gzip.decode(piece)) as Map<String, Object?>);
       } on Object catch (error) {
         debugPrint('journal: piece not to be read: $error');
       }

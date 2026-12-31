@@ -26,35 +26,35 @@ from django.utils import timezone
 
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.queries import first_of_each, first_photos, how_many
-from apps.collection.sharing import shared_items
+from apps.collection.sharing import shared
 from apps.comments import queries as comments
+from apps.core.models import UUIDTaggedItem
 from apps.feed.models import Block, Collect, Follow, Hide, Like, QuietTag, Sticker, TagFollow
 from apps.sound.models import Share
 from apps.users.models import User
 
 
-def reachable_creations(viewer: User) -> QuerySet[Item]:
-    """Shared creations (public or unlisted) the viewer may see and react to: not from
-    someone they blocked or who blocked them, and not hidden or reported by them."""
+def _open_to(viewer: User) -> Q:
+    """Not from someone they blocked or who blocked them, and not hidden or reported by them."""
     return (
-        shared_items()
-        # Published, all of them: said outright, PostgreSQL knows the index of the feed fits.
-        .filter(kind__in=Item.MADE, published_at__isnull=False)
-        .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
-        .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
-        .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
+        ~Q(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
+        & ~Q(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
+        & ~Q(pk__in=Hide.objects.filter(user=viewer).values("item"))
     )
+
+
+# Published, all of them: said outright, PostgreSQL knows the index of the feed fits.
+_PUBLISHED = Q(kind__in=Item.MADE, published_at__isnull=False)
+
+
+def reachable_creations(viewer: User) -> QuerySet[Item]:
+    """Shared creations (public or unlisted) the viewer may see and react to."""
+    return Item.objects.filter(shared(), _PUBLISHED, _open_to(viewer))
 
 
 def reachable_gear(viewer: User) -> QuerySet[Item]:
     """Shared materials and tools the viewer may see, by the same rules."""
-    return (
-        shared_items()
-        .exclude(kind__in=Item.MADE)
-        .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
-        .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
-        .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
-    )
+    return Item.objects.filter(shared(), ~Q(kind__in=Item.MADE), _open_to(viewer))
 
 
 def drawer(viewer: User, owner: User) -> QuerySet[Item]:
@@ -89,16 +89,12 @@ def seen_on(viewer: User, gear: Item, most: int = 12) -> QuerySet[Item]:
 
 def openable_creations(viewer: User) -> QuerySet[Item]:
     """Those, and every published creation of the viewer's own, even a private one: the
-    page of a creation is the same for its maker."""
-    return Item.objects.filter(
-        Q(pk__in=reachable_creations(viewer).values("pk"))
-        | Q(
-            owner=viewer,
-            kind__in=Item.MADE,
-            published_at__isnull=False,
-            archived_at__isnull=True,
-        )
-    )
+    page of a creation is the same for its maker.
+
+    The rules are in the query itself. As a list of keys to be in, PostgreSQL would go through
+    all that was ever shared to open a single one."""
+    own = Q(owner=viewer, archived_at__isnull=True)
+    return Item.objects.filter(_PUBLISHED, own | (shared() & _open_to(viewer)))
 
 
 def feed(viewer: User) -> QuerySet[Item]:
@@ -177,8 +173,10 @@ def these_tags(viewer: User, names: Sequence[str]) -> list[dict[str, Any]]:
 def followed_by(viewer: User) -> Q:
     """What's from someone they follow, or has a hashtag they follow."""
     names = TagFollow.objects.filter(user=viewer).values("name")
+    # Asked of each post, the newest first, until a page is full: a hashtag can be on thousands.
+    tagged = UUIDTaggedItem.objects.filter(object_id=OuterRef("pk"), tag__name__in=names)
     return Q(owner__in=Follow.objects.filter(follower=viewer).values("followed")) | Q(
-        pk__in=Item.objects.filter(tags__name__in=names).values("pk")
+        Exists(tagged)
     )
 
 

@@ -9,37 +9,53 @@ import 'kept_pictures.dart';
 
 typedef _File = ({int size, DateTime seen});
 
-/// Each picture is a file, the small and the big ones in a folder of their own.
-class PictureFiles implements KeptPictures {
-  PictureFiles(this._folder, {this.mostSmall = 250 << 20, this.mostBig = 120 << 20});
+/// Pictures in a folder of their own, that make room for each other.
+class _Heap {
+  _Heap(this.folder, this.most);
 
-  final Directory _folder;
+  final Directory folder;
 
   /// In bytes.
-  final int mostSmall, mostBig;
+  final int most;
+  final files = <String, _File>{};
+  int size = 0;
+
+  File file(String name) => File('${folder.path}/$name');
+
+  void count() => size = files.values.fold(0, (sum, file) => sum + file.size);
+}
+
+/// Each picture is a file: the small and the big ones of one's own things, and those that were
+/// seen elsewhere.
+class PictureFiles implements KeptPictures {
+  PictureFiles(
+    this._folder, {
+    int mostSmall = 250 << 20,
+    int mostBig = 120 << 20,
+    int mostSeen = 60 << 20,
+  }) : _small = _Heap(Directory('${_folder.path}/small'), mostSmall),
+       _big = _Heap(Directory('${_folder.path}/big'), mostBig),
+       _seenSmall = _Heap(Directory('${_folder.path}/seen'), mostSeen),
+       _seenBig = _Heap(Directory('${_folder.path}/seenbig'), mostSeen);
+
+  final Directory _folder;
+  final _Heap _small, _big, _seenSmall, _seenBig;
+  late final _heaps = [_small, _big, _seenSmall, _seenBig];
 
   Future<void>? _looked;
   bool _gone = false;
-  final _small = <String, _File>{}, _big = <String, _File>{};
-  int _smallSize = 0, _bigSize = 0;
-
-  Map<String, _File> _of(String name) => KeptPictures.isSmall(name) ? _small : _big;
-
-  static String _folderOf(String name) => KeptPictures.isSmall(name) ? 'small' : 'big';
-
-  File _file(String name) => File('${_folder.path}/${_folderOf(name)}/$name');
 
   Future<void> _look() => _looked ??= () async {
-    final path = _folder.path;
+    final paths = [for (final heap in _heaps) heap.folder.path];
     try {
-      final (small, big) = await Isolate.run(() => (_list('$path/small'), _list('$path/big')));
+      final found = await Isolate.run(() => [for (final path in paths) _list(path)]);
       // What was put there meanwhile is known better.
-      for (final (found, known) in [(small, _small), (big, _big)]) {
-        for (final MapEntry(:key, :value) in found.entries) {
-          known.putIfAbsent(key, () => value);
+      for (final (at, heap) in _heaps.indexed) {
+        for (final MapEntry(:key, :value) in found[at].entries) {
+          heap.files.putIfAbsent(key, () => value);
         }
+        heap.count();
       }
-      _count();
     } on Object catch (error) {
       debugPrint('pictures: $error');
     }
@@ -59,56 +75,57 @@ class PictureFiles implements KeptPictures {
     return found;
   }
 
-  void _count() {
-    int sum(Map<String, _File> files) => files.values.fold(0, (sum, file) => sum + file.size);
-    _smallSize = sum(_small);
-    _bigSize = sum(_big);
-  }
+  @override
+  int get size => _heaps.fold(0, (sum, heap) => sum + heap.size);
 
   @override
-  int get size => _smallSize + _bigSize;
-
-  @override
-  bool get isFull => _smallSize > mostSmall * 0.85;
+  bool get isFull => _small.size > _small.most * 0.85;
 
   @override
   Future<Set<String>> names() async {
     await _look();
-    return {..._small.keys, ..._big.keys};
+    return {..._small.files.keys, ..._big.files.keys};
   }
 
   @override
   Future<Uint8List?> read(String name) async {
-    final file = _file(name);
-    final Uint8List bytes;
-    try {
-      bytes = await file.readAsBytes();
-    } on FileSystemException {
-      _of(name).remove(name);
-      return null;
+    for (final heap in KeptPictures.isSmall(name) ? [_small, _seenSmall] : [_big, _seenBig]) {
+      final file = heap.file(name);
+      final Uint8List bytes;
+      try {
+        bytes = await file.readAsBytes();
+      } on FileSystemException {
+        heap.files.remove(name);
+        continue;
+      }
+      unawaited(_seen(heap, name, bytes.length));
+      return bytes;
     }
-    unawaited(_seen(name, file, bytes.length));
-    return bytes;
+    return null;
   }
 
   /// So that it's not among the first to go. Once a day is enough.
-  Future<void> _seen(String name, File file, int size) async {
-    final now = DateTime.now(), before = _of(name)[name];
+  Future<void> _seen(_Heap heap, String name, int size) async {
+    final now = DateTime.now(), before = heap.files[name];
     if (before != null && now.difference(before.seen) < const Duration(days: 1)) return;
-    _of(name)[name] = (size: size, seen: now);
+    heap.files[name] = (size: size, seen: now);
     try {
-      await file.setLastModified(now);
+      await heap.file(name).setLastModified(now);
     } on FileSystemException catch (error) {
       debugPrint('pictures: $error');
     }
   }
 
   @override
-  Future<void> put(String name, Uint8List bytes) async {
+  Future<void> put(String name, Uint8List bytes, {bool elsewhere = false}) async {
     await _look();
     if (_gone) return;
+    final heap = switch (KeptPictures.isSmall(name)) {
+      true => elsewhere ? _seenSmall : _small,
+      false => elsewhere ? _seenBig : _big,
+    };
     try {
-      final file = _file(name), next = File('${file.path}.next');
+      final file = heap.file(name), next = File('${file.path}.next');
       await next.create(recursive: true);
       await next.writeAsBytes(bytes);
       await next.rename(file.path);
@@ -117,10 +134,9 @@ class PictureFiles implements KeptPictures {
       debugPrint('pictures: $error');
       return;
     }
-    _of(name)[name] = (size: bytes.length, seen: DateTime.now());
-    _count();
-    if (_smallSize > mostSmall) await _makeRoom(_small, mostSmall);
-    if (_bigSize > mostBig) await _makeRoom(_big, mostBig);
+    heap.size += bytes.length - (heap.files[name]?.size ?? 0);
+    heap.files[name] = (size: bytes.length, seen: DateTime.now());
+    if (heap.size > heap.most) await _makeRoom(heap);
   }
 
   /// None of them, from now on.
@@ -129,20 +145,21 @@ class PictureFiles implements KeptPictures {
     if (_folder.existsSync()) await _folder.delete(recursive: true);
   }
 
-  Future<void> _makeRoom(Map<String, _File> files, int most) async {
-    final oldest = files.entries.toList()..sort((a, b) => a.value.seen.compareTo(b.value.seen));
-    var size = files.values.fold(0, (sum, file) => sum + file.size);
+  Future<void> _makeRoom(_Heap heap) async {
+    final oldest = heap.files.entries.toList()
+      ..sort((a, b) => a.value.seen.compareTo(b.value.seen));
     final gone = <String>[];
+    var size = heap.size;
     for (final MapEntry(key: name, value: file) in oldest) {
-      if (size < most * 0.8) break;
+      if (size < heap.most * 0.8) break;
       size -= file.size;
       gone.add(name);
-      files.remove(name);
+      heap.files.remove(name);
     }
-    _count();
+    heap.count();
     for (final name in gone) {
       try {
-        await _file(name).delete();
+        await heap.file(name).delete();
       } on FileSystemException catch (error) {
         debugPrint('pictures: $error');
       }

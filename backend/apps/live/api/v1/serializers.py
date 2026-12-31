@@ -1,3 +1,4 @@
+from itertools import islice
 from typing import Any
 
 from django.db import models
@@ -8,7 +9,7 @@ from apps.collection.api.v1.serializers import MOST_TAGS, PackField
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.api.timed import ClientTimed
-from apps.core.media import signed_url
+from apps.core.media import shown_url, signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.feed.models import Follow, Sticker
 from apps.live import queries, realtime
@@ -55,15 +56,14 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
 
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_cover(self, session: LiveSession) -> str | None:
-        return next(reversed(self.get_photos(session)), None)
+        latest = _latest_photos(session)[-1:]
+        return _small(latest[0], self.context.get("request")) if latest else None
 
     @extend_schema_field(serializers.ListField(child=serializers.URLField()))
     def get_photos(self, session: LiveSession) -> list[str | None]:
         request = self.context.get("request")
-        photos = [update for update in session.updates.all() if update.image]
-        photos.sort(key=lambda update: (update.created_at, update.pk))
-        latest = photos[-queries.PHOTOS_ON_CARDS :]
-        return [signed_url(photo.thumbnail or photo.image, request) for photo in latest]
+        latest = _latest_photos(session)[-queries.PHOTOS_ON_CARDS :]
+        return [_small(photo, request) for photo in latest]
 
     @extend_schema_field(serializers.ListField(child=serializers.URLField()))
     def get_material_photos(self, session: LiveSession) -> list[str]:
@@ -77,10 +77,19 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
         }
         request = self.context.get("request")
         photos = (_thumbnail(material, request) for material in materials.values())
-        return [photo for photo in photos if photo][:4]
+        return list(islice((photo for photo in photos if photo), 4))
 
     def get_materials_used(self, session: LiveSession) -> int:
         return len(_session_usages(session))
+
+
+def _latest_photos(session: LiveSession) -> list[LiveUpdate]:
+    photos = [update for update in session.updates.all() if update.image]
+    return sorted(photos, key=lambda update: (update.created_at, update.pk))
+
+
+def _small(photo: LiveUpdate, request: Any) -> str | None:
+    return shown_url(photo.thumbnail or photo.image, request)
 
 
 def _session_usages(session: LiveSession) -> list[Usage]:
@@ -99,7 +108,7 @@ def note_of(update: LiveUpdate, captions: dict[str | None, str]) -> str:
 
 def _thumbnail(material: Item, request: Any) -> str | None:
     cover = next(iter(material.photos.all()), None)
-    return signed_url(cover.thumbnail or cover.image, request) if cover else None
+    return shown_url(cover.thumbnail or cover.image, request) if cover else None
 
 
 class TimelineKind(models.TextChoices):
@@ -167,8 +176,8 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "kind": "update",
                 "at": update.created_at,
                 "note": note_of(update, captions),
-                "image": signed_url(update.image, request),
-                "thumbnail": signed_url(update.thumbnail or update.image, request),
+                "image": shown_url(update.image, request),
+                "thumbnail": shown_url(update.thumbnail or update.image, request),
                 "aspect_ratio": update.aspect_ratio if update.image else None,
                 # For others the still is a photo like any other, once it's recorded.
                 "video_ms": update.video_ms if mine or update.video_going else None,
@@ -191,8 +200,8 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "kind": "update",
                 "at": min(photo.created_at, session.ended_at or photo.created_at),
                 "note": photo.caption,
-                "image": signed_url(photo.image, request),
-                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "image": shown_url(photo.image, request),
+                "thumbnail": shown_url(photo.thumbnail or photo.image, request),
                 "aspect_ratio": photo.aspect_ratio,
                 "video_ms": None,
                 "video_heard": False,
@@ -319,7 +328,7 @@ class MadeVideoSerializer(serializers.Serializer[Any]):
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_thumbnail(self, use: VideoUse) -> str | None:
         photo = self.context["covers"].get(use.session_id)
-        return photo and signed_url(photo.thumbnail or photo.image, self.context.get("request"))
+        return photo and shown_url(photo.thumbnail or photo.image, self.context.get("request"))
 
 
 class VideoAllowanceSerializer(serializers.Serializer[Any]):

@@ -1,16 +1,26 @@
 """Photos on their way in: straight to the storage, then claimed (`apps.core.uploads`)."""
 
 import io
+import time
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from threading import Lock
+from types import SimpleNamespace
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 from botocore.config import Config
 from django.conf import settings as django_settings
+from django.core import signing
 from django.core.files.storage import default_storage
 from PIL import Image
+from rest_framework.exceptions import ValidationError
 from storages.backends.s3 import S3Storage
 
 from apps.core import uploads
+from apps.users.models import User
 from tests.device import UPLOADS, jpeg, put, send, uploaded
 from tests.test_feed import COLLECTION, call, client_for, png
 
@@ -129,3 +139,77 @@ def test_a_bucket_gives_out_addresses_of_its_own(ana, settings, monkeypatch):
     assert query["X-Amz-SignedHeaders"] == ["content-length;content-type;host"]
     assert query["X-Amz-Expires"] == ["900"]
     assert not [name for name in query if "checksum" in name.lower()]
+
+
+class Bucket:
+    """One that's far away: each thing it's asked takes a while."""
+
+    bucket_name = "photos"
+
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+        self.busy = self.most = 0
+        self.connection = SimpleNamespace(meta=SimpleNamespace(client=self))
+        self._lock = Lock()
+
+    @contextmanager
+    def _asked(self) -> Iterator[None]:
+        with self._lock:
+            self.busy += 1
+            self.most = max(self.most, self.busy)
+        time.sleep(0.02)
+        yield
+        with self._lock:
+            self.busy -= 1
+
+    def get_object(self, *, Key: str, **_: Any) -> dict[str, Any]:  # noqa: N803
+        with self._asked():
+            file = self.files[Key]
+        return {"Body": io.BytesIO(file), "ContentRange": f"bytes 0-9/{len(file)}"}
+
+    def copy_object(self, *, Key: str, CopySource: dict[str, str], **_: Any) -> None:  # noqa: N803
+        with self._asked():
+            self.files[Key] = self.files[CopySource["Key"]]
+
+    def delete_object(self, *, Key: str, **_: Any) -> None:  # noqa: N803
+        with self._asked():
+            del self.files[Key]
+
+    def delete(self, name: str) -> None:
+        self.delete_object(Key=name)
+
+
+@pytest.fixture
+def bucket(settings, monkeypatch) -> Bucket:
+    settings.MEDIA_SIGNED_BY_STORAGE = True
+    bucket = Bucket()
+    monkeypatch.setattr(uploads, "default_storage", bucket)
+    return bucket
+
+
+def _token(bucket: Bucket, owner: User, full: bytes) -> str:
+    small = picture(longest=100)
+    key = uuid.uuid4().hex
+    for name, file in zip(uploads._incoming(key), (full, small), strict=True):
+        bucket.files[name] = file
+    told = {"o": str(owner.pk), "k": key, "s": [len(full), len(small)]}
+    return signing.dumps(told, salt=uploads._TOKEN)
+
+
+def test_several_photos_dont_wait_for_each_other(user, bucket):
+    tokens = [_token(bucket, user, picture()) for _ in range(4)]
+    with uploads.claimed_together(user, tokens, "comments") as stored:
+        names = {name for one in stored for name in (one.image, one.thumbnail)}
+    assert len(stored) == 4
+    assert set(bucket.files) == names  # nothing is left behind
+    assert bucket.most > 2
+
+
+def test_all_of_them_or_none(user, bucket):
+    good, bad = (_token(bucket, user, file) for file in (picture(), b"no photo at all"))
+    with (
+        pytest.raises(ValidationError, match="photo we can read"),
+        uploads.claimed_together(user, [good, bad], "comments"),
+    ):
+        pass
+    assert not [name for name in bucket.files if name.startswith("comments/")]

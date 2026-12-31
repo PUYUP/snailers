@@ -8,6 +8,7 @@ value. Without it push is off and notifications only show in the app.
 
 import json
 import logging
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 _SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 _CACHE_KEY = "notifications:fcm-access-token"
 _TIMEOUT = 10  # seconds per request
+_asking = threading.Lock()
 
 # Where it comes in on an Android phone, each with its own switch in the phone's settings. The
 # app makes them (`push_service.dart`); in one that didn't, everything comes in at one place.
@@ -75,6 +77,11 @@ def _access_token(creds: Credentials) -> str:
     cached = django_cache.get(_CACHE_KEY)
     if cached:
         return str(cached)
+    with _asking:  # once, for all that are being sent right now
+        return str(django_cache.get(_CACHE_KEY) or _new_access_token(creds))
+
+
+def _new_access_token(creds: Credentials) -> str:
     now = int(time.time())
     assertion = jwt.encode(
         {

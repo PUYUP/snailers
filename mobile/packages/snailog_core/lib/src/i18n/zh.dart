@@ -55,6 +55,8 @@ const chinese = <String, String>{
       '有張照片無法載入，所以書沒有完成。請檢查網路後再試一次。',
   'A photo every {spoken}': '每 {spoken} 拍一張',
   'a photo printer': '相片印表機',
+  'A planner for the day, the week or the month, with every part where you want it.':
+      '日、週、月計畫本，每個部分都能放在你想要的位置。',
   'A private material': '不公開的材料',
   'A private {toLowerCase}': '不公開的{toLowerCase}',
   'A quiet month': '安靜的一個月',
@@ -1435,6 +1437,7 @@ const chinese = <String, String>{
   'The second phone can’t be reached. It goes on by itself.': '連不上第二支手機。它會自己繼續錄。',
   'The second phone listens': '第二支手機正在聽',
   'The second phone listens · battery {percent}%': '第二支手機正在聽 · 電量 {percent}%',
+  'The snail tells you when a month or a year is ready to look back on.': '當有一個月或一年可以回顧時，蝸牛會告訴你。',
   'The sound as it was': '原本的聲音',
   'The sound is faster too': '聲音也跟著變快',
   'The sound is slower too': '聲音也跟著變慢',
@@ -2046,7 +2049,8 @@ const chinese = <String, String>{
   'Turn all off': '全部關閉',
   'Turn off this page': '關閉此頁面',
   'Turn on': '開啟',
-  'Turn your photos into stickers, postage stamps, washi and paper.': '把照片變成貼紙、郵票、紙膠帶和紙張。',
+  'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.':
+      '把照片變成貼紙、郵票、紙膠帶和紙張，或剪下其中一塊。',
   'Turned off': '已關閉',
   'Turned on': '已開啟',
   'Two days left in {month}': '{month}還剩 2 天',

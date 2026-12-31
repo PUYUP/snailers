@@ -12,6 +12,7 @@ import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../live/presentation/live_card.dart' show LivePill, LiveSlides;
 import '../live/presentation/live_tab.dart' show duration;
 import '../../i18n/tr.dart';
+import '../../ui/net_picture.dart';
 
 TextStyle? _name(BuildContext context) =>
     Theme.of(context).textTheme.titleMedium
@@ -230,8 +231,8 @@ class _Prints extends StatelessWidget {
                       borderRadius: BorderRadius.circular(3),
                       child: ColoredBox(
                         color: AppTheme.sand,
-                        child: Image.network(
-                          url,
+                        child: Image(
+                          image: pictureAt(context, url),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity,
@@ -316,7 +317,7 @@ class _ReplayPaperState extends State<ReplayPaper> {
     });
     await Future.wait([
       for (final url in widget.replay.photos)
-        precacheImage(NetworkImage(url), context, onError: (_, _) {}),
+        precacheImage(pictureAt(context, url), context, onError: (_, _) {}),
     ]);
     if (mounted && id == widget.replay.id) setState(() => _ready = true);
   }

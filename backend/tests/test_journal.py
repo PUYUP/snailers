@@ -720,6 +720,28 @@ def test_a_token_told_twice_and_by_another(me: APIClient) -> None:
     assert Picture.objects.count() == 1
 
 
+def test_one_that_is_wrong_does_not_keep_out_the_others(me: APIClient) -> None:
+    tokens = []
+    for name, content in (("a", png()), ("b", b"no picture"), ("c", png())):
+        to = ask(me, name, content)
+        put(to["url"], content, "image/png")
+        tokens.append(to["token"])
+    call(me, "post", f"{JOURNAL}/pictures/kept/", {"tokens": tokens}, 400)
+    assert set(Picture.objects.values_list("key", flat=True)) == {"a", "c"}
+    assert {one["key"] for one in changed(me)["changes"]} == {"a", "c"}
+
+
+def test_many_pages_in_a_few_questions(me: APIClient, django_assert_max_num_queries: Any) -> None:
+    keys = [f"p{n}" for n in range(12)]
+    book(me, pages=keys)
+    for key in keys:
+        write(me, key, THINGS)
+    with django_assert_max_num_queries(12):
+        found = call(me, "get", f"{JOURNAL}/pages/?keys={','.join(keys)}")["pages"]
+    assert [one["key"] for one in found] == keys
+    assert all(one["things"] == THINGS for one in found)
+
+
 def test_no_picture_at_all(me: APIClient) -> None:
     assert bring(me, "s", b"hello, I'm no picture") == 400
     said = PngImagePlugin.PngInfo()

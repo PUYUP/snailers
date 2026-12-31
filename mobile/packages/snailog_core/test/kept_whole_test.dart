@@ -340,7 +340,9 @@ void main() {
     final signal = Completer<void>();
     server.wait = signal.future;
     final app = await open(tester);
-    expect(find.text('37'), findsNothing);
+    // As it was the last time, at once, while the server is still being asked.
+    expect(find.text('37'), findsOneWidget);
+    expect(find.textContaining('No connection'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await settle(tester);
     expect(find.text('No connection: this is what your phone keeps'), findsOneWidget);
