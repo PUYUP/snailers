@@ -538,7 +538,10 @@ class _FaceTray extends StatelessWidget {
   bool get _habits => moodCalled(editor.faced.first) == null;
 
   _Subjects get _all => _habits
-      ? _habitsAs(editor.shelf.plans.habitsOn(editor.day!), editor.faceOf)
+      ? _habitsAs(
+          editor.shelf.plans.habitsWith(editor.shelf.current.id, editor.day!),
+          editor.faceOf,
+        )
       : _moodsAs(editor.faceOf);
 
   Future<void> _open(BuildContext context, {bool colours = false}) async {

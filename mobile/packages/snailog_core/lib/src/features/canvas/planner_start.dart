@@ -13,6 +13,7 @@ class _NewBookPage extends ConsumerStatefulWidget {
 
 class _NewBookPageState extends ConsumerState<_NewBookPage> {
   bool _planner = false;
+  PlanEach _each = PlanEach.day;
   bool _busy = false;
   final _name = TextEditingController();
 
@@ -35,7 +36,9 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
       return;
     }
     final look = await navigator.push<PlanLook>(
-      MaterialPageRoute(builder: (_) => _PlanStylePage(widget.editor, look: const PlanLook())),
+      MaterialPageRoute(
+        builder: (_) => _PlanStylePage(widget.editor, look: const PlanLook().but(each: _each)),
+      ),
     );
     if (look == null || !mounted) return;
     setState(() => _busy = true);
@@ -43,10 +46,10 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
     final today = dateOf(DateTime.now());
     final book = Book(
       id: id,
-      name: typed.isEmpty ? tr('Day planner') : typed,
+      name: typed.isEmpty ? _usual : typed,
       size: BookSize.a5,
       cover: Cover(color: look.main, print: CoverPrint.dots),
-      pages: [planPage(id, today)],
+      pages: [planPage(id, look.each.startOf(today))],
     );
     final made = await _stored(
       context,
@@ -55,6 +58,52 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (made ?? false) navigator.pop(book);
+  }
+
+  /// What it's called when nobody says otherwise.
+  String get _usual => switch (_each) {
+    PlanEach.day => tr('Day planner'),
+    PlanEach.week => tr('Week planner'),
+    PlanEach.month => tr('Month planner'),
+  };
+
+  /// What a page of the planner is for: that stays as it is once it's made.
+  Widget _pages(PlanEach each, IconData icon, String name, String about) {
+    final colors = Theme.of(context).colorScheme;
+    final on = each == _each;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: colors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: on ? BorderSide(color: colors.primary, width: 2.6) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() => _each = each),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Row(
+              spacing: 14,
+              children: [
+                Icon(icon, size: 28, color: colors.primary),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      Text(about, style: Theme.of(context).textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _kind({required bool planner, required String name, required String about}) {
@@ -120,11 +169,40 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
                       _kind(
                         planner: true,
                         name: tr('Planner'),
-                        about: tr('A page for every day, ready to fill in.'),
+                        about: tr('A page for each day, week or month, ready to fill in.'),
                       ),
                     ],
                   ),
                 ),
+                if (_planner) ...[
+                  const SizedBox(height: 22),
+                  Text(tr('One page is for'), style: _heading(context)),
+                  const SizedBox(height: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      _pages(
+                        PlanEach.day,
+                        Icons.calendar_view_day_outlined,
+                        tr('One day'),
+                        tr('Hours, tasks and a note: room for a full day.'),
+                      ),
+                      _pages(
+                        PlanEach.week,
+                        Icons.calendar_view_week_outlined,
+                        tr('One week'),
+                        tr('Seven days beside each other, to write on right away.'),
+                      ),
+                      _pages(
+                        PlanEach.month,
+                        Icons.calendar_view_month_outlined,
+                        tr('One month'),
+                        tr('All days at a glance: tap one to fill it in.'),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 22),
                 TextField(
                   controller: _name,
@@ -133,7 +211,7 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: tr('Name of the book'),
-                    hintText: _planner ? tr('Day planner') : tr('New journal'),
+                    hintText: _planner ? _usual : tr('New journal'),
                     counterText: '',
                   ),
                 ),
@@ -141,7 +219,7 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
                   const SizedBox(height: 16),
                   Text(
                     tr(
-                      'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.',
+                      'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.',
                     ),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
@@ -257,9 +335,22 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     Navigator.pop(context, _look);
   }
 
-  /// Something on every part of the page, to see them by.
-  DayPlan get _example {
-    final day = dateOf(DateTime.now());
+  /// The page of today as an example, with something on it.
+  List<DayPlan> get _examples {
+    final today = dateOf(DateTime.now());
+    final each = _look.each;
+    if (each == PlanEach.day) return [_example(today)];
+    final days = each.daysOf(today);
+    return [
+      for (final (index, day) in days.indexed)
+        // The first one knows how moods and habits look.
+        _example(day, some: index),
+    ];
+  }
+
+  /// Something on every part of the page, to see them by. Of [some] days after each other not
+  /// each has the same.
+  DayPlan _example(DateTime day, {int? some}) {
     PlanEntry one(PlanKind kind, int at, String text, {bool done = false, int? remind}) =>
         PlanEntry(
           id: 'e$at',
@@ -277,6 +368,33 @@ class _PlanStylePageState extends State<_PlanStylePage> {
         (Habit(id: id, name: '', icon: icon), id == 'a' || id == 'b'),
     ];
     final own = widget.editor.shelf.plans.habitsOn(day);
+    if (some != null) {
+      final kinds = [
+        one(PlanKind.plan, 540, tr('morning walk')),
+        one(PlanKind.task, 0, tr('order a cake'), done: true),
+        one(PlanKind.plan, 720, tr('lunch with a friend')),
+        one(PlanKind.task, 0, tr('water the plants')),
+      ];
+      final here = [if (some % 7 != 6) kinds[some % 4], if (some % 5 == 1) kinds[(some + 1) % 4]];
+      return DayPlan(
+        day,
+        plans: [
+          for (final one in here)
+            if (one.kind == PlanKind.plan) one,
+        ],
+        tasks: {
+          for (final (row, one) in here.where((one) => one.kind == PlanKind.task).indexed) row: one,
+        },
+        note: some == 0 ? one(PlanKind.note, 2, tr('gift idea: watercolours')) : null,
+        habits: [
+          for (final (at, habit)
+              in (own.isEmpty ? [for (final (one, _) in habits) one] : own).indexed)
+            (habit, (some * 3 + at * 2) % 7 < 4 - at % 2),
+        ],
+        mood: some > 4 ? null : DayMood.values[4 - some % 3],
+        faces: some == 0 ? widget.editor.shelf.plans.on('', day).faces : const {},
+      );
+    }
     return DayPlan(
       day,
       plans: [
@@ -299,7 +417,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     final out = PlanPage(
       size: BookSize.a5.page,
       look: _look,
-      plan: sample?.out.plan ?? _example,
+      days: sample?.out.days ?? _examples,
       pattern: sample?.out.pattern ?? const Leaf(),
       // On a page that's filled in a part stays that was left out: here it's to be seen that
       // it goes.
@@ -513,7 +631,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
           },
         ),
     ]),
-    if (_look.sections.contains(PlanSection.plan)) ...[
+    if (_look.each == PlanEach.day && _look.sections.contains(PlanSection.plan)) ...[
       _caption(tr('Hours with a line of their own')),
       _wrap([
         for (final (label, hours) in [

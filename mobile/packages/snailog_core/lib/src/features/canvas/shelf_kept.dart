@@ -320,7 +320,7 @@ extension KeptShelf on Shelf {
     }
     for (final book in books) {
       if (book.pages.isEmpty) {
-        book.pages.add(isPlanner(book) ? planPage(book.id, DateTime.now()) : freshId());
+        book.pages.add(isPlanner(book) ? pageOf(book.id, DateTime.now()) : freshId());
       }
     }
     final open = books.where((one) => one.id == book).firstOrNull ?? books.last;

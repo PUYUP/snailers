@@ -38,7 +38,6 @@ const polish = <String, String>{
       'Praca zawsze istnieje w jednym egzemplarzu; jej zapasu nie można zmienić.',
   'A creation can’t be made from itself.': 'Praca nie może powstać z samej siebie.',
   'A creation can’t be on a wishlist.': 'Praca nie może być na liście życzeń.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Dzień dostaje stronę, gdy go wypełnisz. Puste dni nie dodają stron i można je wypełnić w każdej chwili.',
   'a day off': 'dzień przerwy',
   'A few words about it, if you like': 'Kilka słów o niej, jeśli chcesz',
   'A journal without end': 'Journal bez końca',
@@ -49,8 +48,10 @@ const polish = <String, String>{
   'A new version is here': 'Jest nowa wersja',
   'A note for the people watching': 'Notatka dla oglądających',
   'a notebook': 'notes',
-  'A page for every day, ready to fill in.': 'Strona na każdy dzień, gotowa do wypełnienia.',
+  'A page for each day, week or month, ready to fill in.':
+      'Strona na każdy dzień, tydzień lub miesiąc, gotowa do wypełnienia.',
   'A page is about to begin': 'Strona zaraz się zacznie',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Strona pojawia się dopiero, gdy ją wypełnisz. Puste nie pogrubiają zeszytu i można je wypełnić w każdej chwili.',
   'A page or journal you throw away stays here for {days} days.':
       'Wyrzucona strona lub journal zostaje tu przez {days} dni.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Nie udało się wczytać zdjęcia, więc książka nie jest gotowa. Sprawdź połączenie i spróbuj ponownie.',
@@ -126,6 +127,8 @@ const polish = <String, String>{
   'All 24 hours': 'Wszystkie 24 godziny',
   'All alike': 'Wszystkie tak',
   'All caught up': 'Wszystko przeczytane',
+  'All days at a glance: tap one to fill it in.':
+      'Wszystkie dni na jednej stronie: dotknij dnia, by go wypełnić.',
   'All fonts': 'Wszystkie czcionki',
   'All journals': 'Wszystkie journale',
   'All of PRO': 'Wszystko z PRO',
@@ -749,6 +752,8 @@ const polish = <String, String>{
   'hour': 'godzina',
   'Hours': 'Godziny',
   'Hours with a line of their own': 'Godziny z własną linią',
+  'Hours, tasks and a note: room for a full day.':
+      'Godziny, zadania i notatka: miejsce na cały dzień.',
   'House': 'Dom',
   'How did it go? (optional)': 'Jak wyszło? (opcjonalnie)',
   'How is it doing?': 'Jak idzie?',
@@ -991,6 +996,7 @@ const polish = <String, String>{
   'Marked': 'Oznaczone',
   'Marked as read': 'Oznaczone jako przeczytane',
   'Marked this month': 'Oznaczone w tym miesiącu',
+  'Marked this year': 'Oznaczone w tym roku',
   'Marker': 'Zakreślacz',
   'Materials can only be used in a creation.': 'Materiałów można użyć tylko w pracy.',
   'Meals this week': 'Posiłki w tygodniu',
@@ -1000,6 +1006,7 @@ const polish = <String, String>{
   'Moment removed': 'Moment usunięty',
   'Month': 'Miesiąc',
   'Month before': 'Poprzedni miesiąc',
+  'Month planner': 'Planer miesięczny',
   'Mood': 'Nastrój',
   'Moon': 'Księżyc',
   'More ink': 'Więcej tuszu',
@@ -1037,6 +1044,7 @@ const polish = <String, String>{
   'Next month': 'Następny miesiąc',
   'Next pages': 'Następne strony',
   'Next step': 'Następny krok',
+  'Next year': 'Następny rok',
   'Next: its cover': 'Dalej: okładka',
   'Next: its style': 'Dalej: styl',
   'Next: {day}, {clock}': 'Następnym razem: {day}, {clock}',
@@ -1080,6 +1088,7 @@ const polish = <String, String>{
   'Nothing hidden': 'Nic nie jest ukryte',
   'Nothing in the bin': 'Kosz jest pusty',
   'Nothing is lost': 'Nic nie ginie',
+  'Nothing is planned on this day yet.': 'Na ten dzień nic jeszcze nie zaplanowano.',
   'Nothing of it stays on this phone or on our server.':
       'Nic z tego nie zostaje na tym telefonie ani na naszym serwerze.',
   'Nothing was heard': 'Nic nie było słychać',
@@ -1108,12 +1117,16 @@ const polish = <String, String>{
   'Once there was a drawer full of stickers.': 'Dawno temu była sobie szuflada pełna naklejek.',
   'Every one of them too pretty to use.': 'Wszystkie zbyt ładne, by ich użyć.',
   'One colour': 'Jeden kolor',
+  'One day': 'Jeden dzień',
   'One evening, a page.': 'Pewnego wieczoru – jedna strona.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Robiona na żywo, powoli jak ślimak. Ktoś oglądał i wysyłał naklejki.',
+  'One month': 'Jeden miesiąc',
   'One more colour': 'Jeszcze jeden kolor',
   'One of the materials doesn’t exist.': 'Jeden z materiałów nie istnieje.',
   'One page': 'Jedna strona',
+  'One page is for': 'Jedna strona na',
+  'One week': 'Jeden tydzień',
   'Only consumable items can be broken down into parts.':
       'Tylko zużywalne rzeczy można podzielić na części.',
   'Only consumable items have designs.': 'Tylko zużywalne rzeczy mają wzory.',
@@ -1352,6 +1365,8 @@ const polish = <String, String>{
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Ułóż ramki teraz, wypełnij, kiedy chcesz. „Własny” zapisuje otwartą stronę.',
   'Settings': 'Ustawienia',
+  'Seven days beside each other, to write on right away.':
+      'Siedem dni obok siebie, od razu do zapisania.',
   'Shadow': 'Cień',
   'Shapes': 'Kształty',
   'Share a full session': 'Udostępnij całą sesję',
@@ -1445,6 +1460,8 @@ const polish = <String, String>{
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Wzięte z okolic każdego kroku. Najpierw posłuchaj i wyłącz to, czego nie chcesz udostępniać.',
   'Taken off the page.': 'Usunięto ze strony.',
   'Taken off the plan.': 'Usunięto z planu.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.':
+      'Dotknij dnia, by go wypełnić. Rozsuń dwa palce, by powiększyć stronę.',
   'Tap a few things, or drag a box around them.': 'Dotknij kilku rzeczy lub zaznacz je ramką.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
       'Dotknij linii, aby pisać, a pola, aby je odhaczyć. Rozsuń dwa palce, aby powiększyć.',
@@ -2084,6 +2101,7 @@ const polish = <String, String>{
   'Throw away the planner': 'Wyrzuć planer',
   'Thrown away. Undo brings it back.': 'Wyrzucone. Cofnij, aby przywrócić.',
   'Thursday': 'Czwartek',
+  'Tick it off': 'Odhacz',
   'Ticket': 'Bilet',
   'Ticks': 'Ptaszki',
   'Tilted': 'Pochylone',
@@ -2276,6 +2294,8 @@ const polish = <String, String>{
   'Week': 'Tydzień',
   'week in a row': 'tydzień z rzędu',
   'Week of {formatShortMonthDay}': 'Tydzień od {formatShortMonthDay}',
+  'Week planner': 'Planer tygodniowy',
+  'Week {number}': 'Tydzień {number}',
   'weeks': 'tygodnie',
   'weeks in a row': 'tygodni z rzędu',
   'Welcome back': 'Witaj ponownie',

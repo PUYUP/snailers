@@ -39,7 +39,6 @@ const german = <String, String>{
       'Ein Werk gibt es immer genau einmal; sein Bestand kann sich nicht ändern.',
   'A creation can’t be made from itself.': 'Ein Werk kann nicht aus sich selbst gemacht sein.',
   'A creation can’t be on a wishlist.': 'Ein Werk kann nicht auf der Wunschliste stehen.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Ein Tag bekommt seine Seite, wenn du ihn ausfüllst. Leere Tage machen keine Seiten und lassen sich jederzeit noch ausfüllen.',
   'a day off': 'ein freier Tag',
   'A few words about it, if you like': 'Ein paar Worte dazu, wenn du magst',
   'A journal without end': 'Ein Journal ohne Ende',
@@ -50,8 +49,10 @@ const german = <String, String>{
   'A new version is here': 'Eine neue Version ist da',
   'A note for the people watching': 'Eine Notiz für alle, die zuschauen',
   'a notebook': 'ein Notizbuch',
-  'A page for every day, ready to fill in.': 'Eine Seite für jeden Tag, fertig zum Ausfüllen.',
+  'A page for each day, week or month, ready to fill in.':
+      'Eine Seite für jeden Tag, jede Woche oder jeden Monat, fertig zum Ausfüllen.',
   'A page is about to begin': 'Gleich beginnt eine Seite',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Eine Seite ist erst da, wenn du sie ausfüllst. Leere machen das Buch nicht dicker und lassen sich jederzeit noch ausfüllen.',
   'A page or journal you throw away stays here for {days} days.':
       'Eine Seite oder ein Journal, das du wegwirfst, bleibt {days} Tage hier.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Ein Foto konnte nicht geladen werden, darum ist das Buch nicht fertig. Prüfe deine Verbindung und versuche es noch einmal.',
@@ -127,6 +128,8 @@ const german = <String, String>{
   'All 24 hours': 'Alle 24 Stunden',
   'All alike': 'Alle so',
   'All caught up': 'Alles gelesen',
+  'All days at a glance: tap one to fill it in.':
+      'Alle Tage auf einen Blick: Tippe auf einen, um ihn auszufüllen.',
   'All fonts': 'Alle Schriften',
   'All journals': 'Alle Journale',
   'All of PRO': 'Alles aus PRO',
@@ -753,6 +756,8 @@ const german = <String, String>{
   'hour': 'Stunde',
   'Hours': 'Stunden',
   'Hours with a line of their own': 'Stunden mit eigener Zeile',
+  'Hours, tasks and a note: room for a full day.':
+      'Uhrzeiten, Aufgaben und eine Notiz: Platz für einen vollen Tag.',
   'House': 'Haushalt',
   'How did it go? (optional)': 'Wie lief es? (optional)',
   'How is it doing?': 'Wie läuft es?',
@@ -993,6 +998,7 @@ const german = <String, String>{
   'Marked': 'Markiert',
   'Marked as read': 'Als gelesen markiert',
   'Marked this month': 'Diesen Monat markiert',
+  'Marked this year': 'In diesem Jahr markiert',
   'Marker': 'Textmarker',
   'Materials can only be used in a creation.':
       'Materialien können nur in einem Werk benutzt werden.',
@@ -1003,6 +1009,7 @@ const german = <String, String>{
   'Moment removed': 'Moment entfernt',
   'Month': 'Monat',
   'Month before': 'Vorheriger Monat',
+  'Month planner': 'Monatsplaner',
   'Mood': 'Stimmung',
   'Moon': 'Mond',
   'More ink': 'Mehr Farbe',
@@ -1040,6 +1047,7 @@ const german = <String, String>{
   'Next month': 'Nächster Monat',
   'Next pages': 'Nächste Seiten',
   'Next step': 'Nächster Schritt',
+  'Next year': 'Nächstes Jahr',
   'Next: its cover': 'Weiter: der Einband',
   'Next: its style': 'Weiter: der Stil',
   'Next: {day}, {clock}': 'Nächstes Mal: {day}, {clock}',
@@ -1082,6 +1090,7 @@ const german = <String, String>{
   'Nothing hidden': 'Nichts verborgen',
   'Nothing in the bin': 'Der Papierkorb ist leer',
   'Nothing is lost': 'Nichts geht verloren',
+  'Nothing is planned on this day yet.': 'An diesem Tag ist noch nichts geplant.',
   'Nothing of it stays on this phone or on our server.':
       'Nichts davon bleibt auf diesem Handy oder auf unserem Server.',
   'Nothing was heard': 'Es war nichts zu hören',
@@ -1110,12 +1119,16 @@ const german = <String, String>{
   'Once there was a drawer full of stickers.': 'Es war einmal eine Schublade voller Sticker.',
   'Every one of them too pretty to use.': 'Jeder zu schön, um ihn zu benutzen.',
   'One colour': 'Eine Farbe',
+  'One day': 'Einen Tag',
   'One evening, a page.': 'Eines Abends eine Seite.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Live gemacht, langsam wie eine Schnecke. Jemand sah zu und schickte Sticker.',
+  'One month': 'Einen Monat',
   'One more colour': 'Noch eine Farbe',
   'One of the materials doesn’t exist.': 'Eins der Materialien gibt es nicht.',
   'One page': 'Eine Seite',
+  'One page is for': 'Eine Seite ist für',
+  'One week': 'Eine Woche',
   'Only consumable items can be broken down into parts.':
       'Nur Verbrauchsmaterial lässt sich in Teile aufteilen.',
   'Only consumable items have designs.': 'Nur Verbrauchsmaterial hat Designs.',
@@ -1356,6 +1369,8 @@ const german = <String, String>{
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Lege die Kästen jetzt an und fülle sie, wann du magst. „Eigene“ speichert die offene Seite.',
   'Settings': 'Einstellungen',
+  'Seven days beside each other, to write on right away.':
+      'Sieben Tage nebeneinander, zum direkten Beschreiben.',
   'Shadow': 'Schatten',
   'Shapes': 'Formen',
   'Share a full session': 'Teile eine ganze Sitzung',
@@ -1448,6 +1463,7 @@ const german = <String, String>{
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Rund um jeden Schritt genommen. Hör erst rein und schalte aus, was du nicht teilen möchtest.',
   'Taken off the page.': 'Von der Seite genommen.',
   'Taken off the plan.': 'Aus dem Plan genommen.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.': 'Tippe auf einen Tag, um ihn auszufüllen. Zieh mit zwei Fingern, um die Seite größer zu sehen.',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Tippe auf eine Zeile zum Schreiben, auf ein Kästchen zum Abhaken. Mit zwei Fingern siehst du alles größer.',
@@ -2090,6 +2106,7 @@ const german = <String, String>{
   'Throw away the planner': 'Planer wegwerfen',
   'Thrown away. Undo brings it back.': 'Weggeworfen. Rückgängig holt es zurück.',
   'Thursday': 'Donnerstag',
+  'Tick it off': 'Abhaken',
   'Ticket': 'Ticket',
   'Ticks': 'Häkchen',
   'Tilted': 'Geneigt',
@@ -2283,6 +2300,8 @@ const german = <String, String>{
   'Week': 'Woche',
   'week in a row': 'Woche in Folge',
   'Week of {formatShortMonthDay}': 'Woche vom {formatShortMonthDay}',
+  'Week planner': 'Wochenplaner',
+  'Week {number}': 'Woche {number}',
   'weeks': 'Wochen',
   'weeks in a row': 'Wochen in Folge',
   'Welcome back': 'Willkommen zurück',

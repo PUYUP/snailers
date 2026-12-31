@@ -7,11 +7,7 @@ Widget _placeOf(String page) => switch (planIn(page)) {
   null => CanvasPage(page: page),
 };
 
-/// "Wednesday, January 6"; with the year when it's another one.
-String _dayInWords(BuildContext context, DateTime day) =>
-    '${weekdayNames[day.weekday - 1]}, ${dayAndYear(context, day)}';
-
-/// A planner, open at a day: a tap on a line writes there, a tap on a box ticks it off. What
+/// A planner, open at a day, a week or a month: a tap on a line writes there, a tap on a box ticks it off. What
 /// lies on the page to decorate it stays where it is.
 class PlannerPage extends ConsumerStatefulWidget {
   const PlannerPage(this.book, {this.day, super.key});
@@ -28,6 +24,7 @@ class PlannerPage extends ConsumerStatefulWidget {
 
 class _PlannerPageState extends ConsumerState<PlannerPage>
     with _Makers, _OnShelf, _Moves, SingleTickerProviderStateMixin {
+  /// The first one of the page that's open.
   late DateTime _day = dateOf(widget.day ?? DateTime.now());
 
   /// What's on the screen, and which day that is: the next one takes a moment.
@@ -39,7 +36,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
 
   Shelf get _shelf => _editor!.shelf;
   Book? get _book => _shelf.bookById(widget.book);
-  String get _page => planPage(widget.book, _day);
+  String get _page => _shelf.pageOf(widget.book, _day);
+  PlanEach get _each => _shelf.plans.eachOf(widget.book);
+  bool get _wide => _each != PlanEach.day;
 
   @override
   void initState() {
@@ -63,7 +62,10 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
   }
 
   @override
-  void _opened() => unawaited(_look());
+  void _opened() {
+    _day = _each.startOf(_day);
+    unawaited(_look());
+  }
 
   @override
   void _arrived() {
@@ -101,7 +103,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     }
   }
 
-  Future<void> _to(DateTime day) async {
+  Future<void> _to(DateTime any) async {
+    final day = _each.startOf(any);
     if (day == _day) return;
     await _finish();
     if (!mounted) return;
@@ -113,17 +116,15 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _look();
   }
 
-  // ----------------------------------------------------------------------- the weeks ----
+  // ---------------------------------------------------------- the row above the page ----
 
-  /// Weeks are counted from this Monday on.
-  static final _first = DateTime(2000, 1, 3);
-  static int _weekOf(DateTime day) =>
-      DateTime.utc(
-        day.year,
-        day.month,
-        day.day,
-      ).difference(DateTime.utc(_first.year, _first.month, _first.day)).inDays ~/
-      7;
+  /// How many pages are beside each other there: the days of a week, some weeks, or half a year.
+  int get _across => switch (_each) {
+    PlanEach.day => 7,
+    PlanEach.week => 4,
+    PlanEach.month => 6,
+  };
+  int _weekOf(DateTime day) => _each.numberOf(day) ~/ _across;
   late final _weeks = PageController(initialPage: _weekOf(_day));
 
   void _showWeek() {
@@ -206,6 +207,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final spot = seen.out.spots[PlanPage.noteId];
     if (spot == null) return;
     PlanEntry? now() => _shelf.plans.on(book.id, seen.day).note;
+    final title = spanInWords(context, _each, seen.day);
     Future<void> keep(String text) async {
       final had = now();
       if (text == (had?.text ?? '')) return;
@@ -220,7 +222,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       context,
       MaterialPageRoute(
         builder: (_) => _NotePage(
-          day: seen.day,
+          title: title,
           text: now()?.text ?? '',
           look: _shelf.plans.looks[book.id]!,
           onKeep: (text) => unawaited(keep(text)),
@@ -297,10 +299,10 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
 
   /// The line below, of the same part of the page.
   static String? _after(String slot, PlanPage out) {
-    final kind = out.spots[slot]?.kind;
+    final from = out.spots[slot];
     final all = [
       for (final MapEntry(:key, :value) in out.spots.entries)
-        if (value.kind == kind) key,
+        if (value.kind == from?.kind && value.day == from?.day) key,
     ];
     final at = all.indexOf(slot) + 1;
     return at < all.length ? all[at] : null;
@@ -331,7 +333,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       PlanEntry(
         id: freshId(),
         planner: widget.book,
-        day: day,
+        day: spot.day ?? day,
         kind: spot.kind,
         begins: spot.begins,
         place: spot.place,
@@ -345,34 +347,42 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _look();
   }
 
-  Future<void> _change(Future<Undo> Function(Book book, DateTime day) what) async {
+  /// [day] is that of the page, when it isn't said.
+  Future<void> _change(Future<Undo> Function(Book book, DateTime day) what, [DateTime? day]) async {
     await _finish();
     final (book, seen) = (_book, _seen);
     if (!mounted || book == null || seen == null) return;
     unawaited(HapticFeedback.lightImpact());
-    await _stored(context, () => what(book, seen.day));
+    await _stored(context, () => what(book, day ?? seen.day));
     if (mounted) await _look();
   }
 
-  Future<void> _tick(int row) async {
-    final one = _seen?.out.plan.tasks[row];
+  Future<void> _tick(String slot) async {
+    final one = _seen?.out.spots['plan.task.$slot']?.entry;
     // Nothing to do there yet.
-    if (one == null) return _write('plan.task.$row');
-    await _change((_, _) => _shelf.putEntry(one.but(done: !one.done)));
+    if (one == null) return _write('plan.task.$slot');
+    await _tickOff(one);
   }
 
-  Future<void> _habit(String id) =>
-      _change((book, day) => _shelf.keepHabit(book, day, id, kept: !_shelf.plans.isKept(id, day)));
+  Future<void> _tickOff(PlanEntry one) =>
+      _change((_, _) => _shelf.putEntry(one.but(done: !one.done)));
 
-  Future<void> _mood(DayMood mood) => _change(
+  Future<void> _habit(String id, [DateTime? on]) => _change(
+    (book, day) => _shelf.keepHabit(book, day, id, kept: !_shelf.plans.isKept(id, day)),
+    on,
+  );
+
+  Future<void> _mood(DayMood mood, [DateTime? on]) => _change(
     (book, day) => _shelf.feel(book, day, _shelf.plans.moodOf(day) == mood ? null : mood),
+    on,
   );
 
   /// All about one thing: its hour, its bell and how often it comes back. With what was
-  /// written so far, if it's being written now.
-  Future<void> _about(PlanSpot spot) async {
+  /// written so far, if it's being written now. False when what was there is gone: that's
+  /// told on the page.
+  Future<bool> _about(PlanSpot spot) async {
     final (book, seen) = (_book, _seen);
-    if (book == null || seen == null) return;
+    if (book == null || seen == null) return false;
     final typed = _slot != null && identical(seen.out.spots[_slot], spot);
     // The line it's on, if it's on one.
     final line = [
@@ -387,7 +397,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     } else {
       await _finish();
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     final tell = _undoneFrom(context, _shelf);
     final asked = await showModalBottomSheet<_Planned>(
       context: context,
@@ -398,10 +408,11 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         entry: entry.but(text: text),
         isNew: spot.entry == null,
         isLine: line != null,
+        each: _each,
         routine: _shelf.plans.routines[entry.routine],
       ),
     );
-    if (!mounted) return;
+    if (!mounted) return false;
     if (asked == null) {
       // Closed without a word: what was typed before isn't lost.
       if (typed && text != entry.text) {
@@ -410,12 +421,13 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
             : _stored(context, () => _shelf.putEntry(entry.but(text: text))));
       }
       if (mounted) await _look();
-      return;
+      return true;
     }
     final now = asked.now;
     final marks = {
       // With another hour the line goes along.
-      if (now != null &&
+      if (!_wide &&
+          now != null &&
           now.kind == PlanKind.plan &&
           now.day == seen.day &&
           now.begins != spot.begins &&
@@ -439,21 +451,26 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           : _shelf.setLines(book, seen.day, marks, changes: changes);
     }
     final undo = await _stored(context, what);
-    if (undo == null || !mounted) return;
+    if (undo == null || !mounted) return false;
     if (asked.now == null) tell(tr('Taken off the plan.'), undo);
-    if (asked.now case final now? when now.day != seen.day) {
-      tell(tr('Moved to {day}.', {'day': _dayInWords(context, now.day)}), undo);
+    if (asked.now case final now? when _each.startOf(now.day) != seen.day) {
+      tell(tr('Moved to {day}.', {'day': dayInWords(context, now.day)}), undo);
       // The day it was on looks otherwise as well.
       unawaited(_shelf.renewStale().onError((_, _) => false));
     }
     if (asked.now?.remind != null) unawaited(askToRing(ref));
     await _look();
+    return asked.now != null;
   }
 
   /// Something new at an hour that has no line yet, or at least nothing on it.
   Future<void> _new() async {
     await _finish();
     if (!mounted || _seen == null) return;
+    if (_wide) {
+      await _about(_newOn(PlanKind.plan, _likely));
+      return;
+    }
     final spots = [
       for (final spot in _seen!.out.spots.values)
         if (spot.kind == PlanKind.plan) spot,
@@ -477,6 +494,10 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _finish();
     final (book, seen) = (_book, _seen);
     if (book == null || seen == null || !mounted) return;
+    if (_wide) {
+      await _about(_newOn(PlanKind.task, _likely));
+      return;
+    }
     if (seen.out.freeTask case final row?) return _write('plan.task.$row');
     final row = seen.out.plan.tasks.keys.fold(-1, math.max) + 1;
     await _stored(
@@ -491,6 +512,62 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await (_seen?.out.spots[name] == null
         ? _about(PlanSpot(PlanKind.task, place: row))
         : _write(name));
+  }
+
+  /// The day something new is most likely about: today if it's on the page, or else the first
+  /// one. It can be another one still.
+  DateTime get _likely {
+    final today = dateOf(DateTime.now());
+    return _each.startOf(today) == _day ? today : _day;
+  }
+
+  /// Something new on [day]: after what's there.
+  PlanSpot _newOn(PlanKind kind, DateTime day) {
+    final plan = _shelf.plans.on(widget.book, day);
+    if (kind == PlanKind.task) {
+      return PlanSpot(kind, place: plan.tasks.keys.fold(-1, math.max) + 1, day: day);
+    }
+    final now = DateTime.now();
+    final last = plan.plans.lastOrNull?.begins;
+    final hour = math.max(day == dateOf(now) ? now.hour + 1 : 9, last == null ? 0 : last ~/ 60 + 1);
+    return PlanSpot(kind, begins: math.min(23, hour) * 60, day: day);
+  }
+
+  /// All of one day, on a page with more of them: to fill in, to look at and to tick off. After
+  /// something was written it's there again.
+  Future<void> _oneDay(DateTime day) async {
+    await _finish();
+    while (mounted && _book != null && _seen != null) {
+      final spot = await _asked<PlanSpot>(
+        (_) => _DaySheet(
+          _editor!,
+          widget.book,
+          day,
+          look: () => _seen!.out,
+          onMood: (mood) => _mood(mood, day),
+          onHabit: (habit) => _habit(habit, day),
+          onDone: _tickOff,
+          fresh: (kind) => _newOn(kind, day),
+        ),
+      );
+      if (spot == null || !mounted) return;
+      if (!await _about(spot)) return;
+    }
+  }
+
+  /// The days on this page that a habit was kept up, large enough to tick them off.
+  Future<void> _habitDays(Habit habit) async {
+    await _finish();
+    if (!mounted || _seen == null) return;
+    final change = await _asked<bool>(
+      (_) => _HabitDays(
+        _editor!,
+        habit,
+        look: () => _seen!.out,
+        onDay: (day) => _habit(habit.id, day),
+      ),
+    );
+    if ((change ?? false) && mounted) await _habits();
   }
 
   /// The line that's written on goes off the page, with what it says. The others close up.
@@ -523,11 +600,15 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     _backAway();
     await _finishing;
     if (!mounted) return;
-    final mark = PlanPage.lineMark(
-      spot.kind,
-      plan ? PlanPage.slotOf(spot.begins ?? 0) : '${spot.place}',
-      there: false,
-    );
+    final marks = {
+      // Where there are more days, what has an hour only has a line as long as it's there.
+      if (!_wide || !plan)
+        PlanPage.lineMark(
+          spot.kind,
+          plan ? PlanPage.slotOf(spot.begins ?? 0) : slot.split('.').last,
+          there: false,
+        ),
+    };
     final undo = await _stored(
       context,
       () => entry == null && !only
@@ -535,7 +616,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           : _shelf.setLines(
               book,
               seen.day,
-              {mark},
+              marks,
               changes: entry == null
                   ? const {}
                   : routine == null
@@ -553,7 +634,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final book = _book;
     if (book == null || !mounted) return;
     final tell = _undoneFrom(context, _shelf);
-    final undo = await _stored(context, () => _shelf.takeAlong(left, book, _day));
+    final today = dateOf(DateTime.now());
+    final undo = await _stored(context, () => _shelf.takeAlong(left, book, today));
     if (undo == null || !mounted) return;
     tell(tr('They’re on today’s page now.'), undo);
     await _look();
@@ -704,6 +786,43 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final out = _seen!.out;
     final [_, role, slot, ...] = thing.id.split('.');
     String when(PlanSpot spot) => clockTime(spot.begins ?? 0);
+    final its = _wide ? out.dayOf(thing.id) : null;
+    if (its != null) {
+      final day = dayInWords(context, its.day);
+      // What's written in a month is too small for a finger.
+      if (_each == PlanEach.month || const {'when', 'more', 'mood', 'face'}.contains(role)) {
+        final said = [...its.plans, ...its.tasks.values].map((one) => one.text);
+        return (
+          label: switch (role) {
+            'mood' ||
+            'face' => [tr('Mood'), if (its.mood case final mood?) moodName(mood), day].join(', '),
+            _ => [day, ...said].join(', '),
+          },
+          on: null,
+          act: () => unawaited(_oneDay(its.day)),
+        );
+      }
+      if (role == 'kept') {
+        final id = slot.substring(slot.indexOf('-') + 1);
+        for (final (habit, kept) in its.habits) {
+          if (habit.id == id) {
+            return (
+              label: '${habit.name}, $day',
+              on: kept,
+              act: () => unawaited(_habit(id, its.day)),
+            );
+          }
+        }
+        return null;
+      }
+      if (role == 'rule' && !out.spots.containsKey('plan.say.$slot')) {
+        return (
+          label: '${tr('Add to the schedule')}, $day',
+          on: null,
+          act: () => unawaited(_about(_newOn(PlanKind.plan, its.day))),
+        );
+      }
+    }
     switch (role) {
       case 'say' || 'rule' || 'hour' || 'bell':
         final name = 'plan.say.$slot';
@@ -720,18 +839,21 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         final name = 'plan.task.$slot';
         if (out.spots[name] case final spot?) {
           return (
-            label: '${tr('Task')}, ${spot.entry?.text ?? tr('Write here')}',
+            label: [
+              tr('Task'),
+              spot.entry?.text ?? tr('Write here'),
+              if (spot.day case final day? when _wide) dayInWords(context, day),
+            ].join(', '),
             on: null,
             act: () => unawaited(_write(name)),
           );
         }
       case 'box' || 'tick':
-        final row = int.parse(slot);
-        final one = out.plan.tasks[row];
+        final one = out.spots['plan.task.$slot']?.entry;
         return (
           label: one?.text ?? tr('Task'),
           on: one?.done ?? false,
-          act: () => unawaited(_tick(row)),
+          act: () => unawaited(_tick(slot)),
         );
       case 'note' || 'under':
         return (
@@ -739,6 +861,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           on: null,
           act: () => unawaited(_write('plan.note.0')),
         );
+      case 'habit' || 'icon' || 'dots' when _wide:
+        for (final habit in out.habits) {
+          if (habit.id == slot) {
+            return (label: habit.name, on: null, act: () => unawaited(_habitDays(habit)));
+          }
+        }
       case 'habit' || 'icon':
         for (final (habit, kept) in out.plan.habits) {
           if (habit.id == slot) {
@@ -757,6 +885,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         return (label: tr('Add to the schedule'), on: null, act: () => unawaited(_new()));
       case 'title' when slot == PlanSection.habit.name:
         return (label: tr('Change the habits'), on: null, act: () => unawaited(_habits()));
+      case 'grid':
+        return (label: tr('Calendar'), on: null, act: () => unawaited(_finish()));
       case 'day' || 'date':
         return (label: tr('Calendar'), on: null, act: () => unawaited(_calendar()));
     }
@@ -793,6 +923,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     }
     if (nearest == null) {
       unawaited(_finish());
+    } else if (roleOf(nearest.id) == 'grid') {
+      final day = _seen!.out.dayAt(nearest, at);
+      unawaited(day == null ? _finish() : _oneDay(day.day));
     } else {
       _doing(nearest)!.act();
     }
@@ -834,8 +967,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
             ),
           ),
           for (final one in _within)
-            // Its line and its tick say the same again.
-            if (!const {'rule', 'line', 'under', 'tick', 'icon', 'face'}.contains(roleOf(one.id)))
+            if (!_silent.contains(roleOf(one.id)))
               if (_doing(one) case final doing?)
                 Positioned.fromRect(
                   rect: one.bounds.topLeft * scale & one.bounds.size * scale,
@@ -854,6 +986,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       ),
     );
   }
+
+  /// Those that would say again what another one says already.
+  Set<String> get _silent => {
+    ...const {'rule', 'line', 'under', 'tick', 'icon', 'face', 'grid', 'dots', 'more'},
+    if (_each == PlanEach.month) ...const {'say', 'task', 'mood'},
+  };
 
   Words? _wordsAt(String slot) =>
       _seen!.leaf.things.whereType<Words>().where((one) => one.id == slot).firstOrNull ??
@@ -1005,7 +1143,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                 },
                 icon: const Icon(Icons.fit_screen_outlined),
               )
-            else if (_day != dateOf(DateTime.now()))
+            else if (_day != _each.startOf(DateTime.now()))
               IconButton(
                 tooltip: tr('Today'),
                 onPressed: () => unawaited(_to(dateOf(DateTime.now()))),
@@ -1052,15 +1190,16 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(
           children: [
-            for (var i = 0; i < 7; i++)
+            for (var i = 0; i < _across; i++)
               Expanded(
                 child: () {
-                  final day = dayAfter(_first, week * 7 + i);
+                  final day = _each.numbered(week * _across + i);
                   return _DayCell(
+                    _each,
                     day,
                     on: day == _day,
-                    today: day == dateOf(DateTime.now()),
-                    filled: _shelf.plans.isFilled(book.id, day),
+                    today: day == _each.startOf(DateTime.now()),
+                    filled: _shelf.plans.isPageFilled(book.id, day),
                     tab: _shelf.tabOf(planPage(book.id, day)),
                     onTap: () => unawaited(_to(day)),
                   );
@@ -1077,7 +1216,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final wide = math.min(box.maxWidth - 28, 560.0);
     final tab = _shelf.tabOf(planPage(book.id, _seen!.day));
     final today = dateOf(DateTime.now());
-    final left = _day == today && _seen!.day == today
+    final now = _each.startOf(today);
+    final left = _day == now && _seen!.day == now
         ? _shelf.plans.leftBefore(book.id, today)
         : const <PlanEntry>[];
     final more = _seen!.out.more;
@@ -1086,7 +1226,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       excludeFromSemantics: true,
       onHorizontalDragEnd: (at) {
         final speed = at.primaryVelocity ?? 0;
-        if (speed.abs() > 250) unawaited(_to(dayAfter(_day, speed < 0 ? 1 : -1)));
+        if (speed.abs() > 250) unawaited(_to(_each.after(_day, speed < 0 ? 1 : -1)));
       },
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
@@ -1135,9 +1275,13 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
-                      tr(
-                        'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.',
-                      ),
+                      _each == PlanEach.month
+                          ? tr(
+                              'Tap a day to fill it in. Pull with two fingers to see the page larger.',
+                            )
+                          : tr(
+                              'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.',
+                            ),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge,
                     ),
@@ -1319,13 +1463,14 @@ class _MagnifiedState extends State<_Magnified> {
 /// A note, with all the room there is to write it. What's on it when it's left is kept.
 class _NotePage extends StatefulWidget {
   const _NotePage({
-    required this.day,
+    required this.title,
     required this.text,
     required this.look,
     required this.onKeep,
   });
 
-  final DateTime day;
+  /// The day it's of, or all of them.
+  final String title;
   final String text;
   final PlanLook look;
 
@@ -1380,7 +1525,7 @@ class _NotePageState extends State<_NotePage> {
             children: [
               Text(tr('Notes')),
               Text(
-                _dayInWords(context, widget.day),
+                widget.title,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
               ),
             ],
@@ -1426,9 +1571,10 @@ class _NotePageState extends State<_NotePage> {
   }
 }
 
-/// A day in the row at the top.
+/// A day in the row at the top, or a week or month.
 class _DayCell extends StatelessWidget {
   const _DayCell(
+    this.each,
     this.day, {
     required this.on,
     required this.today,
@@ -1437,6 +1583,7 @@ class _DayCell extends StatelessWidget {
     required this.onTap,
   });
 
+  final PlanEach each;
   final DateTime day;
   final bool on;
   final bool today;
@@ -1448,12 +1595,21 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final ink = on ? colors.onPrimary : colors.onSurface;
+    final (above, below, now) = switch (each) {
+      PlanEach.day => (shortWeekday(day.weekday - 1), '${day.day}', tr('Today')),
+      PlanEach.week => (
+        shortMonth(day.month),
+        '${day.day}–${dayAfter(day, 6).day}',
+        tr('This week'),
+      ),
+      PlanEach.month => ('${day.year}', shortMonth(day.month), tr('This month')),
+    };
     return Semantics(
       button: true,
       selected: on,
       label: [
-        _dayInWords(context, day),
-        if (today) tr('Today'),
+        spanInWords(context, each, day),
+        if (today) now,
         if (tab case final tab?) _spokenTab(tab) else if (filled) tr('Filled in'),
       ].join(', '),
       excludeSemantics: true,
@@ -1474,12 +1630,12 @@ class _DayCell extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  shortWeekday(day.weekday - 1),
+                  above,
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink),
                 ),
                 Text(
-                  '${day.day}',
+                  below,
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35),
                   style: TextStyle(
                     fontSize: 18,
@@ -1561,7 +1717,7 @@ class _DayList extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: Text(_dayInWords(context, plan.day), style: _heading(context)),
+          child: Text(dayInWords(context, plan.day), style: _heading(context)),
         ),
         Flexible(
           child: ListView.builder(

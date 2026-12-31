@@ -1,5 +1,5 @@
 /// Sets out a page of a planner: things as on any other page, made of what's planned on that
-/// day. Each is named after its place (`plan.hour.0600`), so that wherever someone moves it and
+/// day, or in that week or month. Each is named after its place (`plan.hour.0600`), so that wherever someone moves it and
 /// however it's made to look, it's still known what it's about.
 library;
 
@@ -12,6 +12,8 @@ import 'plan_icons.dart';
 import 'planner.dart';
 import 'shelf.dart';
 import 'things.dart';
+
+part 'plan_wide.dart';
 
 const _mark = 'plan.';
 
@@ -28,17 +30,36 @@ String everyOne(String id) => '$_mark${roleOf(id)}.*';
 const _written = {'say', 'task', 'note'};
 bool isWritten(String id) => isPlanned(id) && _written.contains(roleOf(id));
 
-/// Those that say which day it is.
-bool isDated(String id) => isPlanned(id) && const {'day', 'date'}.contains(roleOf(id));
+/// Those that say which day it is, or how much more there is on it.
+bool isDated(String id) =>
+    isPlanned(id) &&
+    const {'day', 'date', 'when', 'num', 'weekday', 'letter', 'more'}.contains(roleOf(id));
 
-/// A mood or a habit, or the circle around it: what those look like is said by their [Face].
+/// A mood or a habit, the circle around it or the days it was kept up: what those look like is
+/// said by their [Face].
 bool isFaced(String id) =>
-    isPlanned(id) && const {'mood', 'face', 'habit', 'icon'}.contains(roleOf(id));
-Faced? facedIn(String id) => isFaced(id) ? id.split('.').last : null;
+    isPlanned(id) && const {'mood', 'face', 'habit', 'icon', 'kept', 'dots'}.contains(roleOf(id));
+
+/// Which one [thing] shows. The mood of one day among more is known by its group: it's another
+/// one when someone changes their mind, and still in the same place.
+Faced? facedIn(Thing thing) {
+  if (!isFaced(thing.id)) return null;
+  final slot = thing.id.split('.').last;
+  if (moodCalled(slot) != null) return slot;
+  return switch (roleOf(thing.id)) {
+    'mood' || 'face' => switch (thing.group?.split('-').last) {
+      final name? when moodCalled(name) != null => name,
+      // There's none yet: all of them are at hand then.
+      _ => DayMood.fine.name,
+    },
+    'kept' => slot.substring(slot.indexOf('-') + 1),
+    _ => slot,
+  };
+}
 
 /// Where something is written: at an hour, or in a row.
 class PlanSpot {
-  const PlanSpot(this.kind, {this.entry, this.begins, this.place});
+  const PlanSpot(this.kind, {this.entry, this.begins, this.place, this.day});
 
   final PlanKind kind;
 
@@ -46,6 +67,9 @@ class PlanSpot {
   final PlanEntry? entry;
   final int? begins;
   final int? place;
+
+  /// Which of the days on the page it's on; null for the first one.
+  final DateTime? day;
 }
 
 /// The fonts a planner can have: how large each has to be to look as large as the others, and how
@@ -84,19 +108,23 @@ class PlanPage {
   PlanPage({
     required this.size,
     required this.look,
-    required this.plan,
+    required this.days,
     this.pattern = const Leaf(),
     this.lines = const {},
     Set<PlanSection> also = const {},
     bool strict = false,
-  }) : sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(plan)} {
+  }) : sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(days)} {
     _build();
   }
 
   /// Of the paper, in millimetres.
   final Size size;
   final PlanLook look;
-  final DayPlan plan;
+
+  /// All that are on it, one after the other. The first one has the note of all of them, and
+  /// knows how moods and habits look here.
+  final List<DayPlan> days;
+  DayPlan get plan => days.first;
 
   /// How someone set out the pages from a day on, and how all things of a kind look.
   final Leaf pattern;
@@ -154,19 +182,34 @@ class PlanPage {
 
   /// A part that was left out later is still on the pages where something was written in it.
   final Set<PlanSection> sections;
-  static Set<PlanSection> _used(DayPlan plan) => {
-    if (plan.plans.isNotEmpty) PlanSection.plan,
-    if (plan.tasks.isNotEmpty) PlanSection.task,
-    if (plan.note != null) PlanSection.note,
-    if (plan.mood != null) PlanSection.mood,
-    if (plan.habits.any((one) => one.$2)) PlanSection.habit,
+  static Set<PlanSection> _used(List<DayPlan> days) => {
+    if (days.first.note != null) PlanSection.note,
+    for (final plan in days) ...{
+      if (plan.plans.isNotEmpty) PlanSection.plan,
+      if (plan.tasks.isNotEmpty) PlanSection.task,
+      if (plan.mood != null) PlanSection.mood,
+      if (plan.habits.any((one) => one.$2)) PlanSection.habit,
+    },
   };
+
+  /// What [id] stands for in [plans]: on a page with many days there's often only room for how
+  /// it begins.
+  static PlanEntry? entryOf(String id, Plans plans, String planner, DateTime day) {
+    if (id == noteId) return plans.on(planner, day).note;
+    final look = plans.looks[planner];
+    if (look == null || look.each == PlanEach.day) return null;
+    return PlanPage(
+      size: BookSize.a5.page,
+      look: look,
+      days: plans.onPage(planner, day),
+    ).spots[id]?.entry;
+  }
 
   /// The part of the page a thing is in, by its name.
   static PlanSection? sectionOf(String id) => switch (roleOf(id)) {
     'hour' || 'say' || 'bell' || 'rule' => PlanSection.plan,
     'box' || 'tick' || 'task' || 'line' => PlanSection.task,
-    'habit' || 'icon' => PlanSection.habit,
+    'habit' || 'icon' || 'kept' || 'dots' || 'letter' || 'scale' => PlanSection.habit,
     'note' || 'under' => PlanSection.note,
     'mood' || 'face' => PlanSection.mood,
     'title' => PlanSection.values.asNameMap()[id.split('.').last],
@@ -368,8 +411,14 @@ class PlanPage {
 
   static const _left = 18.0, _right = 328.0;
 
-  void _build() {
-    _head();
+  void _build() => switch (look.each) {
+    PlanEach.day => _setDay(),
+    PlanEach.week => _setWeek(),
+    PlanEach.month => _setMonth(),
+  };
+
+  void _setDay() {
+    _head(weekdayNames[plan.day.weekday - 1], wholeDate(plan.day), _dated);
     final (plans, tasks, habits) = (
       sections.contains(PlanSection.plan),
       sections.contains(PlanSection.task),
@@ -447,14 +496,14 @@ class PlanPage {
     if (notes) _notes(from, _right, bottom - written, bottom);
   }
 
-  void _head() {
+  void _head(String title, String below, double wide) {
     _put(
       _words(
         '${_mark}day.0',
-        weekdayNames[plan.day.weekday - 1],
+        title,
         x: _left,
         y: 31,
-        w: _dated,
+        w: wide,
         h: 46,
         letters: 42,
         font: look.title,
@@ -464,10 +513,10 @@ class PlanPage {
     _put(
       _words(
         '${_mark}date.0',
-        wholeDate(plan.day),
+        below,
         x: _left,
         y: 55,
-        w: _dated,
+        w: wide,
         h: 24,
         letters: 20,
         font: look.title,
@@ -494,17 +543,21 @@ class PlanPage {
   /// How wide the day and the date can be: what's right of them is for the moods.
   static const _dated = 154.0;
 
-  void _title(PlanSection section, String text, double x, double y, double most) {
-    final wide = math.min(most - 14, _wide(text, look.title) * 18 * 1.16 + 2);
+  void _title(PlanSection section, String text, double x, double y, double most) =>
+      _heading('${_mark}title.${section.name}', text, x + 7, y + 13.5, most - 14, 18);
+
+  /// On a label, its middle at [y].
+  void _heading(String id, String text, double x, double y, double most, double letters) {
+    final wide = math.min(most, _wide(text, look.title) * letters * 1.16 + 2);
     _put(
       _words(
-        '${_mark}title.${section.name}',
+        id,
         text,
-        x: x + 7,
-        y: y + 13.5,
+        x: x,
+        y: y,
         w: wide,
-        h: 24,
-        letters: 18,
+        h: letters * 4 / 3,
+        letters: letters,
         font: look.title,
         align: TextAlign.center,
         label: true,
@@ -638,17 +691,7 @@ class PlanPage {
       final at = Offset(left + box / 2, y + high / 2);
       final group = '${_mark}task.$row';
       _rule('line', '$row', left, right, y + high);
-      _put(
-        _frame(
-          '${_mark}box.$row',
-          at: at,
-          w: box,
-          line: look.main,
-          corner: look.round ? Frame.wholeCorner : 1.4,
-          group: group,
-        ),
-      );
-      if (entry?.done ?? false) _tick(row, at, box, group);
+      _box('$row', at, box, group, done: entry?.done ?? false);
       _say(
         _words(
           group,
@@ -664,17 +707,41 @@ class PlanPage {
     }
   }
 
+  void _box(
+    String slot,
+    Offset at,
+    double box,
+    String group, {
+    required bool done,
+    double wide = 0.85,
+  }) {
+    _put(
+      _frame(
+        '${_mark}box.$slot',
+        at: at,
+        w: box,
+        line: look.main,
+        corner: look.round ? Frame.wholeCorner : 1.4,
+        wide: wide,
+        group: group,
+      ),
+    );
+    if (done) _tick(slot, at, box, group);
+  }
+
   /// A box that's ticked off, around zero: to choose from.
   static List<Thing> ticked(PlanLook look) {
     final page = PlanPage(
       size: BookSize.a5.page,
-      look: look,
-      plan: DayPlan(
-        DateTime(2027),
-        tasks: {
-          0: PlanEntry(id: '', planner: '', day: DateTime(2027), kind: PlanKind.task, done: true),
-        },
-      ),
+      look: look.but(each: PlanEach.day),
+      days: [
+        DayPlan(
+          DateTime(2027),
+          tasks: {
+            0: PlanEntry(id: '', planner: '', day: DateTime(2027), kind: PlanKind.task, done: true),
+          },
+        ),
+      ],
     );
     final box = page.made['${_mark}box.0']! as Boxed;
     return [
@@ -682,8 +749,8 @@ class PlanPage {
     ];
   }
 
-  void _tick(int row, Offset at, double box, String group) {
-    final id = '${_mark}tick.$row';
+  void _tick(String slot, Offset at, double box, String group) {
+    final id = '${_mark}tick.$slot';
     Frame form(FrameForm form, double side) => _frame(
       id,
       at: at,
@@ -721,20 +788,25 @@ class PlanPage {
 
   void _notes(double left, double right, double top, double bottom) {
     _title(PlanSection.note, tr('Notes'), left, top, right - left);
-    final from = top + 27;
-    final lines = math.max(1, ((bottom - from) / 27).round());
+    _lined(left, right, top + 27, bottom, 27);
+  }
+
+  /// The lines of the note, [gap] apart.
+  void _lined(double left, double right, double from, double bottom, double gap) {
+    final lines = math.max(1, ((bottom - from) / gap).round());
     for (var line = 0; line < lines; line++) {
-      _rule('under', '$line', left, right, from + 27.0 * (line + 1));
+      _rule('under', '$line', left, right, from + gap * (line + 1));
     }
     _say(
-      _onLines(plan.note?.text ?? '', left, right - left, from, lines),
+      _onLines(plan.note?.text ?? '', left, right - left, from, lines, gap),
       PlanSpot(PlanKind.note, entry: plan.note, place: 0),
     );
   }
 
-  /// Written on the lines, or closer together when it's more than fits on them.
-  Words _onLines(String text, double x, double w, double top, int lines) {
-    final words = _words(noteId, '', x: x, y: top, w: w, letters: 18).changed(text: text);
+  /// Written on the lines, which are [gap] apart, or closer together when it's more than fits on
+  /// them.
+  Words _onLines(String text, double x, double w, double top, int lines, [double gap = 27]) {
+    final words = _words(noteId, '', x: x, y: top, w: w, letters: gap * 2 / 3).changed(text: text);
     final style = words.style;
     // How many rows it takes in letters of [size].
     int rowsIn(double size) => _rowsOf(text, style.font, w / words.pose.scale * 0.93 / size);
@@ -743,13 +815,13 @@ class PlanPage {
     var rows = rowsIn(letters);
     // On each line while that goes, and in between them after that; but not so small that it
     // can't be read.
-    var apart = 27.0;
-    for (var closer = 2; rows * apart > lines * 27 + 1 && closer < 4; closer++) {
-      apart = 27 * 2 / (closer + 1);
+    var apart = gap;
+    for (var closer = 2; rows * apart > lines * gap + 1 && closer < 4; closer++) {
+      apart = gap * 2 / (closer + 1);
       letters = math.min(letters, apart * 0.84);
       rows = rowsIn(letters);
     }
-    final most = (lines * 27 + 1) ~/ apart;
+    final most = (lines * gap + 1) ~/ apart;
     final shown = _begin(text, style.font, w / words.pose.scale * 0.93 / letters, most);
     rows = math.min(rows, most);
     final size = _round(letters * _factor(style.font) * _unit);
@@ -759,7 +831,7 @@ class PlanPage {
       style: style.copyWith(size: size, rows: _round(apart * _unit / size)),
       size: Size(words.size.width, high * _unit),
       pose: Pose(
-        Offset(words.pose.at.dx, (top + high / 2 + (apart - 20) * 0.12) * _unit),
+        Offset(words.pose.at.dx, (top + high / 2 + (apart - gap * 20 / 27) * 0.12) * _unit),
         turn: words.pose.turn,
         scale: words.pose.scale,
       ),
@@ -773,12 +845,18 @@ class PlanPage {
       text.split('\n').fold(0, (sum, line) => sum + math.max(1, (_wide(line, font) / room).ceil()));
 
   /// What of [text] goes in [most] rows: all of it, or how it begins.
-  static String _begin(String text, String font, double room, int most) {
-    if (_rowsOf(text, font, room) <= most) return text;
+  static String _begin(
+    String text,
+    String font,
+    double room,
+    int most, [
+    int Function(String text, String font, double room) rowsOf = _rowsOf,
+  ]) {
+    if (rowsOf(text, font, room) <= most) return text;
     var (from, to) = (0, text.length);
     while (from < to) {
       final half = (from + to + 1) ~/ 2;
-      _rowsOf('${text.substring(0, half)}…', font, room) <= most ? from = half : to = half - 1;
+      rowsOf('${text.substring(0, half)}…', font, room) <= most ? from = half : to = half - 1;
     }
     // Between two words, if there's a space nearby; and never within one sign.
     final space = text.lastIndexOf(RegExp(r'\s'), from);
@@ -845,7 +923,8 @@ class PlanPage {
   }
 
   /// A mood or a habit in its circle. [felt]: it's the mood that was chosen, or a habit that was
-  /// kept up; not when it's another mood; null as long as there's nothing to say about it.
+  /// kept up; not when it's another mood; null as long as there's nothing to say about it. With
+  /// [shown] it's only what stands for the habit, and it's [wide] instead of as wide as usual.
   static List<Boxed> facedThings(
     Faced name,
     Face face, {
@@ -853,10 +932,13 @@ class PlanPage {
     required Color main,
     Pose pose = const Pose(Offset.zero),
     double unit = 1,
+    double? wide,
+    bool shown = false,
   }) {
     final isMood = moodCalled(name) != null;
     final chosen = felt ?? false;
-    final wide = (isMood ? (chosen ? _feltWide : _moodWide) : habitWide) * unit;
+    final side = (wide ?? (isMood ? (chosen ? _feltWide : _moodWide) : habitWide)) * unit;
+    final thin = wide == null ? 1.0 : math.max(0.4, wide / (isMood ? _feltWide : habitWide));
     final group = '$_mark${isMood ? 'feel' : 'daily'}.$name';
     final id = '$_mark${isMood ? 'face' : 'icon'}.$name';
     final line = felt == false ? _notFelt : face.color ?? main;
@@ -867,7 +949,7 @@ class PlanPage {
         id: '$_mark${isMood ? 'mood' : 'habit'}.$name',
         form: FrameForm.circle,
         pose: pose,
-        size: Size.square(wide),
+        size: Size.square(side),
         line: chosen
             ? full
             : isMood && drawn == null
@@ -878,20 +960,24 @@ class PlanPage {
             : drawn == null
             ? lighter(full)
             : full,
-        wide: isMood ? 0.8 : 0.85,
+        wide: wide != null
+            ? 0.6
+            : isMood
+            ? 0.8
+            : 0.85,
         group: group,
         printed: true,
       ),
       if (drawn != null)
-        _drawn(id, drawn, pose, wide, chosen ? _seenOn(full) : line, group)
+        _drawn(id, drawn, pose, side, chosen ? _seenOn(full) : line, group, thin)
       else
         Sticker(
           id: id,
           picture: face.picture,
           pose: pose,
-          size: _sized(face, wide),
+          size: _sized(face, side),
           // Each habit speaks for itself: in grey until it's ticked.
-          pale: isMood ? felt == false : !chosen,
+          pale: isMood ? felt == false : !chosen && !shown,
           group: group,
           printed: true,
         ),
@@ -910,7 +996,15 @@ class PlanPage {
 
   /// Something drawn with lines, in a box as large as its circle: so another one is in the same
   /// place, whatever it is.
-  static Ink _drawn(String id, String name, Pose pose, double wide, Color color, String group) {
+  static Ink _drawn(
+    String id,
+    String name,
+    Pose pose,
+    double wide,
+    Color color,
+    String group, [
+    double thin = 1,
+  ]) {
     final isFace = DayMood.values.asNameMap().containsKey(name);
     final scale = wide * (isFace ? 1.08 : 0.6) / 240;
     return Ink(
@@ -920,7 +1014,8 @@ class PlanPage {
           Stroke(
             nib: Nib.rule,
             color: color,
-            size: (isFace ? 0.8 : 0.6) / Nib.rule.size,
+            // In a small circle the lines are thinner as well.
+            size: (isFace ? 0.8 : 0.6) * thin / Nib.rule.size,
             points: [
               for (var i = 0; i < line.length; i += 2) Offset(line[i] * scale, line[i + 1] * scale),
             ],
@@ -938,7 +1033,13 @@ class PlanPage {
     // Longer or wider than the circle was, whether it was the chosen one then or not.
     double side(double own, double fresh) =>
         fresh > 0 &&
-            !const [_moodWide, _feltWide, habitWide].any((one) => (one * _unit - own).abs() < 0.05)
+            !const [
+              _moodWide,
+              _feltWide,
+              habitWide,
+              _weekMood,
+              _monthMood,
+            ].any((one) => (one * _unit - own).abs() < 0.05)
         ? own
         : fresh;
     final now = switch (fresh) {
@@ -954,7 +1055,8 @@ class PlanPage {
           locked: own.locked,
           printed: own.printed,
           flow: () => own.flow,
-          group: () => own.group,
+          // One that was taken out of its circle stays apart.
+          group: () => own.group?.startsWith(_mark) ?? false ? fresh.group : own.group,
         );
   }
 
@@ -963,6 +1065,7 @@ class PlanPage {
   /// Where things were before the moods went to the top. What someone only coloured then has
   /// that place as its own, and goes to the new one all the same.
   late final Map<String, Offset> _before = () {
+    if (look.each != PlanEach.day) return const <String, Offset>{};
     final below = sections.contains(PlanSection.note) || sections.contains(PlanSection.mood);
     final (plans, tasks) = (
       sections.contains(PlanSection.plan),
@@ -1014,6 +1117,9 @@ class PlanPage {
     (final Boxed own, final Boxed fresh) when isFaced(fresh.id) => _felt(own, fresh),
     (final Words own, final Words fresh) when fresh.id == noteId =>
       own.flow == Flow.all ? own : _noted(own, fresh),
+    (final Words own, final Words fresh) when look.each != PlanEach.day && isWritten(fresh.id) =>
+      _shortened(own, fresh),
+    (final Ink own, final Ink fresh) when roleOf(fresh.id) == 'grid' => Wide._ruled(own, fresh),
     (final Words own, final Words fresh)
         when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
       _retold(own, fresh.text),
@@ -1294,10 +1400,10 @@ class PlanPage {
   /// What was done to the page by hand. [leaf] with those that were changed marked as someone's
   /// own; what's written there otherwise now, by its name, null when it was taken away; and the
   /// rows whose tick was taken away.
-  ({Leaf leaf, Map<String, String?> said, List<int> undone}) changedOn(Leaf leaf) {
+  ({Leaf leaf, Map<String, String?> said, List<String> undone}) changedOn(Leaf leaf) {
     final here = {for (final one in leaf.things) one.id: one};
     final said = <String, String?>{};
-    final undone = <int>[];
+    final undone = <String>[];
     final gone = {...leaf.paper.gone}..removeWhere(here.containsKey);
     if (leaf.paper.isLike(paper)) {
       gone.remove(_ownPaper);
@@ -1309,7 +1415,7 @@ class PlanPage {
       if (_written.contains(roleOf(id))) {
         said[id] = null;
       } else if (roleOf(id) == 'tick') {
-        undone.add(int.parse(id.split('.').last));
+        undone.add(id.split('.').last);
       } else if (!(_set && pattern.paper.gone.contains(id))) {
         gone.add(id);
       }
@@ -1327,17 +1433,20 @@ class PlanPage {
           _ => null,
         };
         final text = thing.text.trim();
-        // Of a long note only how it begins is there: that isn't what it says now.
-        final note = thing.id == noteId ? plan.note?.text : null;
-        if (note == null ? text != (before?.text ?? '') : !_isOf(text, note)) said[thing.id] = text;
+        // Of a long note only how it begins is there: that isn't what it says now. Nor is it of
+        // anything else where many days are on a page.
+        final long = thing.id == noteId || look.each != PlanEach.day
+            ? spots[thing.id]?.entry?.text
+            : null;
+        if (long == null ? text != (before?.text ?? '') : !_isOf(text, long)) said[thing.id] = text;
         // Only other words in it: it's still where all of them are.
         if (before != null && thing.printed && _isSet(thing, before)) {
           thing = before;
         } else if (before != null &&
-            note != null &&
-            _isOf(text, note) &&
+            long != null &&
+            _isOf(text, long) &&
             _flowOf(thing, before) != Flow.all) {
-          thing = _noted(thing, before);
+          thing = thing.id == noteId ? _noted(thing, before) : _shortened(thing, before);
         }
       }
       if (!made.containsKey(thing.id)) {

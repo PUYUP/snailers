@@ -30,7 +30,7 @@ class _BinPageState extends ConsumerState<_BinPage> with _Makers, _OnShelf {
     if (name.isNotEmpty) return name;
     // One that got lost had no place; its day says more then.
     if (book.thrown!.from == null) {
-      if (_shelf.dayOf(page) case final day?) return dayAndYear(context, day);
+      if (pageDay(context, _shelf, page) case final day?) return day;
     }
     return tr('Page {number}', {'number': book.thrown!.place + 1});
   }

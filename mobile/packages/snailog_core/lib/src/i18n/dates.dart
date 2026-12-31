@@ -100,6 +100,54 @@ String wholeDate(DateTime day) {
   };
 }
 
+/// "January 4–10", "Dec 28 – Jan 3": the week that begins on [monday]; with the year if [whole].
+String weekRange(DateTime monday, {bool whole = false}) {
+  final sunday = DateTime(monday.year, monday.month, monday.day + 6);
+  final (from, to) = (monday.day, sunday.day);
+  final name = nameInside(monthNames[monday.month - 1]);
+  final String range;
+  if (monday.month == sunday.month) {
+    range = switch (appLanguage) {
+      AppLanguage.english => '$name $from–$to',
+      AppLanguage.japanese || AppLanguage.chinese => '${name.replaceAll(' ', '')}$from日–$to日',
+      AppLanguage.korean => '$name $from일–$to일',
+      AppLanguage.german => '$from.–$to. $name',
+      AppLanguage.spanish || AppLanguage.portuguese => '$from–$to de $name',
+      _ => '$from–$to $name',
+    };
+  } else {
+    String one(DateTime day) {
+      final month = nameInside(shortMonth(day.month));
+      return switch (appLanguage) {
+        AppLanguage.english => '$month ${day.day}',
+        AppLanguage.japanese || AppLanguage.chinese => '$month${day.day}日',
+        AppLanguage.korean => '$month ${day.day}일',
+        AppLanguage.german => '${day.day}. $month',
+        _ => '${day.day} $month',
+      };
+    }
+
+    range = '${one(monday)} – ${one(sunday)}';
+  }
+  if (!whole) return range;
+  // As the week does, that belongs to the year most of it is in.
+  final year = DateTime(monday.year, monday.month, monday.day + 3).year;
+  return switch (appLanguage) {
+    AppLanguage.english => '$range, $year',
+    AppLanguage.japanese || AppLanguage.chinese => '$year年$range',
+    AppLanguage.korean => '$year년 $range',
+    AppLanguage.spanish || AppLanguage.portuguese => '$range de $year',
+    _ => '$range $year',
+  };
+}
+
+/// "2027 · Week 1", of the week that begins on [monday]: the first one is that with January 4.
+String weekOfYear(DateTime monday) {
+  final thursday = DateTime.utc(monday.year, monday.month, monday.day + 3);
+  final week = thursday.difference(DateTime.utc(thursday.year)).inDays ~/ 7 + 1;
+  return '${thursday.year} · ${tr('Week {number}', {'number': week})}';
+}
+
 /// "09:30", "09.30": [minutes] since midnight.
 String clockTime(int minutes) {
   String two(int number) => '$number'.padLeft(2, '0');

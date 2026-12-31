@@ -342,10 +342,7 @@ class _FoundRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final name = shelf.nameOf(one.page);
     final number = tr('Page {number}', {'number': one.number});
-    final day = switch (one.day) {
-      final day? => dayAndYear(context, day),
-      null => null,
-    };
+    final day = pageDay(context, shelf, one.page);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(

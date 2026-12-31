@@ -165,8 +165,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   urutan di jurnal tidak berubah. Dari lembar titik tiga, pilihan beberapa halaman, dan lembar buku di kanvas.
   Selalu di luar kertas: tidak ada di PDF, gambar yang dibagikan, atau halaman publik. Ikut saat halaman
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
-- **Planner** (`planner*.dart`, `plan_page.dart`, `shelf_plans.dart`): buku berjenis planner, satu halaman per
-  hari yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
+- **Planner** (`planner*.dart`, `plan_page.dart`, `plan_wide.dart`, `shelf_plans.dart`): buku berjenis planner,
+  satu halaman per hari, minggu, atau bulan yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
   kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server; kebiasaan dan
   suasana hati milik orangnya, sama di semua planner. Di HP: `plans.json`.
   - `PlanPage` menyusun halamannya dari data dan gaya (`PlanLook`). Benda bernama `plan.<peran>.<tempat>`;
@@ -181,6 +181,19 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     dikembalikan selalu bertanya dulu lewat `surely()` (`lib/src/ui/surely.dart`, berlaku di seluruh aplikasi):
     apa yang berubah, berapa halaman, apa yang tetap, dan apakah bisa dibatalkan. Hal kecil yang mudah
     dibatalkan tidak bertanya; cukup pemberitahuan dengan "Batalkan".
+  - **Mingguan dan bulanan** (`PlanLook.each`, dipilih saat membuat buku dan tidak bisa diganti sesudahnya). Halaman
+    bernama hari pertamanya: `plan_<buku>_<Senin>` atau `plan_<buku>_<tanggal 1>`; dari hari mana pun lewat
+    `Shelf.pageOf`. Isinya tetap milik harinya masing-masing; hanya catatan yang disimpan di hari pertama.
+    - Nama benda di hari tertentu diawali tempatnya: `d0`–`d6` (Senin–Minggu) atau `c00`–`c41` (kotak di kisi bulan),
+      misalnya `plan.say.d3-0900`. Karena itu "Pakai susunan ini" cocok juga di minggu dan bulan berikutnya.
+    - Teks yang tidak muat hanya tampil awalnya ("…"), dan yang tidak kebagian baris jadi "+n". Yang terpotong tidak
+      pernah menimpa isinya (`_isOf`), saat diubah yang muncul teks lengkapnya (`PlanPage.entryOf`), dan pencarian
+      membaca datanya, bukan halamannya.
+    - Suasana hati per hari dikenali dari `group` bendanya (`plan.feel.d3-happy`), jadi tempatnya tetap walaupun
+      suasananya diganti.
+    - Minggu: baris ditulisi langsung, kotak dan bulatan kebiasaan dicentang langsung. Ketuk nama hari (minggu) atau
+      kotak mana pun (bulan) membuka lembar hari itu (`_DaySheet`); ketuk ikon kebiasaan membuka semua harinya.
+    - Tugas yang belum selesai di seluruh minggu atau bulan sebelumnya ditawarkan untuk dibawa ke hari ini.
   - Halamannya tidak dipindah, dibuang satu per satu, atau ditambah sendiri; jurnal lain tidak bisa menaruh
     halaman di planner.
   - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)

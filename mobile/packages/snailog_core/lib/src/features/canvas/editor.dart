@@ -433,8 +433,8 @@ class CanvasEditor extends ChangeNotifier {
 
   /// All that [words] stand for.
   String saidBy(Words words) => switch (day) {
-    final day? when isPlanned(words.id) && roleOf(words.id) == 'note' =>
-      shelf.plans.on(shelf.current.id, day).note?.text ?? words.text,
+    final day? when isWritten(words.id) =>
+      PlanPage.entryOf(words.id, shelf.plans, shelf.current.id, day)?.text ?? words.text,
     _ => words.text,
   };
 
@@ -444,14 +444,14 @@ class CanvasEditor extends ChangeNotifier {
   /// The moods and habits among [some] that look otherwise on this page than on the others.
   Set<Faced> _ownFaces(Iterable<Thing> some) => {
     for (final one in some)
-      if (facedIn(one.id) case final faced?
+      if (facedIn(one) case final faced?
           when shelf.plans.ownFace(faced, shelf.current.id, day!) != null)
         faced,
   };
 
   /// The moods that are chosen, or the habits, when nothing else is.
   Set<Faced> get faced {
-    final all = {for (final one in chosenThings) facedIn(one.id)};
+    final all = {for (final one in chosenThings) facedIn(one)};
     if (day == null || all.contains(null)) return const {};
     final moods = all.where((one) => moodCalled(one!) != null).length;
     return moods == 0 || moods == all.length ? {...all.nonNulls} : const {};

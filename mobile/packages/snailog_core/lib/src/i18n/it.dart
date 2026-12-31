@@ -38,7 +38,6 @@ const italian = <String, String>{
       'Una creazione esiste sempre una volta sola; le sue scorte non possono cambiare.',
   'A creation can’t be made from itself.': 'Una creazione non può essere fatta con sé stessa.',
   'A creation can’t be on a wishlist.': 'Una creazione non può stare nella lista desideri.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Un giorno ha la sua pagina quando lo compili. I giorni vuoti non aggiungono pagine e puoi compilarli in ogni momento.',
   'a day off': 'un giorno di pausa',
   'A few words about it, if you like': 'Qualche parola, se vuoi',
   'A journal without end': 'Un journal senza fine',
@@ -50,8 +49,10 @@ const italian = <String, String>{
   'A new version is here': 'C’è una nuova versione',
   'A note for the people watching': 'Una nota per chi guarda',
   'a notebook': 'un quaderno',
-  'A page for every day, ready to fill in.': 'Una pagina per ogni giorno, pronta da compilare.',
+  'A page for each day, week or month, ready to fill in.':
+      'Una pagina per ogni giorno, settimana o mese, pronta da riempire.',
   'A page is about to begin': 'Una pagina sta per iniziare',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Una pagina c’è solo quando la riempi. Quelle vuote non aggiungono nulla al quaderno e puoi riempirle in ogni momento.',
   'A page or journal you throw away stays here for {days} days.':
       'Una pagina o un journal che butti resta qui per {days} giorni.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Non è stato possibile caricare una foto, quindi il libro non è finito. Controlla la connessione e riprova.',
@@ -127,6 +128,8 @@ const italian = <String, String>{
   'All 24 hours': 'Tutte le 24 ore',
   'All alike': 'Tutti così',
   'All caught up': 'Tutto letto',
+  'All days at a glance: tap one to fill it in.':
+      'Tutti i giorni a colpo d’occhio: toccane uno per riempirlo.',
   'All fonts': 'Tutti i font',
   'All journals': 'Tutti i journal',
   'All of PRO': 'Tutto PRO',
@@ -748,6 +751,8 @@ const italian = <String, String>{
   'hour': 'ora',
   'Hours': 'Ore',
   'Hours with a line of their own': 'Ore con una riga propria',
+  'Hours, tasks and a note: room for a full day.':
+      'Ore, attività e una nota: spazio per una giornata piena.',
   'House': 'Casa',
   'How did it go? (optional)': 'Com’è andata? (facoltativo)',
   'How is it doing?': 'Come va?',
@@ -988,6 +993,7 @@ const italian = <String, String>{
   'Marked': 'Segnate',
   'Marked as read': 'Segnato come letto',
   'Marked this month': 'Segnate questo mese',
+  'Marked this year': 'Segnate quest’anno',
   'Marker': 'Evidenziatore',
   'Materials can only be used in a creation.':
       'I materiali si possono usare solo in una creazione.',
@@ -998,6 +1004,7 @@ const italian = <String, String>{
   'Moment removed': 'Momento rimosso',
   'Month': 'Mese',
   'Month before': 'Mese precedente',
+  'Month planner': 'Planner mensile',
   'Mood': 'Umore',
   'Moon': 'Luna',
   'More ink': 'Più inchiostro',
@@ -1035,6 +1042,7 @@ const italian = <String, String>{
   'Next month': 'Mese successivo',
   'Next pages': 'Pagine successive',
   'Next step': 'Passo successivo',
+  'Next year': 'Anno successivo',
   'Next: its cover': 'Avanti: la copertina',
   'Next: its style': 'Avanti: lo stile',
   'Next: {day}, {clock}': 'La prossima volta: {day}, {clock}',
@@ -1077,6 +1085,7 @@ const italian = <String, String>{
   'Nothing hidden': 'Niente di nascosto',
   'Nothing in the bin': 'Il cestino è vuoto',
   'Nothing is lost': 'Non si perde niente',
+  'Nothing is planned on this day yet.': 'Per questo giorno non c’è ancora nulla in programma.',
   'Nothing of it stays on this phone or on our server.':
       'Non ne resta nulla su questo telefono né sul nostro server.',
   'Nothing was heard': 'Non si è sentito nulla',
@@ -1105,12 +1114,16 @@ const italian = <String, String>{
   'Once there was a drawer full of stickers.': 'C’era una volta un cassetto pieno di sticker.',
   'Every one of them too pretty to use.': 'Tutti troppo belli per essere usati.',
   'One colour': 'Un colore',
+  'One day': 'Un giorno',
   'One evening, a page.': 'Una sera, una pagina.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Fatta in live, lenta come una lumaca. Qualcuno ha guardato e mandato sticker.',
+  'One month': 'Un mese',
   'One more colour': 'Un altro colore',
   'One of the materials doesn’t exist.': 'Uno dei materiali non esiste.',
   'One page': 'Una pagina',
+  'One page is for': 'Una pagina è per',
+  'One week': 'Una settimana',
   'Only consumable items can be broken down into parts.':
       'Solo i materiali di consumo si dividono in parti.',
   'Only consumable items have designs.': 'Solo i materiali di consumo hanno disegni.',
@@ -1350,6 +1363,8 @@ const italian = <String, String>{
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Prepara ora i riquadri e riempili quando vuoi. “Il tuo” salva la pagina aperta.',
   'Settings': 'Impostazioni',
+  'Seven days beside each other, to write on right away.':
+      'Sette giorni affiancati, da scriverci subito sopra.',
   'Shadow': 'Ombra',
   'Shapes': 'Forme',
   'Share a full session': 'Condividi una sessione intera',
@@ -1444,6 +1459,8 @@ const italian = <String, String>{
       'Presi intorno a ogni passo. Ascolta prima e disattiva ciò che non vuoi condividere.',
   'Taken off the page.': 'Tolto dalla pagina.',
   'Taken off the plan.': 'Tolto dal programma.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.':
+      'Tocca un giorno per riempirlo. Allarga due dita per vedere la pagina più grande.',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -2087,6 +2104,7 @@ const italian = <String, String>{
   'Throw away the planner': 'Butta via il planner',
   'Thrown away. Undo brings it back.': 'Buttato via. Annulla lo riporta.',
   'Thursday': 'Giovedì',
+  'Tick it off': 'Spunta',
   'Ticket': 'Biglietto',
   'Ticks': 'Spunte',
   'Tilted': 'Inclinato',
@@ -2280,6 +2298,8 @@ const italian = <String, String>{
   'Week': 'Settimana',
   'week in a row': 'settimana di fila',
   'Week of {formatShortMonthDay}': 'Settimana del {formatShortMonthDay}',
+  'Week planner': 'Planner settimanale',
+  'Week {number}': 'Settimana {number}',
   'weeks': 'settimane',
   'weeks in a row': 'settimane di fila',
   'Welcome back': 'Che bello rivederti',

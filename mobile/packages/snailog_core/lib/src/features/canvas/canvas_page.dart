@@ -77,6 +77,7 @@ import 'film_page.dart' show FilmPage;
 import 'finding.dart';
 import 'fonts.dart';
 import 'page_painter.dart';
+import 'page_words.dart';
 import 'paint.dart';
 import 'paper_photo.dart';
 import 'plan_icons.dart';
@@ -117,6 +118,7 @@ part 'page_moves.dart';
 part 'page_sight.dart';
 part 'page_tabs.dart';
 part 'pdf_page.dart';
+part 'planner_days.dart';
 part 'planner_page.dart';
 part 'planner_sheets.dart';
 part 'planner_start.dart';
@@ -1745,7 +1747,7 @@ String? _filledIn(int count) => switch (count) {
 
 /// What's chosen is how all of its kind look, once that's sure.
 Future<void> _alike(BuildContext context, CanvasEditor editor) async {
-  final faces = editor.planned.every((one) => facedIn(one.id) != null);
+  final faces = editor.planned.every((one) => facedIn(one) != null);
   final others = editor.shelf.current.pages
       .where((page) => planIn(page) != null && page != editor.shelf.page)
       .length;
@@ -1797,7 +1799,7 @@ class _Arranged extends StatelessWidget {
           Icons.auto_stories_outlined,
           [
             tr('From {day} on, the pages are set out like this one.', {
-              'day': _dayInWords(context, day),
+              'day': spanInWords(context, editor.shelf.plans.eachOf(editor.shelf.current.id), day),
             }),
             ?_filledIn(after),
           ].join(' '),

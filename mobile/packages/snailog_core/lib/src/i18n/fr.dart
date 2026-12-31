@@ -39,7 +39,6 @@ const french = <String, String>{
   'A creation can’t be made from itself.':
       'Une création ne peut pas être faite à partir d’elle-même.',
   'A creation can’t be on a wishlist.': 'Une création ne peut pas être sur une liste d’envies.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Un jour a sa page quand tu le remplis. Les jours vides n’ajoutent pas de page et peuvent encore être remplis à tout moment.',
   'a day off': 'un jour de repos',
   'A few words about it, if you like': 'Quelques mots à son sujet, si tu veux',
   'A journal without end': 'Un journal sans fin',
@@ -50,8 +49,10 @@ const french = <String, String>{
   'A new version is here': 'Une nouvelle version est là',
   'A note for the people watching': 'Un mot pour celles et ceux qui regardent',
   'a notebook': 'un carnet',
-  'A page for every day, ready to fill in.': 'Une page par jour, prête à remplir.',
+  'A page for each day, week or month, ready to fill in.':
+      'Une page par jour, par semaine ou par mois, prête à remplir.',
   'A page is about to begin': 'Une page va commencer',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Une page n’existe que quand tu la remplis. Les pages vides n’ajoutent rien au carnet et peuvent être remplies à tout moment.',
   'A page or journal you throw away stays here for {days} days.':
       'Une page ou un journal que tu jettes reste ici {days} jours.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Une photo n’a pas pu être chargée, le livre n’est donc pas terminé. Vérifie ta connexion et réessaie.',
@@ -127,6 +128,8 @@ const french = <String, String>{
   'All 24 hours': 'Les 24 heures',
   'All alike': 'Tous ainsi',
   'All caught up': 'Tout est lu',
+  'All days at a glance: tap one to fill it in.':
+      'Tous les jours d’un coup d’œil : touche un jour pour le remplir.',
   'All fonts': 'Toutes les polices',
   'All journals': 'Tous les journaux',
   'All of PRO': 'Tout PRO',
@@ -752,6 +755,8 @@ const french = <String, String>{
   'hour': 'heure',
   'Hours': 'Heures',
   'Hours with a line of their own': 'Heures avec leur propre ligne',
+  'Hours, tasks and a note: room for a full day.':
+      'Heures, tâches et une note : de la place pour une journée bien remplie.',
   'House': 'Maison',
   'How did it go? (optional)': 'Comment ça s’est passé ? (facultatif)',
   'How is it doing?': 'Comment ça va ?',
@@ -990,6 +995,7 @@ const french = <String, String>{
   'Marked': 'Marquées',
   'Marked as read': 'Marqué comme lu',
   'Marked this month': 'Marquées ce mois-ci',
+  'Marked this year': 'Marquées cette année',
   'Marker': 'Surligneur',
   'Materials can only be used in a creation.':
       'Les matériaux ne s’utilisent que dans une création.',
@@ -1000,6 +1006,7 @@ const french = <String, String>{
   'Moment removed': 'Moment retiré',
   'Month': 'Mois',
   'Month before': 'Mois précédent',
+  'Month planner': 'Planner du mois',
   'Mood': 'Humeur',
   'Moon': 'Lune',
   'More ink': 'Plus d’encre',
@@ -1037,6 +1044,7 @@ const french = <String, String>{
   'Next month': 'Mois suivant',
   'Next pages': 'Pages suivantes',
   'Next step': 'Étape suivante',
+  'Next year': 'Année suivante',
   'Next: its cover': 'Ensuite : la couverture',
   'Next: its style': 'Ensuite : le style',
   'Next: {day}, {clock}': 'Prochaine fois : {day}, {clock}',
@@ -1080,6 +1088,7 @@ const french = <String, String>{
   'Nothing hidden': 'Rien de masqué',
   'Nothing in the bin': 'La corbeille est vide',
   'Nothing is lost': 'Rien n’est perdu',
+  'Nothing is planned on this day yet.': 'Rien n’est encore prévu ce jour-là.',
   'Nothing of it stays on this phone or on our server.':
       'Il n’en reste rien sur ce téléphone ni sur notre serveur.',
   'Nothing was heard': 'Rien n’a été entendu',
@@ -1108,12 +1117,16 @@ const french = <String, String>{
   'Once there was a drawer full of stickers.': 'Il était une fois un tiroir plein de stickers.',
   'Every one of them too pretty to use.': 'Tous trop jolis pour être utilisés.',
   'One colour': 'Une couleur',
+  'One day': 'Un jour',
   'One evening, a page.': 'Un soir, une page.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Faite en direct, lente comme un escargot. Quelqu’un a regardé et envoyé des stickers.',
+  'One month': 'Un mois',
   'One more colour': 'Une couleur de plus',
   'One of the materials doesn’t exist.': 'L’un des matériaux n’existe pas.',
   'One page': 'Une page',
+  'One page is for': 'Une page pour',
+  'One week': 'Une semaine',
   'Only consumable items can be broken down into parts.':
       'Seuls les consommables se divisent en parties.',
   'Only consumable items have designs.': 'Seuls les consommables ont des motifs.',
@@ -1352,6 +1365,8 @@ const french = <String, String>{
   'Servings': 'Portions',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Prépare les cadres maintenant, remplis-les quand tu veux. « À toi » enregistre la page ouverte.',
   'Settings': 'Réglages',
+  'Seven days beside each other, to write on right away.':
+      'Sept jours côte à côte, pour y écrire directement.',
   'Shadow': 'Ombre',
   'Shapes': 'Formes',
   'Share a full session': 'Partage une séance entière',
@@ -1447,6 +1462,8 @@ const french = <String, String>{
       'Pris autour de chaque étape. Écoute d’abord, et désactive ce que tu ne veux pas partager.',
   'Taken off the page.': 'Enlevé de la page.',
   'Taken off the plan.': 'Retiré du programme.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.':
+      'Touche un jour pour le remplir. Écarte deux doigts pour voir la page en plus grand.',
   'Tap a few things, or drag a box around them.':
       'Touche quelques éléments ou trace un cadre autour.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -2094,6 +2111,7 @@ const french = <String, String>{
   'Throw away the planner': 'Jeter le planner',
   'Thrown away. Undo brings it back.': 'Jeté. Annuler le fait revenir.',
   'Thursday': 'Jeudi',
+  'Tick it off': 'Cocher',
   'Ticket': 'Ticket',
   'Ticks': 'Coches',
   'Tilted': 'Incliné',
@@ -2287,6 +2305,8 @@ const french = <String, String>{
   'Week': 'Semaine',
   'week in a row': 'semaine d’affilée',
   'Week of {formatShortMonthDay}': 'Semaine du {formatShortMonthDay}',
+  'Week planner': 'Planner de la semaine',
+  'Week {number}': 'Semaine {number}',
   'weeks': 'semaines',
   'weeks in a row': 'semaines d’affilée',
   'Welcome back': 'Content de te revoir',

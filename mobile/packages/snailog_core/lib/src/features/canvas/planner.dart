@@ -18,8 +18,47 @@ DateTime dayAfter(DateTime day, [int by = 1]) => DateTime(day.year, day.month, d
 /// `20270106`.
 String dayMark(DateTime day) => PageLabel.dayKey(day).replaceAll('-', '');
 
-/// What a page of a planner is for.
-enum PlanEach { day, week, month }
+/// What a page of a planner is for. It's called by its first day: a week begins on Monday.
+enum PlanEach {
+  day,
+  week,
+  month;
+
+  static final _monday = DateTime(2000, 1, 3);
+  static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+  /// The first day of the page that [day] is on.
+  DateTime startOf(DateTime day) => switch (this) {
+    PlanEach.day => dateOf(day),
+    week => dayAfter(day, 1 - day.weekday),
+    month => DateTime(day.year, day.month),
+  };
+
+  /// Counted from the first Monday of 2000 on, or from its first month.
+  int numberOf(DateTime day) => switch (this) {
+    PlanEach.day => _daysBetween(_monday, day),
+    week => (_daysBetween(_monday, day) / 7).floor(),
+    month => (day.year - 2000) * 12 + day.month - 1,
+  };
+
+  DateTime numbered(int number) => switch (this) {
+    PlanEach.day => dayAfter(_monday, number),
+    week => dayAfter(_monday, number * 7),
+    month => DateTime(2000, 1 + number),
+  };
+
+  /// The page that's [by] further on.
+  DateTime after(DateTime day, [int by = 1]) => numbered(numberOf(day) + by);
+
+  List<DateTime> daysOf(DateTime day) {
+    final (start, end) = (startOf(day), after(day));
+    return [for (var i = 0; i < _daysBetween(start, end); i++) dayAfter(start, i)];
+  }
+}
 
 /// The parts of a page that can be left out.
 enum PlanSection { plan, task, habit, note, mood }
@@ -645,6 +684,10 @@ class Plans {
       if (one.isOn(day)) one,
   ]..sort((a, b) => a.place != b.place ? a.place.compareTo(b.place) : a.id.compareTo(b.id));
 
+  /// Those of any day on the page of [day].
+  List<Habit> habitsWith(String planner, DateTime day) =>
+      {for (final one in eachOf(planner).daysOf(day)) ...habitsOn(one)}.toList();
+
   /// What's on [day], with what comes back on it.
   List<PlanEntry> entriesOn(String planner, DateTime day) {
     final here = _onDay['$planner ${dayMark(day)}'] ?? const <String>{};
@@ -657,7 +700,43 @@ class Plans {
     ];
   }
 
-  DayPlan on(String planner, DateTime day) {
+  /// How moods and [habits] look on the page of [planner] that begins on [start].
+  Map<Faced, Face> _facesOn(String planner, DateTime start, Iterable<Habit> habits) => {
+    if (_faces.isNotEmpty)
+      for (final faced in [
+        for (final mood in DayMood.values) mood.name,
+        for (final habit in habits) habit.id,
+      ])
+        faced: ownFace(faced, planner, start) ?? faceOf(faced),
+  };
+
+  PlanEach eachOf(String planner) => looks[planner]?.each ?? PlanEach.day;
+
+  /// Every day that's on the page of [day]. The first one knows how all of it looks.
+  List<DayPlan> onPage(String planner, DateTime day) {
+    final days = eachOf(planner).daysOf(day);
+    if (days.length == 1) return [on(planner, days.single)];
+    final all = [for (final one in days) on(planner, one, faces: false)];
+    final first = all.first;
+    final habits = {
+      for (final one in all)
+        for (final (habit, _) in one.habits) habit,
+    };
+    return [
+      DayPlan(
+        first.day,
+        plans: first.plans,
+        tasks: first.tasks,
+        note: first.note,
+        habits: first.habits,
+        mood: first.mood,
+        faces: _facesOn(planner, first.day, habits),
+      ),
+      ...all.skip(1),
+    ];
+  }
+
+  DayPlan on(String planner, DateTime day, {bool faces = true}) {
     final all = entriesOn(planner, day);
     List<PlanEntry> of(PlanKind kind, int Function(PlanEntry one) by) => [
       for (final one in all)
@@ -679,20 +758,22 @@ class Plans {
       note: of(PlanKind.note, (one) => one.place ?? 0).firstOrNull,
       habits: [for (final one in habitsOn(day)) (one, isKept(one.id, day))],
       mood: moodOf(day),
-      faces: {
-        if (_faces.isNotEmpty)
-          for (final faced in [
-            for (final mood in DayMood.values) mood.name,
-            for (final habit in habitsOn(day)) habit.id,
-          ])
-            faced: ownFace(faced, planner, day) ?? faceOf(faced),
-      },
+      faces: faces ? _facesOn(planner, day, habitsOn(day)) : const {},
     );
   }
 
   /// What still had to be done on the last day before [day] with anything left, a week back at
-  /// the most. What comes back by itself doesn't have to be taken along.
+  /// the most; or in all of the week or the month before that of [day]. What comes back by itself
+  /// doesn't have to be taken along.
   List<PlanEntry> leftBefore(String planner, DateTime day) {
+    final each = eachOf(planner);
+    if (each != PlanEach.day) {
+      return [
+        for (final before in each.daysOf(each.after(day, -1)))
+          for (final one in entriesOn(planner, before))
+            if (one.kind == PlanKind.task && !one.done && one.routine == null) one,
+      ];
+    }
     for (var back = 1; back <= 7; back++) {
       final left = [
         for (final one in entriesOn(planner, dayAfter(day, -back)))
@@ -710,6 +791,10 @@ class Plans {
       routines.values.any(
         (one) => one.planner == planner && one.weekdays.isNotEmpty && one.isOn(day),
       );
+
+  /// The same for all of the page of [day].
+  bool isPageFilled(String planner, DateTime day) =>
+      eachOf(planner).daysOf(day).any((one) => isFilled(planner, one));
 
   /// Whether anything is written on [day] in [planner], or ticked or felt then.
   bool hasAny(String planner, DateTime day) {

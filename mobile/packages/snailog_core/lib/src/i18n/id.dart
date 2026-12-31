@@ -39,7 +39,6 @@ const indonesian = <String, String>{
       'Karya selalu hanya ada satu, jadi stoknya tidak bisa diubah.',
   'A creation can’t be made from itself.': 'Karya tidak bisa dibuat dari dirinya sendiri.',
   'A creation can’t be on a wishlist.': 'Karya tidak bisa masuk wishlist.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Halaman sebuah hari baru ada saat kamu mengisinya. Hari kosong tidak menambah halaman, dan tetap bisa diisi kapan saja.',
   'a day off': 'hari libur',
   'A few words about it, if you like': 'Deskripsi singkat, kalau mau',
   'A journal without end': 'Jurnal tanpa batas',
@@ -50,8 +49,10 @@ const indonesian = <String, String>{
   'A new version is here': 'Ada versi baru',
   'A note for the people watching': 'Catatan untuk yang menonton',
   'a notebook': 'buku catatan',
-  'A page for every day, ready to fill in.': 'Satu halaman untuk tiap hari, siap diisi.',
+  'A page for each day, week or month, ready to fill in.':
+      'Satu halaman untuk tiap hari, minggu, atau bulan, siap diisi.',
   'A page is about to begin': 'Sebuah halaman segera dimulai',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Halaman baru muncul saat kamu mengisinya. Yang kosong tidak menambah tebal buku, dan tetap bisa diisi kapan saja.',
   'A page or journal you throw away stays here for {days} days.':
       'Halaman atau jurnal yang kamu buang tinggal di sini selama {days} hari.',
   "A photo couldn't be loaded, so the book isn't finished. Check your connection and try again.": 'Ada foto yang tidak bisa dimuat, jadi bukunya belum selesai. Periksa koneksimu, lalu coba lagi.',
@@ -127,6 +128,8 @@ const indonesian = <String, String>{
   'All 24 hours': 'Semua 24 jam',
   'All alike': 'Semua begini',
   'All caught up': 'Sudah dibaca semua',
+  'All days at a glance: tap one to fill it in.':
+      'Semua hari sekali lihat: ketuk satu untuk mengisinya.',
   'All fonts': 'Pilih font',
   'All journals': 'Semua jurnal',
   'All of PRO': 'Semua isi PRO',
@@ -746,6 +749,8 @@ const indonesian = <String, String>{
   'hour': 'jam',
   'Hours': 'Jam',
   'Hours with a line of their own': 'Jam yang punya baris sendiri',
+  'Hours, tasks and a note: room for a full day.':
+      'Jam, tugas, dan catatan: lega untuk hari yang padat.',
   'House': 'Rumah',
   'How did it go? (optional)': 'Gimana prosesnya? (opsional)',
   'How is it doing?': 'Gimana kondisinya?',
@@ -988,6 +993,7 @@ const indonesian = <String, String>{
   'Marked': 'Ditandai',
   'Marked as read': 'Ditandai sudah dibaca',
   'Marked this month': 'Ditandai bulan ini',
+  'Marked this year': 'Ditandai tahun ini',
   'Marker': 'Stabilo',
   'Materials can only be used in a creation.': 'Bahan hanya bisa dipakai di karya.',
   'Meals this week': 'Menu minggu ini',
@@ -997,6 +1003,7 @@ const indonesian = <String, String>{
   'Moment removed': 'Momen dihapus',
   'Month': 'Bulanan',
   'Month before': 'Bulan sebelumnya',
+  'Month planner': 'Planner bulanan',
   'Mood': 'Suasana hati',
   'Moon': 'Bulan',
   'More ink': 'Tinta tebal',
@@ -1034,6 +1041,7 @@ const indonesian = <String, String>{
   'Next month': 'Bulan berikutnya',
   'Next pages': 'Halaman berikutnya',
   'Next step': 'Langkah berikutnya',
+  'Next year': 'Tahun berikutnya',
   'Next: its cover': 'Lanjut: sampulnya',
   'Next: its style': 'Lanjut: gayanya',
   'Next: {day}, {clock}': 'Berikutnya: {day}, {clock}',
@@ -1075,6 +1083,7 @@ const indonesian = <String, String>{
   'Nothing hidden': 'Tidak ada yang disembunyikan',
   'Nothing in the bin': 'Tempat sampah kosong',
   'Nothing is lost': 'Tidak ada yang hilang',
+  'Nothing is planned on this day yet.': 'Belum ada rencana di hari ini.',
   'Nothing of it stays on this phone or on our server.':
       'Tidak ada yang tersisa di HP ini maupun di server kami.',
   'Nothing was heard': 'Tidak ada suara yang terekam',
@@ -1103,12 +1112,16 @@ const indonesian = <String, String>{
   'Once there was a drawer full of stickers.': 'Ada laci yang penuh stiker.',
   'Every one of them too pretty to use.': 'Semuanya sayang kalau dipakai.',
   'One colour': 'Satu warna',
+  'One day': 'Satu hari',
   'One evening, a page.': 'Suatu malam, jadilah satu halaman.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Dibuat sambil live, sepelan siput. Ada yang menonton dan mengirim stiker.',
+  'One month': 'Satu bulan',
   'One more colour': 'Tambah warna',
   'One of the materials doesn’t exist.': 'Salah satu bahannya tidak ada.',
   'One page': '1 halaman',
+  'One page is for': 'Satu halaman untuk',
+  'One week': 'Satu minggu',
   'Only consumable items can be broken down into parts.':
       'Hanya bahan yang bisa dibagi menjadi desain.',
   'Only consumable items have designs.': 'Hanya bahan yang punya desain.',
@@ -1345,6 +1358,8 @@ const indonesian = <String, String>{
   'Servings': 'Porsi',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Siapkan kotaknya sekarang, isi kapan saja. “Buat sendiri” menyimpan halaman yang sedang terbuka.',
   'Settings': 'Atur',
+  'Seven days beside each other, to write on right away.':
+      'Tujuh hari berdampingan, bisa langsung ditulisi.',
   'Shadow': 'Bayangan',
   'Shapes': 'Bentuk',
   'Share a full session': 'Bagikan satu sesi penuh',
@@ -1440,6 +1455,8 @@ const indonesian = <String, String>{
       'Diambil di sekitar tiap langkah. Dengarkan dulu, dan matikan yang tidak mau kamu bagikan.',
   'Taken off the page.': 'Dibuang dari halaman.',
   'Taken off the plan.': 'Dihapus dari rencana.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.':
+      'Ketuk satu hari untuk mengisinya. Cubit dengan dua jari untuk memperbesar halaman.',
   'Tap a few things, or drag a box around them.':
       'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
@@ -2078,6 +2095,7 @@ const indonesian = <String, String>{
   'Throw away the planner': 'Buang planner',
   'Thrown away. Undo brings it back.': 'Dibuang. Urungkan untuk mengembalikannya.',
   'Thursday': 'Kamis',
+  'Tick it off': 'Centang',
   'Ticket': 'Tiket',
   'Ticks': 'Centang',
   'Tilted': 'Miring',
@@ -2270,6 +2288,8 @@ const indonesian = <String, String>{
   'Week': 'Mingguan',
   'week in a row': 'minggu berturut-turut',
   'Week of {formatShortMonthDay}': 'Minggu {formatShortMonthDay}',
+  'Week planner': 'Planner mingguan',
+  'Week {number}': 'Minggu {number}',
   'weeks': 'minggu',
   'weeks in a row': 'minggu berturut-turut',
   'Welcome back': 'Halo lagi!',

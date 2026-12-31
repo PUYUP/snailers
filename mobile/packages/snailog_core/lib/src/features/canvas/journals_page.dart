@@ -1161,10 +1161,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                     final number = pages.length - newer - (index - empty);
                     final page = pages[number - 1];
                     final name = editor.shelf.nameOf(page);
-                    final day = switch (editor.shelf.dayOf(page)) {
-                      final day? => dayAndYear(context, day),
-                      null => null,
-                    };
+                    final day = pageDay(context, editor.shelf, page);
                     return _Movable(
                       key: ValueKey(page),
                       page: page,

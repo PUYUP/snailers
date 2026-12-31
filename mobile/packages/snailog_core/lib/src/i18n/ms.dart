@@ -39,7 +39,6 @@ const malay = <String, String>{
   'A creation can’t be made from itself.':
       'Sesuatu karya tidak boleh dibuat daripada dirinya sendiri.',
   'A creation can’t be on a wishlist.': 'Karya tidak boleh berada dalam senarai hajat.',
-  'A day gets its page when you fill it in. Empty days add no pages, and can still be filled in any time.': 'Sesuatu hari mendapat halamannya apabila anda mengisinya. Hari kosong tidak menambah halaman, dan masih boleh diisi bila-bila masa.',
   'a day off': 'sehari rehat',
   'A few words about it, if you like': 'Penerangan ringkas, jika mahu',
   'A journal without end': 'Jurnal tanpa penghujung',
@@ -50,8 +49,10 @@ const malay = <String, String>{
   'A new version is here': 'Versi baharu sudah ada',
   'A note for the people watching': 'Nota untuk yang menonton',
   'a notebook': 'sebuah buku nota',
-  'A page for every day, ready to fill in.': 'Satu halaman untuk setiap hari, sedia untuk diisi.',
+  'A page for each day, week or month, ready to fill in.':
+      'Satu halaman untuk setiap hari, minggu atau bulan, sedia untuk diisi.',
   'A page is about to begin': 'Satu halaman akan bermula',
+  'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Halaman hanya wujud apabila anda mengisinya. Yang kosong tidak menambah tebal buku dan masih boleh diisi bila-bila masa.',
   'A page or journal you throw away stays here for {days} days.':
       'Halaman atau jurnal yang anda buang kekal di sini selama {days} hari.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.':
@@ -128,6 +129,8 @@ const malay = <String, String>{
   'All 24 hours': 'Semua 24 jam',
   'All alike': 'Semua begini',
   'All caught up': 'Semua sudah dibaca',
+  'All days at a glance: tap one to fill it in.':
+      'Semua hari sekali pandang: ketik satu untuk mengisinya.',
   'All fonts': 'Semua fon',
   'All journals': 'Semua jurnal',
   'All of PRO': 'Semua dalam PRO',
@@ -750,6 +753,8 @@ const malay = <String, String>{
   'hour': 'jam',
   'Hours': 'Jam',
   'Hours with a line of their own': 'Jam yang ada baris sendiri',
+  'Hours, tasks and a note: room for a full day.':
+      'Jam, tugasan dan nota: ruang untuk hari yang padat.',
   'House': 'Rumah',
   'How did it go? (optional)': 'Bagaimana hasilnya? (pilihan)',
   'How is it doing?': 'Bagaimana setakat ini?',
@@ -990,6 +995,7 @@ const malay = <String, String>{
   'Marked': 'Ditanda',
   'Marked as read': 'Ditanda sudah dibaca',
   'Marked this month': 'Ditanda bulan ini',
+  'Marked this year': 'Ditanda tahun ini',
   'Marker': 'Penyerlah',
   'Materials can only be used in a creation.': 'Bahan hanya boleh digunakan pada karya.',
   'Meals this week': 'Menu minggu ini',
@@ -999,6 +1005,7 @@ const malay = <String, String>{
   'Moment removed': 'Momen dibuang',
   'Month': 'Bulanan',
   'Month before': 'Bulan sebelumnya',
+  'Month planner': 'Planner bulanan',
   'Mood': 'Suasana hati',
   'Moon': 'Bulan',
   'More ink': 'Lebih dakwat',
@@ -1036,6 +1043,7 @@ const malay = <String, String>{
   'Next month': 'Bulan berikutnya',
   'Next pages': 'Halaman seterusnya',
   'Next step': 'Langkah seterusnya',
+  'Next year': 'Tahun berikutnya',
   'Next: its cover': 'Seterusnya: kulitnya',
   'Next: its style': 'Seterusnya: gayanya',
   'Next: {day}, {clock}': 'Seterusnya: {day}, {clock}',
@@ -1079,6 +1087,7 @@ const malay = <String, String>{
   'Nothing hidden': 'Tiada yang disembunyikan',
   'Nothing in the bin': 'Tong sampah kosong',
   'Nothing is lost': 'Tiada yang hilang',
+  'Nothing is planned on this day yet.': 'Belum ada rancangan pada hari ini.',
   'Nothing of it stays on this phone or on our server.':
       'Tiada yang tinggal pada telefon ini atau pelayan kami.',
   'Nothing was heard': 'Tiada bunyi yang dirakam',
@@ -1108,12 +1117,16 @@ const malay = <String, String>{
       'Pada suatu masa, ada laci yang penuh dengan pelekat.',
   'Every one of them too pretty to use.': 'Semuanya terlalu cantik untuk digunakan.',
   'One colour': 'Satu warna',
+  'One day': 'Satu hari',
   'One evening, a page.': 'Suatu malam, satu halaman.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Dibuat secara live, perlahan seperti siput. Ada yang menonton dan menghantar pelekat.',
+  'One month': 'Satu bulan',
   'One more colour': 'Tambah warna',
   'One of the materials doesn’t exist.': 'Salah satu bahan tidak wujud.',
   'One page': 'Satu halaman',
+  'One page is for': 'Satu halaman untuk',
+  'One week': 'Satu minggu',
   'Only consumable items can be broken down into parts.':
       'Hanya barang guna habis boleh dibahagikan.',
   'Only consumable items have designs.': 'Hanya barang guna habis mempunyai corak.',
@@ -1350,6 +1363,8 @@ const malay = <String, String>{
   'Servings': 'Hidangan',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Sediakan kotaknya sekarang, isi bila-bila masa. “Buat sendiri” menyimpan halaman yang terbuka.',
   'Settings': 'Tetapan',
+  'Seven days beside each other, to write on right away.':
+      'Tujuh hari bersebelahan, boleh terus ditulis.',
   'Shadow': 'Bayang',
   'Shapes': 'Bentuk',
   'Share a full session': 'Kongsi satu sesi penuh',
@@ -1445,6 +1460,8 @@ const malay = <String, String>{
       'Diambil di sekitar setiap langkah. Dengar dahulu, dan matikan yang anda tidak mahu kongsi.',
   'Taken off the page.': 'Dibuang dari halaman.',
   'Taken off the plan.': 'Dibuang daripada rancangan.',
+  'Tap a day to fill it in. Pull with two fingers to see the page larger.':
+      'Ketik satu hari untuk mengisinya. Cubit dengan dua jari untuk membesarkan halaman.',
   'Tap a few things, or drag a box around them.':
       'Ketik beberapa benda, atau seret kotak mengelilinginya.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Ketik garis untuk menulis, kotak untuk menandakannya. Cubit dengan dua jari untuk membesarkannya.',
@@ -2089,6 +2106,7 @@ const malay = <String, String>{
   'Throw away the planner': 'Buang planner',
   'Thrown away. Undo brings it back.': 'Dibuang. Batalkan untuk mengembalikannya.',
   'Thursday': 'Khamis',
+  'Tick it off': 'Tandakan',
   'Ticket': 'Tiket',
   'Ticks': 'Tanda',
   'Tilted': 'Condong',
@@ -2280,6 +2298,8 @@ const malay = <String, String>{
   'Week': 'Mingguan',
   'week in a row': 'minggu berturut-turut',
   'Week of {formatShortMonthDay}': 'Minggu {formatShortMonthDay}',
+  'Week planner': 'Planner mingguan',
+  'Week {number}': 'Minggu {number}',
   'weeks': 'minggu',
   'weeks in a row': 'minggu berturut-turut',
   'Welcome back': 'Selamat kembali',

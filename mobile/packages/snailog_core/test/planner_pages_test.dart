@@ -131,6 +131,7 @@ void main() {
     bool planner = true,
     bool journal = false,
     bool filled = false,
+    PlanEach each = PlanEach.day,
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -160,9 +161,9 @@ void main() {
           name: 'Day planner',
           size: BookSize.a5,
           cover: const Cover(color: Color(0xFF84492A), print: CoverPrint.dots),
-          pages: [planPage('b1', day)],
+          pages: [planPage('b1', each.startOf(day))],
         ),
-        const PlanLook(),
+        const PlanLook().but(each: each),
         day,
       );
       if (!filled) return;
@@ -985,6 +986,142 @@ void main() {
     expect(higher.text.length, greaterThan(shown.text.length));
     expect(higher.pose.at.dy + higher.size.height / 2, lessThan(BookSize.a5.height));
   });
+
+  testWidgets('a planner with a week on each page', (tester) async {
+    await begin(tester, const JournalsPage(), planner: false);
+    await tap(tester, find.textContaining('New'));
+    await tap(tester, find.text('Planner'));
+    await tap(tester, find.text('One week'));
+    await save(tester, 'pw1');
+    await tap(tester, find.text('Next: its style'));
+    await until(tester, find.text('Make the planner'));
+    await save(tester, 'pw2');
+    await tap(tester, find.text('Parts'));
+    expect(find.text('Hours with a line of their own'), findsNothing);
+    await tap(tester, find.text('Make the planner'));
+    await until(tester, said(RegExp('Decorate the page')));
+    final made = shelf.books.last;
+    expect((made.name, shelf.plans.eachOf(made.id)), ('Week planner', PlanEach.week));
+    expect(made.pages, [planPage(made.id, PlanEach.week.startOf(DateTime.now()))]);
+  });
+
+  testWidgets('a week: written on, ticked, and one day of it up close', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true, each: PlanEach.week);
+    await until(tester, said(RegExp('^06:00, morning walk')));
+    await save(tester, 'pw3');
+    // On the first line of Thursday.
+    final thursday = dayAfter(day);
+    final before = shelf.plans.entries.length;
+    await press(tester, RegExp('^Task, Write here, Thursday'));
+    await until(tester, field);
+    await save(tester, 'pw4');
+    await tester.enterText(field, 'buy paper');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    await tester.enterText(field, 'buy glue');
+    await tap(tester, find.byTooltip('Done'));
+    await becomes(tester, () => shelf.plans.entries.length, before + 2);
+    final [paper, glue] = shelf.plans.entries.values.toList().sublist(before);
+    expect((paper.text, glue.text), ('buy paper', 'buy glue'));
+    expect((paper.day, glue.day), (thursday, thursday));
+    await press(tester, 'buy paper');
+    await becomes(tester, () => shelf.plans.entries[paper.id]!.done, true);
+    // A habit, right on the page.
+    final habit = shelf.plans.habitsOn(day).first;
+    await press(tester, RegExp('^${habit.name}, Friday'));
+    await becomes(tester, () => shelf.plans.isKept(habit.id, dayAfter(day, 2)), true);
+    // One day with everything there is to do about it.
+    await press(tester, RegExp('^Thursday, January 7'));
+    await until(tester, find.text('Add a plan').hitTestable());
+    await save(tester, 'pw5');
+    await tap(tester, find.byKey(const ValueKey('mood-great')));
+    await becomes(tester, () => plan(thursday).mood, DayMood.great);
+    await tap(tester, find.text('Add a plan').last);
+    await until(tester, find.byKey(const Key('plan-what')));
+    await tester.enterText(find.byKey(const Key('plan-what')), 'swim');
+    await save(tester, 'pw6');
+    await tap(tester, find.text('Save'));
+    await becomes(tester, () => plan(thursday).plans.map((one) => one.text), ['swim']);
+    await until(tester, find.byType(ListTile));
+    await save(tester, 'pw7');
+    await tester.tapAt(const Offset(180, 20));
+    await settle(tester);
+    await save(tester, 'pw8');
+    // A week on, by a swipe, and another one by the calendar.
+    await tester.fling(find.byType(SingleChildScrollView).last, const Offset(-260, 0), 1400);
+    await until(tester, said(RegExp('^Monday, January 11')));
+    await tap(tester, find.byTooltip('Calendar'));
+    await until(tester, find.text('January 2027'));
+    await save(tester, 'pw9');
+    await tap(tester, said(RegExp('^Wednesday, January 20')));
+    await until(tester, said(RegExp('^Monday, January 18')));
+    await tap(tester, find.text('Decorate the page'));
+    await until(tester, find.byType(CanvasPage));
+    await save(tester, 'pw10');
+    // The page asks who's logged in, and tries again a moment later.
+    await settle(tester, 12);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a month: a day is filled in from its box', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true, each: PlanEach.month);
+    await until(tester, said(RegExp('^Wednesday, January 6.*morning walk')));
+    await save(tester, 'pm1');
+    // Anywhere in the box, not just on its number.
+    await until(tester, said(RegExp('^Thursday, January 14')));
+    final box = tester.getCenter(said(RegExp('^Thursday, January 14')).first);
+    await tester.tapAt(box + const Offset(12, 22));
+    await until(tester, find.text('Nothing is planned on this day yet.'));
+    await save(tester, 'pm2');
+    await tap(tester, find.text('Add a task').last);
+    await until(tester, find.byKey(const Key('plan-what')));
+    await tester.enterText(find.byKey(const Key('plan-what')), 'order a cake');
+    await tap(tester, find.text('Save'));
+    final on = DateTime(2027, 1, 14);
+    await becomes(tester, () => plan(on).tasks.values.map((one) => one.text), ['order a cake']);
+    await tap(tester, find.byTooltip('Tick it off'));
+    await becomes(tester, () => plan(on).tasks.values.single.done, true);
+    final habit = shelf.plans.habitsOn(day).first;
+    await tap(tester, find.byKey(ValueKey('kept-${habit.id}')));
+    await becomes(tester, () => shelf.plans.isKept(habit.id, on), true);
+    await save(tester, 'pm3');
+    await tester.tapAt(const Offset(180, 20));
+    await settle(tester);
+    // All the days of a habit.
+    await press(tester, habit.name);
+    await tap(tester, find.byKey(const ValueKey('kept-20270120')));
+    await becomes(tester, () => shelf.plans.isKept(habit.id, DateTime(2027, 1, 20)), true);
+    await save(tester, 'pm4');
+    await tester.tapAt(const Offset(180, 20));
+    await settle(tester);
+    await tap(tester, find.byTooltip('Calendar'));
+    await until(tester, find.text('2027'));
+    await save(tester, 'pm5');
+    await tap(tester, said(RegExp('^March 2027')));
+    await until(tester, said(RegExp('^Monday, March 1')));
+    await tap(tester, find.byTooltip('What to do with this planner'));
+    await tap(tester, find.text('All pages'));
+    await until(tester, find.textContaining('January 2027'));
+    await save(tester, 'pm6');
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final each in [PlanEach.week, PlanEach.month]) {
+    testWidgets('a ${each.name} in large letters', (tester) async {
+      appLanguage = AppLanguage.german;
+      await begin(tester, PlannerPage('b1', day: day), filled: true, text: 1.6, each: each);
+      await press(tester, RegExp('^Mittwoch, .*morning walk'));
+      await until(tester, find.byType(ListTile));
+      await save(tester, 'pl_${each.name}a');
+      await tester.tapAt(const Offset(180, 20));
+      await settle(tester);
+      await save(tester, 'pl_${each.name}b');
+      await tester.tap(find.byIcon(Icons.calendar_month_rounded));
+      await settle(tester);
+      await save(tester, 'pl_${each.name}c');
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('large letters', (tester) async {
     appLanguage = AppLanguage.german;

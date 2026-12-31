@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback, immutable;
+import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback, immutable, listEquals;
 import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';

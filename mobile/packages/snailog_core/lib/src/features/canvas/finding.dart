@@ -244,12 +244,20 @@ class Finding extends ChangeNotifier {
   (String, List<(int, int)>)? _matches(List<String> asked, String page, int number, DateTime? day) {
     if (asked.isEmpty) return ('', const []);
     final (name, post, known) = (shelf.nameOf(page), shelf.postWith(page), _known[page]);
+    final planned = planIn(page);
+    final days = planned == null
+        ? const <DateTime>[]
+        : shelf.plans.eachOf(planned.$1).daysOf(planned.$2);
     final lines = [
       if (known != null) ...known.words.split('\n'),
       if (post != null) ...post.words.split('\n'),
-      // Of a long one the page only has how it begins.
-      if (planIn(page) case (final planner, final day)?)
-        ...?shelf.plans.on(planner, day).note?.text.split('\n'),
+      // Of a long one the page only has how it begins, and of a full day some of it.
+      if (planned case (final planner, final begins)?)
+        if (days.length < 2)
+          ...?shelf.plans.on(planner, begins).note?.text.split('\n')
+        else
+          for (final day in days)
+            for (final one in shelf.plans.entriesOn(planner, day)) ...one.text.split('\n'),
     ];
     final (plainName, plainLines) = (plain(name), [...lines.map(plain)]);
     final plainTab = plain(shelf.tabOf(page)?.word ?? '');
@@ -258,7 +266,11 @@ class Finding extends ChangeNotifier {
       if (known != null)
         for (final id in known.things) ...?shelf.tags[id]?.map(plain),
     };
-    late final date = day == null ? '' : _dayWords(day);
+    late final date = [
+      if (day != null) _dayWords(day),
+      // Any day of a week or a month.
+      if (days.length > 1) ...[_dayWords(days.last), for (final day in days) '${day.day}'],
+    ].join(' ');
     for (final part in asked) {
       final there = part.startsWith('#')
           ? tags.any((tag) => tag.startsWith(part.substring(1)))

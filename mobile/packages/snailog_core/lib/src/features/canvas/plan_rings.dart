@@ -84,7 +84,7 @@ List<PlanRing> ringsOf(Shelf shelf, DateTime now, {int most = 60}) {
           clockTime(one.begins!),
           if (one.text.isNotEmpty && names[one.planner]!.isNotEmpty) names[one.planner]!,
         ].join(' · '),
-        planPage(one.planner, one.day),
+        shelf.pageOf(one.planner, one.day),
       ),
   ];
 }

@@ -32,7 +32,10 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     ),
   );
 
-  Future<void> _sheet(Widget Function(BuildContext context) build) => showModalBottomSheet<void>(
+  Future<void> _sheet(Widget Function(BuildContext context) build) => _asked<void>(build);
+
+  /// The same, for what gives something.
+  Future<A?> _asked<A>(Widget Function(BuildContext context) build) => showModalBottomSheet<A>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

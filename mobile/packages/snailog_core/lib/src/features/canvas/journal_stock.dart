@@ -104,7 +104,7 @@ class JournalStock {
       'page' || 'post' || 'label' => (JournalPart.pages, id),
       'planner' => (JournalPart.books, id),
       'entry' => switch (shelf.plans.entries[id]) {
-        final one? => (JournalPart.pages, planPage(one.planner, one.day)),
+        final one? => (JournalPart.pages, shelf.pageOf(one.planner, one.day)),
         null => null,
       },
       'sticker' => (id.startsWith('post_') ? JournalPart.postage : JournalPart.stickers, id),

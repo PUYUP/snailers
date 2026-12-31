@@ -373,10 +373,7 @@ class _PageName extends StatelessWidget {
     final theme = Theme.of(context);
     final plainName = tr('Page {number}', {'number': number});
     final name = shelf.nameOf(page);
-    final about = [
-      if (name.isNotEmpty) plainName,
-      if (shelf.dayOf(page) case final day?) dayAndYear(context, day),
-    ].join(' · ');
+    final about = [if (name.isNotEmpty) plainName, ?pageDay(context, shelf, page)].join(' · ');
     return Semantics(
       button: onTap != null,
       hint: onTap == null ? null : tr('Name and date'),

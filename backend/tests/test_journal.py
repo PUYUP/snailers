@@ -501,6 +501,27 @@ def test_the_pages_of_a_planner_have_a_day(me: APIClient) -> None:
     assert Page.objects.get(key="pattern_b1").book == Book.objects.get(key="b1")
 
 
+def test_a_page_of_a_planner_can_be_for_a_week_or_a_month(me: APIClient) -> None:
+    dot = {"nib": "rule", "color": 0xFF84492A, "points": [0, 0], "seed": 1}
+    for name, each, first in (("w1", "week", "20270104"), ("m1", "month", "20270101")):
+        page = f"plan_{name}_{first}"
+        keep(me, book(name, pages=(page,)))
+        planner = ENTITIES["planner"] | {"each": each}
+        (kept,) = keep(me, {"kind": "planner", "key": name, "data": planner})
+        assert kept["data"]["each"] == each
+        dots = {
+            "id": "plan.dots.habit_0j5gq2k7wx9ab",
+            "kind": "ink",
+            "strokes": [dot, dot],
+            "print": True,
+            **BOX,
+        }
+        write(me, page, [dots])
+        (there,) = call(me, "get", f"{JOURNAL}/pages/{page}/")["things"]
+        assert [one["points"] for one in there["strokes"]] == [[0, 0], [0, 0]]
+        assert Page.objects.get(key=page).day == dt.date.fromisoformat(first)
+
+
 def test_a_page_knows_what_was_taken_off_it(me: APIClient) -> None:
     page = f"{JOURNAL}/pages/plan_b1_20270106/"
     paper = {"color": 0xFFFFFDF7, "gone": ["plan.bell.0600", "plan.under.2"]}

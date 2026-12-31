@@ -8,12 +8,12 @@ const _wayOfLaying = 3;
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
 
-/// The page of a planner for [day]: two phones make the same one.
+/// The page of a planner that begins on [day]: two phones make the same one.
 String planPage(String book, DateTime day) => '$_planMark${book}_${dayMark(day)}';
 
 final _planned = RegExp(r'^plan_(.+)_(\d{8})$');
 
-/// The planner that [page] is in and the day it's for; null for any other page.
+/// The planner that [page] is in and the first day it's for; null for any other page.
 (String, DateTime)? planIn(String page) {
   if (!page.startsWith(_planMark)) return null;
   final found = _planned.firstMatch(page);
@@ -57,6 +57,10 @@ extension Planning on Shelf {
     return written..ignore();
   }
 
+  /// The page of [planner] that [day] is on.
+  String pageOf(String planner, DateTime day) =>
+      planPage(planner, plans.eachOf(planner).startOf(day));
+
   bool isPlanner(Book book) => plans.looks.containsKey(book.id);
   String? patternOf(Book book) => isPlanner(book) ? '$patternMark${book.id}' : null;
 
@@ -79,7 +83,7 @@ extension Planning on Shelf {
         if (planner == null ? !isPlanner(book) : book.id != planner) continue;
         if (day == null) {
           all.addAll(book.pages.where((page) => planIn(page) != null));
-        } else if (planPage(book.id, day) case final page when book.pages.contains(page)) {
+        } else if (pageOf(book.id, day) case final page when book.pages.contains(page)) {
           all.add(page);
         }
       }
@@ -99,7 +103,7 @@ extension Planning on Shelf {
   PlanPage _outWith(Book book, DateTime day, Leaf pattern, Leaf? leaf) => PlanPage(
     size: book.size.page,
     look: plans.looks[book.id]!,
-    plan: plans.on(book.id, day),
+    days: plans.onPage(book.id, day),
     pattern: pattern,
     lines: leaf?.paper.gone ?? const {},
     also: {
@@ -111,7 +115,7 @@ extension Planning on Shelf {
   /// The page of [day] as it is now, also when it's in the book only once something is written
   /// on it; and what it's made of.
   Future<(PlanPage, Leaf)> dayOn(Book book, DateTime day) async {
-    final page = planPage(book.id, day);
+    final page = pageOf(book.id, day);
     final leaf = changedAt(page) == null ? null : await read(page);
     final out = await setOut(book, day, leaf);
     return (out, out.over(leaf));
@@ -169,7 +173,7 @@ extension Planning on Shelf {
   Future<Undo> plan(Map<String, Json?> changes, {Book? on, DateTime? day}) async {
     final (:before, pages: others) = _taken(changes);
     if (on != null && day != null) {
-      final page = planPage(on.id, day);
+      final page = pageOf(on.id, day);
       if (!on.pages.contains(page)) {
         on.pages.add(page);
         _byDay(on);
@@ -233,7 +237,7 @@ extension Planning on Shelf {
     Map<String, Json?> changes = const {},
     Set<String> about = const {},
   }) async {
-    final page = planPage(book.id, day);
+    final page = pageOf(book.id, day);
     final all = {...about, for (final mark in marks) ...PlanPage.bothMarks(mark)};
     final undo = await plan(changes, on: book, day: day);
     Future<void> put(Set<String> marks) async {
@@ -337,7 +341,7 @@ extension Planning on Shelf {
   /// How they look on the page of [day] only; null for how they are everywhere. That page is set
   /// out anew right away, also when it's the one that's open.
   Future<Undo> showFacesOn(Book book, DateTime day, Map<Faced, Face?> faces) async {
-    final page = planPage(book.id, day);
+    final page = pageOf(book.id, day);
     final leaf = await read(page);
     Future<Map<String, Json?>> put(Map<String, Json?> changes, [Leaf? back]) async {
       final before = _taken(changes).before;
@@ -398,15 +402,15 @@ extension Planning on Shelf {
       plans.forget(added.id);
       rethrow;
     }
-    await renew(planPage(added.id, day));
+    await renew(pageOf(added.id, day));
     await save();
   }
 
   /// Another look for all pages of [book]; that of [day] has it at once.
   Future<Undo> restyle(Book book, PlanLook look, [DateTime? day]) async {
     final undo = await plan({'planner ${book.id}': look.toJson()});
-    if (day != null && book.pages.contains(planPage(book.id, day))) {
-      await renew(planPage(book.id, day));
+    if (day != null && book.pages.contains(pageOf(book.id, day))) {
+      await renew(pageOf(book.id, day));
     }
     return undo;
   }
@@ -445,25 +449,25 @@ extension Planning on Shelf {
           PlanEntry(
             id: freshId(),
             planner: id,
-            day: day,
+            day: spot.day ?? day,
             kind: spot.kind,
             begins: spot.begins,
             place: spot.place,
           );
       changes.addAll(_entry(null, entry.but(text: text, skipped: false)));
     }
-    for (final row in undone) {
-      final one = out.plan.tasks[row];
+    for (final slot in undone) {
+      final one = out.spots['plan.task.$slot']?.entry;
       if (one == null || changes.containsKey('entry ${one.id}')) continue;
       changes['entry ${one.id}'] = one.but(done: false).toJson();
     }
     if (changes.isEmpty) {
-      // A long note that has more room now, or less.
-      String? note(Leaf of) => [
+      // Something long that has more room now, or less.
+      List<String> shown(Leaf of) => [
         for (final one in of.things.whereType<Words>())
-          if (one.id == PlanPage.noteId) one.text,
-      ].firstOrNull;
-      return (leaf: now, other: note(now) != note(leaf));
+          if (isWritten(one.id)) one.text,
+      ];
+      return (leaf: now, other: !listEquals(shown(now), shown(leaf)));
     }
     for (final MapEntry(key: name, value: data) in changes.entries) {
       plans.take('entry', name.substring('entry '.length), data);
@@ -497,7 +501,7 @@ extension Planning on Shelf {
   /// the page of [day]. Moods and habits that look otherwise on that page do so on all of them then.
   Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
     final (:before, :pages) = _taken({
-      for (final faced in {for (final one in some) ?facedIn(one.id)})
+      for (final faced in {for (final one in some) ?facedIn(one)})
         if (plans.ownFace(faced, book.id, day) case final face?)
           for (final (name, data) in [
             _everywhereLike(faced, face),
@@ -520,7 +524,7 @@ extension Planning on Shelf {
           one.marked(id: id, locked: false, printed: true, flow: () => null, group: () => null),
       ],
     );
-    final page = planPage(book.id, day);
+    final page = pageOf(book.id, day);
     final roles = {for (final id in looks.keys) roleOf(id)};
     final leaf = await read(page);
     final out = _outWith(book, day, fresh, leaf);
@@ -535,7 +539,7 @@ extension Planning on Shelf {
   /// The pages from that of [day] on are set out like it, where nobody changed them. Those
   /// before it stay as they are.
   Future<Undo> arrangeLike(Book book, DateTime day) async {
-    final name = planPage(book.id, day);
+    final name = pageOf(book.id, day);
     final pattern = await read('$patternMark${book.id}');
     final leaf = await read(name);
     final fresh = (await setOut(book, day, leaf)).asPattern(leaf);
@@ -556,6 +560,6 @@ extension Planning on Shelf {
   /// The page of [day] is in the book from now on, whatever is on it.
   Future<String> openDay(Book book, DateTime day) async {
     await plan(const {}, on: book, day: day);
-    return planPage(book.id, day);
+    return pageOf(book.id, day);
   }
 }
