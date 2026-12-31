@@ -120,6 +120,7 @@ const french = <String, String>{
   'All of PRO': 'Tout PRO',
   'All of {days} is private.': 'Tout est privé sur {days}.',
   'All of {year}': 'Toute l’année {year}',
+  'All pages': 'Toutes les pages',
   'All photos ({count}) are on this phone too, in small.':
       'Toutes les photos ({count}) sont aussi sur ce téléphone, en petit.',
   'All recordings': 'Tous les enregistrements',
@@ -540,6 +541,7 @@ const french = <String, String>{
   'Faint': 'Léger',
   'Favorite': 'Favori',
   'Favorites': 'Favoris',
+  'Favourite': 'Préférée',
   'Favourite themes': 'Thèmes préférés',
   'Favourites': 'Favoris',
   'February': 'Février',
@@ -674,8 +676,8 @@ const french = <String, String>{
       'Appuie longuement sur un livre pour le modifier ou le jeter.',
   'Hold a card and drag it to where you want it.':
       'Maintiens une carte et fais-la glisser où tu veux.',
-  'Hold a page to move, copy or throw it away.':
-      'Appuie longuement sur une page pour la déplacer, la copier ou la jeter.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Appuie longuement sur une page pour la marquer, la déplacer, la copier ou la jeter.',
   'Hold and drag a small one to reorder.':
       'Maintiens une petite photo et fais-la glisser pour changer l’ordre.',
   'Hold one to give it a hashtag.': 'Appuie longuement sur un élément pour lui donner un hashtag.',
@@ -705,6 +707,7 @@ const french = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Si tu arrêtes, tu peux toujours écouter et télécharger ce qui est dans le cloud. Enregistrer reste gratuit.',
   'If you want to. At first only you can hear it.':
       'Si tu veux. Au départ, il n’y a que toi qui l’entends.',
+  'Important': 'Important',
   'In review': 'En cours d’examen',
   'In stock': 'En stock',
   'In the cloud': 'Dans le cloud',
@@ -893,6 +896,10 @@ const french = <String, String>{
   'Maker': 'Auteur·rice',
   'Making picture {x} of {count}…': 'Image {x} sur {count}…',
   'Making the video… {percent}%': 'Création de la vidéo… {percent} %',
+  'Mark': 'Marquer',
+  'Mark page {number}': 'Marquer la page {number}',
+  'Mark pages ({count})': 'Marquer des pages ({count})',
+  'Marked': 'Marquées',
   'Marked as read': 'Marqué comme lu',
   'Marker': 'Surligneur',
   'Materials can only be used in a creation.':
@@ -1135,6 +1142,7 @@ const french = <String, String>{
   'Put in the bin': 'Mettre à la corbeille',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Pose-le à 10–15 cm du papier, le micro tourné vers tes mains.',
+  'Put the tab on': 'Poser l’onglet',
   'Put “{name}” in the bin?': 'Mettre « {name} » à la corbeille ?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoute un hashtag à ce que tu partages : il pourra apparaître ici.',
   'Ready for the main phone': 'Prêt pour le téléphone principal',
@@ -1277,6 +1285,7 @@ const french = <String, String>{
       'Prends-le pour tes propres pages. C’est gratuit, et le nom de son auteur reste indiqué.',
   'Take it out of this post': 'La retirer de cette publication',
   'Take off': 'Décoller',
+  'Take the tab off': 'Retirer l’onglet',
   'Take this colour out': 'Retirer cette couleur',
   'Taken back: {what}': 'Annulé : {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1336,6 +1345,7 @@ const french = <String, String>{
   'The sound is faster too': 'Le son accélère aussi',
   'The sound is slower too': 'Le son ralentit aussi',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Le trait d’un stylo, une page qu’on tourne, la pluie derrière la fenêtre. Réécoute quand tu veux, et retrouve cet après-midi-là.',
+  'The tab is off.': 'L’onglet est retiré.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'Impossible de filmer maintenant. Une autre appli utilise peut-être la caméra.',
   'The video couldn’t be made. Try again.': 'La vidéo n’a pas pu être créée. Réessaie.',
@@ -1911,6 +1921,7 @@ const french = <String, String>{
   'To buy': 'À acheter',
   'to do': 'à faire',
   'To do': 'À faire',
+  'To finish': 'À finir',
   'To put each sticker where you want it, choose My own way.':
       'Pour placer chaque sticker toi-même, choisis À ma façon.',
   'to read': 'à lire',
@@ -2157,6 +2168,7 @@ const french = <String, String>{
   'Without internet': 'Sans internet',
   'Without sound': 'Sans le son',
   'Without the snailog logo? That’s in PRO.': 'Sans le logo snailog ? C’est dans PRO.',
+  'Word on the tab': 'Mot sur l’onglet',
   'Words, a name, a date or a #tag': 'Des mots, un nom, une date ou un #hashtag',
   'Write': 'Écrire',
   'Write here': 'Écris ici',
@@ -2187,6 +2199,7 @@ const french = <String, String>{
   'You can change this at any time.': 'Tu peux changer cela à tout moment.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Tu peux reprendre en dessous de {less} °C. Ce qui est filmé est gardé.',
+  'You can leave it empty': 'Tu peux le laisser vide',
   'You can pause it on the main phone too.':
       'Tu peux aussi mettre en pause sur le téléphone principal.',
   'You can put it back for {days} days.': 'Tu peux le remettre pendant {days} jours.',
@@ -2261,6 +2274,8 @@ const french = <String, String>{
   'Your {year}': 'Ton {year}',
   'Your {year} in review': 'Ton {year} en revue',
   'Yours until': 'Valable jusqu’au',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'Tu la retrouves tout en haut, sous « Marquées ». Dans le journal, elle reste à sa place.',
   'You’ll hear when they go live': 'Tu sauras quand il y a un direct',
   'You’re at your journal on another phone': 'Tu es dans ton journal sur un autre téléphone',
   'You’re live': 'Tu es en direct',

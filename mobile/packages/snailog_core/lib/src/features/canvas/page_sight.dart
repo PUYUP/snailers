@@ -195,6 +195,7 @@ class _PageSheet extends ConsumerWidget {
     required this.onUsed,
     required this.onShare,
     required this.onLabel,
+    required this.onMark,
     required this.onMove,
     required this.onCopy,
     required this.onTear,
@@ -213,6 +214,7 @@ class _PageSheet extends ConsumerWidget {
   final VoidCallback onUsed;
   final VoidCallback onShare;
   final VoidCallback onLabel;
+  final VoidCallback onMark;
   final VoidCallback onMove;
   final VoidCallback onCopy;
   final VoidCallback onTear;
@@ -240,7 +242,14 @@ class _PageSheet extends ConsumerWidget {
                   children: [
                     _PageName(shelf, page, number: number, onTap: () => done(onLabel)),
                     const SizedBox(height: 4),
-                    _SightMark(post),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _SightMark(post),
+                        if (shelf.tabOf(page) case final tab?) _TabMark(tab),
+                      ],
+                    ),
                     if (shelf.secondsOn(page) case final seconds when seconds > 0) ...[
                       const SizedBox(height: 6),
                       _TimeTaken(seconds),
@@ -274,6 +283,7 @@ class _PageSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Doings([
+            (Icons.bookmark_border_rounded, tr('Mark'), () => done(onMark)),
             (Icons.drive_file_move_outline, tr('Move'), () => done(onMove)),
             (Icons.copy_rounded, tr('Copy'), () => done(onCopy)),
             (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),

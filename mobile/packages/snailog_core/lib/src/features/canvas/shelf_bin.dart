@@ -396,9 +396,53 @@ extension Moving on Shelf {
     };
     // Only when it's another day than it would be anyway.
     final other = day == null || PageLabel.dayKey(day) == made ? null : day;
-    final now = PageLabel(name: name.trim(), day: other);
-    now.isNothing ? labels.remove(page) : labels[page] = now;
+    _call(page, PageLabel(name: name.trim(), day: other, tab: tabOf(page)));
     return save();
+  }
+
+  void _call(String page, PageLabel now) =>
+      now.isNothing ? labels.remove(page) : labels[page] = now;
+
+  // ------------------------------------------------------------------------------ tabs ----
+
+  PageTab? tabOf(String page) => labels[page]?.tab;
+
+  /// The pages of [book] with a tab, the one furthest on in it first.
+  List<String> markedIn(Book book) => [
+    for (final page in book.pages.reversed)
+      if (tabOf(page) != null) page,
+  ];
+
+  /// The tabs on [pages] and how many have each, the most used first.
+  List<(PageTab, int)> tabsOn(Iterable<String> pages) {
+    final count = <PageTab, int>{};
+    for (final page in pages) {
+      if (tabOf(page) case final tab?) count[tab] = (count[tab] ?? 0) + 1;
+    }
+    return [for (final MapEntry(:key, :value) in count.entries) (key, value)]..sort((a, b) {
+      final more = b.$2.compareTo(a.$2);
+      if (more != 0) return more;
+      final colour = a.$1.colour.index.compareTo(b.$1.colour.index);
+      return colour != 0 ? colour : a.$1.word.compareTo(b.$1.word);
+    });
+  }
+
+  /// [tab] on [which] pages, or none.
+  Future<Undo> mark(Iterable<String> which, PageTab? tab) async {
+    final before = {for (final page in which) page: tabOf(page)};
+    void put(String page, PageTab? tab) {
+      final label = labels[page] ?? const PageLabel();
+      _call(page, PageLabel(name: label.name, day: label.day, tab: tab));
+    }
+
+    for (final page in before.keys) {
+      put(page, tab);
+    }
+    await save();
+    return () {
+      before.forEach(put);
+      return save();
+    };
   }
 
   /// Something is put on the empty [page] for the first time. It can have been waiting there for
@@ -407,7 +451,11 @@ extension Moving on Shelf {
     final (label, now) = (labels[page] ?? const PageLabel(), DateTime.now());
     if (label.day != null || page.startsWith(Book.frontMark)) return;
     if (dayOf(page) case final day? when PageLabel.dayKey(day) != PageLabel.dayKey(now)) {
-      labels[page] = PageLabel(name: label.name, day: DateTime(now.year, now.month, now.day));
+      labels[page] = PageLabel(
+        name: label.name,
+        day: DateTime(now.year, now.month, now.day),
+        tab: label.tab,
+      );
     }
   }
 }

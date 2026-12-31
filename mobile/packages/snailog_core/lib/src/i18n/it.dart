@@ -120,6 +120,7 @@ const italian = <String, String>{
   'All of PRO': 'Tutto PRO',
   'All of {days} is private.': 'Tutto in {days} è privato.',
   'All of {year}': 'Tutto il {year}',
+  'All pages': 'Tutte le pagine',
   'All photos ({count}) are on this phone too, in small.':
       'Anche tutte le foto ({count}) sono su questo telefono, in piccolo.',
   'All recordings': 'Tutte le registrazioni',
@@ -540,6 +541,7 @@ const italian = <String, String>{
   'Faint': 'Tenue',
   'Favorite': 'Preferito',
   'Favorites': 'Preferiti',
+  'Favourite': 'Preferita',
   'Favourite themes': 'Temi preferiti',
   'Favourites': 'Preferiti',
   'February': 'Febbraio',
@@ -671,8 +673,8 @@ const italian = <String, String>{
   'Hold a book to change it or throw it away.': 'Tieni premuto un libro per cambiarlo o buttarlo.',
   'Hold a card and drag it to where you want it.':
       'Tieni premuta una scheda e trascinala dove vuoi.',
-  'Hold a page to move, copy or throw it away.':
-      'Tieni premuta una pagina per spostarla, copiarla o buttarla.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Tieni premuta una pagina per segnarla, spostarla, copiarla o buttarla.',
   'Hold and drag a small one to reorder.':
       'Tieni premuta una foto piccola e trascinala per riordinare.',
   'Hold one to give it a hashtag.': 'Tieni premuto un elemento per dargli un hashtag.',
@@ -703,6 +705,7 @@ const italian = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.':
       'Se smetti, puoi ancora ascoltare e scaricare ciò che è nel cloud. Registrare resta gratis.',
   'If you want to. At first only you can hear it.': 'Se vuoi. All’inizio la senti solo tu.',
+  'Important': 'Importante',
   'In review': 'In esame',
   'In stock': 'In magazzino',
   'In the cloud': 'Nel cloud',
@@ -892,6 +895,10 @@ const italian = <String, String>{
   'Maker': 'Creator',
   'Making picture {x} of {count}…': 'Immagine {x} di {count}…',
   'Making the video… {percent}%': 'Creazione del video… {percent}%',
+  'Mark': 'Segna',
+  'Mark page {number}': 'Segna la pagina {number}',
+  'Mark pages ({count})': 'Segna pagine ({count})',
+  'Marked': 'Segnate',
   'Marked as read': 'Segnato come letto',
   'Marker': 'Evidenziatore',
   'Materials can only be used in a creation.':
@@ -1132,6 +1139,7 @@ const italian = <String, String>{
   'Put in the bin': 'Metti nel cestino',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Mettilo a 10–15 cm dalla carta, con il microfono verso le tue mani.',
+  'Put the tab on': 'Metti la linguetta',
   'Put “{name}” in the bin?': 'Mettere “{name}” nel cestino?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Per ora è tutto tranquillo. Metti un hashtag a ciò che condividi e potrà comparire qui.',
@@ -1275,6 +1283,7 @@ const italian = <String, String>{
       'Prendilo per le tue pagine. È gratis e resta scritto chi l’ha fatto.',
   'Take it out of this post': 'Toglila da questo post',
   'Take off': 'Stacca',
+  'Take the tab off': 'Togli la linguetta',
   'Take this colour out': 'Togli questo colore',
   'Taken back: {what}': 'Annullato: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1333,6 +1342,7 @@ const italian = <String, String>{
   'The sound is faster too': 'Anche il suono è più veloce',
   'The sound is slower too': 'Anche il suono è più lento',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Il tratto di una penna, una pagina girata, la pioggia fuori dalla finestra. Riascolta quando vuoi e torna a quel pomeriggio.',
+  'The tab is off.': 'Linguetta tolta.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'Ora non si può registrare il video. Forse un’altra app sta usando la fotocamera.',
   'The video couldn’t be made. Try again.': 'Non è stato possibile creare il video. Riprova.',
@@ -1905,6 +1915,7 @@ const italian = <String, String>{
   'To buy': 'Da comprare',
   'to do': 'da fare',
   'To do': 'Da fare',
+  'To finish': 'Da finire',
   'To put each sticker where you want it, choose My own way.':
       'Per mettere ogni sticker dove vuoi, scegli A modo mio.',
   'to read': 'da leggere',
@@ -2151,6 +2162,7 @@ const italian = <String, String>{
   'Without internet': 'Senza internet',
   'Without sound': 'Senza audio',
   'Without the snailog logo? That’s in PRO.': 'Senza il logo snailog? È in PRO.',
+  'Word on the tab': 'Parola sulla linguetta',
   'Words, a name, a date or a #tag': 'Parole, un nome, una data o un #hashtag',
   'Write': 'Scrivi',
   'Write here': 'Scrivi qui',
@@ -2181,6 +2193,7 @@ const italian = <String, String>{
   'You can change this at any time.': 'Puoi cambiarlo quando vuoi.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Puoi riprendere sotto i {less} °C. Ciò che è registrato è salvato.',
+  'You can leave it empty': 'Puoi lasciarlo vuoto',
   'You can pause it on the main phone too.':
       'Puoi metterla in pausa anche dal telefono principale.',
   'You can put it back for {days} days.': 'Puoi rimetterlo a posto per {days} giorni.',
@@ -2256,6 +2269,8 @@ const italian = <String, String>{
   'Your {year}': 'Il tuo {year}',
   'Your {year} in review': 'Il tuo {year} in breve',
   'Yours until': 'Tuo fino al',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'La trovi in alto, sotto “Segnate”. Nel journal resta dov’è.',
   'You’ll hear when they go live': 'Ti avviseremo quando va in live',
   'You’re at your journal on another phone': 'Sei al tuo journal su un altro telefono',
   'You’re live': 'Sei in live',

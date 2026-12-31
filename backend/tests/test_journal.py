@@ -54,7 +54,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
     "palette": {"colors": [0xFF112233, 0x80FFFFFF]},
     "tags": {"words": ["musim hujan", "kopi"]},
     "roll": {"used": 812.5},
-    "label": {"name": "Pasar malam", "day": "2026-12-28"},
+    "label": {"name": "Pasar malam", "day": "2026-12-28", "tab": "red", "word": "Penting"},
 }
 BOX: dict[str, Any] = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
 THINGS: list[dict[str, Any]] = [

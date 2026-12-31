@@ -32,6 +32,7 @@ import '../feed/application/feed_providers.dart' show authorProvider;
 import '../feed/presentation/challenge.dart' show JoinChallenge;
 import '../feed/presentation/page_viewer.dart' show MakingControls, PlaysMaking;
 import '../../core/network/api_providers.dart';
+import '../../core/storage/preferences.dart';
 import '../../theme/palette.dart';
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
@@ -108,6 +109,7 @@ part 'makers.dart';
 part 'page_groups.dart';
 part 'page_moves.dart';
 part 'page_sight.dart';
+part 'page_tabs.dart';
 part 'pdf_page.dart';
 part 'made_view.dart';
 part 'making_page.dart';
@@ -3800,6 +3802,15 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
             _PageTitle(_shelf, page, number: number, size: book.size),
             _Doings([
               (
+                Icons.bookmark_border_rounded,
+                tr('Mark'),
+                () => Navigator.pop(context, () async {
+                  final did = await _markPages(book, [page]);
+                  if (mounted) setState(() {});
+                  return did == null || did.$1 != null ? null : (tr('The tab is off.'), did.$2);
+                }),
+              ),
+              (
                 Icons.drive_file_move_outline,
                 tr('Move'),
                 () => Navigator.pop(context, () => bring(copy: false)),
@@ -3837,6 +3848,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
       count,
     );
     final many = _shelf.books.length >= _manyBooks;
+    final marked = _shelf.markedIn(book).isNotEmpty;
     final books = _books;
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: 24 + MediaQuery.viewInsetsOf(context).bottom),
@@ -3906,7 +3918,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
             child: Text(
               [
                 tr('Pages: {count}.', {'count': book.pages.length}),
-                tr('Hold a page to move, copy or throw it away.'),
+                tr('Hold a page to mark, move, copy or throw it away.'),
               ].join(' '),
               style: theme.textTheme.bodyLarge,
             ),
@@ -3954,8 +3966,17 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
                     onLongPress: () => _options(book, page, index + 1),
                     child: SizedBox(
                       width: 112 * book.size.width / book.size.height,
-                      height: 112,
-                      child: _ready ? _PageThumb(_shelf, page, book.size) : const SizedBox(),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (marked) _TabRoom(_shelf.tabOf(page), small: true),
+                          SizedBox(
+                            height: 112,
+                            width: double.infinity,
+                            child: _ready ? _PageThumb(_shelf, page, book.size) : null,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],

@@ -160,6 +160,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   Salinan selalu privat dan bertanggal hari ini; tanpa PRO washi-nya harus cukup (`lackingFor`).
 - **Nama dan tanggal halaman** (`PageLabel`, `Shelf.labels`): tanggal bawaannya hari halaman itu mulai diisi;
   dari lembar titik tiga bisa diganti, juga ke hari yang akan datang. Tampil di bawah setiap halaman.
+- **Penanda** (`page_tabs.dart`, `PageTab` di `PageLabel`): lidah berwarna di atas halaman, dengan kata pendek
+  atau kosong. Yang ditandai juga tampil di baris "Ditandai" paling atas (disaring per penanda, bisa dilipat);
+  urutan di jurnal tidak berubah. Dari lembar titik tiga, pilihan beberapa halaman, dan lembar buku di kanvas.
+  Selalu di luar kertas: tidak ada di PDF, gambar yang dibagikan, atau halaman publik. Ikut saat halaman
+  dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
 - **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
   kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan
   aksen tidak berpengaruh. Tanpa kata: per bulan. Isi halaman dibaca sekali di isolate lain dan diingat di
@@ -189,7 +194,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 | `Sticker`, `Stamp`, `Washi`, `Paper`, `Layout`, `Palette`, `Tagging`, `RollUse` | koleksi buatan sendiri |
 | `Picture` | file gambar: HP → R2 langsung, tanpa lewat VPS, tanpa data lokasi |
 | `Post` | siapa yang bisa melihat halaman, deskripsi dan hashtagnya, dan `Item`-nya di feed |
-| `Label` | nama halaman dan tanggalnya (`key` = halaman) |
+| `Label` | nama halaman, tanggalnya, dan penandanya (`key` = halaman) |
 | `Shelf` | nomor perubahan terakhir pemiliknya (`revision`) |
 
 - Setiap baris dikenal lewat id dari app (`key`). App bertanya "apa yang berubah sejak nomor N"

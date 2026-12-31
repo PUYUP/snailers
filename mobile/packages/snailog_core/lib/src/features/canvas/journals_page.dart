@@ -572,6 +572,46 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     if (mounted) setState(() {});
   }
 
+  /// The one kind of tab that's seen at the top; null for all of them.
+  PageTab? _only;
+
+  /// Whether the pages with a tab are folded away, in every journal alike.
+  static const _foldedKey = 'journal_marked_folded';
+  late bool _folded = ref.read(preferencesProvider)?.getBool(_foldedKey) ?? false;
+
+  void _unfold(bool open) {
+    setState(() => _folded = !open);
+    unawaited(ref.read(preferencesProvider)?.setBool(_foldedKey, _folded));
+  }
+
+  Future<void> _mark(List<String> pages) async {
+    final book = _book!;
+    final none = _shelf.markedIn(book).isEmpty;
+    final tell = _undoneFrom(context, _shelf);
+    final did = await _markPages(book, pages);
+    if (did == null || !mounted) return;
+    final (tab, undo) = did;
+    if (tab == null) tell(tr('The tab is off.'), undo);
+    setState(() {
+      _chosen = null;
+      // It's to be seen where it went.
+      if (tab != null && _only != tab) _only = null;
+      if (tab != null && none) _folded = false;
+    });
+    // The first one: there's a row at the top now.
+    if (tab == null || !none) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      unawaited(
+        _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    });
+  }
+
   /// What can be done with all of the journal.
   Future<void> _bookOptions() => _bookSheet(
     _book!,
@@ -726,6 +766,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
         onUsed: () => unawaited(_usedOn(page, number)),
         onShare: () => unawaited(_share([page])),
         onLabel: () => unawaited(_label(page, number)),
+        onMark: () => unawaited(_mark([page])),
         onMove: () => unawaited(_bringTo([page], copy: false)),
         onCopy: () => unawaited(_bringTo([page], copy: true)),
         onTear: () => unawaited(_tear([page])),
@@ -899,6 +940,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
           final all = {...?_book?.pages.where((page) => page != _blank)};
           setState(() => _chosen = chosen.length == all.length ? {} : all);
         },
+        onMark: () => unawaited(_mark(_inOrder(chosen))),
       ),
       null => AppBar(
         backgroundColor: _table(context),
@@ -941,12 +983,18 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
       final empty = group == 0 ? 1 : 0;
       // Some can have gone on another phone.
       final chosen = _chosen?.intersection({...pages});
+      final marked = [
+        for (final page in editor.shelf.markedIn(book))
+          if (page != _blank) page,
+      ];
       final list = LayoutBuilder(
         key: _seen,
         builder: (context, box) {
           final label = _PageTile.labelIn(context, detail: true);
           final across = math.max(2, (box.maxWidth / 210).floor());
           final wide = (box.maxWidth - 24) / across - 20;
+          // Above every page alike, so that they lie in rows.
+          final tabs = marked.isEmpty ? 0.0 : _Tongue.high(context);
           return CustomScrollView(
             // Others begin at their top.
             key: ValueKey(group),
@@ -986,12 +1034,28 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                   ),
                 ),
               ),
+              if (marked.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _MarkedPages(
+                    shelf: editor.shelf,
+                    book: book,
+                    marked: marked,
+                    chosen: chosen,
+                    only: _only,
+                    open: !_folded,
+                    onOnly: (tab) => setState(() => _only = tab),
+                    onOpen: _unfold,
+                    onTap: (page) => chosen == null ? unawaited(_go(page)) : _flip(page),
+                    onHold: (page, number) =>
+                        chosen == null ? unawaited(_options(page, number)) : _flip(page),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 40),
                 sliver: SliverGrid.builder(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: across,
-                    mainAxisExtent: wide * size.height / size.width + label + 16,
+                    mainAxisExtent: wide * size.height / size.width + label + 16 + tabs,
                   ),
                   itemCount: here + empty,
                   // The newest first; its number is still its place in the book.
@@ -1001,6 +1065,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                         label: tr('New page'),
                         // As large as the others.
                         detail: '',
+                        tabbed: marked.isNotEmpty,
                         // Nothing new is begun in the middle of something else.
                         onTap: chosen == null ? _new : () {},
                         child: const Center(child: _Make(Icons.add_rounded)),
@@ -1034,6 +1099,8 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                           tr('Page {number}', {'number': number}),
                           if (name.isNotEmpty) name,
                         ].join(', '),
+                        tabbed: marked.isNotEmpty,
+                        tab: editor.shelf.tabOf(page),
                         detail: name.isEmpty ? day ?? '' : name,
                         chosen: chosen?.contains(page),
                         onTap: () => chosen == null ? _go(page) : _flip(page),
@@ -1094,11 +1161,17 @@ class _PageTile extends StatelessWidget {
     this.mark,
     this.bare = false,
     this.heard = false,
+    this.tabbed = false,
+    this.tab,
     super.key,
   });
 
   final String label;
   final String? spoken;
+
+  /// There's room for a tab above it: others beside it have one.
+  final bool tabbed;
+  final PageTab? tab;
 
   /// A line below it.
   final String? detail;
@@ -1180,6 +1253,7 @@ class _PageTile extends StatelessWidget {
       selected: chosen,
       label: [
         spoken ?? label,
+        if (tab case final tab?) '${tr('Marked')}: ${_spokenTab(tab)}',
         if (heard) tr('With sound'),
         // A name was said already.
         if (detail case final detail? when !(spoken ?? '').endsWith(detail)) detail,
@@ -1196,6 +1270,7 @@ class _PageTile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
           child: Column(
             children: [
+              if (tabbed) _TabRoom(tab),
               Expanded(
                 child: bare
                     ? body

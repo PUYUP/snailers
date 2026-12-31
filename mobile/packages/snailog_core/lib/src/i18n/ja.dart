@@ -114,6 +114,7 @@ const japanese = <String, String>{
   'All of PRO': 'PRO のすべて',
   'All of {days} is private.': '{days}はすべて非公開です。',
   'All of {year}': '{year}年すべて',
+  'All pages': 'すべてのページ',
   'All photos ({count}) are on this phone too, in small.': '写真（{count}枚）もすべて小さいサイズでこのスマホにあります。',
   'All recordings': 'すべての録音',
   'All round': 'まん丸',
@@ -512,6 +513,7 @@ const japanese = <String, String>{
   'Faint': 'うすく',
   'Favorite': 'お気に入り',
   'Favorites': 'お気に入り',
+  'Favourite': 'お気に入り',
   'Favourite themes': 'よく使うテーマ',
   'Favourites': 'お気に入り',
   'February': '2月',
@@ -634,7 +636,7 @@ const japanese = <String, String>{
   'History': '履歴',
   'Hold a book to change it or throw it away.': '本を長押しすると、変更したり捨てたりできます。',
   'Hold a card and drag it to where you want it.': 'カードを長押しして、好きな場所へ動かせます。',
-  'Hold a page to move, copy or throw it away.': 'ページを長押しすると、移動、コピー、捨てることができます。',
+  'Hold a page to mark, move, copy or throw it away.': 'ページを長押しすると、目印を付けたり、移動、コピー、削除したりできます。',
   'Hold and drag a small one to reorder.': '小さい写真を長押しして動かすと並べ替えられます。',
   'Hold one to give it a hashtag.': '長押しするとハッシュタグを付けられます。',
   'Home': 'ホーム',
@@ -664,6 +666,7 @@ const japanese = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.':
       '解約しても、クラウドにある録音は再生もダウンロードもできます。録音はずっと無料です。',
   'If you want to. At first only you can hear it.': 'よければどうぞ。最初は自分にしか聞こえません。',
+  'Important': '大事',
   'In review': '確認中',
   'In stock': '在庫',
   'In the cloud': 'クラウドにあり',
@@ -841,6 +844,10 @@ const japanese = <String, String>{
   'Maker': '作者',
   'Making picture {x} of {count}…': '{count}枚中{x}枚目を作成中…',
   'Making the video… {percent}%': '動画を作成中… {percent}%',
+  'Mark': '目印',
+  'Mark page {number}': '{number}ページに目印',
+  'Mark pages ({count})': 'ページに目印（{count}）',
+  'Marked': '目印つき',
   'Marked as read': '既読にした',
   'Marker': 'マーカー',
   'Materials can only be used in a creation.': '素材は作品にだけ使えます。',
@@ -1064,6 +1071,7 @@ const japanese = <String, String>{
   'Put in the bin': 'ゴミ箱に入れる',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '紙から10〜15cm離し、マイクを手のほうへ向けて置いてください。',
+  'Put the tab on': '目印を付ける',
   'Put “{name}” in the bin?': '「{name}」をゴミ箱に入れますか？',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'まだ静かです。シェアするものにハッシュタグをつけると、ここに出るかもしれません。',
@@ -1205,6 +1213,7 @@ const japanese = <String, String>{
       '自分のページに使えます。無料で、作った人の名前も残ります。',
   'Take it out of this post': 'この投稿から外す',
   'Take off': 'はがす',
+  'Take the tab off': '目印を外す',
   'Take this colour out': 'この色を外す',
   'Taken back: {what}': '取り消し：{what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1256,6 +1265,7 @@ const japanese = <String, String>{
   'The sound is slower too': '音もゆっくりになります',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       'ペンの走る音、ページをめくる音、窓の外の雨。いつでも聞き返して、あの午後に戻れます。',
+  'The tab is off.': '目印を外しました。',
   'The video can’t be recorded now. Another app may be using the camera.':
       '今は動画を撮れません。ほかのアプリがカメラを使っているかもしれません。',
   'The video couldn’t be made. Try again.': '動画を作れませんでした。もう一度お試しください。',
@@ -1807,6 +1817,7 @@ const japanese = <String, String>{
   'To buy': '買うもの',
   'to do': 'まだ',
   'To do': 'やること',
+  'To finish': 'あとで仕上げる',
   'To put each sticker where you want it, choose My own way.': 'シールを好きな場所に置くには「自分流」を選んでください。',
   'to read': '未読',
   'To sticker': 'シールにする',
@@ -2042,6 +2053,7 @@ const japanese = <String, String>{
   'Without internet': 'インターネットなしで',
   'Without sound': '音なし',
   'Without the snailog logo? That’s in PRO.': 'snailogのロゴなしにするにはPROで。',
+  'Word on the tab': '目印の文字',
   'Words, a name, a date or a #tag': '言葉、名前、日付、#タグ',
   'Write': '書く',
   'Write here': 'ここに書く',
@@ -2070,6 +2082,7 @@ const japanese = <String, String>{
   'You can change this at any time.': 'いつでも変更できます。',
   'You can go on below {less} °C. What was recorded is kept.':
       '{less} °Cより下がると続けられます。録画した分は保存されています。',
+  'You can leave it empty': '空のままでも大丈夫',
   'You can pause it on the main phone too.': 'メインのスマホからも一時停止できます。',
   'You can put it back for {days} days.': '{days}日間は元に戻せます。',
   'You can’t comment here.': 'ここにはコメントできません。',
@@ -2137,6 +2150,8 @@ const japanese = <String, String>{
   'Your {year}': 'あなたの{year}年',
   'Your {year} in review': '{year}年をふり返る',
   'Yours until': '利用期限',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'いちばん上の「目印つき」に出ます。ジャーナルの中の場所はそのままです。',
   'You’ll hear when they go live': 'ライブが始まったらお知らせします',
   'You’re at your journal on another phone': '別のスマホでジャーナルを書いています',
   'You’re live': 'ライブ中です',

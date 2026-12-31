@@ -19,6 +19,10 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
   late bool _here = widget.book != null;
   String _wanted = '';
   (int, int)? _month;
+
+  /// Only pages with a tab, or with this one.
+  bool _marked = false;
+  PageTab? _tab;
   final _scroll = ScrollController();
 
   Shelf get _shelf => _editor!.shelf;
@@ -53,6 +57,12 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
     setState(change);
   }
 
+  void _all() {
+    _month = null;
+    _marked = false;
+    _tab = null;
+  }
+
   Future<void> _toFound(FoundPage one) async {
     FocusScope.of(context).unfocus();
     await _toPage(one.page);
@@ -61,10 +71,10 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    // Out of the month first.
-    canPop: _month == null,
+    // Out of the month first, or of those with a tab.
+    canPop: _month == null && !_marked,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) _other(() => _month = null);
+      if (!popped) _other(_all);
     },
     child: Scaffold(
       backgroundColor: _table(context),
@@ -76,9 +86,15 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
   Widget _body(BuildContext context, Finding finding) {
     final theme = Theme.of(context);
     final book = _book;
-    final byMonth = _wanted.isEmpty && _month == null;
+    final byMonth = _wanted.isEmpty && _month == null && !_marked;
     final months = byMonth ? finding.months(book: book) : const <FoundMonth>[];
-    final found = byMonth ? const <FoundPage>[] : finding.find(_wanted, book: book, month: _month);
+    final found = byMonth
+        ? const <FoundPage>[]
+        : finding.find(_wanted, book: book, month: _month, marked: _marked, tab: _tab);
+    final marked = byMonth || _marked
+        ? finding.find('', book: book, marked: true)
+        : const <FoundPage>[];
+    final tabs = _marked ? _shelf.tabsOn([for (final one in marked) one.page]) : null;
     final several = _shelf.books.length > 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +106,7 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
             onChanged: (wanted) => _other(() => _wanted = wanted),
           ),
         ),
-        if ((several && widget.book != null) || _month != null)
+        if ((several && widget.book != null) || _month != null || _marked)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -103,6 +119,13 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
                     label: monthOfYear(year, month),
                     on: true,
                     onTap: () => _other(() => _month = null),
+                  ),
+                if (_marked)
+                  _Pill(
+                    icon: Icons.close_rounded,
+                    label: tr('Marked'),
+                    on: true,
+                    onTap: () => _other(_all),
                   ),
                 if (several && widget.book != null) ...[
                   _Pill(
@@ -119,6 +142,10 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
               ],
             ),
           ),
+        if (tabs != null && tabs.length > 1) ...[
+          _TabChips(tabs, beside: 16, only: _tab, onOnly: (tab) => _other(() => _tab = tab)),
+          const SizedBox(height: 8),
+        ],
         // What's written on the pages is still being read.
         SizedBox(
           height: 3,
@@ -126,7 +153,7 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
         ),
         Expanded(
           child: byMonth
-              ? _byMonth(context, months, ready: finding.isReady)
+              ? _byMonth(context, months, marked, ready: finding.isReady)
               : ListView.builder(
                   controller: _scroll,
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -162,8 +189,14 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
     );
   }
 
-  Widget _byMonth(BuildContext context, List<FoundMonth> months, {required bool ready}) {
-    if (months.isEmpty) {
+  Widget _byMonth(
+    BuildContext context,
+    List<FoundMonth> months,
+    List<FoundPage> marked, {
+    required bool ready,
+  }) {
+    final first = marked.isEmpty ? 0 : 1;
+    if (months.isEmpty && marked.isEmpty) {
       return !ready
           ? const SizedBox()
           : Center(
@@ -179,12 +212,22 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-      itemCount: months.length,
+      itemCount: first + months.length,
       itemBuilder: (context, index) {
-        final month = months[index];
-        return _MonthCard(
+        if (index < first) {
+          return _PagesCard(
+            _shelf,
+            tr('Marked'),
+            marked,
+            key: const ValueKey('marked'),
+            onTap: () => _other(() => _marked = true),
+          );
+        }
+        final month = months[index - first];
+        return _PagesCard(
           _shelf,
-          month,
+          monthOfYear(month.year, month.month),
+          month.pages,
           key: ValueKey((month.year, month.month)),
           onTap: () => _other(() => _month = (month.year, month.month)),
         );
@@ -193,12 +236,13 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
   }
 }
 
-/// A month of pages, with the last few of them.
-class _MonthCard extends StatelessWidget {
-  const _MonthCard(this.shelf, this.month, {required this.onTap, super.key});
+/// Pages that belong together, such as those of a month, with the last few of them.
+class _PagesCard extends StatelessWidget {
+  const _PagesCard(this.shelf, this.title, this.pages, {required this.onTap, super.key});
 
   final Shelf shelf;
-  final FoundMonth month;
+  final String title;
+  final List<FoundPage> pages;
   final VoidCallback onTap;
 
   @override
@@ -223,14 +267,14 @@ class _MonthCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        monthOfYear(month.year, month.month),
+                        title,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${month.pages.length}',
-                      semanticsLabel: tr('Pages: {count}', {'count': month.pages.length}),
+                      '${pages.length}',
+                      semanticsLabel: tr('Pages: {count}', {'count': pages.length}),
                       style: theme.textTheme.titleMedium,
                     ),
                     Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
@@ -245,7 +289,7 @@ class _MonthCard extends StatelessWidget {
                       return Row(
                         spacing: apart,
                         children: [
-                          for (final one in month.pages.take(room))
+                          for (final one in pages.take(room))
                             SizedBox(
                               width: wide,
                               height: 74,
@@ -340,6 +384,10 @@ class _FoundRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                       ),
+                      if (shelf.tabOf(one.page) case final tab?) ...[
+                        const SizedBox(height: 5),
+                        _TabMark(tab),
+                      ],
                       if (one.said.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text.rich(

@@ -119,6 +119,7 @@ const thai = <String, String>{
   'All of PRO': 'ทุกอย่างใน PRO',
   'All of {days} is private.': 'ทุกอย่างใน {days} เป็นส่วนตัว',
   'All of {year}': 'ทั้งปี {year}',
+  'All pages': 'ทุกหน้า',
   'All photos ({count}) are on this phone too, in small.':
       'รูปทั้งหมด ({count}) ก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
   'All recordings': 'เสียงที่อัดไว้ทั้งหมด',
@@ -527,6 +528,7 @@ const thai = <String, String>{
   'Faint': 'จาง',
   'Favorite': 'ของโปรด',
   'Favorites': 'ของโปรด',
+  'Favourite': 'หน้าโปรด',
   'Favourite themes': 'ธีมโปรด',
   'Favourites': 'ของโปรด',
   'February': 'กุมภาพันธ์',
@@ -654,7 +656,8 @@ const thai = <String, String>{
   'History': 'ประวัติ',
   'Hold a book to change it or throw it away.': 'กดค้างที่เล่มเพื่อเปลี่ยนหรือทิ้ง',
   'Hold a card and drag it to where you want it.': 'กดการ์ดค้างไว้ แล้วลากไปวางตรงที่ต้องการ',
-  'Hold a page to move, copy or throw it away.': 'กดค้างที่หน้าเพื่อย้าย คัดลอก หรือทิ้ง',
+  'Hold a page to mark, move, copy or throw it away.':
+      'กดหน้าค้างไว้เพื่อติดแท็บ ย้าย คัดลอก หรือทิ้ง',
   'Hold and drag a small one to reorder.': 'กดรูปเล็กค้างไว้แล้วลากเพื่อเปลี่ยนลำดับ',
   'Hold one to give it a hashtag.': 'กดค้างเพื่อใส่แฮชแท็ก',
   'Home': 'หน้าหลัก',
@@ -684,6 +687,7 @@ const thai = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.':
       'ถ้าเลิกสมัคร คุณยังฟังและดาวน์โหลดเสียงในคลาวด์ได้ การบันทึกเสียงยังฟรีเสมอ',
   'If you want to. At first only you can hear it.': 'ถ้าคุณต้องการ ตอนแรกมีแค่คุณที่ฟังได้',
+  'Important': 'สำคัญ',
   'In review': 'กำลังตรวจสอบ',
   'In stock': 'คงเหลือ',
   'In the cloud': 'อยู่ในคลาวด์',
@@ -867,6 +871,10 @@ const thai = <String, String>{
   'Maker': 'เจ้าของผลงาน',
   'Making picture {x} of {count}…': 'กำลังทำภาพที่ {x} จาก {count}…',
   'Making the video… {percent}%': 'กำลังสร้างวิดีโอ… {percent}%',
+  'Mark': 'ติดแท็บ',
+  'Mark page {number}': 'ติดแท็บหน้า {number}',
+  'Mark pages ({count})': 'ติดแท็บหน้า ({count})',
+  'Marked': 'ติดแท็บไว้',
   'Marked as read': 'ทำเครื่องหมายว่าอ่านแล้ว',
   'Marker': 'ไฮไลต์',
   'Materials can only be used in a creation.': 'วัสดุใช้ได้กับผลงานเท่านั้น',
@@ -1099,6 +1107,7 @@ const thai = <String, String>{
   'Put in the bin': 'ใส่ถังขยะ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
+  'Put the tab on': 'ติดแท็บเลย',
   'Put “{name}” in the bin?': 'ใส่ “{name}” ในถังขยะไหม',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
@@ -1242,6 +1251,7 @@ const thai = <String, String>{
       'หยิบไปใช้ในหน้าของคุณได้ฟรี และชื่อคนทำจะยังติดอยู่ด้วย',
   'Take it out of this post': 'เอาออกจากโพสต์นี้',
   'Take off': 'ลอกออก',
+  'Take the tab off': 'แกะแท็บออก',
   'Take this colour out': 'เอาสีนี้ออก',
   'Taken back: {what}': 'ยกเลิก: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1298,6 +1308,7 @@ const thai = <String, String>{
   'The sound is slower too': 'เสียงช้าลงด้วย',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       'เสียงปากกาขีดเขียน กระดาษที่พลิก ฝนนอกหน้าต่าง ฟังอีกเมื่อไรก็ได้ แล้วกลับไปในบ่ายวันนั้น',
+  'The tab is off.': 'แกะแท็บออกแล้ว',
   'The video can’t be recorded now. Another app may be using the camera.':
       'ถ่ายวิดีโอตอนนี้ไม่ได้ แอปอื่นอาจกำลังใช้กล้องอยู่',
   'The video couldn’t be made. Try again.': 'สร้างวิดีโอไม่สำเร็จ ลองอีกครั้ง',
@@ -1865,6 +1876,7 @@ const thai = <String, String>{
   'To buy': 'ของที่ต้องซื้อ',
   'to do': 'ต้องทำ',
   'To do': 'สิ่งที่ต้องทำ',
+  'To finish': 'ยังไม่เสร็จ',
   'To put each sticker where you want it, choose My own way.':
       'ถ้าอยากวางสติกเกอร์ทีละชิ้นเอง เลือก ตามใจฉัน',
   'to read': 'ต้องอ่าน',
@@ -2112,6 +2124,7 @@ const thai = <String, String>{
   'Without internet': 'ใช้แบบไม่มีอินเทอร์เน็ต',
   'Without sound': 'ไม่มีเสียง',
   'Without the snailog logo? That’s in PRO.': 'ไม่อยากมีโลโก้ snailog? มีใน PRO',
+  'Word on the tab': 'คำบนแท็บ',
   'Words, a name, a date or a #tag': 'ข้อความ ชื่อ วันที่ หรือ #แฮชแท็ก',
   'Write': 'เขียน',
   'Write here': 'เขียนตรงนี้',
@@ -2141,6 +2154,7 @@ const thai = <String, String>{
   'You can change this at any time.': 'เปลี่ยนได้ทุกเมื่อ',
   'You can go on below {less} °C. What was recorded is kept.':
       'ต่ำกว่า {less} °C จึงไปต่อได้ ส่วนที่บันทึกแล้วเก็บไว้แล้ว',
+  'You can leave it empty': 'เว้นว่างไว้ได้',
   'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
   'You can put it back for {days} days.': 'นำกลับได้ภายใน {days} วัน',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
@@ -2211,6 +2225,8 @@ const thai = <String, String>{
   'Your {year}': '{year} ของคุณ',
   'Your {year} in review': 'ย้อนดู {year} ของคุณ',
   'Yours until': 'เป็นของคุณถึง',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'หาได้ที่ด้านบนสุดใน “ติดแท็บไว้” ส่วนในเจอร์นัลยังอยู่ที่เดิม',
   'You’ll hear when they go live': 'เราจะบอกคุณเมื่อเขาไลฟ์',
   'You’re at your journal on another phone': 'คุณกำลังเขียนบันทึกในโทรศัพท์อีกเครื่อง',
   'You’re live': 'คุณกำลังไลฟ์',

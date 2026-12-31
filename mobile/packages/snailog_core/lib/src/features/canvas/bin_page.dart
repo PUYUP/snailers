@@ -437,6 +437,7 @@ AppBar _chosenBar(
   int count, {
   required VoidCallback onNone,
   required VoidCallback? onAll,
+  VoidCallback? onMark,
 }) => AppBar(
   backgroundColor: _table(context),
   leading: IconButton(
@@ -446,6 +447,12 @@ AppBar _chosenBar(
   ),
   title: Text(tr('Chosen: {count}', {'count': count})),
   actions: [
+    if (onMark != null)
+      IconButton(
+        tooltip: tr('Mark'),
+        onPressed: count == 0 ? null : onMark,
+        icon: const Icon(Icons.bookmark_border_rounded),
+      ),
     IconButton(
       tooltip: tr('Choose all'),
       onPressed: onAll,

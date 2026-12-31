@@ -119,6 +119,7 @@ const german = <String, String>{
   'All of PRO': 'Alles aus PRO',
   'All of {days} is private.': 'Alles aus {days} ist privat.',
   'All of {year}': 'Ganz {year}',
+  'All pages': 'Alle Seiten',
   'All photos ({count}) are on this phone too, in small.':
       'Auch alle Fotos ({count}) sind auf diesem Handy, in klein.',
   'All recordings': 'Alle Aufnahmen',
@@ -545,6 +546,7 @@ const german = <String, String>{
   'Faint': 'Zart',
   'Favorite': 'Favorit',
   'Favorites': 'Favoriten',
+  'Favourite': 'Lieblingsseite',
   'Favourite themes': 'Lieblingsthemen',
   'Favourites': 'Favoriten',
   'February': 'Februar',
@@ -677,8 +679,7 @@ const german = <String, String>{
       'Halte ein Buch gedrückt, um es zu ändern oder wegzuwerfen.',
   'Hold a card and drag it to where you want it.':
       'Halte eine Karte und zieh sie dorthin, wo du sie haben willst.',
-  'Hold a page to move, copy or throw it away.':
-      'Halte eine Seite gedrückt, um sie zu verschieben, zu kopieren oder wegzuwerfen.',
+  'Hold a page to mark, move, copy or throw it away.': 'Halte eine Seite gedrückt, um sie zu markieren, zu verschieben, zu kopieren oder wegzuwerfen.',
   'Hold and drag a small one to reorder.': 'Halte ein kleines Bild und ziehe es, um es umzuordnen.',
   'Hold one to give it a hashtag.': 'Halte eins gedrückt, um ihm einen Hashtag zu geben.',
   'Home': 'Start',
@@ -706,6 +707,7 @@ const german = <String, String>{
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.': 'Falls es ein Konto für {trim} gibt, haben wir einen Code geschickt. Er läuft in ein paar Minuten ab.',
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Wenn du aufhörst, kannst du alles in der Cloud weiter anhören und herunterladen. Aufnehmen bleibt kostenlos.',
   'If you want to. At first only you can hear it.': 'Wenn du magst. Zuerst hörst nur du sie.',
+  'Important': 'Wichtig',
   'In review': 'Wird geprüft',
   'In stock': 'Vorrat',
   'In the cloud': 'In der Cloud',
@@ -897,6 +899,10 @@ const german = <String, String>{
   'Maker': 'Autor:in',
   'Making picture {x} of {count}…': 'Bild {x} von {count} wird gemacht…',
   'Making the video… {percent}%': 'Video wird erstellt… {percent} %',
+  'Mark': 'Markieren',
+  'Mark page {number}': 'Seite {number} markieren',
+  'Mark pages ({count})': 'Seiten markieren ({count})',
+  'Marked': 'Markiert',
   'Marked as read': 'Als gelesen markiert',
   'Marker': 'Textmarker',
   'Materials can only be used in a creation.':
@@ -1138,6 +1144,7 @@ const german = <String, String>{
   'Put in the bin': 'In den Papierkorb',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Leg es 10–15 cm neben das Papier, mit dem Mikrofon zu deinen Händen.',
+  'Put the tab on': 'Markierung anbringen',
   'Put “{name}” in the bin?': '„{name}“ in den Papierkorb legen?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Noch ist es ruhig. Gib dem, was du teilst, einen Hashtag, dann kann er hier stehen.',
@@ -1280,6 +1287,7 @@ const german = <String, String>{
   'Take it along for your own pages. It’s free, and who made it stays with it.': 'Nimm es für deine eigenen Seiten mit. Es ist kostenlos, und wer es gemacht hat, bleibt vermerkt.',
   'Take it out of this post': 'Aus diesem Beitrag nehmen',
   'Take off': 'Abnehmen',
+  'Take the tab off': 'Markierung entfernen',
   'Take this colour out': 'Diese Farbe entfernen',
   'Taken back: {what}': 'Zurückgenommen: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Rund um jeden Schritt genommen. Hör erst rein und schalte aus, was du nicht teilen möchtest.',
@@ -1335,6 +1343,7 @@ const german = <String, String>{
   'The sound is faster too': 'Der Ton ist auch schneller',
   'The sound is slower too': 'Der Ton ist auch langsamer',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Das Kratzen des Stifts, eine umgeblätterte Seite, Regen vor dem Fenster. Hör es wieder, wann du willst, und sei zurück an jenem Nachmittag.',
+  'The tab is off.': 'Die Markierung ist entfernt.',
   'The video can’t be recorded now. Another app may be using the camera.': 'Das Video kann gerade nicht aufgenommen werden. Vielleicht nutzt eine andere App die Kamera.',
   'The video couldn’t be made. Try again.':
       'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
@@ -1909,6 +1918,7 @@ const german = <String, String>{
   'To buy': 'Einzukaufen',
   'to do': 'offen',
   'To do': 'Zu tun',
+  'To finish': 'Noch fertig machen',
   'To put each sticker where you want it, choose My own way.':
       'Willst du jeden Sticker selbst platzieren, wähle Auf meine Art.',
   'to read': 'zu lesen',
@@ -2155,6 +2165,7 @@ const german = <String, String>{
   'Without internet': 'Ohne Internet',
   'Without sound': 'Ohne Ton',
   'Without the snailog logo? That’s in PRO.': 'Ohne snailog-Logo? Das gibt es mit PRO.',
+  'Word on the tab': 'Wort auf der Markierung',
   'Words, a name, a date or a #tag': 'Wörter, Name, Datum oder #Hashtag',
   'Write': 'Schreiben',
   'Write here': 'Hier schreiben',
@@ -2185,6 +2196,7 @@ const german = <String, String>{
   'You can change this at any time.': 'Das kannst du jederzeit ändern.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Unter {less} °C geht es weiter. Das Aufgenommene ist gespeichert.',
+  'You can leave it empty': 'Kann leer bleiben',
   'You can pause it on the main phone too.': 'Du kannst auch am Haupthandy pausieren.',
   'You can put it back for {days} days.': 'Du kannst es {days} Tage lang zurücklegen.',
   'You can’t comment here.': 'Du kannst hier nicht kommentieren.',
@@ -2257,6 +2269,8 @@ const german = <String, String>{
   'Your {year}': 'Dein {year}',
   'Your {year} in review': 'Dein {year} im Rückblick',
   'Yours until': 'Gültig bis',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'Du findest sie ganz oben unter „Markiert“. Im Journal bleibt sie, wo sie ist.',
   'You’ll hear when they go live': 'Du erfährst es, wenn’s live wird',
   'You’re at your journal on another phone': 'Du bist auf einem anderen Handy an deinem Journal',
   'You’re live': 'Du bist live',

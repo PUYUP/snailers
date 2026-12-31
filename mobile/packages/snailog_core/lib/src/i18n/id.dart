@@ -120,6 +120,7 @@ const indonesian = <String, String>{
   'All of PRO': 'Semua isi PRO',
   'All of {days} is private.': 'Semua karya {days} privat.',
   'All of {year}': 'Sepanjang {year}',
+  'All pages': 'Semua halaman',
   'All photos ({count}) are on this phone too, in small.':
       'Semua foto ({count}) juga sudah ada di HP ini, ukuran kecil.',
   'All recordings': 'Semua rekaman',
@@ -538,6 +539,7 @@ const indonesian = <String, String>{
   'Faint': 'Samar',
   'Favorite': 'Favorit',
   'Favorites': 'Favorit',
+  'Favourite': 'Favorit',
   'Favourite themes': 'Tema favorit',
   'Favourites': 'Favorit',
   'February': 'Februari',
@@ -670,8 +672,8 @@ const indonesian = <String, String>{
   'Hold a book to change it or throw it away.': 'Tahan buku untuk mengubah atau membuangnya.',
   'Hold a card and drag it to where you want it.':
       'Tahan sebuah kartu, lalu geser ke tempat yang kamu mau.',
-  'Hold a page to move, copy or throw it away.':
-      'Tahan halaman untuk memindahkan, menyalin, atau membuangnya.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Tahan halaman untuk menandai, memindahkan, menyalin, atau membuangnya.',
   'Hold and drag a small one to reorder.': 'Tahan dan geser foto kecil untuk mengurutkan.',
   'Hold one to give it a hashtag.': 'Tahan salah satu untuk memberi hashtag.',
   'Home': 'Beranda',
@@ -701,6 +703,7 @@ const indonesian = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Kalau berhenti berlangganan, rekaman di cloud tetap bisa kamu putar dan unduh. Merekam tetap gratis.',
   'If you want to. At first only you can hear it.':
       'Kalau kamu mau. Awalnya hanya kamu yang bisa mendengar.',
+  'Important': 'Penting',
   'In review': 'Sedang diperiksa',
   'In stock': 'Stok',
   'In the cloud': 'Di cloud',
@@ -891,6 +894,10 @@ const indonesian = <String, String>{
   'Maker': 'Pembuat',
   'Making picture {x} of {count}…': 'Membuat gambar {x} dari {count}…',
   'Making the video… {percent}%': 'Membuat videonya… {percent}%',
+  'Mark': 'Tandai',
+  'Mark page {number}': 'Tandai halaman {number}',
+  'Mark pages ({count})': 'Tandai halaman ({count})',
+  'Marked': 'Ditandai',
   'Marked as read': 'Ditandai sudah dibaca',
   'Marker': 'Stabilo',
   'Materials can only be used in a creation.': 'Bahan hanya bisa dipakai di karya.',
@@ -1128,6 +1135,7 @@ const indonesian = <String, String>{
   'Put in the bin': 'Masukkan ke tempat sampah',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Taruh 10–15 cm dari kertas, dengan mikrofon menghadap ke tanganmu.',
+  'Put the tab on': 'Pasang penanda',
   'Put “{name}” in the bin?': 'Masukkan “{name}” ke tempat sampah?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sepi. Beri hashtag pada yang kamu bagikan, nanti bisa muncul di sini.',
@@ -1270,6 +1278,7 @@ const indonesian = <String, String>{
       'Ambil untuk halamanmu sendiri. Gratis, dan nama pembuatnya tetap tercatat.',
   'Take it out of this post': 'Keluarkan dari kiriman ini',
   'Take off': 'Lepas',
+  'Take the tab off': 'Lepas penanda',
   'Take this colour out': 'Hapus warna ini',
   'Taken back: {what}': 'Dibatalkan: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1326,6 +1335,7 @@ const indonesian = <String, String>{
   'The sound is faster too': 'Suara ikut lebih cepat',
   'The sound is slower too': 'Suara ikut melambat',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Goresan pena, kertas yang dibalik, hujan di luar jendela. Putar lagi kapan pun, dan kembali ke sore itu.',
+  'The tab is off.': 'Penandanya dilepas.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'Video tidak bisa direkam sekarang. Mungkin kamera sedang dipakai aplikasi lain.',
   'The video couldn’t be made. Try again.': 'Videonya gagal dibuat. Coba lagi.',
@@ -1895,6 +1905,7 @@ const indonesian = <String, String>{
   'To buy': 'Yang dibeli',
   'to do': 'belum',
   'To do': 'Yang penting',
+  'To finish': 'Belum selesai',
   'To put each sticker where you want it, choose My own way.':
       'Mau menaruh stiker satu per satu? Pilih Caraku sendiri.',
   'to read': 'belum dibaca',
@@ -2139,6 +2150,7 @@ const indonesian = <String, String>{
   'Without internet': 'Tanpa internet',
   'Without sound': 'Tanpa suara',
   'Without the snailog logo? That’s in PRO.': 'Mau tanpa logo snailog? Ada di PRO.',
+  'Word on the tab': 'Tulisan di penanda',
   'Words, a name, a date or a #tag': 'Tulisan, nama, tanggal, atau #tagar',
   'Write': 'Tulis',
   'Write here': 'Tulis di sini',
@@ -2169,6 +2181,7 @@ const indonesian = <String, String>{
   'You can change this at any time.': 'Bisa kamu ubah kapan saja.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Bisa lanjut di bawah {less} °C. Yang sudah terekam tersimpan.',
+  'You can leave it empty': 'Boleh dikosongkan',
   'You can pause it on the main phone too.': 'Bisa juga dijeda dari HP utama.',
   'You can put it back for {days} days.': 'Bisa dikembalikan selama {days} hari.',
   'You can’t comment here.': 'Kamu tidak bisa berkomentar di sini.',
@@ -2242,6 +2255,8 @@ const indonesian = <String, String>{
   'Your {year}': '{year}-mu',
   'Your {year} in review': 'Kilas balik {year}-mu',
   'Yours until': 'Berlaku sampai',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'Muncul paling atas, di “Ditandai”. Tempatnya di jurnal tetap.',
   'You’ll hear when they go live': 'Kamu dikabari kalau dia live',
   'You’re at your journal on another phone': 'Kamu sedang menjurnal di HP lain',
   'You’re live': 'Kamu sedang live',

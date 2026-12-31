@@ -172,14 +172,24 @@ class Finding extends ChangeNotifier {
   // ------------------------------------------------------------------------- finding ----
 
   /// Pages with all of [wanted] on or about them, the last day first; all of them when nothing
-  /// is asked. Of one [book], or one [month].
-  List<FoundPage> find(String wanted, {Book? book, (int, int)? month}) {
+  /// is asked. Of one [book], or one [month]; only [marked] ones, or those with one [tab].
+  List<FoundPage> find(
+    String wanted, {
+    Book? book,
+    (int, int)? month,
+    bool marked = false,
+    PageTab? tab,
+  }) {
     final asked = _parts(wanted);
     final found = <FoundPage>[];
     for (final one in book == null ? shelf.books : [book]) {
       for (final (index, page) in one.pages.indexed) {
         // The empty one a new page is begun on.
         if (index == one.pages.length - 1 && _isBlank(page)) continue;
+        if (marked) {
+          final its = shelf.tabOf(page);
+          if (tab == null ? its == null : its != tab) continue;
+        }
         final day = shelf.dayOf(page);
         if (month != null && (day == null || (day.year, day.month) != month)) continue;
         final said = _matches(asked, page, index + 1, day);
@@ -205,6 +215,7 @@ class Finding extends ChangeNotifier {
   bool _isBlank(String page) =>
       !shelf.coming.contains(page) &&
       shelf.nameOf(page).isEmpty &&
+      shelf.tabOf(page) == null &&
       (_known[page]?.bare ?? shelf.changedAt(page) == null);
 
   /// The months there are pages of, the last one first. Those without a day aren't in any.
@@ -235,6 +246,7 @@ class Finding extends ChangeNotifier {
       if (post != null) ...post.words.split('\n'),
     ];
     final (plainName, plainLines) = (plain(name), [...lines.map(plain)]);
+    final plainTab = plain(shelf.tabOf(page)?.word ?? '');
     final tags = {
       ...?post?.tags.map(plain),
       if (known != null)
@@ -245,6 +257,7 @@ class Finding extends ChangeNotifier {
       final there = part.startsWith('#')
           ? tags.any((tag) => tag.startsWith(part.substring(1)))
           : _isIn(part, plainName) ||
+                _isIn(part, plainTab) ||
                 plainLines.any((line) => _isIn(part, line)) ||
                 tags.any((tag) => tag.contains(part)) ||
                 // By itself: page 12.

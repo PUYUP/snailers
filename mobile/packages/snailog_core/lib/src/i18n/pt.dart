@@ -119,6 +119,7 @@ const portuguese = <String, String>{
   'All of PRO': 'Tudo do PRO',
   'All of {days} is private.': 'Tudo de {days} é privado.',
   'All of {year}': 'Todo o ano de {year}',
+  'All pages': 'Todas as páginas',
   'All photos ({count}) are on this phone too, in small.':
       'Todas as fotos ({count}) também estão neste celular, em tamanho pequeno.',
   'All recordings': 'Todas as gravações',
@@ -539,6 +540,7 @@ const portuguese = <String, String>{
   'Faint': 'Suave',
   'Favorite': 'Favorito',
   'Favorites': 'Favoritos',
+  'Favourite': 'Favorita',
   'Favourite themes': 'Temas favoritos',
   'Favourites': 'Favoritos',
   'February': 'Fevereiro',
@@ -669,8 +671,8 @@ const portuguese = <String, String>{
   'History': 'Histórico',
   'Hold a book to change it or throw it away.': 'Segure um livro para mudar ou jogar fora.',
   'Hold a card and drag it to where you want it.': 'Segure um cartão e arraste para onde quiser.',
-  'Hold a page to move, copy or throw it away.':
-      'Segure uma página para mover, copiar ou jogar fora.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Segure uma página para marcar, mover, copiar ou jogar fora.',
   'Hold and drag a small one to reorder.': 'Segure uma foto pequena e arraste para mudar a ordem.',
   'Hold one to give it a hashtag.': 'Segure um para dar a ele uma hashtag.',
   'Home': 'Início',
@@ -700,6 +702,7 @@ const portuguese = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.':
       'Se você parar, ainda pode ouvir e baixar o que está na nuvem. Gravar continua grátis.',
   'If you want to. At first only you can hear it.': 'Se você quiser. No começo só você ouve.',
+  'Important': 'Importante',
   'In review': 'Em análise',
   'In stock': 'Em estoque',
   'In the cloud': 'Na nuvem',
@@ -886,6 +889,10 @@ const portuguese = <String, String>{
   'Maker': 'Autor(a)',
   'Making picture {x} of {count}…': 'Fazendo a imagem {x} de {count}…',
   'Making the video… {percent}%': 'Criando o vídeo… {percent}%',
+  'Mark': 'Marcar',
+  'Mark page {number}': 'Marcar a página {number}',
+  'Mark pages ({count})': 'Marcar páginas ({count})',
+  'Marked': 'Marcadas',
   'Marked as read': 'Marcado como lido',
   'Marker': 'Marca-texto',
   'Materials can only be used in a creation.': 'Materiais só podem ser usados em uma criação.',
@@ -1123,6 +1130,7 @@ const portuguese = <String, String>{
   'Put in the bin': 'Mover para a lixeira',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Coloque a 10–15 cm do papel, com o microfone virado para as suas mãos.',
+  'Put the tab on': 'Colocar a aba',
   'Put “{name}” in the bin?': 'Mover “{name}” para a lixeira?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'Está calmo por enquanto. Coloque uma hashtag no que você compartilha e ela pode aparecer aqui.',
   'Ready for the main phone': 'Pronto para o celular principal',
@@ -1266,6 +1274,7 @@ const portuguese = <String, String>{
       'Pegue para as suas próprias páginas. É grátis, e o nome de quem fez continua junto.',
   'Take it out of this post': 'Tirar desta publicação',
   'Take off': 'Descolar',
+  'Take the tab off': 'Tirar a aba',
   'Take this colour out': 'Tirar esta cor',
   'Taken back: {what}': 'Desfeito: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1323,6 +1332,7 @@ const portuguese = <String, String>{
   'The sound is faster too': 'O som também fica mais rápido',
   'The sound is slower too': 'O som também fica mais lento',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'O traço da caneta, uma página virada, a chuva lá fora. Ouça de novo quando quiser e volte àquela tarde.',
+  'The tab is off.': 'A aba foi retirada.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'Não dá para gravar o vídeo agora. Talvez outro app esteja usando a câmera.',
   'The video couldn’t be made. Try again.': 'Não foi possível criar o vídeo. Tente de novo.',
@@ -1894,6 +1904,7 @@ const portuguese = <String, String>{
   'To buy': 'Para comprar',
   'to do': 'a fazer',
   'To do': 'A fazer',
+  'To finish': 'Para terminar',
   'To put each sticker where you want it, choose My own way.':
       'Para pôr cada adesivo onde quiser, escolha Do meu jeito.',
   'to read': 'para ler',
@@ -2140,6 +2151,7 @@ const portuguese = <String, String>{
   'Without internet': 'Sem internet',
   'Without sound': 'Sem som',
   'Without the snailog logo? That’s in PRO.': 'Sem o logo do snailog? Está no PRO.',
+  'Word on the tab': 'Palavra na aba',
   'Words, a name, a date or a #tag': 'Palavras, um nome, uma data ou #hashtag',
   'Write': 'Escrever',
   'Write here': 'Escreva aqui',
@@ -2169,6 +2181,7 @@ const portuguese = <String, String>{
   'You can change this at any time.': 'Você pode mudar isso quando quiser.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Você pode continuar abaixo de {less} °C. O que foi gravado está salvo.',
+  'You can leave it empty': 'Pode ficar vazio',
   'You can pause it on the main phone too.': 'Você também pode pausar no celular principal.',
   'You can put it back for {days} days.': 'Você pode devolver durante {days} dias.',
   'You can’t comment here.': 'Você não pode comentar aqui.',
@@ -2242,6 +2255,8 @@ const portuguese = <String, String>{
   'Your {year}': 'Seu {year}',
   'Your {year} in review': 'Seu {year} em retrospectiva',
   'Yours until': 'Seu até',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'Fica no topo, em “Marcadas”. No journal ela continua no mesmo lugar.',
   'You’ll hear when they go live': 'Você vai saber quando entrar ao vivo',
   'You’re at your journal on another phone': 'Você está no seu journal em outro celular',
   'You’re live': 'Você está ao vivo',

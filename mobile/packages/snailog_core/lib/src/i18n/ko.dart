@@ -115,6 +115,7 @@ const korean = <String, String>{
   'All of PRO': 'PRO의 모든 것',
   'All of {days} is private.': '{days}은 모두 비공개예요.',
   'All of {year}': '{year}년 전체',
+  'All pages': '모든 페이지',
   'All photos ({count}) are on this phone too, in small.': '사진({count}장)도 모두 작은 크기로 이 휴대폰에 있어요.',
   'All recordings': '모든 녹음',
   'All round': '완전히 둥글게',
@@ -513,6 +514,7 @@ const korean = <String, String>{
   'Faint': '흐리게',
   'Favorite': '즐겨찾기',
   'Favorites': '즐겨찾기',
+  'Favourite': '최애',
   'Favourite themes': '즐겨 쓰는 주제',
   'Favourites': '즐겨찾기',
   'February': '2월',
@@ -636,7 +638,7 @@ const korean = <String, String>{
   'History': '기록',
   'Hold a book to change it or throw it away.': '책을 길게 누르면 바꾸거나 버릴 수 있어요.',
   'Hold a card and drag it to where you want it.': '카드를 길게 눌러 원하는 곳으로 옮기세요.',
-  'Hold a page to move, copy or throw it away.': '페이지를 길게 누르면 옮기거나 복사하거나 버릴 수 있어요.',
+  'Hold a page to mark, move, copy or throw it away.': '페이지를 길게 누르면 표시하거나 옮기거나 복사하거나 버릴 수 있어요.',
   'Hold and drag a small one to reorder.': '작은 사진을 길게 눌러 끌면 순서를 바꿀 수 있어요.',
   'Hold one to give it a hashtag.': '길게 눌러 해시태그를 붙여 보세요.',
   'Home': '홈',
@@ -666,6 +668,7 @@ const korean = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.':
       '구독을 그만둬도 클라우드에 있는 녹음은 계속 듣고 내려받을 수 있어요. 녹음은 늘 무료예요.',
   'If you want to. At first only you can hear it.': '원할 때만요. 처음에는 나만 들을 수 있어요.',
+  'Important': '중요',
   'In review': '검토 중',
   'In stock': '재고',
   'In the cloud': '클라우드에 있음',
@@ -844,6 +847,10 @@ const korean = <String, String>{
   'Maker': '만든 사람',
   'Making picture {x} of {count}…': '{count}장 중 {x}번째 만드는 중…',
   'Making the video… {percent}%': '동영상 만드는 중… {percent}%',
+  'Mark': '표시',
+  'Mark page {number}': '{number}페이지 표시',
+  'Mark pages ({count})': '페이지 표시 ({count})',
+  'Marked': '표시함',
   'Marked as read': '읽음으로 표시',
   'Marker': '형광펜',
   'Materials can only be used in a creation.': '재료는 작품에만 쓸 수 있어요.',
@@ -1068,6 +1075,7 @@ const korean = <String, String>{
   'Put in the bin': '휴지통에 넣기',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '종이에서 10~15cm 떨어진 곳에, 마이크가 손을 향하게 두세요.',
+  'Put the tab on': '탭 붙이기',
   'Put “{name}” in the bin?': '“{name}”을(를) 휴지통에 넣을까요?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       '아직 조용해요. 공유할 때 해시태그를 달면 여기에 나올 수 있어요.',
@@ -1209,6 +1217,7 @@ const korean = <String, String>{
       '내 페이지에 쓸 수 있게 가져가세요. 무료이고, 만든 사람도 함께 남아요.',
   'Take it out of this post': '이 게시물에서 빼기',
   'Take off': '떼기',
+  'Take the tab off': '탭 떼기',
   'Take this colour out': '이 색 빼기',
   'Taken back: {what}': '취소함: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1261,6 +1270,7 @@ const korean = <String, String>{
   'The sound is slower too': '소리도 느려져요',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       '펜이 스치는 소리, 넘어가는 종이, 창밖의 비. 언제든 다시 들으며 그날 오후로 돌아가세요.',
+  'The tab is off.': '탭을 뗐어요.',
   'The video can’t be recorded now. Another app may be using the camera.':
       '지금은 동영상을 촬영할 수 없어요. 다른 앱이 카메라를 쓰고 있을 수 있어요.',
   'The video couldn’t be made. Try again.': '동영상을 만들지 못했어요. 다시 시도해 주세요.',
@@ -1815,6 +1825,7 @@ const korean = <String, String>{
   'To buy': '살 것',
   'to do': '할 일',
   'To do': '할 일',
+  'To finish': '마저 하기',
   'To put each sticker where you want it, choose My own way.':
       '스티커를 원하는 곳에 하나씩 놓으려면 ‘내 마음대로’를 고르세요.',
   'to read': '안 읽음',
@@ -2054,6 +2065,7 @@ const korean = <String, String>{
   'Without internet': '인터넷 없이',
   'Without sound': '소리 없음',
   'Without the snailog logo? That’s in PRO.': 'snailog 로고 없이? PRO에서 가능해요.',
+  'Word on the tab': '탭에 쓸 말',
   'Words, a name, a date or a #tag': '단어, 이름, 날짜, #해시태그',
   'Write': '쓰기',
   'Write here': '여기에 쓰세요',
@@ -2082,6 +2094,7 @@ const korean = <String, String>{
   'You can change this at any time.': '언제든지 바꿀 수 있어요.',
   'You can go on below {less} °C. What was recorded is kept.':
       '{less} °C 아래면 계속할 수 있어요. 찍은 것은 저장됐어요.',
+  'You can leave it empty': '비워 둬도 돼요',
   'You can pause it on the main phone too.': '주 휴대폰에서도 일시정지할 수 있어요.',
   'You can put it back for {days} days.': '{days}일 동안 되돌릴 수 있어요.',
   'You can’t comment here.': '여기에는 댓글을 달 수 없어요.',
@@ -2149,6 +2162,8 @@ const korean = <String, String>{
   'Your {year}': '나의 {year}년',
   'Your {year} in review': '{year}년 돌아보기',
   'Yours until': '이용 기간',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      '맨 위 ‘표시함’에서 찾을 수 있어요. 저널 속 자리는 그대로예요.',
   'You’ll hear when they go live': '라이브하면 알려 드릴게요',
   'You’re at your journal on another phone': '다른 휴대폰에서 저널을 쓰고 있어요',
   'You’re live': '라이브 중이에요',

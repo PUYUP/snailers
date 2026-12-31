@@ -237,6 +237,7 @@ class Everything {
       'page',
       'name',
       'date',
+      'tab',
       'text',
       'file',
     ]);
@@ -270,6 +271,10 @@ class Everything {
             shelf.nameOf(page),
             switch (cover ? null : shelf.dayOf(page)) {
               final day? => PageLabel.dayKey(day),
+              null => '',
+            },
+            switch (shelf.tabOf(page)) {
+              final tab? => tab.word.isEmpty ? tab.colour.name : tab.word,
               null => '',
             },
             words.join('\n'),

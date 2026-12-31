@@ -118,6 +118,7 @@ const spanish = <String, String>{
   'All of PRO': 'Todo PRO',
   'All of {days} is private.': 'Todo lo de {days} es privado.',
   'All of {year}': 'Todo {year}',
+  'All pages': 'Todas las páginas',
   'All photos ({count}) are on this phone too, in small.':
       'Todas las fotos ({count}) también están en este teléfono, en pequeño.',
   'All recordings': 'Todas las grabaciones',
@@ -538,6 +539,7 @@ const spanish = <String, String>{
   'Faint': 'Tenue',
   'Favorite': 'Favorito',
   'Favorites': 'Favoritos',
+  'Favourite': 'Favorita',
   'Favourite themes': 'Temas favoritos',
   'Favourites': 'Favoritos',
   'February': 'Febrero',
@@ -670,8 +672,8 @@ const spanish = <String, String>{
   'Hold a book to change it or throw it away.': 'Mantén pulsado un libro para cambiarlo o tirarlo.',
   'Hold a card and drag it to where you want it.':
       'Mantén pulsada una tarjeta y arrástrala a donde quieras.',
-  'Hold a page to move, copy or throw it away.':
-      'Mantén pulsada una página para moverla, copiarla o tirarla.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Mantén pulsada una página para marcarla, moverla, copiarla o tirarla.',
   'Hold and drag a small one to reorder.':
       'Mantén presionada una foto pequeña y arrástrala para cambiar el orden.',
   'Hold one to give it a hashtag.': 'Mantén pulsado uno para ponerle un hashtag.',
@@ -701,6 +703,7 @@ const spanish = <String, String>{
       'Si existe una cuenta para {trim}, le enviamos un código. Vence en unos minutos.',
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Si lo dejas, puedes seguir oyendo y descargando lo que hay en la nube. Grabar sigue siendo gratis.',
   'If you want to. At first only you can hear it.': 'Si quieres. Al principio solo la oyes tú.',
+  'Important': 'Importante',
   'In review': 'En revisión',
   'In stock': 'En stock',
   'In the cloud': 'En la nube',
@@ -888,6 +891,10 @@ const spanish = <String, String>{
   'Maker': 'Autor/a',
   'Making picture {x} of {count}…': 'Haciendo la imagen {x} de {count}…',
   'Making the video… {percent}%': 'Creando el video… {percent} %',
+  'Mark': 'Marcar',
+  'Mark page {number}': 'Marcar la página {number}',
+  'Mark pages ({count})': 'Marcar páginas ({count})',
+  'Marked': 'Marcadas',
   'Marked as read': 'Marcado como leído',
   'Marker': 'Marcador',
   'Materials can only be used in a creation.': 'Los materiales solo se usan en una creación.',
@@ -1125,6 +1132,7 @@ const spanish = <String, String>{
   'Put in the bin': 'A la papelera',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Ponlo a 10–15 cm del papel, con el micrófono hacia tus manos.',
+  'Put the tab on': 'Poner la pestaña',
   'Put “{name}” in the bin?': '¿Tirar «{name}» a la papelera?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Por ahora hay calma. Pon un hashtag en lo que compartas y podrá salir aquí.',
@@ -1268,6 +1276,7 @@ const spanish = <String, String>{
       'Llévatelo para tus propias páginas. Es gratis, y siempre consta quién lo hizo.',
   'Take it out of this post': 'Quitarla de esta publicación',
   'Take off': 'Despegar',
+  'Take the tab off': 'Quitar la pestaña',
   'Take this colour out': 'Quitar este color',
   'Taken back: {what}': 'Deshecho: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1324,6 +1333,7 @@ const spanish = <String, String>{
   'The sound is faster too': 'El sonido también va más rápido',
   'The sound is slower too': 'El sonido también va más lento',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'El trazo de un bolígrafo, una hoja que pasa, la lluvia tras la ventana. Vuelve a oírlo cuando quieras y regresa a aquella tarde.',
+  'The tab is off.': 'Pestaña quitada.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'No se puede grabar el video ahora. Quizá otra app usa la cámara.',
   'The video couldn’t be made. Try again.': 'No se pudo crear el video. Inténtalo de nuevo.',
@@ -1895,6 +1905,7 @@ const spanish = <String, String>{
   'To buy': 'Para comprar',
   'to do': 'por hacer',
   'To do': 'Por hacer',
+  'To finish': 'Por terminar',
   'To put each sticker where you want it, choose My own way.':
       'Para poner cada sticker donde quieras, elige A mi manera.',
   'to read': 'por leer',
@@ -2142,6 +2153,7 @@ const spanish = <String, String>{
   'Without internet': 'Sin internet',
   'Without sound': 'Sin sonido',
   'Without the snailog logo? That’s in PRO.': '¿Sin el logo de snailog? Está en PRO.',
+  'Word on the tab': 'Palabra en la pestaña',
   'Words, a name, a date or a #tag': 'Palabras, un nombre, una fecha o un #hashtag',
   'Write': 'Escribir',
   'Write here': 'Escribe aquí',
@@ -2171,6 +2183,7 @@ const spanish = <String, String>{
   'You can change this at any time.': 'Puedes cambiarlo cuando quieras.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Puedes seguir por debajo de {less} °C. Lo grabado está guardado.',
+  'You can leave it empty': 'Puedes dejarlo vacío',
   'You can pause it on the main phone too.': 'También puedes pausarlo en el teléfono principal.',
   'You can put it back for {days} days.': 'Puedes devolverlo durante {days} días.',
   'You can’t comment here.': 'No puedes comentar aquí.',
@@ -2245,6 +2258,8 @@ const spanish = <String, String>{
   'Your {year}': 'Tu {year}',
   'Your {year} in review': 'Tu {year} en resumen',
   'Yours until': 'Tuyo hasta el',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'La encuentras arriba, en «Marcadas». En el diario sigue en su sitio.',
   'You’ll hear when they go live': 'Te avisaremos cuando esté en vivo',
   'You’re at your journal on another phone': 'Estás con tu diario en otro teléfono',
   'You’re live': 'Estás en vivo',

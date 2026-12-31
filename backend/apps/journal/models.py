@@ -308,10 +308,12 @@ class Post(Kept):
 
 class Label(Kept):
     """What a page is called and the day it's about, to find it again; the key is that of the
-    page. Without one it's of the day it was begun."""
+    page. Without one it's of the day it was begun. One with a tab is seen at the top too."""
 
     name = models.CharField(max_length=100, blank=True)
     day = models.DateField(null=True, blank=True)
+    tab = models.CharField(max_length=20, blank=True, default="", db_default="")  # its colour
+    tab_text = models.CharField(max_length=40, blank=True, default="", db_default="")
 
 
 class RollUse(Kept):

@@ -93,6 +93,40 @@ void main() {
     expect(again.bin, isEmpty);
   });
 
+  test('a tab goes wherever its page goes, also to another phone', () async {
+    const tab = PageTab(TabColour.blue, 'Beach');
+    final one = await filled('one');
+    await one.mark(['b', 'c'], tab);
+    final undo = await one.mark(['c'], const PageTab(TabColour.pink));
+    await one.label('b', name: 'Sea', day: DateTime(2026, 12, 24));
+    await undo();
+    expect(one.tabsOn(['a', 'b', 'c']), [(tab, 2)]);
+    await one.throwPages(['b']);
+    await one.putBack(one.inBin.single);
+    await sync(one);
+
+    // Opened again, and on another phone.
+    final two = await phone('two');
+    await sync(two);
+    for (final shelf in [await phone('one'), two]) {
+      expect(shelf.markedIn(shelf.bookById('j')!), ['c', 'b']);
+      expect((shelf.tabOf('b'), shelf.nameOf('b')), (tab, 'Sea'));
+      expect(shelf.dayOf('b'), DateTime(2026, 12, 24));
+    }
+
+    // Taken off there, it's off here too.
+    await two.mark(['b', 'c'], null);
+    await sync(two);
+    await sync(one);
+    expect(one.markedIn(one.bookById('j')!), isEmpty);
+    expect(one.nameOf('b'), 'Sea');
+
+    // A copy is another page: nobody marked that one.
+    await one.mark(['c'], tab);
+    final (copies, _) = await one.copyPages(['c'], one.bookById('j')!, 0);
+    expect(one.tabOf(copies.single), isNull);
+  });
+
   test('several at once, undone', () async {
     final shelf = await filled('one');
     shelf.page = 'c';

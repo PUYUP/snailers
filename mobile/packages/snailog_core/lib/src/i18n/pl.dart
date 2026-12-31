@@ -119,6 +119,7 @@ const polish = <String, String>{
   'All of PRO': 'Wszystko z PRO',
   'All of {days} is private.': 'Wszystko z okresu {days} jest prywatne.',
   'All of {year}': 'Cały {year}',
+  'All pages': 'Wszystkie strony',
   'All photos ({count}) are on this phone too, in small.':
       'Wszystkie zdjęcia ({count}) też są w tym telefonie, w małym rozmiarze.',
   'All recordings': 'Wszystkie nagrania',
@@ -541,6 +542,7 @@ const polish = <String, String>{
   'Faint': 'Delikatny',
   'Favorite': 'Ulubione',
   'Favorites': 'Ulubione',
+  'Favourite': 'Ulubiona',
   'Favourite themes': 'Ulubione tematy',
   'Favourites': 'Ulubione',
   'February': 'Luty',
@@ -671,8 +673,8 @@ const polish = <String, String>{
   'Hold a book to change it or throw it away.': 'Przytrzymaj zeszyt, aby go zmienić lub wyrzucić.',
   'Hold a card and drag it to where you want it.':
       'Przytrzymaj kartę i przeciągnij ją tam, gdzie chcesz.',
-  'Hold a page to move, copy or throw it away.':
-      'Przytrzymaj stronę, aby ją przenieść, skopiować lub wyrzucić.',
+  'Hold a page to mark, move, copy or throw it away.':
+      'Przytrzymaj stronę, aby ją oznaczyć, przenieść, skopiować lub wyrzucić.',
   'Hold and drag a small one to reorder.':
       'Przytrzymaj małe zdjęcie i przeciągnij, aby zmienić kolejność.',
   'Hold one to give it a hashtag.': 'Przytrzymaj, aby dodać hashtag.',
@@ -703,6 +705,7 @@ const polish = <String, String>{
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Jeśli zrezygnujesz, nadal możesz odtwarzać i pobierać to, co jest w chmurze. Nagrywanie pozostaje darmowe.',
   'If you want to. At first only you can hear it.':
       'Jeśli chcesz. Na początku słyszysz ją tylko ty.',
+  'Important': 'Ważne',
   'In review': 'Sprawdzane',
   'In stock': 'Zapas',
   'In the cloud': 'W chmurze',
@@ -894,6 +897,10 @@ const polish = <String, String>{
   'Maker': 'Autor(ka)',
   'Making picture {x} of {count}…': 'Tworzę obraz {x} z {count}…',
   'Making the video… {percent}%': 'Tworzenie filmu… {percent}%',
+  'Mark': 'Oznacz',
+  'Mark page {number}': 'Oznacz stronę {number}',
+  'Mark pages ({count})': 'Oznacz strony ({count})',
+  'Marked': 'Oznaczone',
   'Marked as read': 'Oznaczone jako przeczytane',
   'Marker': 'Zakreślacz',
   'Materials can only be used in a creation.': 'Materiałów można użyć tylko w pracy.',
@@ -1133,6 +1140,7 @@ const polish = <String, String>{
   'Put in the bin': 'Do kosza',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
+  'Put the tab on': 'Przyklej zakładkę',
   'Put “{name}” in the bin?': 'Wrzucić „{name}” do kosza?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Na razie cicho. Dodaj hashtag do tego, co udostępniasz, a może się tu pojawić.',
@@ -1276,6 +1284,7 @@ const polish = <String, String>{
       'Weź to na własne strony. Jest za darmo, a przy tym zostaje informacja, kto to zrobił.',
   'Take it out of this post': 'Usuń z tego posta',
   'Take off': 'Odklej',
+  'Take the tab off': 'Odklej zakładkę',
   'Take this colour out': 'Usuń ten kolor',
   'Taken back: {what}': 'Cofnięto: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Wzięte z okolic każdego kroku. Najpierw posłuchaj i wyłącz to, czego nie chcesz udostępniać.',
@@ -1331,6 +1340,7 @@ const polish = <String, String>{
   'The sound is faster too': 'Dźwięk też jest szybszy',
   'The sound is slower too': 'Dźwięk też jest wolniejszy',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Szelest pióra, przewracana kartka, deszcz za oknem. Odtwórz, kiedy chcesz, i wróć do tamtego popołudnia.',
+  'The tab is off.': 'Zakładka odklejona.',
   'The video can’t be recorded now. Another app may be using the camera.':
       'Nie można teraz nagrać wideo. Być może aparatu używa inna aplikacja.',
   'The video couldn’t be made. Try again.': 'Nie udało się utworzyć filmu. Spróbuj ponownie.',
@@ -1901,6 +1911,7 @@ const polish = <String, String>{
   'To buy': 'Do kupienia',
   'to do': 'do zrobienia',
   'To do': 'Do zrobienia',
+  'To finish': 'Do skończenia',
   'To put each sticker where you want it, choose My own way.':
       'Aby samodzielnie rozmieścić naklejki, wybierz Po mojemu.',
   'to read': 'do przeczytania',
@@ -2146,6 +2157,7 @@ const polish = <String, String>{
   'Without internet': 'Bez internetu',
   'Without sound': 'Bez dźwięku',
   'Without the snailog logo? That’s in PRO.': 'Bez logo snailog? To jest w PRO.',
+  'Word on the tab': 'Słowo na zakładce',
   'Words, a name, a date or a #tag': 'Słowa, nazwa, data lub #hashtag',
   'Write': 'Pisz',
   'Write here': 'Pisz tutaj',
@@ -2175,6 +2187,7 @@ const polish = <String, String>{
   'You can change this at any time.': 'Możesz to zmienić w każdej chwili.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Możesz kontynuować poniżej {less} °C. Nagranie jest zapisane.',
+  'You can leave it empty': 'Może zostać puste',
   'You can pause it on the main phone too.': 'Pauzę można włączyć też na głównym telefonie.',
   'You can put it back for {days} days.': 'Możesz przywrócić to przez {days} dni.',
   'You can’t comment here.': 'Nie możesz tu komentować.',
@@ -2248,6 +2261,8 @@ const polish = <String, String>{
   'Your {year}': 'Twój {year}',
   'Your {year} in review': 'Twój {year} w skrócie',
   'Yours until': 'Twoje do',
+  'You’ll find it at the top, under “Marked”. In the journal it stays where it is.':
+      'Znajdziesz ją na górze, w „Oznaczone”. W journalu zostaje na swoim miejscu.',
   'You’ll hear when they go live': 'Damy ci znać o live',
   'You’re at your journal on another phone': 'Tworzysz teraz swój journal na innym telefonie',
   'You’re live': 'Jesteś na żywo',

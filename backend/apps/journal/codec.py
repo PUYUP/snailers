@@ -491,7 +491,18 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
             },
         ),
     ),
-    "label": (Label, Shape({}, {"name": ("name", text(100)), "day": ("day", day)})),
+    "label": (
+        Label,
+        Shape(
+            {},
+            {
+                "name": ("name", text(100)),
+                "day": ("day", day),
+                "tab": ("tab", word),
+                "word": ("tab_text", text(40)),
+            },
+        ),
+    ),
     "roll": (RollUse, Shape({"used": ("used", number)})),
 }
 PICTURE = Shape(

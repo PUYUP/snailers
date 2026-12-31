@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback;
+import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback, immutable;
 import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
@@ -309,27 +309,70 @@ class Book {
 /// What someone calls a page, and the day it's about if that's another than the one it was
 /// begun on.
 class PageLabel {
-  const PageLabel({this.name = '', this.day});
+  const PageLabel({this.name = '', this.day, this.tab});
 
   factory PageLabel.fromJson(Map<String, Object?> json) => PageLabel(
     name: json['name'] as String? ?? '',
     day: DateTime.tryParse(json['day'] as String? ?? ''),
+    tab: switch (json['tab']) {
+      final String colour => PageTab(TabColour.named(colour), json['word'] as String? ?? ''),
+      _ => null,
+    },
   );
 
   final String name;
   final DateTime? day;
+  final PageTab? tab;
 
-  bool get isNothing => name.isEmpty && day == null;
+  bool get isNothing => name.isEmpty && day == null && tab == null;
 
   Map<String, Object?> toJson() => {
     if (name.isNotEmpty) 'name': name,
     if (day case final day?) 'day': dayKey(day),
+    if (tab case final tab?) ...{'tab': tab.colour.name, if (tab.word.isNotEmpty) 'word': tab.word},
   };
 
   /// `2026-12-31`, wherever the phone is.
   static String dayKey(DateTime day) =>
       '${'${day.year}'.padLeft(4, '0')}-${'${day.month}'.padLeft(2, '0')}-'
       '${'${day.day}'.padLeft(2, '0')}';
+}
+
+/// The colours a tab comes in.
+enum TabColour {
+  red(Color(0xFFF28B7D)),
+  yellow(Color(0xFFFFE27A)),
+  green(Color(0xFFA5CF8E)),
+  blue(Color(0xFF8FC7E0)),
+  purple(Color(0xFFC0AEEB)),
+  pink(Color(0xFFF5AFC6));
+
+  const TabColour(this.color);
+  final Color color;
+
+  static TabColour named(Object? name) => values.asNameMap()[name] ?? red;
+}
+
+/// Sticks out above a page that matters, as in a book of paper. Not on the page: it isn't on
+/// what's printed or shared either.
+@immutable
+class PageTab {
+  const PageTab(this.colour, [this.word = '']);
+
+  /// As long as [word] can be.
+  static const longest = 20;
+
+  final TabColour colour;
+
+  /// A word or two on it, or nothing.
+  final String word;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PageTab && other.colour == colour && other.word == word;
+
+  @override
+  int get hashCode => Object.hash(colour, word);
 }
 
 /// A sticker cut out of a photo.

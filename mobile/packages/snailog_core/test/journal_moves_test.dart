@@ -188,6 +188,17 @@ void main() {
     expect(what(), wanted);
   }
 
+  Future<void> roll(WidgetTester tester, Finder what) async {
+    await tester.scrollUntilVisible(
+      what,
+      120,
+      scrollable: find
+          .byWidgetPredicate((one) => one is Scrollable && one.axisDirection == AxisDirection.down)
+          .first,
+    );
+    await settle(tester, 2);
+  }
+
   Future<void> tap(WidgetTester tester, Finder what, [int times = 5]) async {
     // Whatever comes in from the side is there first.
     for (var i = 0; i < 30 && what.hitTestable().evaluate().isEmpty; i++) {
@@ -516,6 +527,115 @@ void main() {
     await becomes(tester, trips, hasLength(6));
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a page gets a tab and is seen at the top', (tester) async {
+    await begin(tester, () => const JournalPagesPage('trips'));
+    await until(tester, find.text('New page'));
+    expect(find.text('Marked'), findsNothing);
+    await tap(tester, find.byTooltip('What to do with this page').at(1));
+    await tap(tester, find.text('Mark'));
+    expect(find.text('Mark page 5'), findsOneWidget);
+    expect(find.text('Take the tab off'), findsNothing);
+    await tap(tester, find.bySemanticsLabel('blue'));
+    await tester.enterText(find.byType(TextField), ' Beach ');
+    await settle(tester, 3);
+    await save(tester, 'tab1');
+    await tap(tester, find.text('Put the tab on'), 10);
+    expect(shelf.tabOf('p5'), const PageTab(TabColour.blue, 'Beach'));
+    expect(shelf.nameOf('p5'), 'At the sea', reason: 'it keeps its name');
+    expect(find.text('Marked'), findsOneWidget);
+    expect(find.text('All pages'), findsOneWidget);
+    // At the top and in its own place.
+    expect(find.text('Beach'), findsNWidgets(2));
+    expect(trips(), ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], reason: 'nothing moved');
+    await save(tester, 'tab2');
+
+    // Its name changed, the tab stays; and folded away it's one line.
+    await tester.runAsync(() => shelf.label('p5', name: 'Sea', day: null));
+    expect(shelf.tabOf('p5'), isNotNull);
+    await tap(tester, find.text('Marked'));
+    expect(find.text('Beach'), findsOneWidget);
+    await tap(tester, find.text('Marked'));
+
+    // Taken off, and on again at once.
+    await tester.longPress(find.text('Beach').first);
+    await settle(tester, 4);
+    await tap(tester, find.text('Mark'));
+    await tap(tester, find.text('Take the tab off'));
+    expect(shelf.tabOf('p5'), isNull);
+    expect(find.text('Marked'), findsNothing);
+    await tap(tester, find.text('Undo'), 8);
+    expect(shelf.tabOf('p5'), const PageTab(TabColour.blue, 'Beach'));
+    await until(tester, find.text('Marked'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('several pages get one tab, and are seen by its kind', (tester) async {
+    await begin(tester, () => const JournalPagesPage('trips'));
+    await tester.runAsync(() => shelf.mark(['p1'], const PageTab(TabColour.green)));
+    await until(tester, find.text('Marked'));
+    await tap(tester, find.byTooltip('What to do with this journal'));
+    await tap(tester, find.text('Choose pages'));
+    await tap(tester, find.text('6'));
+    await roll(tester, find.text('5'));
+    await tap(tester, find.text('5'));
+    await tap(tester, find.byTooltip('Mark'));
+    expect(find.text('Mark pages (2)'), findsOneWidget);
+    await tap(tester, find.text('Important'));
+    await save(tester, 'tab3');
+    await tap(tester, find.text('Put the tab on'), 8);
+    expect(shelf.markedIn(shelf.bookById('trips')!), ['p6', 'p5', 'p1']);
+    // Where it was in the list: there were some already.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 3000));
+    await settle(tester, 4);
+    expect(find.text('All 3'), findsOneWidget);
+    await save(tester, 'tab4');
+    await tap(tester, find.text('Important 2'));
+    expect(find.text('Page 1'), findsNothing);
+    expect(find.text('Page 6'), findsOneWidget);
+    await tap(tester, find.text('All 3'));
+    expect(find.text('Page 1'), findsOneWidget);
+
+    // Found from the search as well: all of them, and by the word on the tab.
+    await tap(tester, find.byTooltip('Find a page'));
+    await until(tester, find.text('Marked'));
+    await save(tester, 'tab5');
+    await tap(tester, find.text('Marked'));
+    expect(find.text('Pages: 3'), findsOneWidget);
+    await tap(tester, find.text('Important 2'));
+    expect(find.text('Pages: 2'), findsOneWidget);
+    await save(tester, 'tab6');
+    await tester.enterText(find.byType(TextField), 'import');
+    await settle(tester, 6);
+    expect(find.text('Pages: 2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hundreds of pages with a tab, in large Indonesian letters', (tester) async {
+    appLanguage = AppLanguage.indonesian;
+    await begin(tester, () => const JournalPagesPage('trips'), pages: 312, text: 1.4);
+    await tester.runAsync(() async {
+      for (final (index, tab) in [
+        PageTab(TabColour.red, tr('Important')),
+        const PageTab(TabColour.blue, 'Pekerjaan rumah sakit'),
+        const PageTab(TabColour.yellow),
+      ].indexed) {
+        await shelf.mark([for (var i = 1 + index; i <= 312; i += 3) 'p$i'], tab);
+      }
+    });
+    await until(tester, find.text('Ditandai'));
+    expect(find.text('Semua 312'), findsOneWidget);
+    await save(tester, 'tab7');
+    // Only those that are seen are there.
+    expect(find.text('Halaman 312'), findsOneWidget);
+    expect(find.text('Halaman 200'), findsNothing);
+    await roll(tester, find.byTooltip('Pilihan untuk halaman ini').first);
+    await tap(tester, find.byTooltip('Pilihan untuk halaman ini').first);
+    await save(tester, 'tab8');
+    await tap(tester, find.text('Tandai'));
+    await save(tester, 'tab9');
     expect(tester.takeException(), isNull);
   });
 
