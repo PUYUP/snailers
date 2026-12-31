@@ -366,6 +366,8 @@ class JournalKeeper {
       shelf.dropUntouched();
       changed |= shelf.books.length != before;
     }
+    // Not before all planners are here.
+    if (_caughtUp) changed |= shelf.plans.share();
     _tellPages();
     if (changed) {
       shelf

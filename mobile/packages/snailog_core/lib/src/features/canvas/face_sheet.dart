@@ -51,7 +51,7 @@ Future<Map<Faced, Face>> _pickFaces(
     action: tr('Use on every page'),
     keep: tr('Leave it as it was'),
     points: [
-      (Icons.auto_stories_outlined, tr('On every page of all your planners.')),
+      (Icons.auto_stories_outlined, tr('On every page of this planner, also those to come.')),
       (Icons.push_pin_outlined, tr('Pages where you chose something else yourself keep that.')),
     ],
   );
@@ -426,7 +426,7 @@ class _FaceSheetState extends State<_FaceSheet> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: Text(
             widget.everywhere
-                ? tr('On every page of all your planners.')
+                ? tr('On every page of this planner, also those to come.')
                 : tr('Only on this page. With “All alike” it’s on every page.'),
             style: Theme.of(context).textTheme.bodyMedium,
           ),

@@ -112,6 +112,7 @@ const french = <String, String>{
   'Add to the schedule': 'Ajouter au programme',
   'Add to wishlist': 'Ajouter à la liste d’envies',
   'Add to {toLowerCase}': 'Ajouter à {toLowerCase}',
+  'Add with a tap': 'Ajoute d’un toucher',
   'Add your materials and tools first.': 'Ajoute d’abord tes matériaux et tes outils.',
   'Add {x}': 'Ajouter {x}',
   'Added': 'Ajouté',
@@ -371,9 +372,12 @@ const french = <String, String>{
   'Continue with Google': 'Continuer avec Google',
   'Cool enough. Tap ▶ to go on.': 'Assez froid. Touche ▶ pour continuer.',
   'Copied': 'Copié',
+  'Copied from “{name}”: {count}.': 'Copié depuis « {name} » : {count}.',
   'Copied to “{name}”.': 'Copie faite dans « {name} ».',
   'Copied.': 'Copie faite.',
   'Copy': 'Copier',
+  'Copy from another planner': 'Copier depuis un autre planner',
+  'Copy from “{name}”': 'Copier depuis « {name} »',
   'Copy here': 'Copier ici',
   'Copy link': 'Copier le lien',
   'Copy page {number}': 'Copier la page {number}',
@@ -816,7 +820,7 @@ const french = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'Il n’est pas encore publié, donc ton texte n’existe qu’ici.',
   'It keeps the shape of the thing.': 'La forme de l’objet est gardée.',
-  'It leaves the pages of all your planners.': 'Elle quitte les pages de tous tes planners.',
+  'It leaves all pages of this planner.': 'Elle disparaît de toutes les pages de ce planner.',
   'It leaves the timeline, also for whoever is watching.':
       'Cela disparaît de la chronologie, aussi pour ceux qui regardent.',
   'It lies close to the paper, so the pen is heard better.':
@@ -1100,7 +1104,6 @@ const french = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Rien n’a encore été enregistré ici. Travaille sur cette page, puis regarde.',
   'Nudity, violence or something shocking': 'Nudité, violence ou contenu choquant',
-  'On every page of all your planners.': 'Sur toutes les pages de tous tes planners.',
   'On every page of this planner, also those to come.':
       'Sur toutes les pages de ce planner, même celles à venir.',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1142,6 +1145,8 @@ const french = <String, String>{
       'Seulement pour cette création. Les commentaires déjà là restent.',
   'Only from the cloud': 'Seulement du cloud',
   'Only from this phone': 'Seulement de ce téléphone',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'Seulement dans ce planner. Touche-en une pour la modifier, ou son icône.',
   'Only kept on this phone': 'Gardé uniquement sur ce téléphone',
   'Only me': 'Moi seulement',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1283,7 +1288,6 @@ const french = <String, String>{
       'Pose un cadre sur une photo : son contenu devient un timbre.',
   'Put a photo on the page': 'Mettre une photo sur la page',
   'Put back': 'Remettre',
-  'Put back with a tap': 'Remettre d’un geste',
   'Put in the bin': 'Mettre à la corbeille',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Pose-le à 10–15 cm du papier, le micro tourné vers tes mains.',
@@ -1528,8 +1532,6 @@ const french = <String, String>{
   'The recording isn’t on this phone, so you can’t share it again from here.': 'L’enregistrement n’est pas sur ce téléphone, tu ne pourras donc pas le partager à nouveau d’ici.',
   'The rest is sent by itself, also later.': 'Le reste s’envoie tout seul, même plus tard.',
   'The rest of the recording stays yours alone.': 'Le reste de l’enregistrement reste à toi.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'Les mêmes dans tous tes planners. Touche le nom ou l’icône pour les changer.',
   'The second phone can’t be reached. It goes on by itself.':
       'Le second téléphone est injoignable. Il continue tout seul.',
   'The second phone listens': 'Le second téléphone écoute',
@@ -2360,6 +2362,8 @@ const french = <String, String>{
   'What you write': 'Ce que tu écris',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tout ce que tu fais ou crées est gardé sur ce téléphone, et envoyé tout seul dès que tu es de nouveau en ligne.',
   'What’s in my drawer': 'Dans mon tiroir',
+  'What’s planned, its habits and its moods go with it.':
+      'Ce qui est prévu, les habitudes et les humeurs partent avec.',
   'What’s planned?': 'Qu’est-ce qui est prévu ?',
   'What’s the habit?': 'Quelle habitude ?',
   'What’s to be done?': 'Qu’y a-t-il à faire ?',

@@ -309,9 +309,10 @@ class Routine(Kept):
 
 
 class Habit(Kept):
-    """What someone wants to do every day. Of the person and not of a planner: it's the same in
-    all of them."""
+    """What someone wants to do every day, in one planner: each has its own."""
 
+    # None: from before every planner had its own. The app gives it to all of them.
+    planner = models.CharField(max_length=KEY_LENGTH, blank=True, default="", db_default="")
     name = models.CharField(max_length=60)
     icon = models.CharField(max_length=20, blank=True)
     place = models.PositiveIntegerField(null=True, blank=True)
@@ -320,22 +321,24 @@ class Habit(Kept):
 
 
 class HabitDay(Kept):
-    """A habit was kept up on that day."""
+    """A habit of a planner was kept up on that day."""
 
+    planner = models.CharField(max_length=KEY_LENGTH, blank=True, default="", db_default="")
     habit = models.CharField(max_length=KEY_LENGTH)
     day = models.DateField()
 
 
 class Mood(Kept):
-    """How a day was: one of five, from very sad to very happy."""
+    """How a day was, in one planner: one of five, from very sad to very happy."""
 
+    planner = models.CharField(max_length=KEY_LENGTH, blank=True, default="", db_default="")
     day = models.DateField()
     mood = models.CharField(max_length=20)
 
 
 class Icon(Kept):
-    """How a mood or a habit is shown: on every page of every planner, or, with a planner and a
-    day, on that page only."""
+    """How a mood or a habit is shown: on every page of a planner, or, with a day, on that page
+    only."""
 
     # A sticker, one of the app's own (`line/happy`) or an emoji (`emoji/...`).
     picture = models.CharField(max_length=KEY_LENGTH, blank=True)

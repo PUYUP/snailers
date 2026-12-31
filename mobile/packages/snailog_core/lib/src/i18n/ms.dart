@@ -113,6 +113,7 @@ const malay = <String, String>{
   'Add to the schedule': 'Tambah ke jadual',
   'Add to wishlist': 'Tambah ke senarai hajat',
   'Add to {toLowerCase}': 'Tambah ke {toLowerCase}',
+  'Add with a tap': 'Tambah dengan sekali ketik',
   'Add your materials and tools first.': 'Tambah bahan dan alat anda dahulu.',
   'Add {x}': 'Tambah {x}',
   'Added': 'Ditambah',
@@ -373,9 +374,12 @@ const malay = <String, String>{
   'Continue with Google': 'Teruskan dengan Google',
   'Cool enough. Tap ▶ to go on.': 'Sudah cukup sejuk. Ketik ▶ untuk sambung.',
   'Copied': 'Disalin',
+  'Copied from “{name}”: {count}.': '{count} disalin dari “{name}”.',
   'Copied to “{name}”.': 'Disalin ke “{name}”.',
   'Copied.': 'Telah disalin.',
   'Copy': 'Salin',
+  'Copy from another planner': 'Salin dari planner lain',
+  'Copy from “{name}”': 'Salin dari “{name}”',
   'Copy here': 'Salin ke sini',
   'Copy link': 'Salin pautan',
   'Copy page {number}': 'Salin halaman {number}',
@@ -816,7 +820,7 @@ const malay = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'Belum dihantar, jadi tulisan anda hanya ada di sini.',
   'It keeps the shape of the thing.': 'Bentuknya mengikut objek itu.',
-  'It leaves the pages of all your planners.': 'Hilang daripada halaman semua planner anda.',
+  'It leaves all pages of this planner.': 'Hilang dari semua halaman planner ini.',
   'It leaves the timeline, also for whoever is watching.':
       'Hilang daripada garis masa, juga bagi yang sedang menonton.',
   'It lies close to the paper, so the pen is heard better.':
@@ -1099,7 +1103,6 @@ const malay = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
   'Nudity, violence or something shocking': 'Kebogelan, keganasan atau kandungan yang mengganggu',
-  'On every page of all your planners.': 'Pada setiap halaman semua planner anda.',
   'On every page of this planner, also those to come.':
       'Pada setiap halaman planner ini, termasuk yang akan datang.',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1142,6 +1145,8 @@ const malay = <String, String>{
       'Hanya untuk yang ini. Komen yang sudah ada kekal.',
   'Only from the cloud': 'Hanya dari awan',
   'Only from this phone': 'Hanya dari telefon ini',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'Khusus planner ini. Ketik satu untuk mengubahnya, atau ikonnya.',
   'Only kept on this phone': 'Hanya disimpan pada telefon ini',
   'Only me': 'Hanya saya',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1280,7 +1285,6 @@ const malay = <String, String>{
       'Letak bingkai pada foto, dan isinya jadi setem.',
   'Put a photo on the page': 'Tampal foto pada halaman',
   'Put back': 'Kembalikan',
-  'Put back with a tap': 'Ketik untuk letak semula',
   'Put in the bin': 'Masukkan ke tong sampah',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Letakkan 10–15 cm dari kertas, dengan mikrofon menghadap tangan anda.',
@@ -1523,8 +1527,6 @@ const malay = <String, String>{
       'Rakaman tiada pada telefon ini, jadi anda tidak boleh berkongsi semula dari sini.',
   'The rest is sent by itself, also later.': 'Selebihnya dihantar sendiri, kemudian pun boleh.',
   'The rest of the recording stays yours alone.': 'Baki rakaman kekal untuk anda sahaja.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'Sama dalam semua planner anda. Ketik nama atau ikonnya untuk mengubahnya.',
   'The second phone can’t be reached. It goes on by itself.':
       'Telefon kedua tidak dapat dihubungi. Ia terus merakam sendiri.',
   'The second phone listens': 'Telefon kedua merakam',
@@ -2353,6 +2355,8 @@ const malay = <String, String>{
   'What you write': 'Tulisan anda',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang anda lakukan atau buat disimpan di telefon ini, dan dihantar sendiri sebaik sahaja anda dalam talian semula.',
   'What’s in my drawer': 'Apa ada dalam laci saya',
+  'What’s planned, its habits and its moods go with it.':
+      'Rancangan, tabiat dan suasana hati di dalamnya turut serta.',
   'What’s planned?': 'Apa rancangannya?',
   'What’s the habit?': 'Tabiat apa?',
   'What’s to be done?': 'Apa yang perlu dibuat?',

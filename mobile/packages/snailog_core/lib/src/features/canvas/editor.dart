@@ -459,7 +459,8 @@ class CanvasEditor extends ChangeNotifier {
 
   /// How a mood or a habit looks on this page.
   Face faceOf(Faced faced) =>
-      shelf.plans.ownFace(faced, shelf.current.id, day!) ?? shelf.plans.faceOf(faced);
+      shelf.plans.ownFace(faced, shelf.current.id, day!) ??
+      shelf.plans.faceOf(shelf.current.id, faced);
 
   /// They look like that, on this page only.
   Future<void> showFaces(Map<Faced, Face> faces) {

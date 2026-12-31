@@ -1128,12 +1128,15 @@ class _Pill extends StatelessWidget {
                 if (icon case final icon?) Icon(icon, size: 21, color: ink),
                 if (icon != null && label != null) const SizedBox(width: 6),
                 if (label case final label?)
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: (face ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
-                      fontSize: face == null ? 15 : 17,
-                      color: ink,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (face ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
+                        fontSize: face == null ? 15 : 17,
+                        color: ink,
+                      ),
                     ),
                   ),
               ],
@@ -1751,7 +1754,6 @@ String? _filledIn(int count) => switch (count) {
 
 /// What's chosen is how all of its kind look, once that's sure.
 Future<void> _alike(BuildContext context, CanvasEditor editor) async {
-  final faces = editor.planned.every((one) => facedIn(one) != null);
   final others = editor.shelf.current.pages
       .where((page) => planIn(page) != null && page != editor.shelf.page)
       .length;
@@ -1763,12 +1765,7 @@ Future<void> _alike(BuildContext context, CanvasEditor editor) async {
     points: [
       (
         Icons.auto_stories_outlined,
-        faces
-            ? tr('On every page of all your planners.')
-            : [
-                tr('On every page of this planner, also those to come.'),
-                ?_filledIn(others),
-              ].join(' '),
+        [tr('On every page of this planner, also those to come.'), ?_filledIn(others)].join(' '),
       ),
       (
         Icons.format_paint_outlined,

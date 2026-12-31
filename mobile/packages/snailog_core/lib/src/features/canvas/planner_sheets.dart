@@ -575,7 +575,7 @@ class _WeekdayPick extends StatelessWidget {
 
 // ---- habits
 
-/// What someone wants to do every day: the same in all their planners.
+/// What someone wants to do every day, in this planner.
 class _HabitSheet extends StatefulWidget {
   const _HabitSheet(this.editor, this.book, this.day);
 
@@ -600,6 +600,7 @@ class _HabitSheetState extends State<_HabitSheet> {
   }
 
   List<Habit> get _all => widget.shelf.plans.habitsOn(
+    widget.book.id,
     widget.day.isBefore(dateOf(DateTime.now())) ? dateOf(DateTime.now()) : widget.day,
   );
 
@@ -616,7 +617,7 @@ class _HabitSheetState extends State<_HabitSheet> {
       builder: (_) => _HabitDialog(
         widget.editor,
         old,
-        face: old == null ? null : plans.faceOf(old.id),
+        face: old == null ? null : plans.faceOf(widget.book.id, old.id),
         main: _main,
       ),
     );
@@ -628,18 +629,19 @@ class _HabitSheetState extends State<_HabitSheet> {
         title: tr('Take “{name}” away?', {'name': old!.name}),
         action: tr('Take away'),
         points: [
-          (Icons.auto_stories_outlined, tr('It leaves the pages of all your planners.')),
+          (Icons.auto_stories_outlined, tr('It leaves all pages of this planner.')),
           (Icons.check_circle_outline_rounded, tr('The days it was ticked stay.')),
         ],
       );
       if (!sure || !mounted) return;
       final undo = await _put({
         // The days it was kept up stay as they are.
-        'habit ${old.id}': widget.shelf.plans.wasKept(old.id)
+        'habit ${old.key}': plans.wasKept(old)
             ? old.but(until: dayAfter(dateOf(DateTime.now()), -1)).toJson()
             : null,
-        if (!widget.shelf.plans.wasKept(old.id))
-          if (Plans.faceChange(old.id, null) case (final name, final data)) name: data,
+        if (!plans.wasKept(old))
+          if (Plans.faceChange(widget.book.id, old.id, null) case (final name, final data))
+            name: data,
       });
       if (undo != null && mounted) _offer(undo, tr('Taken away. The days it was ticked stay.'));
       return;
@@ -648,13 +650,18 @@ class _HabitSheetState extends State<_HabitSheet> {
         old?.but(name: said.name, icon: said.face.line) ??
         Habit(
           id: 'habit_${freshId()}',
+          planner: widget.book.id,
           name: said.name,
           icon: said.face.line ?? 'star',
           place: _next,
           since: _from,
         );
-    final (name, data) = Plans.faceChange(now.id, said.face.isLike(now.usual) ? null : said.face);
-    await _put({'habit ${now.id}': now.toJson(), name: data});
+    final (name, data) = Plans.faceChange(
+      widget.book.id,
+      now.id,
+      said.face.isLike(now.usual) ? null : said.face,
+    );
+    await _put({'habit ${now.key}': now.toJson(), name: data});
   }
 
   Color get _main => widget.shelf.plans.looks[widget.book.id]!.main;
@@ -671,13 +678,13 @@ class _HabitSheetState extends State<_HabitSheet> {
     final now = await _pickFaces(
       context,
       widget.editor,
-      _habitsAs(_all, plans.faceOf),
+      _habitsAs(_all, (faced) => plans.faceOf(widget.book.id, faced)),
       main: _main,
       everywhere: true,
       start: start.id,
     );
     if (now.isEmpty || !mounted) return;
-    final undo = await _stored(context, () => widget.shelf.showFaces(now));
+    final undo = await _stored(context, () => widget.shelf.showFaces(widget.book, now));
     if (undo == null || !mounted) return;
     _offer(undo, tr('They all look like this now, on every page.'));
   }
@@ -687,13 +694,30 @@ class _HabitSheetState extends State<_HabitSheet> {
     final all => all.last.place + 1,
   };
 
+  /// Those of another planner, as many as there's room for.
+  Future<void> _copy(List<Book> elsewhere) async {
+    final from = elsewhere.length == 1
+        ? elsewhere.single
+        : await choosePlanner(
+            context,
+            widget.shelf,
+            only: elsewhere,
+            title: tr('Copy from another planner'),
+          );
+    if (from == null || !mounted) return;
+    final count = widget.shelf.habitsToCopy(from, widget.book, _from).length;
+    final undo = await _stored(context, () => widget.shelf.copyHabits(from, widget.book, _from));
+    if (undo == null || !mounted) return;
+    _offer(undo, tr('Copied from “{name}”: {count}.', {'name': from.name, 'count': count}));
+  }
+
   Future<void> _order(int from, int to) async {
     final all = [..._all];
     final one = all.removeAt(from);
     all.insert(to, one);
     await _put({
       for (final (place, habit) in all.indexed)
-        if (habit.place != place) 'habit ${habit.id}': habit.but(place: place).toJson(),
+        if (habit.place != place) 'habit ${habit.key}': habit.but(place: place).toJson(),
     });
   }
 
@@ -701,7 +725,9 @@ class _HabitSheetState extends State<_HabitSheet> {
   Widget build(BuildContext context) {
     final all = _all;
     final theme = Theme.of(context);
-    final before = all.length < Habit.most ? widget.shelf.habitsBefore(_from) : const <Habit>[];
+    final room = all.length < Habit.most;
+    final before = room ? widget.shelf.habitsBefore(widget.book.id, _from) : const <Habit>[];
+    final elsewhere = room ? widget.shelf.habitsElsewhere(widget.book, _from) : const <Book>[];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -715,7 +741,7 @@ class _HabitSheetState extends State<_HabitSheet> {
           child: Text(
             all.isEmpty
                 ? tr('There are none now, so they’re not on the page.')
-                : tr('The same in all your planners. Tap one to change it, or its icon.'),
+                : tr('Only in this planner. Tap one to change it, or its icon.'),
             style: theme.textTheme.bodyLarge,
           ),
         ),
@@ -726,7 +752,7 @@ class _HabitSheetState extends State<_HabitSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             itemCount: all.length,
             onReorderItem: (from, to) => unawaited(_order(from, to)),
-            footer: before.isEmpty
+            footer: before.isEmpty && elsewhere.isEmpty
                 ? null
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -735,7 +761,7 @@ class _HabitSheetState extends State<_HabitSheet> {
                       spacing: 8,
                       children: [
                         Text(
-                          tr('Put back with a tap'),
+                          tr('Add with a tap'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                         ),
                         Wrap(
@@ -747,8 +773,18 @@ class _HabitSheetState extends State<_HabitSheet> {
                                 icon: Icons.add_rounded,
                                 label: one.name,
                                 field: true,
-                                onTap: () =>
-                                    unawaited(_put({'habit ${one.id}': one.again(_next).toJson()})),
+                                onTap: () => unawaited(
+                                  _put({'habit ${one.key}': one.again(_next).toJson()}),
+                                ),
+                              ),
+                            if (elsewhere.isNotEmpty)
+                              _Pill(
+                                icon: Icons.copy_rounded,
+                                label: elsewhere.length == 1
+                                    ? tr('Copy from “{name}”', {'name': elsewhere.single.name})
+                                    : tr('Copy from another planner'),
+                                field: true,
+                                onTap: () => unawaited(_copy(elsewhere)),
                               ),
                           ],
                         ),
@@ -767,7 +803,7 @@ class _HabitSheetState extends State<_HabitSheet> {
                   icon: _FacePicture(
                     widget.editor,
                     one.id,
-                    widget.shelf.plans.faceOf(one.id),
+                    widget.shelf.plans.faceOf(widget.book.id, one.id),
                     felt: true,
                     main: _main,
                     side: 40,

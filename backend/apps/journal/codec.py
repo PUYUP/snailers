@@ -606,6 +606,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
         Shape(
             {"name": ("name", text(60))},
             {
+                "planner": ("planner", key),
                 "icon": ("icon", word),
                 "place": ("place", place),
                 "since": ("since", day),
@@ -613,8 +614,14 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
             },
         ),
     ),
-    "habitday": (HabitDay, Shape({"habit": ("habit", key), "day": ("day", day)})),
-    "mood": (Mood, Shape({"day": ("day", day), "mood": ("mood", word)})),
+    "habitday": (
+        HabitDay,
+        Shape({"habit": ("habit", key), "day": ("day", day)}, {"planner": ("planner", key)}),
+    ),
+    "mood": (
+        Mood,
+        Shape({"day": ("day", day), "mood": ("mood", word)}, {"planner": ("planner", key)}),
+    ),
     "moodicon": (MoodIcon, Shape({"mood": ("mood", word)}, _ICON)),
     "habiticon": (HabitIcon, Shape({"habit": ("habit", key)}, _ICON)),
 }

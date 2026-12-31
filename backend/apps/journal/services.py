@@ -29,11 +29,13 @@ from apps.journal.codec import (
 )
 from apps.journal.models import (
     Book,
+    Habit,
     HabitDay,
     HabitIcon,
     Kept,
     Label,
     Lettering,
+    Mood,
     MoodIcon,
     Page,
     Picture,
@@ -202,13 +204,16 @@ def _throw_away(turn: Turn, row: Any) -> None:
 
 
 def _forget_plans(turn: Turn, planner: str) -> None:
-    """What was planned in a planner goes with it, and the icons of its own pages. Habits and
-    moods don't: they're of the person. There can be thousands."""
+    """All that was kept in a planner goes with it: what was planned, its habits, its moods and
+    how they're shown. There can be thousands."""
     now = timezone.now()
     for kind, model, of in (
         ("planner", Planner, "key"),
         ("entry", PlanEntry, "planner"),
         ("routine", Routine, "planner"),
+        ("habit", Habit, "planner"),
+        ("habitday", HabitDay, "planner"),
+        ("mood", Mood, "planner"),
         ("moodicon", MoodIcon, "planner"),
         ("habiticon", HabitIcon, "planner"),
     ):

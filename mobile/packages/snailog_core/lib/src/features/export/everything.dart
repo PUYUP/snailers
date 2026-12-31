@@ -364,15 +364,17 @@ class Everything {
             ],
           ),
       for (final (habit, day) in plans.keptUp)
-        (
-          PageLabel.dayKey(day),
-          ['', PageLabel.dayKey(day), tr('Habits'), habit.name, '', '', '', '', tr('Yes')],
-        ),
-      for (final (day, mood) in plans.moods)
-        (
-          PageLabel.dayKey(day),
-          ['', PageLabel.dayKey(day), tr('Mood'), moodName(mood), '', '', '', '', ''],
-        ),
+        if (books[habit.planner] case final book?)
+          (
+            PageLabel.dayKey(day),
+            [book, PageLabel.dayKey(day), tr('Habits'), habit.name, '', '', '', '', tr('Yes')],
+          ),
+      for (final (planner, day, mood) in plans.moods)
+        if (books[planner] case final book?)
+          (
+            PageLabel.dayKey(day),
+            [book, PageLabel.dayKey(day), tr('Mood'), moodName(mood), '', '', '', '', ''],
+          ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     rows.map((one) => one.$2).forEach(sheet.add);
   }

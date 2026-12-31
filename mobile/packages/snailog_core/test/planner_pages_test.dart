@@ -131,6 +131,7 @@ void main() {
     bool planner = true,
     bool journal = false,
     bool filled = false,
+    bool second = false,
     PlanEach each = PlanEach.day,
   }) async {
     tester.view
@@ -189,6 +190,18 @@ void main() {
         await shelf.putEntry(entry);
       }
       await shelf.keepHabit(book(), day, 'habit_read', kept: true);
+      if (!second) return;
+      await shelf.addPlanner(
+        Book(
+          id: 'b2',
+          name: 'Work',
+          size: BookSize.a5,
+          cover: const Cover(color: Color(0xFF3E6C8F)),
+          pages: [planPage('b2', day)],
+        ),
+        const PlanLook(),
+        day,
+      );
     });
     await tester.pumpWidget(
       ProviderScope(
@@ -282,9 +295,9 @@ void main() {
     await becomes(tester, () => plan().tasks[0]?.done, true);
     await press(tester, 'Happy');
     await becomes(tester, () => plan().mood, DayMood.happy);
-    final habit = shelf.plans.habitsOn(day).first;
+    final habit = shelf.plans.habitsOn('b1', day).first;
     await press(tester, habit.name);
-    await becomes(tester, () => shelf.plans.isKept(habit.id, day), true);
+    await becomes(tester, () => shelf.plans.isKept('b1', habit.id, day), true);
     await save(tester, 'pp9');
     // Emptied, it's off the plan; with a way back.
     await press(tester, RegExp('^06:00, morning walk'));
@@ -344,22 +357,22 @@ void main() {
   testWidgets('habits: another one, and one less', (tester) async {
     await begin(tester, PlannerPage('b1', day: day), filled: true);
     await tap(tester, find.text('Habits'));
-    final before = shelf.plans.habitsOn(day).length;
+    final before = shelf.plans.habitsOn('b1', day).length;
     await save(tester, 'pp16');
     await tap(tester, find.text('New habit'));
     await tester.enterText(find.byType(TextField).last, 'Yoga');
     await tester.pump();
     await save(tester, 'pp17');
     await tap(tester, find.text('Save'));
-    await becomes(tester, () => shelf.plans.habitsOn(day).length, before + 1);
+    await becomes(tester, () => shelf.plans.habitsOn('b1', day).length, before + 1);
     await tap(tester, find.text('Yoga'));
     await tap(tester, find.text('Take away'));
     await until(tester, find.text('Take “Yoga” away?'));
     await save(tester, 'as1');
     await tap(tester, find.widgetWithText(FilledButton, 'Take away'));
-    await becomes(tester, () => shelf.plans.habitsOn(day).length, before);
+    await becomes(tester, () => shelf.plans.habitsOn('b1', day).length, before);
     await tap(tester, find.text('Undo'));
-    await becomes(tester, () => shelf.plans.habitsOn(day).length, before + 1);
+    await becomes(tester, () => shelf.plans.habitsOn('b1', day).length, before + 1);
   });
 
   testWidgets('the page is marked from the menu', (tester) async {
@@ -380,7 +393,7 @@ void main() {
 
   testWidgets('all habits taken away, and some of them back', (tester) async {
     await begin(tester, PlannerPage('b1', day: day), filled: true);
-    List<String> names() => [for (final one in shelf.plans.habitsOn(day)) one.name];
+    List<String> names() => [for (final one in shelf.plans.habitsOn('b1', day)) one.name];
     await tap(tester, find.text('Habits'));
     for (final name in names()) {
       await tap(tester, find.widgetWithText(ListTile, name));
@@ -402,6 +415,104 @@ void main() {
     Navigator.pop(tester.element(find.text('New habit')));
     await until(tester, said('Change the habits'));
     await save(tester, 'ps4');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a second planner is empty, and takes the habits of another one', (tester) async {
+    await begin(tester, PlannerPage('b2', day: day), filled: true, second: true);
+    Iterable<String> names() => [for (final one in shelf.plans.habitsOn('b2', day)) one.name];
+    expect(names(), isEmpty);
+    await save(tester, 'po1');
+    await tap(tester, find.text('Habits'));
+    await save(tester, 'po2');
+    await tap(tester, find.text('Copy from “Day planner”'));
+    await becomes(tester, () => names().length, 4);
+    expect(find.text('Copied from “Day planner”: 4.'), findsOneWidget);
+    expect(find.textContaining('Copy from'), findsNothing);
+    await save(tester, 'po3');
+    await tap(tester, find.text('Undo'));
+    await becomes(tester, () => names().length, 0);
+
+    // With more of them it's asked which one.
+    await work(
+      tester,
+      () => shelf.addPlanner(
+        Book(
+          id: 'b3',
+          name: 'A planner with a name that goes on and on and on',
+          size: BookSize.a5,
+          cover: const Cover(color: Color(0xFF5C8F62)),
+          pages: [planPage('b3', day)],
+        ),
+        const PlanLook(),
+        day,
+      ),
+    );
+    await work(
+      tester,
+      () =>
+          shelf.plan({'habit b3_g': const Habit(id: 'g', planner: 'b3', name: 'Guitar').toJson()}),
+    );
+    Navigator.pop(tester.element(find.text('New habit')));
+    await becomes(tester, () => find.text('New habit').evaluate().length, 0);
+    await tap(tester, find.text('Habits'));
+    await save(tester, 'po4');
+    await tap(tester, find.text('Copy from another planner'));
+    await until(tester, find.textContaining('goes on and on'));
+    expect(find.text('Day planner'), findsOneWidget);
+    expect(find.text('Work'), findsOneWidget); // the page itself, below
+    expect(find.text('In which planner?'), findsNothing);
+    await save(tester, 'po5');
+    await tap(tester, find.textContaining('goes on and on'));
+    await becomes(tester, names, ['Guitar']);
+    await save(tester, 'po6');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a planner thrown away says what goes with it, also when it’s for good', (
+    tester,
+  ) async {
+    const along = 'What’s planned, its habits and its moods go with it.';
+    await begin(tester, PlannerPage('b1', day: day), filled: true, second: true);
+    await tap(tester, find.byTooltip('What to do with this planner'));
+    await tap(tester, find.textContaining('Throw'));
+    await until(tester, find.textContaining(along));
+    await save(tester, 'po8');
+    await tap(tester, find.text('Cancel'));
+    expect(shelf.bin, isEmpty);
+    await work(tester, () => shelf.throwBook(book()));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [planBellProvider.overrideWithValue(bell)],
+        child: RepaintBoundary(
+          key: shot,
+          child: MaterialApp(theme: AppTheme.light(), home: const JournalsPage()),
+        ),
+      ),
+    );
+    await tap(tester, find.byTooltip('The bin, 1'));
+    await tap(tester, find.byTooltip('Empty the bin'));
+    await until(tester, find.textContaining(along));
+    await save(tester, 'po9');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('copying habits from a planner with a long name, in large letters', (tester) async {
+    appLanguage = AppLanguage.german;
+    await begin(tester, PlannerPage('b2', day: day), second: true, filled: true, text: 1.6);
+    await work(
+      tester,
+      () => shelf.dress(
+        book(),
+        name: 'Alles, was ich dieses Jahr mit der Familie vorhabe',
+        cover: book().cover,
+      ),
+    );
+    await tap(tester, find.text(tr('Habits')));
+    await tap(tester, find.textContaining('kopieren'));
+    await becomes(tester, () => shelf.plans.habitsOn('b2', day).length, 4);
+    await save(tester, 'po7');
     expect(tester.takeException(), isNull);
   });
 
@@ -448,7 +559,7 @@ void main() {
     await becomes(tester, () => plans.ownFace('happy', 'b1', day)?.line, isNotNull);
     final star = plans.ownFace('happy', 'b1', day)!;
     expect(star.chosen, Face.usual(DayMood.awful).chosen);
-    expect(plans.faceOf('happy').line, 'happy');
+    expect(plans.faceOf('b1', 'happy').line, 'happy');
     int lines(Map<String, Thing> all) => (all['plan.face.happy']! as Ink).strokes.length;
     expect(lines(await now()), planIcons[star.line]!.length);
     expect((await now())['plan.face.happy']!.printed, isTrue);
@@ -464,12 +575,12 @@ void main() {
     await tester.tapAt(happy);
     await tap(tester, find.text('All alike'));
     await until(tester, find.text('Make all of them look like this?'));
-    expect(find.text('On every page of all your planners.'), findsOneWidget);
+    expect(find.text('On every page of this planner, also those to come.'), findsOneWidget);
     await tap(tester, find.text('Cancel'));
-    expect(plans.faceOf('happy').line, isNot(star.line));
+    expect(plans.faceOf('b1', 'happy').line, isNot(star.line));
     await tap(tester, find.text('All alike'));
     await tap(tester, find.widgetWithText(FilledButton, 'All alike'));
-    await becomes(tester, () => plans.faceOf('happy').line, star.line);
+    await becomes(tester, () => plans.faceOf('b1', 'happy').line, star.line);
     expect(plans.ownFace('happy', 'b1', day), isNull);
     await settle(tester, 12);
     expect(lines(await now()), planIcons[star.line]!.length);
@@ -496,7 +607,7 @@ void main() {
     Navigator.pop(tester.element(find.text('When it’s ticked')));
     await becomes(tester, () => plans.ownFace('habit_read', 'b1', day)?.color, isNotNull);
     final read = plans.ownFace('habit_read', 'b1', day)!;
-    expect((read.line, plans.faceOf('habit_read').chosen), ('book', null));
+    expect((read.line, plans.faceOf('b1', 'habit_read').chosen), ('book', null));
     expect(ring(await now()).filled, read.chosen);
     // An emoji, which others have nothing of.
     await tap(tester, find.text('Change the icon'));
@@ -509,11 +620,11 @@ void main() {
     await tester.tapAt(reading);
     await tap(tester, find.text('All alike'));
     await tap(tester, find.widgetWithText(FilledButton, 'All alike'));
-    await becomes(tester, () => plans.faceOf('habit_read').sign, '📖');
+    await becomes(tester, () => plans.faceOf('b1', 'habit_read').sign, '📖');
     expect(plans.ownFace('habit_read', 'b1', day), isNull);
     await settle(tester, 12);
     await tap(tester, find.byTooltip('Undo'));
-    await becomes(tester, () => plans.faceOf('habit_read').line, 'book');
+    await becomes(tester, () => plans.faceOf('b1', 'habit_read').line, 'book');
 
     // One, another one, joined; and moved together.
     final was = await now();
@@ -582,16 +693,16 @@ void main() {
     expect(find.text('Emoji and stickers keep their own colours.'), findsOneWidget);
     await save(tester, 'pm4');
     // Nothing is changed as long as it's open.
-    expect(shelf.plans.faceOf('great').line, 'great');
+    expect(shelf.plans.faceOf('b1', 'great').line, 'great');
     Navigator.pop(tester.element(find.text('Mood: Sad')));
     await until(tester, find.text('Use this on every page?'));
-    expect(shelf.plans.faceOf('great').line, 'great');
+    expect(shelf.plans.faceOf('b1', 'great').line, 'great');
     await save(tester, 'as2');
     await tap(tester, find.text('Use on every page'));
-    await becomes(tester, () => shelf.plans.faceOf('great').sign, '🐌');
-    expect(shelf.plans.faceOf('awful').sign, '👨‍👩‍👧');
-    expect(shelf.plans.faceOf('low').picture, contains('/'));
-    expect(shelf.plans.faceOf('fine').line, 'fine');
+    await becomes(tester, () => shelf.plans.faceOf('b1', 'great').sign, '🐌');
+    expect(shelf.plans.faceOf('b1', 'awful').sign, '👨‍👩‍👧');
+    expect(shelf.plans.faceOf('b1', 'low').picture, contains('/'));
+    expect(shelf.plans.faceOf('b1', 'fine').line, 'fine');
     await settle(tester, 12);
     final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
     Sticker face(String mood) =>
@@ -601,7 +712,7 @@ void main() {
     await save(tester, 'pm5');
     // And a way back.
     await tap(tester, find.text('Undo'));
-    await becomes(tester, () => shelf.plans.faceOf('great').line, 'great');
+    await becomes(tester, () => shelf.plans.faceOf('b1', 'great').line, 'great');
     expect(tester.takeException(), isNull);
   });
 
@@ -643,7 +754,7 @@ void main() {
     await until(tester, find.text('New habit'));
     await save(tester, 'ph1');
     await tap(tester, find.byTooltip('Read, Change the icon'));
-    await until(tester, find.text('On every page of all your planners.'));
+    await until(tester, find.text('On every page of this planner, also those to come.'));
     await save(tester, 'ph2');
     await tap(tester, find.bySemanticsLabel('Icon 3'));
     await tap(tester, find.text('Emoji'));
@@ -663,11 +774,11 @@ void main() {
     // Another one, which has a picture made with lines.
     await tap(tester, find.bySemanticsLabel('Exercise').last);
     await save(tester, 'ph4');
-    expect(plans.faceOf('habit_read').line, 'book');
+    expect(plans.faceOf('b1', 'habit_read').line, 'book');
     Navigator.pop(tester.element(find.text('When it’s ticked')));
     // Not after all, and then again.
     await tap(tester, find.text('Leave it as it was'));
-    expect(plans.faceOf('habit_read').line, 'book');
+    expect(plans.faceOf('b1', 'habit_read').line, 'book');
     await tap(tester, find.byTooltip('Read, Change the icon'));
     await tap(tester, find.text('Emoji'));
     await tap(tester, find.bySemanticsLabel('📚'));
@@ -685,10 +796,13 @@ void main() {
     Navigator.pop(tester.element(find.text('When it’s ticked')));
     await tap(tester, find.text('Use on every page'));
     expect(find.text('They all look like this now, on every page.'), findsOneWidget);
-    await becomes(tester, () => plans.faceOf('habit_read').sign, '📚');
+    await becomes(tester, () => plans.faceOf('b1', 'habit_read').sign, '📚');
     final orange = Face.usual(DayMood.low).chosen;
-    expect({for (final one in plans.habitsOn(day)) plans.faceOf(one.id).chosen}, {orange});
-    expect(plans.faceOf('habit_move').line, 'shoe');
+    expect(
+      {for (final one in plans.habitsOn('b1', day)) plans.faceOf('b1', one.id).chosen},
+      {orange},
+    );
+    expect(plans.faceOf('b1', 'habit_move').line, 'shoe');
     await save(tester, 'ph5');
 
     // A new one, with an icon of its own from the start.
@@ -702,21 +816,21 @@ void main() {
     await settle(tester);
     await save(tester, 'ph6');
     await tap(tester, find.text('Save'));
-    await becomes(tester, () => plans.habitsOn(day).last.name, 'Guitar');
-    final guitar = plans.habitsOn(day).last.id;
-    expect((plans.faceOf(guitar).sign, plans.faceOf(guitar).chosen), ('🎸', null));
+    await becomes(tester, () => plans.habitsOn('b1', day).last.name, 'Guitar');
+    final guitar = plans.habitsOn('b1', day).last.id;
+    expect((plans.faceOf('b1', guitar).sign, plans.faceOf('b1', guitar).chosen), ('🎸', null));
     // Only its name: how it looks stays.
     await tap(tester, find.text('Guitar'));
     await tester.enterText(find.byType(TextField), 'Play');
     await tap(tester, find.text('Save'));
-    await becomes(tester, () => plans.habitsOn(day).last.name, 'Play');
-    expect(plans.faceOf(guitar).sign, '🎸');
+    await becomes(tester, () => plans.habitsOn('b1', day).last.name, 'Play');
+    expect(plans.faceOf('b1', guitar).sign, '🎸');
     Navigator.pop(tester.element(find.text('New habit')));
     await settle(tester, 12);
     await save(tester, 'ph7');
     // Ticked: in its colours, on a light circle.
     await press(tester, 'Play');
-    await becomes(tester, () => plans.isKept(guitar, day), true);
+    await becomes(tester, () => plans.isKept('b1', guitar, day), true);
     final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
     Sticker icon(String habit) =>
         leaf.things.firstWhere((one) => one.id == 'plan.icon.$habit') as Sticker;
@@ -1026,9 +1140,9 @@ void main() {
     await press(tester, 'buy paper');
     await becomes(tester, () => shelf.plans.entries[paper.id]!.done, true);
     // A habit, right on the page.
-    final habit = shelf.plans.habitsOn(day).first;
+    final habit = shelf.plans.habitsOn('b1', day).first;
     await press(tester, RegExp('^${habit.name}, Friday'));
-    await becomes(tester, () => shelf.plans.isKept(habit.id, dayAfter(day, 2)), true);
+    await becomes(tester, () => shelf.plans.isKept('b1', habit.id, dayAfter(day, 2)), true);
     // One day with everything there is to do about it.
     await press(tester, RegExp('^Thursday, January 7'));
     await until(tester, find.text('Add a plan').hitTestable());
@@ -1080,16 +1194,16 @@ void main() {
     await becomes(tester, () => plan(on).tasks.values.map((one) => one.text), ['order a cake']);
     await tap(tester, find.byTooltip('Tick it off'));
     await becomes(tester, () => plan(on).tasks.values.single.done, true);
-    final habit = shelf.plans.habitsOn(day).first;
+    final habit = shelf.plans.habitsOn('b1', day).first;
     await tap(tester, find.byKey(ValueKey('kept-${habit.id}')));
-    await becomes(tester, () => shelf.plans.isKept(habit.id, on), true);
+    await becomes(tester, () => shelf.plans.isKept('b1', habit.id, on), true);
     await save(tester, 'pm3');
     await tester.tapAt(const Offset(180, 20));
     await settle(tester);
     // All the days of a habit.
     await press(tester, habit.name);
     await tap(tester, find.byKey(const ValueKey('kept-20270120')));
-    await becomes(tester, () => shelf.plans.isKept(habit.id, DateTime(2027, 1, 20)), true);
+    await becomes(tester, () => shelf.plans.isKept('b1', habit.id, DateTime(2027, 1, 20)), true);
     await save(tester, 'pm4');
     await tester.tapAt(const Offset(180, 20));
     await settle(tester);

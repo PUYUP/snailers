@@ -309,8 +309,8 @@ extension Planning on Shelf {
 
   Future<Undo> keepHabit(Book book, DateTime day, String habit, {required bool kept}) => plan(
     {
-      'habitday ${Plans.keptId(habit, day)}': kept
-          ? {'habit': habit, 'day': PageLabel.dayKey(day)}
+      'habitday ${Plans.keptId(book.id, habit, day)}': kept
+          ? {'planner': book.id, 'habit': habit, 'day': PageLabel.dayKey(day)}
           : null,
     },
     on: book,
@@ -319,24 +319,27 @@ extension Planning on Shelf {
 
   Future<Undo> feel(Book book, DateTime day, DayMood? mood) => plan(
     {
-      'mood ${dayMark(day)}': mood == null
+      'mood ${Plans.moodId(book.id, day)}': mood == null
           ? null
-          : {'day': PageLabel.dayKey(day), 'mood': mood.name},
+          : {'planner': book.id, 'day': PageLabel.dayKey(day), 'mood': mood.name},
     },
     on: book,
     day: day,
   );
 
-  /// What makes [faced] look like [face] on every page: nothing, when that's as it was to begin
-  /// with.
-  (String, Json?) _everywhereLike(Faced faced, Face? face) =>
-      Plans.faceChange(faced, face != null && face.isLike(plans.usualFace(faced)) ? null : face);
+  /// What makes [faced] look like [face] on every page of [book]: nothing, when that's as it was
+  /// to begin with.
+  (String, Json?) _everywhereLike(Book book, Faced faced, Face? face) => Plans.faceChange(
+    book.id,
+    faced,
+    face != null && face.isLike(plans.usualFace(book.id, faced)) ? null : face,
+  );
 
-  /// How moods and habits look on every page that has none of its own; null for how they were to
-  /// begin with.
-  Future<Undo> showFaces(Map<Faced, Face?> faces) => plan({
+  /// How moods and habits look on every page of [book] that has none of its own; null for how
+  /// they were to begin with.
+  Future<Undo> showFaces(Book book, Map<Faced, Face?> faces) => plan({
     for (final MapEntry(:key, :value) in faces.entries)
-      if (_everywhereLike(key, value) case (final name, final data)) name: data,
+      if (_everywhereLike(book, key, value) case (final name, final data)) name: data,
   });
 
   /// How they look on the page of [day] only; null for how they are everywhere. That page is set
@@ -354,47 +357,86 @@ extension Planning on Shelf {
 
     final before = await put({
       for (final MapEntry(:key, :value) in faces.entries)
-        if (Plans.faceChange(key, value, book.id, day) case (final name, final data)) name: data,
+        if (Plans.faceChange(book.id, key, value, day) case (final name, final data)) name: data,
     });
     return () => put(before, leaf).then((_) {});
   }
 
-  static List<Habit> get _usualHabits => [
+  static List<Habit> _usualHabits(String planner) => [
     for (final (place, (id, name, icon)) in [
       ('habit_water', tr('Drink water'), 'glass'),
       ('habit_read', tr('Read'), 'book'),
       ('habit_move', tr('Exercise'), 'shoe'),
       ('habit_sleep', tr('Enough sleep'), 'moon'),
     ].indexed)
-      Habit(id: id, name: name, icon: icon, place: place),
+      Habit(id: id, planner: planner, name: name, icon: icon, place: place),
   ];
 
-  /// Those that can be had back on [day]: what was taken away last first, and then the usual
-  /// ones that aren't there. As many as can be looked over.
-  List<Habit> habitsBefore(DateTime day, {int most = 8}) {
-    final here = {for (final one in plans.habitsOn(day)) one.name.toLowerCase()};
+  /// Those that can be had in [planner] on [day] with a tap: what was taken away last first, and
+  /// then the usual ones that aren't there. As many as can be looked over.
+  List<Habit> habitsBefore(String planner, DateTime day, {int most = 8}) {
+    final here = {for (final one in plans.habitsOn(planner, day)) one.name.toLowerCase()};
     final gone = [
-      for (final one in plans.habits.values)
+      for (final one in plans.habitsOf(planner).values)
         if (one.until?.isBefore(day) ?? false) one,
     ]..sort((a, b) => b.until!.compareTo(a.until!));
     return [
       for (final one in [
         ...gone,
-        for (final one in _usualHabits)
-          if (!plans.habits.containsKey(one.id)) one.from(day),
+        for (final one in _usualHabits(planner))
+          if (!plans.habitsOf(planner).containsKey(one.id)) one.from(day),
       ])
         // The same name once.
         if (here.add(one.name.toLowerCase())) one,
     ].take(most).toList();
   }
 
+  /// The planners there are habits to copy from, on [day].
+  List<Book> habitsElsewhere(Book book, DateTime day) => [
+    for (final one in planners)
+      if (one.id != book.id && habitsToCopy(one, book, day).isNotEmpty) one,
+  ];
+
+  /// Those of [from] that aren't in [to] on [day], as many as there's room for.
+  List<Habit> habitsToCopy(Book from, Book to, DateTime day) {
+    final there = plans.habitsOn(to.id, day);
+    final names = {for (final one in there) one.name.toLowerCase()};
+    return [
+      for (final one in plans.habitsOn(from.id, day))
+        if (names.add(one.name.toLowerCase())) one,
+    ].take(math.max(0, Habit.most - there.length)).toList();
+  }
+
+  /// Puts [habitsToCopy] in [to] from [day] on: their names and how they look, not when they
+  /// were ticked. From then on they're their own.
+  Future<Undo> copyHabits(Book from, Book to, DateTime day) {
+    var place = plans.habitsOn(to.id, day).lastOrNull?.place ?? -1;
+    final changes = <String, Json?>{};
+    for (final one in habitsToCopy(from, to, day)) {
+      final now = Habit(
+        id: 'habit_${freshId()}',
+        planner: to.id,
+        name: one.name,
+        icon: one.icon,
+        place: ++place,
+        since: day,
+      );
+      changes['habit ${now.key}'] = now.toJson();
+      final face = plans.faceOf(from.id, one.id);
+      if (face.isLike(now.usual)) continue;
+      final (name, data) = Plans.faceChange(to.id, now.id, face);
+      changes[name] = data;
+    }
+    return plan(changes);
+  }
+
   /// A new planner, open at [day].
   Future<void> addPlanner(Book added, PlanLook look, DateTime day) async {
     plans.take('planner', added.id, look.toJson());
-    if (plans.habits.isEmpty) {
-      // To begin with: they can be changed and left out.
-      for (final one in _usualHabits) {
-        plans.take('habit', one.id, one.toJson());
+    if (plans.looks.length == 1) {
+      // To begin with: they can be changed and left out. In a second one they'd be in the way.
+      for (final one in _usualHabits(added.id)) {
+        plans.take('habit', one.key, one.toJson());
       }
     }
     try {
@@ -510,8 +552,8 @@ extension Planning on Shelf {
       for (final faced in {for (final one in some) ?facedIn(one)})
         if (plans.ownFace(faced, book.id, day) case final face?)
           for (final (name, data) in [
-            _everywhereLike(faced, face),
-            Plans.faceChange(faced, null, book.id, day),
+            _everywhereLike(book, faced, face),
+            Plans.faceChange(book.id, faced, null, day),
           ])
             name: data,
     });

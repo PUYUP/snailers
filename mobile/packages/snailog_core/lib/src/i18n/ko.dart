@@ -107,6 +107,7 @@ const korean = <String, String>{
   'Add to the schedule': '일정에 추가',
   'Add to wishlist': '위시리스트에 추가',
   'Add to {toLowerCase}': '{toLowerCase}에 추가',
+  'Add with a tap': '눌러서 추가',
   'Add your materials and tools first.': '먼저 재료와 도구를 추가해 주세요.',
   'Add {x}': '{x} 추가',
   'Added': '추가됨',
@@ -358,9 +359,12 @@ const korean = <String, String>{
   'Continue with Google': 'Google로 계속하기',
   'Cool enough. Tap ▶ to go on.': '충분히 식었어요. ▶를 눌러 계속하세요.',
   'Copied': '복사됨',
+  'Copied from “{name}”: {count}.': '“{name}”에서 {count}개를 복사했어요.',
   'Copied to “{name}”.': '“{name}”에 복사했어요.',
   'Copied.': '복사했어요.',
   'Copy': '복사',
+  'Copy from another planner': '다른 플래너에서 복사',
+  'Copy from “{name}”': '“{name}”에서 복사',
   'Copy here': '여기에 복사',
   'Copy link': '링크 복사',
   'Copy page {number}': '{number}페이지 복사',
@@ -770,7 +774,7 @@ const korean = <String, String>{
   'It isn’t on your profile.': '프로필에 나오지 않아요.',
   'It isn’t posted yet, so what you wrote is only here.': '아직 올라가지 않아서 쓴 내용은 여기에만 있어요.',
   'It keeps the shape of the thing.': '물건의 모양이 그대로 남아요.',
-  'It leaves the pages of all your planners.': '모든 플래너의 페이지에서 사라져요.',
+  'It leaves all pages of this planner.': '이 플래너의 모든 페이지에서 사라져요.',
   'It leaves the timeline, also for whoever is watching.': '보고 있는 사람의 타임라인에서도 사라져요.',
   'It lies close to the paper, so the pen is heard better.': '종이 가까이에 두어 펜 소리가 더 잘 들려요.',
   'It rings once you’ve been online again.': '다시 온라인이 되면 울려요.',
@@ -1040,7 +1044,6 @@ const korean = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       '아직 기록된 것이 없어요. 이 페이지를 꾸미면 나중에 볼 수 있어요.',
   'Nudity, violence or something shocking': '노출, 폭력 또는 충격적인 내용',
-  'On every page of all your planners.': '모든 플래너의 모든 페이지에 적용돼요.',
   'On every page of this planner, also those to come.': '앞으로의 페이지까지 이 플래너의 모든 페이지에 적용돼요.',
   'On everything you share, unless you choose otherwise for one of them.':
       '공유하는 모든 것에 적용돼요. 하나씩 따로 정할 수도 있어요.',
@@ -1078,6 +1081,7 @@ const korean = <String, String>{
   'Only for this one. What’s already said stays.': '이 작품에만 적용돼요. 이미 달린 댓글은 그대로 남아요.',
   'Only from the cloud': '클라우드에서만',
   'Only from this phone': '이 휴대폰에서만',
+  'Only in this planner. Tap one to change it, or its icon.': '이 플래너에만 있어요. 눌러서 바꾸거나 아이콘을 눌러 보세요.',
   'Only kept on this phone': '이 휴대폰에만 저장돼요',
   'Only me': '나만',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1208,7 +1212,6 @@ const korean = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.': '사진에 틀을 놓으면 그 안이 우표가 됩니다.',
   'Put a photo on the page': '페이지에 사진 붙이기',
   'Put back': '되돌려 넣기',
-  'Put back with a tap': '탭하면 다시 넣어요',
   'Put in the bin': '휴지통에 넣기',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '종이에서 10~15cm 떨어진 곳에, 마이크가 손을 향하게 두세요.',
@@ -1444,8 +1447,6 @@ const korean = <String, String>{
       '녹음이 이 휴대폰에 없어서 여기서는 다시 공유할 수 없어요.',
   'The rest is sent by itself, also later.': '나머지는 저절로 전송돼요. 나중에도 괜찮아요.',
   'The rest of the recording stays yours alone.': '녹음의 나머지는 나만 가지고 있어요.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      '모든 플래너에 똑같이 나와요. 이름이나 아이콘을 누르면 바꿀 수 있어요.',
   'The second phone can’t be reached. It goes on by itself.': '두 번째 휴대폰에 연결할 수 없어요. 녹음은 계속돼요.',
   'The second phone listens': '두 번째 휴대폰이 듣고 있어요',
   'The second phone listens · battery {percent}%': '두 번째 휴대폰이 듣는 중 · 배터리 {percent}%',
@@ -2243,6 +2244,7 @@ const korean = <String, String>{
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       '무엇을 하든 만들든 이 휴대폰에 저장되고, 다시 온라인이 되면 저절로 전송돼요.',
   'What’s in my drawer': '내 서랍 속',
+  'What’s planned, its habits and its moods go with it.': '계획과 습관, 기분도 함께 없어져요.',
   'What’s planned?': '무슨 계획이에요?',
   'What’s the habit?': '어떤 습관이에요?',
   'What’s to be done?': '무엇을 해야 하나요?',

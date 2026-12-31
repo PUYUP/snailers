@@ -293,7 +293,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       for (final (id, icon) in [('a', 'glass'), ('b', 'book'), ('c', 'shoe'), ('d', 'moon')])
         (Habit(id: id, name: '', icon: icon), id == 'a' || id == 'b'),
     ];
-    final own = widget.editor.shelf.plans.habitsOn(day);
+    final own = widget.editor.shelf.plans.habitsOn(widget.book ?? '', day);
     if (some != null) {
       final kinds = [
         one(PlanKind.plan, 540, tr('morning walk')),

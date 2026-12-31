@@ -106,6 +106,7 @@ const japanese = <String, String>{
   'Add to the schedule': '予定に追加',
   'Add to wishlist': 'ほしいものに追加',
   'Add to {toLowerCase}': '{toLowerCase}に追加',
+  'Add with a tap': 'タップで追加',
   'Add your materials and tools first.': 'まず素材と道具を追加してください。',
   'Add {x}': '{x}を追加',
   'Added': '追加しました',
@@ -357,9 +358,12 @@ const japanese = <String, String>{
   'Continue with Google': 'Googleで続ける',
   'Cool enough. Tap ▶ to go on.': '十分に冷えました。▶をタップすると続けられます。',
   'Copied': 'コピーしました',
+  'Copied from “{name}”: {count}.': '「{name}」から{count}件コピーしました。',
   'Copied to “{name}”.': '「{name}」にコピーしました。',
   'Copied.': 'コピーしました。',
   'Copy': 'コピー',
+  'Copy from another planner': 'ほかのプランナーからコピー',
+  'Copy from “{name}”': '「{name}」からコピー',
   'Copy here': 'ここにコピー',
   'Copy link': 'リンクをコピー',
   'Copy page {number}': '{number}ページをコピー',
@@ -767,7 +771,7 @@ const japanese = <String, String>{
   'It isn’t on your profile.': 'プロフィールには出ません。',
   'It isn’t posted yet, so what you wrote is only here.': 'まだ投稿されていないので、書いた内容はここにしかありません。',
   'It keeps the shape of the thing.': 'ものの形がそのまま残ります。',
-  'It leaves the pages of all your planners.': 'すべてのプランナーのページから消えます。',
+  'It leaves all pages of this planner.': 'このプランナーのすべてのページから消えます。',
   'It leaves the timeline, also for whoever is watching.': '見ている人のタイムラインからも消えます。',
   'It lies close to the paper, so the pen is heard better.': '紙の近くに置くので、ペンの音がよく聞こえます。',
   'It rings once you’ve been online again.': 'オンラインに戻ると鳴るようになります。',
@@ -1035,7 +1039,6 @@ const japanese = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'まだ何も記録されていません。このページを作ると、あとで見られます。',
   'Nudity, violence or something shocking': 'ヌード、暴力、不快な内容',
-  'On every page of all your planners.': 'すべてのプランナーの全ページに反映されます。',
   'On every page of this planner, also those to come.': 'これからのページも含め、このプランナーの全ページに反映されます。',
   'On everything you share, unless you choose otherwise for one of them.':
       '共有するものすべてに適用されます。作品ごとに変えることもできます。',
@@ -1073,6 +1076,8 @@ const japanese = <String, String>{
   'Only for this one. What’s already said stays.': 'この作品だけの設定です。すでにあるコメントは残ります。',
   'Only from the cloud': 'クラウドからだけ',
   'Only from this phone': 'このスマホからだけ',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'このプランナーだけの習慣です。タップすると変更でき、アイコンも変えられます。',
   'Only kept on this phone': 'このスマホにだけ保存されます',
   'Only me': '自分だけ',
   'Only on this page. With “All alike” it’s on every page.': 'このページだけです。「全部同じに」で全ページに反映されます。',
@@ -1202,7 +1207,6 @@ const japanese = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.': '写真に枠を置くと、その中が切手になります。',
   'Put a photo on the page': 'ページに写真を貼る',
   'Put back': 'もとに戻す',
-  'Put back with a tap': 'タップで元に戻す',
   'Put in the bin': 'ゴミ箱に入れる',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '紙から10〜15cm離し、マイクを手のほうへ向けて置いてください。',
@@ -1436,8 +1440,6 @@ const japanese = <String, String>{
       '録音はこのスマホにないため、ここからもう一度共有することはできません。',
   'The rest is sent by itself, also later.': '残りは自動で送られます。あとからでも大丈夫です。',
   'The rest of the recording stays yours alone.': '録音の残りは自分だけのものです。',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'すべてのプランナーで共通です。名前かアイコンをタップすると変更できます。',
   'The second phone can’t be reached. It goes on by itself.': '2台目のスマホにつながりません。録音はそのまま続いています。',
   'The second phone listens': '2台目のスマホで録音中',
   'The second phone listens · battery {percent}%': '2台目のスマホで録音中・電池 {percent}%',
@@ -2228,6 +2230,7 @@ const japanese = <String, String>{
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'したことや作ったものはすべてこのスマホに保存され、オンラインに戻ると自動で送信されます。',
   'What’s in my drawer': 'わたしの引き出しの中',
+  'What’s planned, its habits and its moods go with it.': '予定、習慣、気分もいっしょになくなります。',
   'What’s planned?': '予定は？',
   'What’s the habit?': 'どんな習慣？',
   'What’s to be done?': '何をしますか？',

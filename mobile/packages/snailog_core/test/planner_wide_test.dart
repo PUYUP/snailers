@@ -384,7 +384,7 @@ void main() {
           for (var n = 0; n < (index * 3) % 5 - 1; n++) {
             await shelf.putEntry(task(on, n, tasks[(index + n) % 4], done: n.isEven));
           }
-          for (final (at, habit) in shelf.plans.habitsOn(on).indexed) {
+          for (final (at, habit) in shelf.plans.habitsOn('b1', on).indexed) {
             if ((index * 3 + at) % 5 < 3) {
               await shelf.keepHabit(book, on, habit.id, kept: true);
             }
@@ -398,7 +398,12 @@ void main() {
         File('$shots/${each.name}.json').writeAsStringSync((await shelf.read(page)).text);
         await shelf.plan({
           for (var n = 0; n < 5; n++)
-            'habit h$n': Habit(id: 'h$n', name: 'habit $n', place: 10 + n).toJson(),
+            'habit b1_h$n': Habit(
+              id: 'h$n',
+              planner: 'b1',
+              name: 'habit $n',
+              place: 10 + n,
+            ).toJson(),
         });
         await save('habits');
         await shelf.restyle(

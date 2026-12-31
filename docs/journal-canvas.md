@@ -167,8 +167,14 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
 - **Planner** (`planner*.dart`, `plan_page.dart`, `plan_wide.dart`, `shelf_plans.dart`): buku berjenis planner,
   satu halaman per hari, minggu, atau bulan yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
-  kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server; kebiasaan dan
-  suasana hati milik orangnya, sama di semua planner. Di HP: `plans.json`.
+  kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server.
+  Di HP: `plans.json`.
+  - **Setiap planner berdiri sendiri**: kebiasaan, centangnya, suasana hati, dan rupanya milik satu planner (`planner`
+    di barisnya; kuncinya `<buku>_<id>`, di halaman cukup id-nya). Planner pertama dimulai dengan empat contoh
+    kebiasaan, yang berikutnya kosong; bisa disalin dari planner lain (`copyHabits`: nama dan rupa, bukan
+    centangnya). Ikut ke tempat sampah bersama planner-nya, dan hilang saat planner itu dihapus selamanya.
+  - Baris tanpa `planner` berasal dari masa semuanya sama di setiap planner. `Plans.share()` menyalinnya sekali ke
+    semua planner (juga yang di tempat sampah), dengan kunci yang sama di HP mana pun, lalu menghapus yang lama.
   - Planner punya halaman sendiri (`PlannersPage`, `/canvas/planners`) dan tidak ada di halaman Jurnal; di lembar
     buku pada kanvas juga hanya buku sejenis yang tampil (`Shelf.planners`, `Shelf.journals`). Pencarian dan
     tempat sampah tetap untuk keduanya. Selalu ada satu jurnal, juga untuk yang hanya memakai planner.
@@ -220,8 +226,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     digeser tetap di tempatnya.
   - Suasana hati selalu lima tingkat (`DayMood`: awful, low, fine, happy, great); yang disimpan tingkatnya, bukan
     ikonnya. Rupanya satu baris per tingkat (`MoodIcon`, di aplikasi `Face`): ikon (`line/…`, `emoji/…`, atau
-    id stiker), warna biasa, dan warna saat dipilih. Tanpa planner dan hari berlaku di semua halaman; dengan
-    keduanya hanya di halaman itu. Dibuka dari titik tiga → "Suasana hati" (semua) atau "Hias halaman" → ketuk
+    id stiker), warna biasa, dan warna saat dipilih. Tanpa hari berlaku di semua halaman planner itu; dengan
+    hari hanya di halaman itu. Dibuka dari titik tiga → "Suasana hati" (semua) atau "Hias halaman" → ketuk
     satu suasana hati (halaman itu; "Semua begini" untuk semua, "Polos" mengembalikan).
   - Belum ada yang dipilih: semua berwarna. Sudah: yang dipilih terisi warnanya dan sedikit lebih besar, yang lain
     abu-abu (`Sticker.pale`). Di halaman hanya letak, putaran, dan besarnya yang bisa jadi milik sendiri; warna

@@ -368,12 +368,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       _change((_, _) => _shelf.putEntry(one.but(done: !one.done)));
 
   Future<void> _habit(String id, [DateTime? on]) => _change(
-    (book, day) => _shelf.keepHabit(book, day, id, kept: !_shelf.plans.isKept(id, day)),
+    (book, day) => _shelf.keepHabit(book, day, id, kept: !_shelf.plans.isKept(book.id, id, day)),
     on,
   );
 
   Future<void> _mood(DayMood mood, [DateTime? on]) => _change(
-    (book, day) => _shelf.feel(book, day, _shelf.plans.moodOf(day) == mood ? null : mood),
+    (book, day) => _shelf.feel(book, day, _shelf.plans.moodOf(book.id, day) == mood ? null : mood),
     on,
   );
 
@@ -708,18 +708,19 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
 
   /// How the moods look, on every page.
   Future<void> _moods() async {
-    final plans = _shelf.plans;
+    final (plans, book) = (_shelf.plans, _book);
+    if (book == null) return;
     final now = await _pickFaces(
       context,
       _editor!,
-      _moodsAs(plans.faceOf),
+      _moodsAs((faced) => plans.faceOf(book.id, faced)),
       main: plans.looks[widget.book]!.main,
       everywhere: true,
-      start: plans.moodOf(_day)?.name,
+      start: plans.moodOf(book.id, _day)?.name,
     );
     if (now.isEmpty || !mounted) return;
     final tell = _undoneFrom(context, _shelf);
-    final undo = await _stored(context, () => _shelf.showFaces(now));
+    final undo = await _stored(context, () => _shelf.showFaces(book, now));
     if (undo == null || !mounted) return;
     tell(tr('They all look like this now, on every page.'), undo);
     await _look();

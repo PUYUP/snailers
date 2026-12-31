@@ -111,6 +111,7 @@ const polish = <String, String>{
   'Add to the schedule': 'Dodaj do planu dnia',
   'Add to wishlist': 'Dodaj do listy życzeń',
   'Add to {toLowerCase}': 'Dodaj do: {toLowerCase}',
+  'Add with a tap': 'Dodaj jednym stuknięciem',
   'Add your materials and tools first.': 'Najpierw dodaj swoje materiały i narzędzia.',
   'Add {x}': 'Dodaj {x}',
   'Added': 'Dodano',
@@ -372,9 +373,12 @@ const polish = <String, String>{
   'Continue with Google': 'Kontynuuj z Google',
   'Cool enough. Tap ▶ to go on.': 'Wystarczająco chłodny. Stuknij ▶, aby kontynuować.',
   'Copied': 'Skopiowano',
+  'Copied from “{name}”: {count}.': 'Skopiowano z „{name}”: {count}.',
   'Copied to “{name}”.': 'Skopiowano do „{name}”.',
   'Copied.': 'Skopiowano.',
   'Copy': 'Kopiuj',
+  'Copy from another planner': 'Kopiuj z innego planera',
+  'Copy from “{name}”': 'Kopiuj z „{name}”',
   'Copy here': 'Kopiuj tutaj',
   'Copy link': 'Kopiuj link',
   'Copy page {number}': 'Kopiuj stronę {number}',
@@ -814,7 +818,7 @@ const polish = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'Jeszcze nie wysłano, więc twój tekst jest tylko tutaj.',
   'It keeps the shape of the thing.': 'Zachowuje kształt przedmiotu.',
-  'It leaves the pages of all your planners.': 'Zniknie ze stron wszystkich twoich planerów.',
+  'It leaves all pages of this planner.': 'Zniknie ze wszystkich stron tego planera.',
   'It leaves the timeline, also for whoever is watching.':
       'Zniknie z osi czasu, także dla oglądających.',
   'It lies close to the paper, so the pen is heard better.':
@@ -1100,7 +1104,6 @@ const polish = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
   'Nudity, violence or something shocking': 'Nagość, przemoc lub coś szokującego',
-  'On every page of all your planners.': 'Na każdej stronie wszystkich twoich planerów.',
   'On every page of this planner, also those to come.':
       'Na każdej stronie tego planera, także na następnych.',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1142,6 +1145,8 @@ const polish = <String, String>{
       'Tylko dla tej pracy. To, co już napisano, zostaje.',
   'Only from the cloud': 'Tylko z chmury',
   'Only from this phone': 'Tylko z tego telefonu',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'Tylko w tym planerze. Stuknij nawyk, aby go zmienić, albo jego ikonę.',
   'Only kept on this phone': 'Zapisane tylko na tym telefonie',
   'Only me': 'Tylko ja',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1281,7 +1286,6 @@ const polish = <String, String>{
       'Nałóż ramkę na zdjęcie, a to, co w środku, stanie się znaczkiem.',
   'Put a photo on the page': 'Umieść zdjęcie na stronie',
   'Put back': 'Odłóż',
-  'Put back with a tap': 'Przywróć dotknięciem',
   'Put in the bin': 'Do kosza',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
@@ -1524,8 +1528,6 @@ const polish = <String, String>{
       'Nagrania nie ma na tym telefonie, więc nie udostępnisz go stąd ponownie.',
   'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
   'The rest of the recording stays yours alone.': 'Reszta nagrania zostaje tylko dla ciebie.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'Takie same we wszystkich planerach. Dotknij nazwy lub ikony, aby je zmienić.',
   'The second phone can’t be reached. It goes on by itself.':
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
   'The second phone listens': 'Drugi telefon słucha',
@@ -2349,6 +2351,8 @@ const polish = <String, String>{
   'What you write': 'To, co piszesz',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Wszystko, co robisz lub tworzysz, zostaje na tym telefonie i wysyła się samo, gdy znów jesteś online.',
   'What’s in my drawer': 'Co jest w mojej szufladzie',
+  'What’s planned, its habits and its moods go with it.':
+      'Plany, nawyki i nastroje znikną razem z nim.',
   'What’s planned?': 'Co jest w planie?',
   'What’s the habit?': 'Jaki nawyk?',
   'What’s to be done?': 'Co jest do zrobienia?',

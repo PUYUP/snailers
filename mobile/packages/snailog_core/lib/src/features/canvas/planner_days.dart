@@ -239,7 +239,7 @@ class _HabitDaysState extends State<_HabitDays> {
     final colors = Theme.of(context).colorScheme;
     final id = widget.habit.id;
     final there = plan.habits.any((one) => one.$1.id == id);
-    final kept = there && widget.editor.shelf.plans.isKept(id, plan.day);
+    final kept = there && widget.editor.shelf.plans.isKept(widget.habit.planner, id, plan.day);
     final full = face.chosen ?? main;
     final today = plan.day == dateOf(DateTime.now());
     return Semantics(

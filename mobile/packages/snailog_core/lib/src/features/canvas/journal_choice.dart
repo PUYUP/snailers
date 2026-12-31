@@ -25,13 +25,23 @@ Future<Book?> chooseJournal(BuildContext context, Shelf shelf) async {
   );
 }
 
-/// One of many planners.
-Future<Book?> choosePlanner(BuildContext context, Shelf shelf) => showModalBottomSheet<Book>(
+/// One of many planners, or of [only] some of them; [title] says what for.
+Future<Book?> choosePlanner(
+  BuildContext context,
+  Shelf shelf, {
+  Iterable<Book>? only,
+  String? title,
+}) => showModalBottomSheet<Book>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => _JournalChoice(shelf, planners: true),
+  builder: (_) => _JournalChoice(
+    shelf,
+    planners: true,
+    only: only == null ? null : {for (final book in only) book.id},
+    title: title,
+  ),
 );
 
 /// The books, the most used first. What was done lately counts for more: half as much for
@@ -83,12 +93,16 @@ List<Book> _named(List<Book> books, String wanted) {
 const _manyBooks = 9;
 
 class _JournalChoice extends ConsumerStatefulWidget {
-  const _JournalChoice(this.shelf, {this.planners = false});
+  const _JournalChoice(this.shelf, {this.planners = false, this.only, this.title});
 
   final Shelf shelf;
 
   /// Those instead of the journals.
   final bool planners;
+
+  /// The ids of those there are to choose from; null for all.
+  final Set<String>? only;
+  final String? title;
 
   @override
   ConsumerState<_JournalChoice> createState() => _JournalChoiceState();
@@ -99,7 +113,8 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
   late final _editor = CanvasEditor(widget.shelf, pro: ref.read(hasEverythingProvider));
   late final List<Book> _all = [
     for (final book in booksByUse(widget.shelf))
-      if (widget.shelf.isPlanner(book) == widget.planners) book,
+      if (widget.shelf.isPlanner(book) == widget.planners)
+        if (widget.only?.contains(book.id) ?? true) book,
   ];
   String _wanted = '';
 
@@ -124,7 +139,8 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Text(
-                widget.planners ? tr('In which planner?') : tr('In which journal?'),
+                widget.title ??
+                    (widget.planners ? tr('In which planner?') : tr('In which journal?')),
                 style: _heading(context),
               ),
             ),

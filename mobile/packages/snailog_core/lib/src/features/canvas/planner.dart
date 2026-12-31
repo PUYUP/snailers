@@ -151,7 +151,7 @@ typedef Faced = String;
 
 DayMood? moodCalled(Faced name) => DayMood.values.asNameMap()[name];
 
-/// How it's shown everywhere; or only on the page of [day] in [planner].
+/// How it's shown in all of [planner]; or only on its page of [day].
 class _Shown {
   const _Shown(this.faced, this.face, {this.planner, this.day});
 
@@ -495,30 +495,42 @@ class Routine {
   };
 }
 
-/// What someone wants to do every day; the same in all their planners.
+/// What someone wants to do every day. Each planner has its own.
 class Habit {
   const Habit({
     required this.id,
     required this.name,
+    this.planner = '',
     this.icon = 'star',
     this.place = 0,
     this.since,
     this.until,
   });
 
-  factory Habit.fromJson(String id, Json json) => Habit(
-    id: id,
-    name: json['name']! as String,
-    icon: json['icon'] as String? ?? 'star',
-    place: json['place'] as int? ?? 0,
-    since: DateTime.tryParse(json['since'] as String? ?? ''),
-    until: DateTime.tryParse(json['until'] as String? ?? ''),
-  );
+  factory Habit.fromJson(String key, Json json) {
+    final planner = json['planner'] as String? ?? '';
+    return Habit(
+      id: planner.isEmpty ? key : key.substring(planner.length + 1),
+      planner: planner,
+      name: json['name']! as String,
+      icon: json['icon'] as String? ?? 'star',
+      place: json['place'] as int? ?? 0,
+      since: DateTime.tryParse(json['since'] as String? ?? ''),
+      until: DateTime.tryParse(json['until'] as String? ?? ''),
+    );
+  }
 
   /// As many as there's room for on a page.
   static const most = 12;
 
+  /// What it's called on the pages of its planner.
   final String id;
+
+  /// The id of its book; empty for an example.
+  final String planner;
+
+  /// What it's kept as, between those of all planners.
+  String get key => Plans.inPlanner(planner, id);
   final String name;
 
   /// One of `planIcons`: what it looks like until someone picks another [Face].
@@ -532,22 +544,33 @@ class Habit {
 
   bool isOn(DateTime day) => !(since?.isAfter(day) ?? false) && !(until?.isBefore(day) ?? false);
 
-  Habit but({String? name, String? icon, int? place, DateTime? until}) => Habit(
+  Habit _with({
+    String? name,
+    String? icon,
+    int? place,
+    DateTime? Function()? since,
+    DateTime? Function()? until,
+  }) => Habit(
     id: id,
+    planner: planner,
     name: name ?? this.name,
     icon: icon ?? this.icon,
     place: place ?? this.place,
-    since: since,
-    until: until ?? this.until,
+    since: since == null ? this.since : since(),
+    until: until == null ? this.until : until(),
   );
 
+  Habit but({String? name, String? icon, int? place, DateTime? until}) =>
+      _with(name: name, icon: icon, place: place, until: until == null ? null : () => until);
+
   /// New from [day] on.
-  Habit from(DateTime day) => Habit(id: id, name: name, icon: icon, place: place, since: day);
+  Habit from(DateTime day) => _with(since: () => day, until: () => null);
 
   /// Wanted again, as the last one.
-  Habit again(int place) => Habit(id: id, name: name, icon: icon, place: place, since: since);
+  Habit again(int place) => _with(place: place, until: () => null);
 
   Json toJson() => {
+    if (planner.isNotEmpty) 'planner': planner,
     'name': name,
     'icon': icon,
     'place': place,
@@ -600,16 +623,31 @@ class Plans {
   final Map<String, PlanLook> looks = {};
   final Map<String, PlanEntry> _entries = {};
   final Map<String, Routine> routines = {};
-  final Map<String, Habit> habits = {};
 
-  /// The days a habit was kept up, by `habit_20270106`.
-  final Map<String, ({String habit, DateTime day})> _kept = {};
+  /// Those of every planner, by their key.
+  final Map<String, Habit> _habits = {};
+  Iterable<Habit> get habits => _habits.values;
 
-  /// By `20270106`.
+  /// By their planner, and then their id.
+  final Map<String, Map<String, Habit>> _habitsOf = {};
+  Map<String, Habit> habitsOf(String planner) => _habitsOf[planner] ?? const {};
+
+  /// The days a habit was kept up, by [keptId].
+  final Map<String, ({String planner, String habit, DateTime day})> _kept = {};
+
+  /// By [moodId].
   final Map<String, DayMood> _moods = {};
 
   /// How moods and habits look, by [faceId].
   final Map<String, _Shown> _faces = {};
+
+  /// Habits, moods and how they look from before each planner had its own, by `kind id`. They're
+  /// kept as they are until all planners are here to get them: see [share].
+  final Map<String, Json> _common = {};
+  static const _ofOne = {'habit', 'habitday', 'mood', 'moodicon', 'habiticon'};
+
+  /// What something that's called [id] in [planner] is called between those of all planners.
+  static String inPlanner(String planner, String id) => planner.isEmpty ? id : '${planner}_$id';
 
   /// The entries of each day, by `planner 20270106`.
   final Map<String, Set<String>> _onDay = {};
@@ -633,62 +671,64 @@ class Plans {
     return before;
   }
 
-  DayMood? moodOf(DateTime day) => _moods[dayMark(day)];
-  void feel(DateTime day, DayMood? mood) =>
-      mood == null ? _moods.remove(dayMark(day)) : _moods[dayMark(day)] = mood;
+  static String moodId(String planner, DateTime day) => inPlanner(planner, dayMark(day));
 
-  static String faceId(Faced faced, [String? planner, DateTime? day]) =>
-      planner == null || day == null ? faced : '${planner}_${dayMark(day)}_$faced';
+  DayMood? moodOf(String planner, DateTime day) => _moods[moodId(planner, day)];
 
-  /// How [faced] looks as long as nobody picked anything.
-  Face usualFace(Faced faced) => switch (moodCalled(faced)) {
+  /// With [day] on the page of that day only.
+  static String faceId(String planner, Faced faced, [DateTime? day]) =>
+      inPlanner(planner, day == null ? faced : '${dayMark(day)}_$faced');
+
+  /// How [faced] looks in [planner] as long as nobody picked anything.
+  Face usualFace(String planner, Faced faced) => switch (moodCalled(faced)) {
     final mood? => Face.usual(mood),
-    _ => habits[faced]?.usual ?? Face(Face.drawnBy('star')),
+    _ => habitsOf(planner)[faced]?.usual ?? Face(Face.drawnBy('star')),
   };
 
-  /// How it looks on every page that has none of its own.
-  Face faceOf(Faced faced) => _faces[faceId(faced)]?.face ?? usualFace(faced);
+  /// How it looks on every page of [planner] that has none of its own.
+  Face faceOf(String planner, Faced faced) =>
+      _faces[faceId(planner, faced)]?.face ?? usualFace(planner, faced);
 
   /// How it looks on the page of [day] in [planner] only; null when that's as everywhere.
   Face? ownFace(Faced faced, String planner, DateTime day) =>
-      _faces[faceId(faced, planner, day)]?.face;
+      _faces[faceId(planner, faced, day)]?.face;
 
   /// The pictures that moods and habits are shown with, on any page.
   Iterable<String> get facePictures => _faces.values.map((one) => one.face.picture);
 
-  /// What to put in place, by `kind id`, for [faced] to look like [face]: everywhere, or on one
-  /// page. With null it looks as it did to begin with, or as everywhere.
-  static (String, Json?) faceChange(Faced faced, Face? face, [String? planner, DateTime? day]) => (
-    '${_Shown.kindOf(faced)} ${faceId(faced, planner, day)}',
+  /// What to put in place, by `kind id`, for [faced] to look like [face]: on every page of
+  /// [planner], or on that of [day]. With null it looks as it did to begin with, or as on the
+  /// others.
+  static (String, Json?) faceChange(String planner, Faced faced, Face? face, [DateTime? day]) => (
+    '${_Shown.kindOf(faced)} ${faceId(planner, faced, day)}',
     face == null ? null : _Shown(faced, face, planner: planner, day: day).toJson(),
   );
 
-  static String keptId(String habit, DateTime day) => '${habit}_${dayMark(day)}';
-  bool isKept(String habit, DateTime day) => _kept.containsKey(keptId(habit, day));
-  void keepUp(String habit, DateTime day, {required bool kept}) {
-    final id = keptId(habit, day);
-    kept ? _kept[id] = (habit: habit, day: day) : _kept.remove(id);
-  }
+  static String keptId(String planner, String habit, DateTime day) =>
+      inPlanner(planner, '${habit}_${dayMark(day)}');
+  bool isKept(String planner, String habit, DateTime day) =>
+      _kept.containsKey(keptId(planner, habit, day));
 
-  /// Every time a habit was kept up, and how every day went.
+  /// Every time a habit was kept up, and how every day went; both with the planner that says so.
   Iterable<(Habit, DateTime)> get keptUp => [
     for (final one in _kept.values)
-      if (habits[one.habit] case final habit?) (habit, one.day),
+      if (habitsOf(one.planner)[one.habit] case final habit?) (habit, one.day),
   ];
-  Iterable<(DateTime, DayMood)> get moods => [
-    for (final MapEntry(:key, :value) in _moods.entries) (DateTime.parse(key), value),
+  Iterable<(String, DateTime, DayMood)> get moods => [
+    for (final MapEntry(:key, :value) in _moods.entries) (_plannerIn(key), _dayIn(key), value),
   ];
 
-  bool wasKept(String habit) => _kept.values.any((one) => one.habit == habit);
+  bool wasKept(Habit habit) =>
+      _kept.values.any((one) => one.planner == habit.planner && one.habit == habit.id);
 
-  List<Habit> habitsOn(DateTime day) => [
-    for (final one in habits.values)
+  List<Habit> habitsOn(String planner, DateTime day) => [
+    for (final one in habitsOf(planner).values)
       if (one.isOn(day)) one,
   ]..sort((a, b) => a.place != b.place ? a.place.compareTo(b.place) : a.id.compareTo(b.id));
 
   /// Those of any day on the page of [day].
   List<Habit> habitsWith(String planner, DateTime day) =>
-      {for (final one in eachOf(planner).daysOf(day)) ...habitsOn(one)}.toList();
+      {for (final one in eachOf(planner).daysOf(day)) ...habitsOn(planner, one)}.toList();
 
   /// What's on [day], with what comes back on it.
   List<PlanEntry> entriesOn(String planner, DateTime day) {
@@ -709,7 +749,7 @@ class Plans {
         for (final mood in DayMood.values) mood.name,
         for (final habit in habits) habit.id,
       ])
-        faced: ownFace(faced, planner, start) ?? faceOf(faced),
+        faced: ownFace(faced, planner, start) ?? faceOf(planner, faced),
   };
 
   PlanEach eachOf(String planner) => looks[planner]?.each ?? PlanEach.day;
@@ -739,6 +779,7 @@ class Plans {
   }
 
   DayPlan on(String planner, DateTime day, {bool faces = true}) {
+    final habits = habitsOn(planner, day);
     final all = entriesOn(planner, day);
     List<PlanEntry> of(PlanKind kind, int Function(PlanEntry one) by) => [
       for (final one in all)
@@ -758,9 +799,9 @@ class Plans {
       plans: of(PlanKind.plan, (one) => one.begins ?? 0),
       tasks: tasks,
       note: of(PlanKind.note, (one) => one.place ?? 0).firstOrNull,
-      habits: [for (final one in habitsOn(day)) (one, isKept(one.id, day))],
-      mood: moodOf(day),
-      faces: faces ? _facesOn(planner, day, habitsOn(day)) : const {},
+      habits: [for (final one in habits) (one, isKept(planner, one.id, day))],
+      mood: moodOf(planner, day),
+      faces: faces ? _facesOn(planner, day, habits) : const {},
     );
   }
 
@@ -818,7 +859,8 @@ class Plans {
     if (_onDay['$planner ${dayMark(day)}']?.any((id) => !_entries[id]!.skipped) ?? false) {
       return true;
     }
-    return moodOf(day) != null || habits.keys.any((habit) => isKept(habit, day));
+    return moodOf(planner, day) != null ||
+        habitsOf(planner).keys.any((habit) => isKept(planner, habit, day));
   }
 
   /// All that belongs to [planner] goes with it.
@@ -827,12 +869,34 @@ class Plans {
     looks.remove(planner);
     routines.removeWhere((_, one) => one.planner == planner);
     _faces.removeWhere((_, one) => one.planner == planner);
+    _habitsOf.remove(planner);
+    _habits.removeWhere((_, one) => one.planner == planner);
+    _kept.removeWhere((_, one) => one.planner == planner);
+    _moods.removeWhere((key, _) => _plannerIn(key) == planner);
     for (final id in [
       for (final one in _entries.values)
         if (one.planner == planner) one.id,
     ]) {
       drop(id);
     }
+  }
+
+  /// Every planner gets a copy of the habits, the ticks, the moods and the looks from when they
+  /// were the same in all of them; each goes on by itself from then on. Whether there were any.
+  /// Two phones that do this make the same ones.
+  bool share() {
+    if (_common.isEmpty || looks.isEmpty) return false;
+    final all = {..._common};
+    _common.clear();
+    for (final MapEntry(key: name, value: data) in all.entries) {
+      final space = name.indexOf(' ');
+      final (kind, id) = (name.substring(0, space), name.substring(space + 1));
+      for (final planner in looks.keys) {
+        final key = inPlanner(planner, id);
+        if (tell(kind, key) == null) take(kind, key, {'planner': planner, ...data});
+      }
+    }
+    return touched = true;
   }
 
   // -------------------------------------------------------------------- as it's kept ----
@@ -851,13 +915,21 @@ class Plans {
   static final _texts = Expando<String>();
   static String _text(Object one, Json Function() tell) => _texts[one] ??= jsonEncode(tell());
 
-  static String _keptText(({String habit, DateTime day}) one) =>
-      jsonEncode({'habit': one.habit, 'day': PageLabel.dayKey(one.day)});
+  static Json _keptData(({String planner, String habit, DateTime day}) one) => {
+    if (one.planner.isNotEmpty) 'planner': one.planner,
+    'habit': one.habit,
+    'day': PageLabel.dayKey(one.day),
+  };
 
   static DateTime _dayIn(String mark) => DateTime.parse(mark.substring(mark.length - 8));
+  static String _plannerIn(String mark) =>
+      mark.length < 9 ? '' : mark.substring(0, mark.length - 9);
 
-  static String _moodText(String mark, DayMood mood) =>
-      jsonEncode({'day': PageLabel.dayKey(_dayIn(mark)), 'mood': mood.name});
+  static Json _moodData(String mark, DayMood mood) => {
+    if (_plannerIn(mark) case final planner when planner.isNotEmpty) 'planner': planner,
+    'day': PageLabel.dayKey(_dayIn(mark)),
+    'mood': mood.name,
+  };
 
   /// Everything by `kind id`, as the server has it.
   Map<String, String> get told => {
@@ -865,20 +937,24 @@ class Plans {
     for (final MapEntry(:key, :value) in _entries.entries) 'entry $key': _text(value, value.toJson),
     for (final MapEntry(:key, :value) in routines.entries)
       'routine $key': _text(value, value.toJson),
-    for (final MapEntry(:key, :value) in habits.entries) 'habit $key': _text(value, value.toJson),
-    for (final MapEntry(:key, :value) in _kept.entries) 'habitday $key': _keptText(value),
-    for (final MapEntry(:key, :value) in _moods.entries) 'mood $key': _moodText(key, value),
+    for (final MapEntry(:key, :value) in _habits.entries) 'habit $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in _kept.entries)
+      'habitday $key': jsonEncode(_keptData(value)),
+    for (final MapEntry(:key, :value) in _moods.entries)
+      'mood $key': jsonEncode(_moodData(key, value)),
     for (final MapEntry(:key, :value) in _faces.entries)
       '${value.kind} $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in _common.entries) key: jsonEncode(value),
   };
 
   String? tell(String kind, String id) => switch (kind) {
     'planner' => looks[id] == null ? null : _text(looks[id]!, looks[id]!.toJson),
     'entry' => _entries[id] == null ? null : _text(_entries[id]!, _entries[id]!.toJson),
     'routine' => routines[id] == null ? null : _text(routines[id]!, routines[id]!.toJson),
-    'habit' => habits[id] == null ? null : _text(habits[id]!, habits[id]!.toJson),
-    'habitday' => _kept[id] == null ? null : _keptText(_kept[id]!),
-    'mood' => _moods[id] == null ? null : _moodText(id, _moods[id]!),
+    _ when _common.containsKey('$kind $id') => jsonEncode(_common['$kind $id']),
+    'habit' => _habits[id] == null ? null : _text(_habits[id]!, _habits[id]!.toJson),
+    'habitday' => _kept[id] == null ? null : jsonEncode(_keptData(_kept[id]!)),
+    'mood' => _moods[id] == null ? null : jsonEncode(_moodData(id, _moods[id]!)),
     'moodicon' || 'habiticon' => _faces[id] == null ? null : _text(_faces[id]!, _faces[id]!.toJson),
     _ => null,
   };
@@ -889,8 +965,8 @@ class Plans {
     'entry' => PlanEntry.fromJson(id, data).toJson(),
     'routine' => Routine.fromJson(id, data).toJson(),
     'habit' => Habit.fromJson(id, data).toJson(),
-    'habitday' => {'habit': data['habit'], 'day': data['day']},
-    'mood' => {'day': data['day'], 'mood': (_moodIn(data)).name},
+    'habitday' => {'planner': ?data['planner'], 'habit': data['habit'], 'day': data['day']},
+    'mood' => {'planner': ?data['planner'], 'day': data['day'], 'mood': (_moodIn(data)).name},
     'moodicon' || 'habiticon' => _Shown.fromJson(kind, data).toJson(),
     _ => const {},
   };
@@ -902,6 +978,14 @@ class Plans {
   /// now, in which planner; null for all of them.
   Iterable<(String?, DateTime?)> take(String kind, String id, Json? data) {
     touched = true;
+    if (_ofOne.contains(kind)) {
+      final name = '$kind $id';
+      if (_common.remove(name) != null && data == null) return const [];
+      if (data != null && data['planner'] == null) {
+        _common[name] = asKept(kind, id, data);
+        return const [];
+      }
+    }
     switch (kind) {
       case 'planner':
         data == null ? looks.remove(id) : looks[id] = PlanLook.fromJson(data);
@@ -921,22 +1005,35 @@ class Plans {
           for (final one in [?before, ?now]) (one.planner, null),
         ];
       case 'habit':
-        data == null ? habits.remove(id) : habits[id] = Habit.fromJson(id, data);
-        return const [(null, null)];
+        final before = _habits.remove(id);
+        if (before != null) _habitsOf[before.planner]?.remove(before.id);
+        final now = data == null ? null : Habit.fromJson(id, data);
+        if (now != null) (_habitsOf[now.planner] ??= {})[now.id] = _habits[id] = now;
+        return [
+          for (final one in {?before?.planner, ?now?.planner}) (one, null),
+        ];
       case 'habitday':
-        final day = data == null ? _dayIn(id) : DateTime.parse(data['day']! as String);
-        data == null ? _kept.remove(id) : _kept[id] = (habit: data['habit']! as String, day: day);
-        return [(null, day)];
+        final before = _kept.remove(id);
+        final now = data == null
+            ? null
+            : (
+                planner: data['planner']! as String,
+                habit: data['habit']! as String,
+                day: DateTime.parse(data['day']! as String),
+              );
+        if (now != null) _kept[id] = now;
+        return [
+          for (final one in [?before, ?now]) (one.planner, one.day),
+        ];
       case 'mood':
-        final day = _dayIn(id);
-        feel(day, data == null ? null : _moodIn(data));
-        return [(null, day)];
+        data == null ? _moods.remove(id) : _moods[id] = _moodIn(data);
+        return [(_plannerIn(id), _dayIn(id))];
       case 'moodicon' || 'habiticon':
         final before = _faces.remove(id);
         final now = data == null ? null : _Shown.fromJson(kind, data);
         if (now != null) _faces[id] = now;
         return [
-          for (final one in {?before, ?now}) (one.planner, one.planner == null ? null : one.day),
+          for (final one in {?before, ?now}) (one.planner, one.day),
         ];
     }
     return const [];
@@ -962,6 +1059,7 @@ class Plans {
         }
       }
     }
+    share();
   }
 }
 

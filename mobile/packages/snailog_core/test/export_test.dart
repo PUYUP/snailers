@@ -17,6 +17,7 @@ import 'package:snailog_core/src/features/book/book_file.dart';
 import 'package:snailog_core/src/features/book/book_file_io.dart' as phone;
 import 'package:snailog_core/src/features/book/book_maker.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart' show madePictureProvider;
+import 'package:snailog_core/src/features/canvas/planner.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/export/everything.dart';
@@ -350,6 +351,34 @@ void main() {
       expect((told.last.at, told.last.of), (book.pages.length, book.pages.length + 1));
       expect(shelf.current.pages, contains(third));
     }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('planners: habits and moods with the one they’re of', () async {
+      final shelf = await Shelf.open(Directory('${folder.path}/shelf'));
+      final day = DateTime(2027, 1, 6);
+      for (final name in ['Hobby', 'Work', 'Old']) {
+        final book = Book(
+          id: name,
+          name: name,
+          size: BookSize.a5,
+          cover: const Cover(color: Color(0xFFC9654F)),
+          pages: [planPage(name, day)],
+        );
+        await shelf.addPlanner(book, const PlanLook(), day);
+        await shelf.feel(book, day, name == 'Hobby' ? DayMood.happy : DayMood.low);
+        if (name == 'Old') await shelf.throwBook(book);
+      }
+      await shelf.keepHabit(shelf.bookById('Hobby')!, day, 'habit_read', kept: true);
+      final files = unzipped((await all(journals: () async => shelf).run())!.path);
+      final rows = utf8.decode(files['planner.csv']!).trim().split('\r\n').skip(1);
+      expect(
+        rows,
+        unorderedEquals([
+          'Hobby,2027-01-06,Habits,Read,,,,,Yes',
+          'Hobby,2027-01-06,Mood,${moodName(DayMood.happy)},,,,,',
+          'Work,2027-01-06,Mood,${moodName(DayMood.low)},,,,,',
+        ]),
+      );
+    });
   });
 
   group('the page', () {

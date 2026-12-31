@@ -18,6 +18,7 @@ from apps.collection.models import Item
 from apps.journal import recordings
 from apps.journal.models import (
     Book,
+    Habit,
     HabitDay,
     HabitIcon,
     Label,
@@ -42,7 +43,8 @@ from tests.test_feed import call, client_for, creation
 pytestmark = pytest.mark.django_db
 
 JOURNAL = "/api/v1/journal"
-PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood", "moodicon", "habiticon")
+OF_A_PLANNER = ("entry", "routine", "habit", "habitday", "mood", "moodicon", "habiticon")
+PLANNED = ("planner", *OF_A_PLANNER)
 
 ENTITIES: dict[str, dict[str, Any]] = {
     "sticker": {"ratio": 1.25},
@@ -100,14 +102,15 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "weekdays": [1, 3, 7],
     },
     "habit": {
+        "planner": "b1",
         "name": "Minum air",
         "icon": "glass",
         "place": 0,
         "since": "2027-01-01",
         "until": "2027-02-01",
     },
-    "habitday": {"habit": "habit_1", "day": "2027-01-06"},
-    "mood": {"day": "2027-01-06", "mood": "happy"},
+    "habitday": {"planner": "b1", "habit": "habit_1", "day": "2027-01-06"},
+    "mood": {"planner": "b1", "day": "2027-01-06", "mood": "happy"},
     "habiticon": {
         "habit": "habit_1",
         "picture": "s1",
@@ -541,7 +544,10 @@ def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
         book(),
         book("b2"),
         *({"kind": kind, "key": f"{kind}_1", "data": ENTITIES[kind]} for kind in PLANNED),
-        {"kind": "entry", "key": "other", "data": ENTITIES["entry"] | {"planner": "b2"}},
+        *(
+            {"kind": kind, "key": "other", "data": ENTITIES[kind] | {"planner": "b2"}}
+            for kind in OF_A_PLANNER
+        ),
         {"kind": "planner", "key": "b1", "data": ENTITIES["planner"]},
         {"kind": "moodicon", "key": "happy", "data": {"mood": "happy", "picture": "line/star"}},
     )
@@ -554,15 +560,23 @@ def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
         ("book", "b1"),
         ("page", "pattern_b1"),
         ("planner", "b1"),
-        ("entry", "entry_1"),
-        ("routine", "routine_1"),
-        ("moodicon", "moodicon_1"),
-        ("habiticon", "habiticon_1"),
+        *((kind, f"{kind}_1") for kind in OF_A_PLANNER),
     }
     # The phone says so as well: that's nothing new.
     (again,) = keep(me, {"kind": "entry", "key": "entry_1", "base": 0, "removed": True})
     assert (again["saved"], again["removed"]) == (True, True)
-    assert PlanEntry.objects.get(removed_at=None).key == "other"
+    for model in (PlanEntry, Habit, HabitDay, Mood):
+        assert model.objects.get(removed_at=None).key == "other"
+
+
+def test_habits_and_moods_from_before_every_planner_had_its_own(me: APIClient) -> None:
+    old = {
+        kind: {name: value for name, value in ENTITIES[kind].items() if name != "planner"}
+        for kind in ("habit", "habitday", "mood")
+    }
+    keep(me, *({"kind": kind, "key": kind, "data": data} for kind, data in old.items()))
+    seen = {one["kind"]: one["data"] for one in changed(me)["changes"]}
+    assert seen == old  # and not an empty planner: the app sees they're still to be shared out
 
 
 def test_the_washi_of_a_planner_comes_from_no_roll(me: APIClient) -> None:

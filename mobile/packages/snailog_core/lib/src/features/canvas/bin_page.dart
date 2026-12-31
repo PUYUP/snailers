@@ -105,6 +105,8 @@ class _BinPageState extends ConsumerState<_BinPage> with _Makers, _OnShelf {
         content: Text(
           [
             if (all.length > 1) tr('Things in it: {count}.', {'count': all.length}),
+            if (all.any(_shelf.isPlanner))
+              tr('What’s planned, its habits and its moods go with it.'),
             tr('It can’t be brought back.'),
           ].join(' '),
         ),

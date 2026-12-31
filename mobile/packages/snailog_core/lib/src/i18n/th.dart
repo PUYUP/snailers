@@ -112,6 +112,7 @@ const thai = <String, String>{
   'Add to the schedule': 'เพิ่มในตารางเวลา',
   'Add to wishlist': 'เพิ่มในรายการอยากได้',
   'Add to {toLowerCase}': 'เพิ่มใน{toLowerCase}',
+  'Add with a tap': 'แตะเพื่อเพิ่ม',
   'Add your materials and tools first.': 'เพิ่มวัสดุและเครื่องมือของคุณก่อน',
   'Add {x}': 'เพิ่ม {x}',
   'Added': 'เพิ่มแล้ว',
@@ -366,9 +367,12 @@ const thai = <String, String>{
   'Continue with Google': 'ดำเนินการต่อด้วย Google',
   'Cool enough. Tap ▶ to go on.': 'เย็นพอแล้ว แตะ ▶ เพื่อไปต่อ',
   'Copied': 'คัดลอกแล้ว',
+  'Copied from “{name}”: {count}.': 'คัดลอกจาก “{name}” แล้ว {count} รายการ',
   'Copied to “{name}”.': 'คัดลอกไปที่ “{name}” แล้ว',
   'Copied.': 'คัดลอกแล้ว',
   'Copy': 'คัดลอก',
+  'Copy from another planner': 'คัดลอกจากแพลนเนอร์เล่มอื่น',
+  'Copy from “{name}”': 'คัดลอกจาก “{name}”',
   'Copy here': 'คัดลอกมาที่นี่',
   'Copy link': 'คัดลอกลิงก์',
   'Copy page {number}': 'คัดลอกหน้า {number}',
@@ -792,7 +796,7 @@ const thai = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'ยังไม่ได้โพสต์ ข้อความที่เขียนจึงอยู่แค่ที่นี่',
   'It keeps the shape of the thing.': 'คงรูปทรงของสิ่งของไว้',
-  'It leaves the pages of all your planners.': 'จะหายไปจากหน้าของแพลนเนอร์ทุกเล่มของคุณ',
+  'It leaves all pages of this planner.': 'จะหายไปจากทุกหน้าของแพลนเนอร์เล่มนี้',
   'It leaves the timeline, also for whoever is watching.':
       'จะหายไปจากไทม์ไลน์ คนที่กำลังดูก็จะไม่เห็นด้วย',
   'It lies close to the paper, so the pen is heard better.':
@@ -1069,7 +1073,6 @@ const thai = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
   'Nudity, violence or something shocking': 'ภาพโป๊ ความรุนแรง หรือเนื้อหาที่น่าตกใจ',
-  'On every page of all your planners.': 'ในทุกหน้าของแพลนเนอร์ทุกเล่มของคุณ',
   'On every page of this planner, also those to come.':
       'ในทุกหน้าของแพลนเนอร์เล่มนี้ รวมถึงหน้าต่อ ๆ ไป',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1109,6 +1112,8 @@ const thai = <String, String>{
   'Only for this one. What’s already said stays.': 'เฉพาะชิ้นนี้ ความคิดเห็นที่มีอยู่แล้วจะยังอยู่',
   'Only from the cloud': 'เฉพาะจากคลาวด์',
   'Only from this phone': 'เฉพาะจากเครื่องนี้',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'เฉพาะแพลนเนอร์เล่มนี้ แตะเพื่อแก้ไข หรือแตะที่ไอคอน',
   'Only kept on this phone': 'เก็บไว้ในโทรศัพท์เครื่องนี้เท่านั้น',
   'Only me': 'เฉพาะฉัน',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1246,7 +1251,6 @@ const thai = <String, String>{
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
   'Put back': 'ใส่กลับ',
-  'Put back with a tap': 'แตะเพื่อใส่กลับ',
   'Put in the bin': 'ใส่ถังขยะ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
@@ -1487,8 +1491,6 @@ const thai = <String, String>{
       'เสียงที่อัดไม่ได้อยู่ในมือถือเครื่องนี้ จึงแชร์อีกครั้งจากที่นี่ไม่ได้',
   'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
   'The rest of the recording stays yours alone.': 'ส่วนที่เหลือของเสียงยังเป็นของคุณคนเดียว',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'เหมือนกันในแพลนเนอร์ทุกเล่ม แตะชื่อหรือไอคอนเพื่อเปลี่ยน',
   'The second phone can’t be reached. It goes on by itself.':
       'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
   'The second phone listens': 'เครื่องที่สองกำลังอัด',
@@ -2308,6 +2310,7 @@ const thai = <String, String>{
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
   'What’s in my drawer': 'มีอะไรในลิ้นชักของฉัน',
+  'What’s planned, its habits and its moods go with it.': 'แผน นิสัย และอารมณ์ในเล่มจะไปด้วยกัน',
   'What’s planned?': 'มีแผนอะไร',
   'What’s the habit?': 'นิสัยอะไร',
   'What’s to be done?': 'ต้องทำอะไร',

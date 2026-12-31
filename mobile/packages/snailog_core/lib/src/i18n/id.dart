@@ -112,6 +112,7 @@ const indonesian = <String, String>{
   'Add to the schedule': 'Tambah ke jadwal',
   'Add to wishlist': 'Tambah ke wishlist',
   'Add to {toLowerCase}': 'Tambah ke {toLowerCase}',
+  'Add with a tap': 'Tambahkan dengan sekali ketuk',
   'Add your materials and tools first.': 'Tambahkan bahan dan alatmu dulu.',
   'Add {x}': 'Tambah {x}',
   'Added': 'Ditambahkan',
@@ -372,9 +373,12 @@ const indonesian = <String, String>{
   'Continue with Google': 'Lanjut dengan Google',
   'Cool enough. Tap ▶ to go on.': 'Sudah cukup dingin. Ketuk ▶ untuk lanjut.',
   'Copied': 'Disalin',
+  'Copied from “{name}”: {count}.': '{count} disalin dari “{name}”.',
   'Copied to “{name}”.': 'Disalin ke “{name}”.',
   'Copied.': 'Tersalin.',
   'Copy': 'Salin',
+  'Copy from another planner': 'Salin dari planner lain',
+  'Copy from “{name}”': 'Salin dari “{name}”',
   'Copy here': 'Salin ke sini',
   'Copy link': 'Salin link',
   'Copy page {number}': 'Salin halaman {number}',
@@ -811,7 +815,7 @@ const indonesian = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'Belum terkirim, jadi tulisanmu hanya ada di sini.',
   'It keeps the shape of the thing.': 'Bentuknya mengikuti bendanya.',
-  'It leaves the pages of all your planners.': 'Hilang dari halaman semua planner-mu.',
+  'It leaves all pages of this planner.': 'Hilang dari semua halaman planner ini.',
   'It leaves the timeline, also for whoever is watching.':
       'Hilang dari linimasa, juga bagi yang sedang menonton.',
   'It lies close to the paper, so the pen is heard better.':
@@ -1095,7 +1099,6 @@ const indonesian = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada yang terekam di sini. Kerjakan halaman ini, lalu kamu bisa menontonnya.',
   'Nudity, violence or something shocking': 'Ketelanjangan, kekerasan, atau konten yang mengganggu',
-  'On every page of all your planners.': 'Di semua halaman semua planner-mu.',
   'On every page of this planner, also those to come.':
       'Di setiap halaman planner ini, termasuk halaman berikutnya.',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1137,6 +1140,8 @@ const indonesian = <String, String>{
       'Hanya untuk yang ini. Komentar yang sudah ada tidak berubah.',
   'Only from the cloud': 'Hanya dari cloud',
   'Only from this phone': 'Hanya dari HP ini',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'Khusus planner ini. Ketuk untuk mengubahnya, atau ketuk ikonnya.',
   'Only kept on this phone': 'Hanya tersimpan di HP ini',
   'Only me': 'Hanya saya',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1275,7 +1280,6 @@ const indonesian = <String, String>{
       'Pasang bingkai di foto, dan isinya jadi perangko.',
   'Put a photo on the page': 'Tempel foto di halaman',
   'Put back': 'Kembalikan',
-  'Put back with a tap': 'Ketuk untuk memasukkan lagi',
   'Put in the bin': 'Masukkan ke tempat sampah',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Taruh 10–15 cm dari kertas, dengan mikrofon menghadap ke tanganmu.',
@@ -1520,8 +1524,6 @@ const indonesian = <String, String>{
       'Rekamannya tidak ada di HP ini, jadi tidak bisa kamu bagikan lagi dari sini.',
   'The rest is sent by itself, also later.': 'Sisanya terkirim sendiri, nanti pun bisa.',
   'The rest of the recording stays yours alone.': 'Sisa rekamannya tetap hanya untukmu.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'Sama di semua planner kamu. Ketuk namanya atau ikonnya untuk mengubah.',
   'The second phone can’t be reached. It goes on by itself.':
       'HP kedua tidak bisa dihubungi. HP itu tetap merekam sendiri.',
   'The second phone listens': 'HP kedua merekam',
@@ -2343,6 +2345,8 @@ const indonesian = <String, String>{
   'What you write': 'Tulisanmu',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang kamu kerjakan atau buat tersimpan di HP ini, dan terkirim sendiri begitu kamu online lagi.',
   'What’s in my drawer': 'Isi laciku',
+  'What’s planned, its habits and its moods go with it.':
+      'Rencana, kebiasaan, dan suasana hatinya ikut.',
   'What’s planned?': 'Ada rencana apa?',
   'What’s the habit?': 'Kebiasaan apa?',
   'What’s to be done?': 'Apa yang harus dikerjakan?',

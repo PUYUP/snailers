@@ -333,7 +333,9 @@ void main() {
       server.kept.entries.where((one) => one.key.startsWith('entry') && one.value.$2 != null),
       isEmpty,
     );
-    expect(shelf.plans.habits, isNotEmpty);
+    expect(shelf.plans.told, isEmpty);
+    expect(shelf.plans.moods, isEmpty);
+    expect(server.kept.keys.where((one) => one.startsWith('habit')), isNotEmpty);
   });
 
   test('every hour of the day has its line, whatever else is on the page', () async {
@@ -491,7 +493,7 @@ void main() {
 
     const snail = Face('emoji/🐌', chosen: Color(0xFF112233));
     const cat = Face('own_1', ratio: 2, chosen: Color(0xFF445566));
-    final undo = await shelf.showFaces({'great': snail});
+    final undo = await shelf.showFaces(book, {'great': snail});
     await shelf.renewStale();
     expect(await face(page, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isTrue));
     expect(await face(other, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isFalse));
@@ -524,7 +526,7 @@ void main() {
     final second = await phone('b');
     await sync(second);
     for (final one in [again, second]) {
-      expect(one.plans.faceOf('great').isLike(snail), isTrue);
+      expect(one.plans.faceOf('b1', 'great').isLike(snail), isTrue);
       expect(one.plans.ownFace('great', 'b1', day)!.isLike(cat), isTrue);
     }
     expect(await shelf.renew(page), isFalse);
@@ -564,7 +566,7 @@ void main() {
 
     const books = Face('emoji/📚', chosen: Color(0xFF112233));
     const own = Face('line/leaf', color: Color(0xFF556677), chosen: Color(0xFF445566));
-    final undo = await shelf.showFaces({'habit_read': books});
+    final undo = await shelf.showFaces(book, {'habit_read': books});
     await shelf.renewStale();
     expect(await icon(page), isA<Sticker>().having((one) => one.pale, 'pale', isFalse));
     expect(await icon(other), isA<Sticker>().having((one) => one.pale, 'pale', isTrue));
@@ -594,14 +596,14 @@ void main() {
     final second = await phone('b');
     await sync(second);
     for (final one in [await phone('a'), second]) {
-      expect(one.plans.faceOf('habit_read').isLike(books), isTrue);
+      expect(one.plans.faceOf('b1', 'habit_read').isLike(books), isTrue);
       expect(one.plans.ownFace('habit_read', 'b1', day)!.isLike(own), isTrue);
     }
 
     // For all pages; and all of it undone.
     final all = await shelf.styleAll(book, day, [await ring(page)]);
     expect(shelf.plans.ownFace('habit_read', 'b1', day), isNull);
-    expect(shelf.plans.faceOf('habit_read').isLike(own), isTrue);
+    expect(shelf.plans.faceOf('b1', 'habit_read').isLike(own), isTrue);
     expect(await icon(other), isA<Ink>());
     await all();
     expect(await icon(other), isA<Sticker>());
@@ -610,7 +612,167 @@ void main() {
     await undo();
     await shelf.renewStale();
     expect(await icon(other), isA<Ink>());
-    expect(shelf.plans.faceOf('habit_read').line, 'book');
+    expect(shelf.plans.faceOf('b1', 'habit_read').line, 'book');
+  });
+
+  test('every planner has habits and moods of its own', () async {
+    final shelf = await phone('a');
+    final hobby = await planner(shelf);
+    final work = await planner(shelf, id: 'b2');
+    // The first one has some to begin with, the next one is empty.
+    expect(shelf.plans.habitsOn('b1', day), hasLength(4));
+    expect(shelf.plans.habitsOn('b2', day), isEmpty);
+    expect(shelf.habitsBefore('b2', day), hasLength(4));
+
+    const snail = Face('emoji/🐌', chosen: Color(0xFF112233));
+    await shelf.showFaces(hobby, {'habit_read': snail, 'great': snail});
+    await shelf.keepHabit(hobby, day, 'habit_read', kept: true);
+    final undo = await shelf.copyHabits(hobby, work, day);
+    List<String> names(String planner) => [
+      for (final one in shelf.plans.habitsOn(planner, day)) one.name,
+    ];
+    expect(names('b2'), names('b1'));
+    expect(shelf.habitsElsewhere(work, day), isEmpty);
+    // How it looks came along, that it was ticked didn't.
+    final read = shelf.plans.habitsOn('b2', day)[1];
+    expect(read.name, 'Read');
+    expect(shelf.plans.faceOf('b2', read.id).isLike(snail), isTrue);
+    expect(shelf.plans.faceOf('b2', 'great').isLike(snail), isFalse);
+    expect(shelf.plans.isKept('b2', read.id, day), isFalse);
+
+    await shelf.keepHabit(work, day, read.id, kept: true);
+    await shelf.keepHabit(hobby, day, 'habit_read', kept: false);
+    await shelf.feel(hobby, day, DayMood.happy);
+    await shelf.feel(work, day, DayMood.low);
+    expect(shelf.plans.isKept('b2', read.id, day), isTrue);
+    expect(shelf.plans.isKept('b1', 'habit_read', day), isFalse);
+    expect(shelf.plans.moodOf('b1', day), DayMood.happy);
+    expect(shelf.plans.moodOf('b2', day), DayMood.low);
+    final (first, second) = (
+      await shelf.read(planPage('b1', day)),
+      await shelf.read(planPage('b2', day)),
+    );
+    expect((on(first, 'plan.mood.happy') as Frame).filled, isNotNull);
+    expect((on(second, 'plan.mood.happy') as Frame).filled, isNull);
+    expect((on(second, 'plan.habit.${read.id}') as Frame).filled, isNotNull);
+
+    // The same on another phone; and burning one leaves the other as it was.
+    expect(await sync(shelf), isTrue);
+    final other = await phone('b');
+    await sync(other);
+    expect(other.plans.told, shelf.plans.told);
+    await shelf.throwBook(work);
+    await shelf.burn([work]);
+    expect(names('b2'), isEmpty);
+    expect(shelf.plans.moodOf('b2', day), isNull);
+    expect(names('b1'), hasLength(4));
+    expect(shelf.plans.moodOf('b1', day), DayMood.happy);
+    await undo().catchError((_) {});
+  });
+
+  test('copied habits: as many as there is room for, and all of them undone', () async {
+    final shelf = await phone('a');
+    final hobby = await planner(shelf);
+    final work = await planner(shelf, id: 'b2');
+    await shelf.plan({
+      for (var n = 0; n < 10; n++)
+        'habit b2_h$n': Habit(id: 'h$n', planner: 'b2', name: 'habit $n', place: n).toJson(),
+      'habit b2_read': const Habit(id: 'read', planner: 'b2', name: 'READ', place: 10).toJson(),
+    });
+    expect([for (final one in shelf.habitsToCopy(hobby, work, day)) one.name], ['Drink water']);
+    final undo = await shelf.copyHabits(hobby, work, day);
+    expect(shelf.plans.habitsOn('b2', day), hasLength(Habit.most));
+    expect(shelf.plans.habitsOn('b2', day).last.name, 'Drink water');
+    await undo();
+    expect(shelf.plans.habitsOn('b2', day), hasLength(11));
+  });
+
+  test('what was the same in all planners is given to each of them, once', () async {
+    final shelf = await phone('a');
+    // As an app from before kept it: without a planner, and so it's on the server.
+    await shelf.plan({
+      for (final (place, id) in ['water', 'read', 'move', 'sleep', 'g'].indexed)
+        'habit habit_$id': Habit(id: 'habit_$id', name: id, place: place).toJson(),
+      'habitday habit_g_20270106': {'habit': 'habit_g', 'day': '2027-01-06'},
+      'mood 20270106': {'day': '2027-01-06', 'mood': 'happy'},
+      'moodicon happy': {'mood': 'happy', 'picture': 'emoji/🐌'},
+      'habiticon habit_g': {'habit': 'habit_g', 'picture': 'emoji/🎸'},
+    });
+    expect(await sync(shelf), isTrue);
+    expect(server.kept['mood 20270106']!.$2, isNotNull);
+    expect(server.kept['habit habit_g']!.$2, isNotNull);
+    final hobby = await planner(shelf);
+    final work = await planner(shelf, id: 'b2');
+    final thrown = await planner(shelf, id: 'b3');
+    await shelf.throwBook(thrown);
+    await shelf.showFacesOn(hobby, day, {'habit_read': const Face('emoji/📚')});
+    bool there(String name) => server.kept[name]?.$2 != null;
+    void isShared(Shelf one) {
+      for (final planner in ['b1', 'b2', 'b3']) {
+        expect(one.plans.habitsOn(planner, day), hasLength(5), reason: planner);
+        expect(one.plans.isKept(planner, 'habit_g', day), isTrue);
+        expect(one.plans.moodOf(planner, day), DayMood.happy);
+        expect(one.plans.faceOf(planner, 'happy').sign, '🐌');
+        expect(one.plans.faceOf(planner, 'habit_g').sign, '🎸');
+      }
+      expect(one.plans.ownFace('habit_read', 'b1', day)!.sign, '📚');
+      expect(one.plans.ownFace('habit_read', 'b2', day), isNull);
+    }
+
+    final newer = await phone('a');
+    isShared(newer);
+    expect(await sync(newer), isTrue);
+    for (final old in [
+      'habit habit_g',
+      'habit habit_read',
+      'habitday habit_g_20270106',
+      'mood 20270106',
+      'moodicon happy',
+      'habiticon habit_g',
+    ]) {
+      expect(there(old), isFalse, reason: old);
+    }
+    expect(there('habit b2_habit_g'), isTrue);
+    // Each goes its own way then, also after it was read again.
+    await newer.feel(work, day, null);
+    await newer.keepHabit(work, day, 'habit_g', kept: false);
+    await sync(newer);
+    final again = await phone('a');
+    await sync(again);
+    expect(again.plans.moodOf('b2', day), isNull);
+    expect(again.plans.moodOf('b1', day), DayMood.happy);
+    expect(again.plans.isKept('b2', 'habit_g', day), isFalse);
+    final other = await phone('b');
+    await sync(other);
+    expect(other.plans.told, again.plans.told);
+  });
+
+  test('a new phone shares out what only the server has, with all planners there', () async {
+    final shelf = await phone('a');
+    await planner(shelf);
+    await planner(shelf, id: 'b2');
+    for (final one in shelf.plans.habits.toList()) {
+      await shelf.plan({'habit ${one.key}': null});
+    }
+    await sync(shelf);
+    for (final (name, data) in [
+      ('habit habit_g', const Habit(id: 'habit_g', name: 'Guitar').toJson()),
+      ('mood 20270106', {'day': '2027-01-06', 'mood': 'low'}),
+    ]) {
+      server.kept[name] = (++server.revision, data);
+    }
+    final other = await phone('b');
+    expect(await sync(other), isTrue);
+    await sync(other);
+    for (final planner in ['b1', 'b2']) {
+      expect(other.plans.habitsOn(planner, day).single.name, 'Guitar');
+      expect(other.plans.moodOf(planner, day), DayMood.low);
+      final leaf = await other.read(planPage(planner, day));
+      expect((on(leaf, 'plan.mood.low') as Frame).filled, isNotNull);
+      expect(has(leaf, 'plan.habit.habit_g'), isTrue);
+    }
+    expect(server.kept['mood 20270106']!.$2, isNull);
+    expect(server.kept['mood b2_20270106']!.$2, isNotNull);
   });
 
   test('a page from before the moods were on top is set out anew', () async {

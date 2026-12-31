@@ -112,6 +112,7 @@ const german = <String, String>{
   'Add to the schedule': 'Zum Zeitplan hinzufügen',
   'Add to wishlist': 'Auf die Wunschliste',
   'Add to {toLowerCase}': 'Zu {toLowerCase} hinzufügen',
+  'Add with a tap': 'Mit einem Tippen hinzufügen',
   'Add your materials and tools first.': 'Füge zuerst deine Materialien und Werkzeuge hinzu.',
   'Add {x}': '{x} hinzufügen',
   'Added': 'Hinzugefügt',
@@ -370,9 +371,12 @@ const german = <String, String>{
   'Continue with Google': 'Weiter mit Google',
   'Cool enough. Tap ▶ to go on.': 'Kühl genug. Tippe auf ▶, um weiterzumachen.',
   'Copied': 'Kopiert',
+  'Copied from “{name}”: {count}.': 'Aus „{name}“ kopiert: {count}.',
   'Copied to “{name}”.': 'In „{name}“ kopiert.',
   'Copied.': 'Kopiert.',
   'Copy': 'Kopieren',
+  'Copy from another planner': 'Aus einem anderen Planer kopieren',
+  'Copy from “{name}”': 'Aus „{name}“ kopieren',
   'Copy here': 'Hierher kopieren',
   'Copy link': 'Link kopieren',
   'Copy page {number}': 'Seite {number} kopieren',
@@ -817,7 +821,7 @@ const german = <String, String>{
   'It isn’t posted yet, so what you wrote is only here.':
       'Er ist noch nicht gesendet, also steht dein Text nur hier.',
   'It keeps the shape of the thing.': 'Es behält die Form des Dings.',
-  'It leaves the pages of all your planners.': 'Sie verschwindet von den Seiten all deiner Planer.',
+  'It leaves all pages of this planner.': 'Sie verschwindet von allen Seiten dieses Planers.',
   'It leaves the timeline, also for whoever is watching.':
       'Es verschwindet von der Zeitachse, auch für alle, die zuschauen.',
   'It lies close to the paper, so the pen is heard better.':
@@ -1102,7 +1106,6 @@ const german = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
   'Nudity, violence or something shocking': 'Nacktheit, Gewalt oder Verstörendes',
-  'On every page of all your planners.': 'Auf jeder Seite all deiner Planer.',
   'On every page of this planner, also those to come.':
       'Auf jeder Seite dieses Planers, auch auf den kommenden.',
   'On everything you share, unless you choose otherwise for one of them.':
@@ -1144,6 +1147,8 @@ const german = <String, String>{
       'Nur für dieses Werk. Was schon da steht, bleibt.',
   'Only from the cloud': 'Nur aus der Cloud',
   'Only from this phone': 'Nur von diesem Handy',
+  'Only in this planner. Tap one to change it, or its icon.':
+      'Nur in diesem Planer. Tippe eine an, um sie zu ändern, oder ihr Symbol.',
   'Only kept on this phone': 'Nur auf diesem Handy gespeichert',
   'Only me': 'Nur ich',
   'Only on this page. With “All alike” it’s on every page.':
@@ -1285,7 +1290,6 @@ const german = <String, String>{
       'Leg einen Rahmen auf ein Foto, und was darin ist, wird zur Briefmarke.',
   'Put a photo on the page': 'Foto auf die Seite kleben',
   'Put back': 'Zurücksetzen',
-  'Put back with a tap': 'Mit einem Tippen zurückholen',
   'Put in the bin': 'In den Papierkorb',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Leg es 10–15 cm neben das Papier, mit dem Mikrofon zu deinen Händen.',
@@ -1526,8 +1530,6 @@ const german = <String, String>{
       'Die Aufnahme ist nicht auf diesem Handy, also kannst du sie von hier nicht wieder teilen.',
   'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
   'The rest of the recording stays yours alone.': 'Der Rest der Aufnahme bleibt nur bei dir.',
-  'The same in all your planners. Tap one to change it, or its icon.':
-      'In all deinen Planern gleich. Tippe auf den Namen oder das Symbol, um es zu ändern.',
   'The second phone can’t be reached. It goes on by itself.':
       'Das zweite Handy ist nicht erreichbar. Es macht von selbst weiter.',
   'The second phone listens': 'Das zweite Handy hört zu',
@@ -2356,6 +2358,8 @@ const german = <String, String>{
   'What you write': 'Was du schreibst',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Alles, was du tust oder machst, bleibt auf diesem Handy und wird von selbst gesendet, sobald du wieder online bist.',
   'What’s in my drawer': 'Was in meiner Schublade ist',
+  'What’s planned, its habits and its moods go with it.':
+      'Was geplant ist, die Gewohnheiten und die Stimmungen gehen mit.',
   'What’s planned?': 'Was ist geplant?',
   'What’s the habit?': 'Welche Gewohnheit?',
   'What’s to be done?': 'Was ist zu tun?',
