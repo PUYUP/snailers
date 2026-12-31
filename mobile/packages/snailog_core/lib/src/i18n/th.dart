@@ -207,6 +207,7 @@ const thai = <String, String>{
   'Aw, this washi is finished!': 'ว้า วาชินี้หมดแล้ว!',
   'Back': 'กลับ',
   'Back in stock': 'มีของอีกแล้ว',
+  'Back in the feed?': 'นำกลับเข้าฟีดไหม',
   'Back in “{name}”.': 'กลับไปอยู่ใน “{name}” แล้ว',
   'Back to live · {newer} newer': 'กลับไปที่ไลฟ์ · ใหม่ {newer}',
   'Back to sign in': 'กลับไปหน้าเข้าสู่ระบบ',
@@ -431,8 +432,11 @@ const thai = <String, String>{
   'Delete account': 'ลบบัญชี',
   'Delete forever': 'ลบถาวร',
   'Delete it forever?': 'ลบถาวรไหม',
+  'Delete this colour?': 'ลบสีนี้ไหม',
   'Delete this comment?': 'ลบความคิดเห็นนี้ไหม',
   'Delete this recording?': 'ลบเสียงที่อัดนี้ไหม',
+  'Delete this stamp?': 'ลบตราประทับนี้ไหม',
+  'Delete this sticker?': 'ลบสติกเกอร์นี้ไหม',
   'Delete this video?': 'ลบวิดีโอนี้ไหม',
   'Delete your account?': 'ลบบัญชีของคุณ?',
   'Delete “{name}”?': 'ลบ “{name}” ไหม',
@@ -545,6 +549,10 @@ const thai = <String, String>{
   'Every page has the new style.': 'ทุกหน้าใช้สไตล์ใหม่แล้ว',
   'Every share look': 'ทุกสไตล์การแชร์',
   'Everyday': 'ประจำวัน',
+  'Everyone can watch right away, also what’s on the timeline already.':
+      'ทุกคนดูได้ทันที รวมถึงสิ่งที่อยู่บนไทม์ไลน์แล้ว',
+  'Everyone sees it right away, as the page is now.': 'ทุกคนเห็นทันที ตามที่หน้าเป็นอยู่ตอนนี้',
+  'Everyone sees it right away.': 'ทุกคนเห็นทันที',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'ทุกคนเห็นรูป ชื่อ ข้อความของคุณ และจำนวนครั้งที่ใช้ แต่ไม่เห็นราคา ร้าน หรือจำนวนที่เหลือ เลือกของโปรดได้สี่ชิ้น',
   'Everything else is saved. Try these again, or let them go.':
       'รายการอื่นบันทึกแล้ว ลองอีกครั้งหรือทิ้งไปได้เลย',
@@ -751,6 +759,8 @@ const thai = <String, String>{
   'In review': 'กำลังตรวจสอบ',
   'In stock': 'คงเหลือ',
   'In the cloud': 'อยู่ในคลาวด์',
+  'In the feed now: {count}. Others no longer see those.':
+      'ที่อยู่ในฟีดตอนนี้: {count} คนอื่นจะไม่เห็นอีก',
   'in the last 3 months': 'ใน 3 เดือนที่ผ่านมา',
   'in the last 30 days': 'ใน 30 วันที่ผ่านมา',
   'in the last year': 'ในปีที่ผ่านมา',
@@ -774,9 +784,12 @@ const thai = <String, String>{
   'It comes back. Which ones?': 'รายการนี้ทำซ้ำ จะเลือกอันไหน',
   'It goes back into stock.': 'กลับเข้าสต็อก',
   'It isn’t on your profile.': 'ไม่แสดงในโปรไฟล์ของคุณ',
+  'It isn’t posted yet, so what you wrote is only here.':
+      'ยังไม่ได้โพสต์ ข้อความที่เขียนจึงอยู่แค่ที่นี่',
   'It keeps the shape of the thing.': 'คงรูปทรงของสิ่งของไว้',
-  'It leaves the feed. Its likes stay for when it’s back.':
-      'จะหายไปจากฟีด ยอดถูกใจยังเก็บไว้ถ้ากลับมาแสดงอีก',
+  'It leaves the pages of all your planners.': 'จะหายไปจากหน้าของแพลนเนอร์ทุกเล่มของคุณ',
+  'It leaves the timeline, also for whoever is watching.':
+      'จะหายไปจากไทม์ไลน์ คนที่กำลังดูก็จะไม่เห็นด้วย',
   'It lies close to the paper, so the pen is heard better.':
       'วางใกล้กระดาษ จึงได้ยินเสียงปากกาชัดกว่า',
   'It rings once you’ve been online again.': 'จะดังหลังจากคุณกลับมาออนไลน์',
@@ -789,6 +802,8 @@ const thai = <String, String>{
   'item': 'ชิ้น',
   'items': 'ชิ้น',
   'Its journal is gone. Choose another one.': 'เจอร์นัลเดิมไม่มีแล้ว เลือกเล่มอื่น',
+  'Its likes and comments stay for when it’s back.':
+      'ถูกใจและความคิดเห็นจะยังอยู่จนกว่าจะแสดงอีกครั้ง',
   'Its materials, at what you paid for them.': 'วัสดุตามราคาที่คุณจ่าย',
   'Its removal is noted in the history.': 'การลบจะยังอยู่ในประวัติ',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
@@ -872,6 +887,7 @@ const thai = <String, String>{
   'Layouts of your own': 'เลย์เอาต์ของคุณเอง',
   'Leaf': 'ใบไม้',
   'Leave': 'ออก',
+  'Leave it as it was': 'ปล่อยไว้ตามเดิม',
   'Leave without saving?': 'ออกโดยไม่บันทึก?',
   'Left': 'ชิดซ้าย',
   'Less': 'น้อยลง',
@@ -879,6 +895,7 @@ const thai = <String, String>{
   'less ': 'น้อยลง ',
   'Less ink': 'หมึกน้อย',
   'less than once a month': 'น้อยกว่าเดือนละครั้ง',
+  'Let everyone watch?': 'ให้ทุกคนดูได้ไหม',
   'Let go to tear it off.': 'ปล่อยนิ้วเพื่อฉีก',
   'Let it go': 'ทิ้งไป',
   'Let others hear excerpts of everything you make. Free has 2 creations a month.':
@@ -926,7 +943,11 @@ const thai = <String, String>{
   'Make a sticker, a stamp or washi in your digital journal, and show it here.':
       'ทำสติกเกอร์ ตราประทับ หรือวาชิในสมุดบันทึกดิจิทัล แล้วนำมาแสดงที่นี่',
   'Make all of them look like this, on every page': 'ทำให้ทั้งหมดเป็นแบบนี้ในทุกหน้า',
+  'Make all of them look like this?': 'ให้ทั้งหมดหน้าตาแบบนี้ไหม',
   'Make from a photo': 'สร้างจากรูป',
+  'Make it private': 'ตั้งเป็นส่วนตัว',
+  'Make it private?': 'ตั้งเป็นส่วนตัวไหม',
+  'Make it public': 'ตั้งเป็นสาธารณะ',
   'Make the book': 'สร้างเล่ม',
   'Make the file': 'สร้างไฟล์',
   'Make the planner': 'สร้างแพลนเนอร์',
@@ -1038,6 +1059,8 @@ const thai = <String, String>{
       'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
   'Nudity, violence or something shocking': 'ภาพโป๊ ความรุนแรง หรือเนื้อหาที่น่าตกใจ',
   'On every page of all your planners.': 'ในทุกหน้าของแพลนเนอร์ทุกเล่มของคุณ',
+  'On every page of this planner, also those to come.':
+      'ในทุกหน้าของแพลนเนอร์เล่มนี้ รวมถึงหน้าต่อ ๆ ไป',
   'On everything you share, unless you choose otherwise for one of them.':
       'ใช้กับทุกอย่างที่คุณแชร์ เว้นแต่จะเลือกเป็นอย่างอื่นสำหรับบางชิ้น',
   'On how many pages?': 'ใช้กับกี่หน้า',
@@ -1080,6 +1103,8 @@ const thai = <String, String>{
   'Only people they follow can comment here.':
       'เฉพาะคนที่เจ้าของผลงานติดตามเท่านั้นที่แสดงความคิดเห็นได้',
   'Only the line': 'เส้นอย่างเดียว',
+  'Only the look changes. Where things are stays, and so does what you planned.':
+      'เปลี่ยนแค่หน้าตา ตำแหน่งและสิ่งที่วางแผนไว้ยังเหมือนเดิม',
   'Only their followers can comment here.': 'เฉพาะผู้ติดตามเท่านั้นที่แสดงความคิดเห็นได้',
   'Only this day': 'เฉพาะวันนี้',
   'Only this page changes.': 'เปลี่ยนแค่หน้านี้',
@@ -1108,8 +1133,12 @@ const thai = <String, String>{
   'order a cake': 'สั่งเค้ก',
   'Other news': 'ข่าวอื่น ๆ',
   'Other photo': 'รูปอื่น',
+  'Others can’t hear it any more.': 'คนอื่นจะฟังไม่ได้อีก',
   'Others hear them once the page is in the feed.': 'คนอื่นจะได้ยินเมื่อหน้านี้อยู่ในฟีดแล้ว',
   'Others may use it': 'คนอื่นใช้ได้',
+  'Others no longer see it.': 'คนอื่นจะไม่เห็นอีก',
+  'Others no longer see this page. The rest of the post stays.':
+      'คนอื่นจะไม่เห็นหน้านี้อีก ส่วนที่เหลือของโพสต์ยังอยู่',
   'Others see it on your profile.': 'คนอื่นเห็นได้ในโปรไฟล์ของคุณ',
   'Others won’t hear the excerpts any more either.': 'คนอื่นก็จะไม่ได้ยินช่วงเสียงอีก',
   'Our trip': 'ทริปของเรา',
@@ -1123,8 +1152,12 @@ const thai = <String, String>{
       'หน้าก่อนหน้านั้นยังเหมือนเดิม และสิ่งที่คุณย้ายเองในหน้าอื่นก็เช่นกัน',
   'Pages in it: {count}.': 'มี {count} หน้าอยู่ข้างใน',
   'Pages in the bin: {count}.': '{count} หน้าอยู่ในถังขยะแล้ว',
+  'Pages in the same post: {count}.': 'หน้าในโพสต์เดียวกัน: {count}',
   'Pages in this post: {count}': 'หน้าในโพสต์นี้: {count}',
+  'Pages it’s on stay as they are.': 'หน้าที่ใช้ไปแล้วยังเหมือนเดิม',
   'Pages made with it stay as they are.': 'หน้าที่ใช้เลย์เอาต์นี้จะยังเหมือนเดิม',
+  'Pages where you chose something else yourself keep that.':
+      'หน้าที่คุณเลือกแบบอื่นไว้เองจะยังเป็นแบบนั้น',
   'Pages: {count}': '{count} หน้า',
   'Pages: {count}.': '{count} หน้า',
   'Paint': 'สีทา',
@@ -1181,6 +1214,7 @@ const thai = <String, String>{
   'Previous pages': 'หน้าก่อนหน้า',
   'Print': 'รูปอัด',
   'Printed': 'ตัวพิมพ์',
+  'Private materials stay hidden.': 'วัสดุส่วนตัวยังคงถูกซ่อนไว้',
   'PRO + Recording': 'PRO + บันทึก',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
       'PRO + บันทึก สิ้นสุดแล้ว เสียงในคลาวด์ยังอยู่ ฟังและดาวน์โหลดได้ทุกเมื่อ',
@@ -1200,7 +1234,9 @@ const thai = <String, String>{
   'Put in the bin': 'ใส่ถังขยะ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
+  'Put page {number} in the bin?': 'ใส่หน้า {number} ในถังขยะไหม',
   'Put the tab on': 'ติดแท็บเลย',
+  'Put {count} pages in the bin?': 'ใส่ {count} หน้าในถังขยะไหม',
   'Put “{name}” in the bin?': 'ใส่ “{name}” ในถังขยะไหม',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
@@ -1236,6 +1272,8 @@ const thai = <String, String>{
   'Reminders': 'การเตือน',
   'Reminders and live': 'การเตือนและไลฟ์',
   'Remove frame': 'ลบกรอบ',
+  'Remove this note?': 'ลบโน้ตนี้ไหม',
+  'Remove this video?': 'ลบวิดีโอนี้ไหม',
   'Repeat': 'ทำซ้ำ',
   'Reply': 'ตอบกลับ',
   'Reply to {name}…': 'ตอบกลับ {name}…',
@@ -1298,6 +1336,7 @@ const thai = <String, String>{
   'Show how it was made': 'แสดงขั้นตอนการทำ',
   'Show it in the feed': 'แสดงในฟีด',
   'Show it now': 'แสดงเลย',
+  'Show it to everyone?': 'แสดงให้ทุกคนเห็นไหม',
   'Show this page in the feed?': 'แสดงหน้านี้ในฟีดไหม?',
   'Show to everyone again': 'แสดงให้ทุกคนเห็นอีกครั้ง',
   'Show what was used': 'แสดงสิ่งที่ใช้',
@@ -1341,6 +1380,7 @@ const thai = <String, String>{
       'ยังรอการเชื่อมต่ออยู่: {count} กดเสร็จสิ้นเมื่อส่งครบแล้ว',
   'Stock corrected by itself': 'แก้จำนวนคงเหลืออัตโนมัติ',
   'Stop sharing': 'เลิกแชร์',
+  'Stop sharing this?': 'เลิกแชร์สิ่งนี้ไหม',
   'Stop the video': 'จบวิดีโอ',
   'Straight': 'ตรง',
   'Strike through': 'ขีดฆ่า',
@@ -1354,13 +1394,18 @@ const thai = <String, String>{
   'Take it again': 'หยิบอีกครั้ง',
   'Take it along for your own pages. It’s free, and who made it stays with it.':
       'หยิบไปใช้ในหน้าของคุณได้ฟรี และชื่อคนทำจะยังติดอยู่ด้วย',
+  'Take it out': 'นำออก',
+  'Take it out of the feed?': 'นำออกจากฟีดไหม',
   'Take it out of this post': 'เอาออกจากโพสต์นี้',
   'Take off': 'ลอกออก',
   'Take off the plan': 'เอาออกจากแผน',
   'Take the tab off': 'แกะแท็บออก',
   'Take this colour out': 'เอาสีนี้ออก',
   'Take this line off': 'เอาบรรทัดนี้ออก',
+  'Take this material back?': 'ยกเลิกการใช้วัสดุนี้ไหม',
+  'Take this page out of the post?': 'นำหน้านี้ออกจากโพสต์ไหม',
   'Take to today': 'ยกมาวันนี้',
+  'Take “{name}” away?': 'เอา “{name}” ออกไหม',
   'Taken away. The days it was ticked stay.': 'เอาออกแล้ว วันที่เคยติ๊กไว้ยังอยู่',
   'Taken back: {what}': 'ยกเลิก: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.':
@@ -1398,6 +1443,7 @@ const thai = <String, String>{
       'ไฟล์ .csv เปิดได้ในแอปสเปรดชีตใดก็ได้ เช่น Google Sheets หรือ Excel',
   'The bin': 'ถังขยะ',
   'The day it was begun: {date}': 'วันที่เริ่มทำ: {date}',
+  'The days it was ticked stay.': 'วันที่เคยติ๊กไว้ยังอยู่',
   'The easiest. A microphone that’s plugged in is used by itself.':
       'ง่ายที่สุด ถ้าเสียบไมโครโฟนไว้จะใช้ให้เอง',
   'The font couldn\'t be fetched. The first time it needs the internet.':
@@ -1416,6 +1462,8 @@ const thai = <String, String>{
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'ชิ้นที่ตัดจะหลุดออก และรูปในหน้านี้จะเป็นรู ส่วนรูปต้นฉบับยังเก็บไว้ครบทั้งรูป',
+  'The recording isn’t on this phone, so you can’t share it again from here.':
+      'เสียงที่อัดไม่ได้อยู่ในมือถือเครื่องนี้ จึงแชร์อีกครั้งจากที่นี่ไม่ได้',
   'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
   'The rest of the recording stays yours alone.': 'ส่วนที่เหลือของเสียงยังเป็นของคุณคนเดียว',
   'The same in all your planners. Tap one to change it, or its icon.':
@@ -2106,13 +2154,16 @@ const thai = <String, String>{
   'Use more': 'ใช้เพิ่ม',
   'Use my mix': 'ใช้สีผสมของฉัน',
   'Use my mix with PRO': 'ใช้สีผสมของฉันด้วย PRO',
+  'Use on every page': 'ใช้กับทุกหน้า',
   'Use this arrangement': 'ใช้การจัดวางนี้',
   'Use this arrangement?': 'ใช้การจัดวางนี้ไหม',
   'Use this colour': 'ใช้สีนี้',
   'Use this layout': 'ใช้เลย์เอาต์นี้',
+  'Use this on every page?': 'ใช้แบบนี้กับทุกหน้าไหม',
   'Use this phone': 'ใช้เครื่องนี้',
   'Use this phone as the microphone?': 'ใช้โทรศัพท์เครื่องนี้เป็นไมโครโฟนไหม',
   'Use this style': 'ใช้สไตล์นี้',
+  'Use this style for the whole planner?': 'ใช้สไตล์นี้กับแพลนเนอร์ทั้งเล่มไหม',
   'Use Washi instead': 'ใช้ Washi แทน',
   'Use {count}': 'ใช้ {count} ภาพ',
   'Use {label} with PRO': 'ใช้ {label} ด้วย PRO',
@@ -2197,6 +2248,7 @@ const thai = <String, String>{
   'What do you make things with?': 'คุณทำด้วยอะไร?',
   'What each creation cost': 'ต้นทุนของแต่ละผลงาน',
   'What for': 'ค่าอะไร',
+  'What has this colour keeps it.': 'สิ่งที่ใช้สีนี้อยู่แล้วยังเป็นสีเดิม',
   'What I kept reaching for': 'ของที่ฉันหยิบบ่อยที่สุด',
   'What I used': 'ของที่ฉันใช้',
   'What is it good for?': 'เหมาะกับอะไร?',
@@ -2220,10 +2272,13 @@ const thai = <String, String>{
       'สิ่งที่คุณย้าย เปลี่ยนสี หรือเอาออกในหน้านี้จะกลับเหมือนหน้าอื่น',
   'What you planned stays, and so do your own washi, stickers and pen.':
       'สิ่งที่คุณวางแผนไว้ยังอยู่ รวมถึงวาชิ สติกเกอร์ และลายปากกาของคุณ',
+  'What you planned stays, and so does what you moved or coloured yourself.':
+      'สิ่งที่วางแผนไว้ยังอยู่ รวมถึงสิ่งที่คุณย้ายหรือเปลี่ยนสีเอง',
   'What you report shows here, with what the moderators decided.':
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
   'What you spent per shop, what each creation cost, any days you like.':
       'ยอดใช้จ่ายแต่ละร้าน ต้นทุนแต่ละผลงาน วันไหนก็ได้',
+  'What you used of it is in your stock again.': 'จำนวนที่ใช้ไปจะกลับเข้าสต็อกของคุณ',
   'What you write': 'สิ่งที่คุณเขียน',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
@@ -2255,6 +2310,7 @@ const thai = <String, String>{
   'Who can hear it?': 'ใครฟังได้บ้าง',
   'Who can see it': 'ใครดูได้',
   'Who is this page for?': 'หน้านี้ให้ใครดู?',
+  'Whoever is watching can’t go on watching.': 'คนที่กำลังดูอยู่จะดูต่อไม่ได้',
   'Whoever watches live doesn’t hear this': 'คนดูไลฟ์ไม่ได้ยินเสียงนี้',
   'Whole again': 'ให้เต็มรูปอีกครั้ง',
   'Whole photo': 'ทั้งรูป',
@@ -2280,6 +2336,8 @@ const thai = <String, String>{
   'With PRO, no washi ever runs out.': 'เมื่อมี PRO วาชิไม่มีวันหมด',
   'With sound': 'มีเสียง',
   'With the cover': 'รวมปกด้วย',
+  'With the likes and comments it had, and the same words.':
+      'พร้อมถูกใจ ความคิดเห็น และข้อความเดิม',
   'Within the rules': 'ไม่ผิดกฎ',
   'Without internet': 'ใช้แบบไม่มีอินเทอร์เน็ต',
   'Without sound': 'ไม่มีเสียง',
@@ -2310,6 +2368,7 @@ const thai = <String, String>{
   'You are already signed in.': 'คุณเข้าสู่ระบบอยู่แล้ว',
   'You buy a sheet with 20 stickers, and add it here.':
       'คุณซื้อสติกเกอร์แผ่นละ 20 ชิ้นแล้วเพิ่มที่นี่',
+  'You can add it again with “{button}”.': 'เพิ่มกลับได้ที่ “{button}”',
   'You can always do both.': 'จะทำทั้งสองอย่างเมื่อไรก็ได้',
   'You can change it later.': 'เปลี่ยนได้ภายหลัง',
   'You can change this at any time.': 'เปลี่ยนได้ทุกเมื่อ',
@@ -2318,6 +2377,7 @@ const thai = <String, String>{
   'You can leave it empty': 'เว้นว่างไว้ได้',
   'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
   'You can put it back for {days} days.': 'นำกลับได้ภายใน {days} วัน',
+  'You can put them back for {days} days.': 'นำกลับได้ภายใน {days} วัน',
   'You can undo it right after.': 'เลิกทำได้ทันทีหลังจากนั้น',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2328,6 +2388,7 @@ const thai = <String, String>{
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.':
       'คุณจะได้ใหม่ {limit} คลิปในวันที่ {formatShortMonthDay} ไลฟ์ถูกเก็บไว้แล้ว วิดีโอรอได้',
   'You help keep snailog running, for everyone.': 'คุณช่วยให้ snailog ไปต่อได้เพื่อทุกคน',
+  'You just go on with your session.': 'เซสชันของคุณดำเนินต่อไปตามปกติ',
   'You keep using them': 'ใช้ได้เรื่อยๆ',
   'You know your way around': 'คุณรู้ทางแล้ว',
   'You made your 2 papers': 'คุณทำกระดาษครบ 2 แบบแล้ว',
@@ -2348,6 +2409,7 @@ const thai = <String, String>{
   'your favourite pen': 'ปากกาโปรดของคุณ',
   'Your first page is waiting.': 'หน้าแรกของคุณรออยู่',
   'Your first photo goes here': 'รูปแรกของคุณจะอยู่ตรงนี้',
+  'Your followers are told.': 'ผู้ติดตามของคุณจะได้รับแจ้ง',
   'Your followers hear of it once you’re online again.': 'ผู้ติดตามจะรู้เมื่อคุณกลับมาออนไลน์',
   'Your followers see this, and can ask for a reminder.': 'ผู้ติดตามจะเห็นสิ่งนี้และขอให้เตือนได้',
   'Your full recordings are kept in the cloud.': 'เสียงบันทึกเต็มของคุณเก็บไว้ในคลาวด์',

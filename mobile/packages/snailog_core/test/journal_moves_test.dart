@@ -219,6 +219,13 @@ void main() {
     expect(find.text('Page 6'), findsOneWidget);
     await save(tester, 'm2');
     await tap(tester, find.text('Bin'));
+    await until(tester, find.text('Put page 6 in the bin?'));
+    await save(tester, 'as4');
+    await tap(tester, find.text('Cancel'));
+    expect(trips(), hasLength(6));
+    await tap(tester, find.byTooltip('What to do with this page').first);
+    await tap(tester, find.text('Bin'));
+    await tap(tester, find.text('Put in the bin'));
     await becomes(tester, trips, ['p1', 'p2', 'p3', 'p4', 'p5']);
     expect(find.text('Page 6 is in the bin.'), findsOneWidget);
     await save(tester, 'm3');
@@ -227,7 +234,8 @@ void main() {
     await becomes(tester, trips, hasLength(6));
 
     await tap(tester, find.byTooltip('What to do with this page').first);
-    await tap(tester, find.text('Bin'), 64);
+    await tap(tester, find.text('Bin'));
+    await tap(tester, find.text('Put in the bin'), 64);
     expect(find.text('Undo'), findsNothing, reason: 'said for a while only');
     await tap(tester, find.byTooltip('What to do with this journal'));
     await save(tester, 'm4');
@@ -518,6 +526,7 @@ void main() {
     await settle(tester);
     await save(tester, 'n10');
     await tap(tester, find.text('Bin').last);
+    await tap(tester, find.text('Put in the bin'));
     await becomes(tester, trips, ['p1', 'p2', 'p3', 'p4', 'p5']);
     await becomes(tester, () => shelf.page, 'p5');
     expect(find.text('Page 6 is in the bin.'), findsOneWidget);
@@ -656,6 +665,9 @@ void main() {
     await settle(tester, 3);
     await save(tester, 'x4');
     await tap(tester, find.text('Buang'));
+    await until(tester, find.text(tr('Put in the bin')));
+    await save(tester, 'as9');
+    await tap(tester, find.text(tr('Put in the bin')));
     await tap(tester, find.byTooltip(tr('Find a page')));
     await until(tester, find.text('November 2026'));
     await save(tester, 'x5');

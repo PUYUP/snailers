@@ -27,6 +27,36 @@ void Function(String text, Undo undo) _undoneFrom(BuildContext context, Shelf sh
     );
 }
 
+/// Asks whether [pages], which have the [numbers], go to the bin: with what it means for others.
+Future<bool> _sureToBin(BuildContext context, Shelf shelf, List<String> pages, List<int> numbers) {
+  final one = pages.length == 1;
+  final seen = pages.where((page) => shelf.postWith(page)?.isShown ?? false).length;
+  final days = {'days': Moving.keeps.inDays};
+  return surely(
+    context,
+    undo: true,
+    title: one
+        ? tr('Put page {number} in the bin?', {'number': numbers.single})
+        : tr('Put {count} pages in the bin?', {'count': pages.length}),
+    action: tr('Put in the bin'),
+    points: [
+      if (seen > 0)
+        (
+          Icons.public_off_rounded,
+          one
+              ? tr('It’s no longer in the feed either.')
+              : tr('In the feed now: {count}. Others no longer see those.', {'count': seen}),
+        ),
+      (
+        Icons.restore_from_trash_outlined,
+        one
+            ? tr('You can put it back for {days} days.', days)
+            : tr('You can put them back for {days} days.', days),
+      ),
+    ],
+  );
+}
+
 /// "Page 12 is in the bin.", and what else that means.
 String _binned(List<int> numbers, {required bool shown}) => [
   numbers.length == 1
@@ -39,10 +69,11 @@ String _binned(List<int> numbers, {required bool shown}) => [
 mixin _Moves<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T> {
   Shelf get _moving => _maker.shelf;
 
-  /// Into the bin, without asking: it's undone as easily.
+  /// Into the bin, after asking: with what it means for others.
   Future<bool> _throw(Book book, List<String> pages) async {
     final numbers = [for (final page in pages) book.pages.indexOf(page) + 1];
     final shown = pages.any((page) => _moving.postWith(page)?.isShown ?? false);
+    if (!await _sureToBin(context, _moving, pages, numbers) || !mounted) return false;
     final tell = _undoneFrom(context, _moving);
     final undo = await _stored(context, () => _moving.throwPages(pages));
     if (undo == null) return false;

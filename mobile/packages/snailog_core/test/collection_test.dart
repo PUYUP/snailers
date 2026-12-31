@@ -474,6 +474,16 @@ void main() {
 
       await tester.tap(save);
       await tester.pumpAndSettle();
+      // Everyone will see it: that's asked, and nothing is sent before the answer.
+      expect(find.text('Show it to everyone?'), findsOneWidget);
+      verifyNever(
+        () => api.collectionItemsPartialUpdate(
+          id: any(named: 'id'),
+          body: any(named: 'body'),
+        ),
+      );
+      await tester.tap(find.text('Make it public'));
+      await tester.pumpAndSettle();
       final body =
           verify(
                 () => api.collectionItemsPartialUpdate(

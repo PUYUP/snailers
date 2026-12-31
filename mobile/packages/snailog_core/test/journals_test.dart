@@ -844,6 +844,9 @@ void main() {
     await settle();
     await tester.tap(find.text('Take it out of this post'));
     await settle();
+    await shot('as5');
+    await tester.tap(find.text('Take it out'));
+    await settle();
     expect(shelf.posts[page]!.more, isEmpty);
     expect(shelf.isPublic(other), isFalse);
     await until(
@@ -854,11 +857,25 @@ void main() {
     await settle();
     await tester.tap(find.text('Private').last);
     await settle();
+    await shot('as6');
+    await tester.tap(find.text('Cancel'));
+    await settle();
+    expect(shelf.isPublic(page), isTrue);
+    await tester.tap(find.byTooltip('What to do with this page').first);
+    await settle();
+    await tester.tap(find.text('Private').last);
+    await settle();
+    await tester.tap(find.text('Make it private'));
+    await settle();
     expect(shelf.isPublic(page), isFalse);
-    // Back again without a question, as the same one.
+    // Back again as the same one, with nothing to fill in.
     await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.tap(find.text('Public').last);
+    await settle();
+    await shot('as7');
+    expect(shelf.isPublic(page), isFalse);
+    await tester.tap(find.text('Make it public'));
     await settle();
     expect(shelf.posts[page]!.toJson(), post.toJson());
     await tester.pumpWidget(const SizedBox());

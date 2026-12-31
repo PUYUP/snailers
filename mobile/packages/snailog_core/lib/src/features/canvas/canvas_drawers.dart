@@ -618,10 +618,23 @@ class _TagSheetState extends State<_TagSheet> {
                 IconButton(
                   tooltip: tr('Delete'),
                   icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () {
+                  onPressed: () => unawaited(() async {
+                    final sure = await surely(
+                      context,
+                      grave: true,
+                      title: widget.id.startsWith('stamp:')
+                          ? tr('Delete this stamp?')
+                          : tr('Delete this sticker?'),
+                      action: tr('Delete'),
+                      points: [
+                        (Icons.auto_stories_outlined, tr('Pages it’s on stay as they are.')),
+                        forGood,
+                      ],
+                    );
+                    if (!sure || !context.mounted) return;
                     Navigator.pop(context);
                     delete();
-                  },
+                  }()),
                 ),
             ],
           ),

@@ -24,6 +24,7 @@ import '../../video/video_recorder.dart';
 import '../../video/videos.dart';
 import '../../../i18n/tr.dart';
 import '../../../theme/app_theme.dart';
+import '../../../ui/surely.dart';
 import 'summary_tile.dart';
 
 /// What sort of moment an entry is, for the maker's review.
@@ -64,14 +65,49 @@ String materialLabel(TimelineEntry entry) => [
 String _time(BuildContext context, DateTime at) =>
     MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal()));
 
-/// Takes a moment back: a photo or note is removed, a material is undone (stock back).
-Future<void> takeBack(BuildContext context, WidgetRef ref, String sessionId, TimelineEntry entry) =>
-    runAction(
-      context,
-      () => kindOf(entry) == MomentKind.material
-          ? ref.read(liveActionsProvider).undoUsage(sessionId, entry.id)
-          : ref.read(liveActionsProvider).removeUpdate(sessionId, entry.id),
-    );
+/// Takes a moment back, when they're sure of it: a photo or note is removed, a material is
+/// undone (stock back).
+Future<void> takeBack(
+  BuildContext context,
+  WidgetRef ref,
+  String sessionId,
+  TimelineEntry entry,
+) async {
+  final kind = kindOf(entry);
+  // Asked for first: what's behind the question can be gone by the answer.
+  final actions = ref.read(liveActionsProvider);
+  final sure = await surely(
+    context,
+    grave: kind != MomentKind.material,
+    title: switch (kind) {
+      MomentKind.photo => tr('Remove this photo?'),
+      MomentKind.video => tr('Remove this video?'),
+      MomentKind.note => tr('Remove this note?'),
+      MomentKind.material => tr('Take this material back?'),
+    },
+    action: kind == MomentKind.material ? tr('Take back') : tr('Remove'),
+    points: [
+      if (kind == MomentKind.material) (Icons.inventory_2_outlined, materialLabel(entry)),
+      if (kind == MomentKind.note)
+        (
+          Icons.notes_rounded,
+          entry.note.length > 80 ? '${entry.note.substring(0, 80)}…' : entry.note,
+        ),
+      (Icons.timeline_rounded, tr('It leaves the timeline, also for whoever is watching.')),
+      if (kind != MomentKind.material)
+        forGood
+      else if (entry.quantity != null)
+        (Icons.undo_rounded, tr('What you used of it is in your stock again.')),
+    ],
+  );
+  if (!sure || !context.mounted) return;
+  await runAction(
+    context,
+    () => kind == MomentKind.material
+        ? actions.undoUsage(sessionId, entry.id)
+        : actions.removeUpdate(sessionId, entry.id),
+  );
+}
 
 /// Under the maker's stage: the last thing they added, to undo it, and the way to every
 /// moment of the session. Stays put, so it never covers the timeline.

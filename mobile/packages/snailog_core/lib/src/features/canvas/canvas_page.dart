@@ -46,6 +46,7 @@ import '../../ui/in_parts.dart';
 import '../../ui/list_end.dart';
 import '../../ui/say.dart';
 import '../../ui/search_box.dart';
+import '../../ui/surely.dart';
 import '../collection/presentation/collection_widgets.dart'
     show AsyncSection, CouldNotLoad, QuietMessage, pickItemPhoto, runAction;
 import '../kept/errand.dart';
@@ -1450,7 +1451,7 @@ class _Choices extends StatelessWidget {
           act(
             Icons.done_all_rounded,
             tr('All alike'),
-            () => unawaited(editor.alikeEverywhere()),
+            () => unawaited(_alike(context, editor)),
             spoken: tr('Make all of them look like this, on every page'),
           ),
           act(
@@ -1735,50 +1736,42 @@ class _Dock extends StatelessWidget {
   }
 }
 
-/// Asks before something that changes much at once, and says what does and what doesn't.
-Future<bool> _surely(
-  BuildContext context, {
-  required String title,
-  required String action,
-  required List<(IconData, String)> points,
-}) async =>
-    await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: _heading(context)),
-            const SizedBox(height: 14),
-            for (final (icon, text) in [
-              ...points,
-              (Icons.undo_rounded, tr('You can undo it right after.')),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 14,
-                  children: [
-                    Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
-                    Expanded(child: Text(text, style: const TextStyle(fontSize: 16, height: 1.35))),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 6),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
-            const SizedBox(height: 4),
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
-          ],
-        ),
+/// The other pages of the planner that are filled in already, in words; null when there are none.
+String? _filledIn(int count) => switch (count) {
+  0 => null,
+  1 => tr('1 page you filled in already changes along.'),
+  _ => tr('{count} pages you filled in already change along.', {'count': count}),
+};
+
+/// What's chosen is how all of its kind look, once that's sure.
+Future<void> _alike(BuildContext context, CanvasEditor editor) async {
+  final faces = editor.planned.every((one) => facedIn(one.id) != null);
+  final others = editor.shelf.current.pages
+      .where((page) => planIn(page) != null && page != editor.shelf.page)
+      .length;
+  final sure = await surely(
+    context,
+    undo: true,
+    title: tr('Make all of them look like this?'),
+    action: tr('All alike'),
+    points: [
+      (
+        Icons.auto_stories_outlined,
+        faces
+            ? tr('On every page of all your planners.')
+            : [
+                tr('On every page of this planner, also those to come.'),
+                ?_filledIn(others),
+              ].join(' '),
       ),
-    ) ??
-    false;
+      (
+        Icons.format_paint_outlined,
+        tr('Only the look changes. Where things are stays, and so does what you planned.'),
+      ),
+    ],
+  );
+  if (sure) await editor.alikeEverywhere();
+}
 
 /// On a page of a planner that's set out otherwise than the others: the next ones can be like
 /// it, or this one like them again.
@@ -1794,8 +1787,9 @@ class _Arranged extends StatelessWidget {
       final at = planIn(page)?.$2;
       return at != null && at.isAfter(day);
     }).length;
-    final sure = await _surely(
+    final sure = await surely(
       context,
+      undo: true,
       title: tr('Use this arrangement?'),
       action: tr('Use this arrangement'),
       points: [
@@ -1805,9 +1799,7 @@ class _Arranged extends StatelessWidget {
             tr('From {day} on, the pages are set out like this one.', {
               'day': _dayInWords(context, day),
             }),
-            if (after == 1) tr('1 page you filled in already changes along.'),
-            if (after > 1)
-              tr('{count} pages you filled in already change along.', {'count': after}),
+            ?_filledIn(after),
           ].join(' '),
         ),
         (
@@ -1824,8 +1816,9 @@ class _Arranged extends StatelessWidget {
   }
 
   Future<void> _plain(BuildContext context) async {
-    final sure = await _surely(
+    final sure = await surely(
       context,
+      undo: true,
       title: tr('This page back to the planner style?'),
       action: tr('Back to the planner style'),
       points: [
@@ -4158,8 +4151,11 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
                   Icons.delete_outline_rounded,
                   tr('Bin'),
                   () => Navigator.pop(context, () async {
+                    final here = this.context;
+                    if (!await _sureToBin(here, _shelf, [page], [number])) return null;
+                    if (!here.mounted) return null;
                     final shown = _shelf.postWith(page)?.isShown ?? false;
-                    final undo = await _stored(this.context, () => _shelf.throwPages([page]));
+                    final undo = await _stored(here, () => _shelf.throwPages([page]));
                     return undo == null ? null : (_binned([number], shown: shown), undo);
                   }),
                 ),

@@ -167,10 +167,13 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
 
 /// How the pages of a planner look, with one of them to see it on. Gives the look.
 class _PlanStylePage extends StatefulWidget {
-  const _PlanStylePage(this.editor, {required this.look, this.sample});
+  const _PlanStylePage(this.editor, {required this.look, this.book, this.sample});
 
   final CanvasEditor editor;
   final PlanLook look;
+
+  /// The planner it's for; null for a new one.
+  final String? book;
 
   /// A page there is; else one that's filled in as an example, for a new planner.
   final ({DateTime day, PlanPage out, Leaf leaf})? sample;
@@ -219,6 +222,39 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       if (!here) return say(context, tr('This font has to be fetched once, with internet.'));
     }
     setState(() => _look = titles ? _look.but(title: font) : _look.but(text: font));
+  }
+
+  /// It's on all pages of a planner that's there: asked first, unless it's as it was.
+  Future<void> _use() async {
+    if (!_isNew && !sameLook(_look, widget.look)) {
+      final sample = widget.sample!;
+      final others = widget.editor.shelf.books
+          .where((book) => book.id == widget.book)
+          .expand((book) => book.pages)
+          .where((page) => (planIn(page)?.$2 ?? sample.day) != sample.day)
+          .length;
+      final sure = await surely(
+        context,
+        undo: true,
+        title: tr('Use this style for the whole planner?'),
+        action: tr('Use this style'),
+        points: [
+          (
+            Icons.auto_stories_outlined,
+            [
+              tr('On every page of this planner, also those to come.'),
+              ?_filledIn(others),
+            ].join(' '),
+          ),
+          (
+            Icons.push_pin_outlined,
+            tr('What you planned stays, and so does what you moved or coloured yourself.'),
+          ),
+        ],
+      );
+      if (!sure || !mounted) return;
+    }
+    Navigator.pop(context, _look);
   }
 
   /// Something on every part of the page, to see them by.
@@ -568,7 +604,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                         child: FilledButton(
-                          onPressed: () => Navigator.pop(context, _look),
+                          onPressed: () => unawaited(_use()),
                           child: Text(_isNew ? tr('Make the planner') : tr('Use this style')),
                         ),
                       ),

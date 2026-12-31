@@ -352,6 +352,9 @@ void main() {
     await becomes(tester, () => shelf.plans.habitsOn(day).length, before + 1);
     await tap(tester, find.text('Yoga'));
     await tap(tester, find.text('Take away'));
+    await until(tester, find.text('Take “Yoga” away?'));
+    await save(tester, 'as1');
+    await tap(tester, find.widgetWithText(FilledButton, 'Take away'));
     await becomes(tester, () => shelf.plans.habitsOn(day).length, before);
     await tap(tester, find.text('Undo'));
     await becomes(tester, () => shelf.plans.habitsOn(day).length, before + 1);
@@ -380,6 +383,7 @@ void main() {
     for (final name in names()) {
       await tap(tester, find.widgetWithText(ListTile, name));
       await tap(tester, find.text('Take away'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Take away'));
       await becomes(tester, () => names().contains(name), isFalse);
     }
     await save(tester, 'ps1');
@@ -457,6 +461,12 @@ void main() {
     // On all of them.
     await tester.tapAt(happy);
     await tap(tester, find.text('All alike'));
+    await until(tester, find.text('Make all of them look like this?'));
+    expect(find.text('On every page of all your planners.'), findsOneWidget);
+    await tap(tester, find.text('Cancel'));
+    expect(plans.faceOf('happy').line, isNot(star.line));
+    await tap(tester, find.text('All alike'));
+    await tap(tester, find.widgetWithText(FilledButton, 'All alike'));
     await becomes(tester, () => plans.faceOf('happy').line, star.line);
     expect(plans.ownFace('happy', 'b1', day), isNull);
     await settle(tester, 12);
@@ -496,6 +506,7 @@ void main() {
     await save(tester, 'pc12');
     await tester.tapAt(reading);
     await tap(tester, find.text('All alike'));
+    await tap(tester, find.widgetWithText(FilledButton, 'All alike'));
     await becomes(tester, () => plans.faceOf('habit_read').sign, '📖');
     expect(plans.ownFace('habit_read', 'b1', day), isNull);
     await settle(tester, 12);
@@ -571,6 +582,10 @@ void main() {
     // Nothing is changed as long as it's open.
     expect(shelf.plans.faceOf('great').line, 'great');
     Navigator.pop(tester.element(find.text('Mood: Sad')));
+    await until(tester, find.text('Use this on every page?'));
+    expect(shelf.plans.faceOf('great').line, 'great');
+    await save(tester, 'as2');
+    await tap(tester, find.text('Use on every page'));
     await becomes(tester, () => shelf.plans.faceOf('great').sign, '🐌');
     expect(shelf.plans.faceOf('awful').sign, '👨‍👩‍👧');
     expect(shelf.plans.faceOf('low').picture, contains('/'));
@@ -585,6 +600,37 @@ void main() {
     // And a way back.
     await tap(tester, find.text('Undo'));
     await becomes(tester, () => shelf.plans.faceOf('great').line, 'great');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another style for the whole planner is asked, and undone', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    final before = shelf.plans.looks['b1']!.toJson();
+    Future<void> restyle() async {
+      await tap(tester, find.byTooltip('What to do with this planner'));
+      await tap(tester, find.text('Planner style'));
+      await until(tester, find.text('Use this style'));
+    }
+
+    // Nothing chosen, nothing asked.
+    await restyle();
+    await tap(tester, find.text('Use this style'));
+    await becomes(tester, () => find.text('Use this style').evaluate().length, 0);
+    await restyle();
+    await tap(tester, find.text('Colour'));
+    await tap(tester, find.bySemanticsLabel('Paper 4'));
+    await tap(tester, find.text('Use this style'));
+    await until(tester, find.text('Use this style for the whole planner?'));
+    await save(tester, 'as3');
+    await tap(tester, find.text('Cancel'));
+    // Still there, with what was chosen.
+    expect(shelf.plans.looks['b1']!.toJson(), before);
+    await tap(tester, find.text('Use this style'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Use this style').last);
+    await becomes(tester, () => shelf.plans.looks['b1']!.toJson(), isNot(before));
+    await until(tester, find.text('Every page has the new style.'));
+    await tap(tester, find.text('Undo'));
+    await becomes(tester, () => shelf.plans.looks['b1']!.toJson(), before);
     expect(tester.takeException(), isNull);
   });
 
@@ -617,6 +663,26 @@ void main() {
     await save(tester, 'ph4');
     expect(plans.faceOf('habit_read').line, 'book');
     Navigator.pop(tester.element(find.text('When it’s ticked')));
+    // Not after all, and then again.
+    await tap(tester, find.text('Leave it as it was'));
+    expect(plans.faceOf('habit_read').line, 'book');
+    await tap(tester, find.byTooltip('Read, Change the icon'));
+    await tap(tester, find.text('Emoji'));
+    await tap(tester, find.bySemanticsLabel('📚'));
+    await tap(tester, find.text('Colours'));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byKey(const Key('face-chosen')),
+            matching: find.bySemanticsLabel(RegExp(r'^Colour \d')),
+          )
+          .at(1),
+    );
+    await settle(tester);
+    await tap(tester, find.text('These colours for all habits'));
+    Navigator.pop(tester.element(find.text('When it’s ticked')));
+    await tap(tester, find.text('Use on every page'));
+    expect(find.text('They all look like this now, on every page.'), findsOneWidget);
     await becomes(tester, () => plans.faceOf('habit_read').sign, '📚');
     final orange = Face.usual(DayMood.low).chosen;
     expect({for (final one in plans.habitsOn(day)) plans.faceOf(one.id).chosen}, {orange});

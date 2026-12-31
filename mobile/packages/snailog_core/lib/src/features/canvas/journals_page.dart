@@ -856,18 +856,52 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
   }
 
   Future<void> _takeOut(String host, String page) async {
+    if (_shelf.posts[host]!.isShown) {
+      final sure = await surely(
+        context,
+        title: tr('Take this page out of the post?'),
+        action: tr('Take it out'),
+        points: [
+          (
+            Icons.public_off_rounded,
+            tr('Others no longer see this page. The rest of the post stays.'),
+          ),
+          (
+            Icons.edit_note_rounded,
+            tr('You can add it again with “{button}”.', {'button': tr('Edit the post')}),
+          ),
+        ],
+      );
+      if (!sure || !mounted) return;
+    }
     await _done(() => _shelf.post(host, _shelf.posts[host]!.without(page)));
     if (mounted) setState(() {});
     await _renew();
   }
 
   Future<void> _makePrivate(String page) async {
-    final shown = _shelf.posts[page]?.isShown ?? false;
+    final post = _shelf.posts[page];
+    final shown = post?.isShown ?? false;
+    if (shown) {
+      final along = post!.more.length;
+      final sure = await surely(
+        context,
+        title: tr('Take it out of the feed?'),
+        action: tr('Make it private'),
+        points: [
+          (
+            Icons.public_off_rounded,
+            [
+              tr('Others no longer see it.'),
+              if (along > 0) tr('Pages in the same post: {count}.', {'count': along + 1}),
+            ].join(' '),
+          ),
+          (Icons.favorite_outline_rounded, tr('Its likes and comments stay for when it’s back.')),
+        ],
+      );
+      if (!sure || !mounted) return;
+    }
     await _sight(page, everyone: false);
-    if (!shown || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('It leaves the feed. Its likes stay for when it’s back.'))),
-    );
   }
 
   Shelf get _shelf => _editor!.shelf;
@@ -877,9 +911,23 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     if (mounted) setState(() {});
   }
 
-  /// One that was in the feed before is back there as it was; else it's asked what to say.
+  /// One that was in the feed before is back there as it was, once that's sure; else it's asked
+  /// what to say.
   Future<void> _makePublic(String page) async {
     if (_shelf.posts[page]?.creation == null) return _say(page);
+    final sure = await surely(
+      context,
+      title: tr('Back in the feed?'),
+      action: tr('Make it public'),
+      points: [
+        (Icons.public_rounded, tr('Everyone sees it right away, as the page is now.')),
+        (
+          Icons.favorite_outline_rounded,
+          tr('With the likes and comments it had, and the same words.'),
+        ),
+      ],
+    );
+    if (!sure || !mounted) return;
     await _sight(page, everyone: true);
     await _renew();
   }

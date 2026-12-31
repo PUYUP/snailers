@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import '../../ui/surely.dart';
 
 /// The colours someone mixed, the newest first: in front of every row of colours.
 class OwnColours extends ValueNotifier<List<Color>> {
@@ -341,10 +342,21 @@ class _ColourSheetState extends State<_ColourSheet> {
                 IconButton(
                   tooltip: tr('Delete'),
                   icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () {
+                  onPressed: () => unawaited(() async {
+                    final sure = await surely(
+                      context,
+                      grave: true,
+                      title: tr('Delete this colour?'),
+                      action: tr('Delete'),
+                      points: [
+                        (Icons.palette_outlined, tr('What has this colour keeps it.')),
+                        forGood,
+                      ],
+                    );
+                    if (!sure || !context.mounted) return;
                     ownColours.drop(widget.start);
                     Navigator.pop(context);
-                  },
+                  }()),
                 ),
             ],
           ),

@@ -11,6 +11,7 @@ import '../../ui/brand.dart';
 import '../../ui/responsive.dart';
 import '../../ui/say.dart';
 import '../../ui/search_box.dart';
+import '../../ui/surely.dart';
 import '../canvas/canvas_page.dart' show openMakingOf;
 import '../live/presentation/live_tab.dart' show duration;
 import 'cloud/cloud.dart';
@@ -123,6 +124,20 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
 
   /// Of what isn't on this phone the excerpts can still be taken back.
   Future<void> _takeBack(SoundAbout about) async {
+    final sure = await surely(
+      context,
+      grave: true,
+      title: tr('Stop sharing this?'),
+      action: tr('Stop sharing'),
+      points: [
+        (Icons.hearing_disabled_rounded, tr('Others can’t hear it any more.')),
+        (
+          Icons.phonelink_erase_rounded,
+          tr('The recording isn’t on this phone, so you can’t share it again from here.'),
+        ),
+      ],
+    );
+    if (!sure || !mounted) return;
     final tell = voiceOf(context);
     await ref.read(sharingProvider.notifier).takeBack(about);
     tell(tr('Only you can hear it now.'));

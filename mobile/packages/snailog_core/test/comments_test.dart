@@ -752,6 +752,9 @@ void main() {
       await write(tester, 'never mind');
       await tester.tap(inTile('never mind', find.text('Delete')));
       await tester.pumpAndSettle();
+      expect(tile('never mind'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
       expect(tile('never mind'), findsNothing);
     });
 

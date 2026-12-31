@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../ui/limits.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../ui/surely.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../collection/presentation/labels.dart';
@@ -101,12 +102,43 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
     super.dispose();
   }
 
+  /// Whether it's meant that way when others can watch from now on, or can't any more.
+  Future<bool> _sureOfSight() async {
+    final before = widget.session.visibility;
+    if (_visibility == before) return true;
+    if (_visibility == VisibilityEnum.public) {
+      return surely(
+        context,
+        title: tr('Let everyone watch?'),
+        action: tr('Make it public'),
+        points: [
+          (
+            Icons.public_rounded,
+            tr('Everyone can watch right away, also what’s on the timeline already.'),
+          ),
+          (Icons.notifications_active_outlined, tr('Your followers are told.')),
+        ],
+      );
+    }
+    if (_visibility != VisibilityEnum.private) return true;
+    return surely(
+      context,
+      title: tr('Make it private?'),
+      action: tr('Make it private'),
+      points: [
+        (Icons.visibility_off_outlined, tr('Whoever is watching can’t go on watching.')),
+        (Icons.play_circle_outline_rounded, tr('You just go on with your session.')),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty || _busy) return;
     if (!canWear(ref, _pack, had: _had)) {
       if (!await offerPack(context, ref, _pack) || !mounted) return;
     }
+    if (!await _sureOfSight() || !mounted) return;
     setState(() => _busy = true);
     final saved = await runAction(
       context,

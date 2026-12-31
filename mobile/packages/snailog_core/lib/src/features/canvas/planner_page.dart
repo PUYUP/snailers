@@ -614,7 +614,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final look = await Navigator.push<PlanLook>(
       context,
       MaterialPageRoute(
-        builder: (_) => _PlanStylePage(_editor!, look: _shelf.plans.looks[book.id]!, sample: _seen),
+        builder: (_) => _PlanStylePage(
+          _editor!,
+          look: _shelf.plans.looks[book.id]!,
+          book: book.id,
+          sample: _seen,
+        ),
       ),
     );
     if (look == null || !mounted) return;

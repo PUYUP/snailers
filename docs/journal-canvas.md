@@ -176,8 +176,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     hilang dari halaman itu (`Paper.gone`). Hari dan tanggal selalu mengikuti halamannya.
   - Ketuk biasa untuk mengisi; "Hias halaman" membuka kanvas. "Semua begini" berlaku untuk semua yang sejenis,
     "Pakai susunan ini" untuk halaman mulai hari itu (halaman contoh `pattern_<buku>`), "Gaya planner"
-    mengembalikan. Tempelan sendiri tidak ikut. "Pakai susunan ini" dan "Gaya planner" untuk sehalaman
-    bertanya dulu: apa yang berubah, berapa halaman, dan apa yang tetap. Washi bawaan gaya tidak memakai gulungan.
+    mengembalikan. Tempelan sendiri tidak ikut. Washi bawaan gaya tidak memakai gulungan.
+  - Yang mengubah lebih dari yang terlihat, yang terlihat atau hilang bagi orang lain, dan yang tidak bisa
+    dikembalikan selalu bertanya dulu lewat `surely()` (`lib/src/ui/surely.dart`, berlaku di seluruh aplikasi):
+    apa yang berubah, berapa halaman, apa yang tetap, dan apakah bisa dibatalkan. Hal kecil yang mudah
+    dibatalkan tidak bertanya; cukup pemberitahuan dengan "Batalkan".
   - Halamannya tidak dipindah, dibuang satu per satu, atau ditambah sendiri; jurnal lain tidak bisa menaruh
     halaman di planner.
   - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)

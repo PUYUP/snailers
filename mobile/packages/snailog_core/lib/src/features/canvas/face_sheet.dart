@@ -18,6 +18,7 @@ Future<Map<Faced, Face>> _pickFaces(
   required bool everywhere,
   Faced? start,
   bool colours = false,
+  bool asks = true,
 }) async {
   final now = {for (final MapEntry(:key, :value) in all.entries) key: value.face};
   await showModalBottomSheet<void>(
@@ -38,10 +39,23 @@ Future<Map<Faced, Face>> _pickFaces(
       ),
     ),
   );
-  return {
+  final other = {
     for (final MapEntry(:key, :value) in now.entries)
       if (!value.isLike(all[key]!.face)) key: value,
   };
+  if (!everywhere || !asks || other.isEmpty || !context.mounted) return other;
+  final sure = await surely(
+    context,
+    undo: true,
+    title: tr('Use this on every page?'),
+    action: tr('Use on every page'),
+    keep: tr('Leave it as it was'),
+    points: [
+      (Icons.auto_stories_outlined, tr('On every page of all your planners.')),
+      (Icons.push_pin_outlined, tr('Pages where you chose something else yourself keep that.')),
+    ],
+  );
+  return sure ? other : const {};
 }
 
 enum _FacePart { emoji, shapes, stickers, colours }

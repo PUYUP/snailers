@@ -387,6 +387,55 @@ void main() {
     expect(find.text('Live settings'), findsNothing);
   });
 
+  testWidgets('whether everyone, or nobody, can watch from now on is asked', (tester) async {
+    Future<void> choose(String who, {required String from}) async {
+      final api = fakeLive();
+      final json = sessionJson(mine: true)..['visibility'] = from;
+      when(() => api.liveRetrieve(id: sessionId))
+          .thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+      when(
+        () => api.livePartialUpdate(
+          id: sessionId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+      await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+      await tester.tap(find.byTooltip('Live settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(who));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      verifyNever(
+        () => api.livePartialUpdate(
+          id: sessionId,
+          body: any(named: 'body'),
+        ),
+      );
+      expect(
+        find.text(
+          who == 'Public'
+              ? 'Your followers are told.'
+              : 'Whoever is watching can’t go on watching.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(who == 'Public' ? 'Make it public' : 'Make it private'));
+      await tester.pumpAndSettle();
+      verify(
+        () => api.livePartialUpdate(
+          id: sessionId,
+          body: any(named: 'body'),
+        ),
+      ).called(1);
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    await choose('Public', from: 'private');
+    await choose('Private', from: 'public');
+  });
+
   testWidgets('a live is planned for later, and followers can ask for a reminder', (tester) async {
     final starts = DateTime.now().add(const Duration(days: 2));
     PlannedLive planned({bool mine = false, bool reminded = false}) => PlannedLive.fromJson({
@@ -889,6 +938,9 @@ void main() {
 
     await tester.tap(find.widgetWithText(TextButton, 'Undo'));
     await tester.pumpAndSettle();
+    expect(find.text('What you used of it is in your stock again.'), findsOneWidget);
+    await tester.tap(find.text('Take back'));
+    await tester.pumpAndSettle();
     verify(
       () => collection.collectionUsagesReverseCreate(
         id: 'm-Gold washi',
@@ -977,6 +1029,10 @@ void main() {
     expect(find.text('No photos yet.'), findsNothing);
     expect(find.text('Base layer done'), findsWidgets);
     await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove this note?'), findsOneWidget);
+    verifyNever(() => api.liveUpdatesDestroy(id: sessionId, updateId: 'n-Base layer done'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
     await tester.pumpAndSettle();
     verify(() => api.liveUpdatesDestroy(id: sessionId, updateId: 'n-Base layer done')).called(1);
   });

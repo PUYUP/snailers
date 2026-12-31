@@ -510,6 +510,7 @@ class _HabitSheet extends StatefulWidget {
 class _HabitSheetState extends State<_HabitSheet> {
   /// What was just taken away, and the way back: a snack bar would be behind this.
   Undo? _undo;
+  String _did = '';
 
   /// From today on, or from the day that's open if that was before.
   DateTime get _from {
@@ -540,15 +541,26 @@ class _HabitSheetState extends State<_HabitSheet> {
     );
     if (said == null || !mounted) return;
     if (said.away) {
+      final sure = await surely(
+        context,
+        undo: true,
+        title: tr('Take “{name}” away?', {'name': old!.name}),
+        action: tr('Take away'),
+        points: [
+          (Icons.auto_stories_outlined, tr('It leaves the pages of all your planners.')),
+          (Icons.check_circle_outline_rounded, tr('The days it was ticked stay.')),
+        ],
+      );
+      if (!sure || !mounted) return;
       final undo = await _put({
         // The days it was kept up stay as they are.
-        'habit ${old!.id}': widget.shelf.plans.wasKept(old.id)
+        'habit ${old.id}': widget.shelf.plans.wasKept(old.id)
             ? old.but(until: dayAfter(dateOf(DateTime.now()), -1)).toJson()
             : null,
         if (!widget.shelf.plans.wasKept(old.id))
           if (Plans.faceChange(old.id, null) case (final name, final data)) name: data,
       });
-      if (undo != null && mounted) setState(() => _undo = undo);
+      if (undo != null && mounted) _offer(undo, tr('Taken away. The days it was ticked stay.'));
       return;
     }
     final now =
@@ -566,6 +578,12 @@ class _HabitSheetState extends State<_HabitSheet> {
 
   Color get _main => widget.shelf.plans.looks[widget.book.id]!.main;
 
+  /// What was done last, with the way back.
+  void _offer(Undo undo, String did) => setState(() {
+    _undo = undo;
+    _did = did;
+  });
+
   /// How they look, on every page; [start] first.
   Future<void> _show(Habit start) async {
     final plans = widget.shelf.plans;
@@ -578,8 +596,9 @@ class _HabitSheetState extends State<_HabitSheet> {
       start: start.id,
     );
     if (now.isEmpty || !mounted) return;
-    await _stored(context, () => widget.shelf.showFaces(now));
-    if (mounted) setState(() => _undo = null);
+    final undo = await _stored(context, () => widget.shelf.showFaces(now));
+    if (undo == null || !mounted) return;
+    _offer(undo, tr('They all look like this now, on every page.'));
   }
 
   int get _next => switch (_all) {
@@ -691,7 +710,7 @@ class _HabitSheetState extends State<_HabitSheet> {
             padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
             child: Row(
               children: [
-                Expanded(child: Text(tr('Taken away. The days it was ticked stay.'))),
+                Expanded(child: Text(_did)),
                 TextButton(
                   onPressed: () => unawaited(() async {
                     await _stored(context, () => undo().then((_) => true));
@@ -760,6 +779,8 @@ class _HabitDialogState extends State<_HabitDialog> {
       main: widget.main,
       everywhere: true,
       colours: colours,
+      // It's only put to use with the button here.
+      asks: false,
     );
     if (now[_id] case final face? when mounted) setState(() => _face = face);
   }

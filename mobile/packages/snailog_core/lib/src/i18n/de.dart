@@ -208,6 +208,7 @@ const german = <String, String>{
   'Aw, this washi is finished!': 'Oh, dieses Washi ist leer!',
   'Back': 'Zurück',
   'Back in stock': 'Wieder vorrätig',
+  'Back in the feed?': 'Wieder in den Feed?',
   'Back in “{name}”.': 'Wieder in „{name}“.',
   'Back to live · {newer} newer': 'Zurück zu Live · {newer} neu',
   'Back to sign in': 'Zurück zur Anmeldung',
@@ -443,8 +444,11 @@ const german = <String, String>{
   'Delete account': 'Konto löschen',
   'Delete forever': 'Endgültig löschen',
   'Delete it forever?': 'Endgültig löschen?',
+  'Delete this colour?': 'Diese Farbe löschen?',
   'Delete this comment?': 'Diesen Kommentar löschen?',
   'Delete this recording?': 'Diese Aufnahme löschen?',
+  'Delete this stamp?': 'Diesen Stempel löschen?',
+  'Delete this sticker?': 'Diesen Sticker löschen?',
   'Delete this video?': 'Dieses Video löschen?',
   'Delete your account?': 'Dein Konto löschen?',
   'Delete “{name}”?': '„{name}“ löschen?',
@@ -563,6 +567,11 @@ const german = <String, String>{
   'Every page has the new style.': 'Alle Seiten haben den neuen Stil.',
   'Every share look': 'Alle Stile zum Teilen',
   'Everyday': 'Alltag',
+  'Everyone can watch right away, also what’s on the timeline already.':
+      'Alle können sofort zuschauen, auch was schon auf der Zeitachse ist.',
+  'Everyone sees it right away, as the page is now.':
+      'Alle sehen es sofort, so wie die Seite jetzt ist.',
+  'Everyone sees it right away.': 'Alle sehen es sofort.',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Alle sehen Fotos, Namen, deine Worte und wie oft du es benutzt hast. Nie den Preis, den Laden oder wie viele übrig sind. Markiere bis zu vier Favoriten.',
   'Everything else is saved. Try these again, or let them go.':
       'Alles andere ist gespeichert. Versuche es hiermit noch einmal oder verwirf es.',
@@ -770,6 +779,8 @@ const german = <String, String>{
   'In review': 'Wird geprüft',
   'In stock': 'Vorrat',
   'In the cloud': 'In der Cloud',
+  'In the feed now: {count}. Others no longer see those.':
+      'Gerade im Feed: {count}. Andere sehen diese nicht mehr.',
   'in the last 3 months': 'in den letzten 3 Monaten',
   'in the last 30 days': 'in den letzten 30 Tagen',
   'in the last year': 'im letzten Jahr',
@@ -796,9 +807,12 @@ const german = <String, String>{
   'It comes back. Which ones?': 'Das wiederholt sich. Welche?',
   'It goes back into stock.': 'Es kommt zurück in den Bestand.',
   'It isn’t on your profile.': 'Es ist nicht in deinem Profil zu sehen.',
+  'It isn’t posted yet, so what you wrote is only here.':
+      'Er ist noch nicht gesendet, also steht dein Text nur hier.',
   'It keeps the shape of the thing.': 'Es behält die Form des Dings.',
-  'It leaves the feed. Its likes stay for when it’s back.':
-      'Sie verschwindet aus dem Feed. Die Likes bleiben, falls sie zurückkommt.',
+  'It leaves the pages of all your planners.': 'Sie verschwindet von den Seiten all deiner Planer.',
+  'It leaves the timeline, also for whoever is watching.':
+      'Es verschwindet von der Zeitachse, auch für alle, die zuschauen.',
   'It lies close to the paper, so the pen is heard better.':
       'Es liegt nah am Papier, so hört man den Stift besser.',
   'It rings once you’ve been online again.': 'Klingelt, sobald du wieder online warst.',
@@ -813,6 +827,8 @@ const german = <String, String>{
   'item': 'Gegenstand',
   'items': 'Gegenstände',
   'Its journal is gone. Choose another one.': 'Das Journal gibt es nicht mehr. Wähle ein anderes.',
+  'Its likes and comments stay for when it’s back.':
+      'Likes und Kommentare bleiben, bis es wieder da ist.',
   'Its materials, at what you paid for them.': 'Die Materialien, zu deinem Kaufpreis.',
   'Its removal is noted in the history.': 'Das Entfernen wird im Verlauf vermerkt.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
@@ -897,6 +913,7 @@ const german = <String, String>{
   'Layouts of your own': 'Eigene Vorlagen',
   'Leaf': 'Blatt',
   'Leave': 'Verlassen',
+  'Leave it as it was': 'So lassen, wie es war',
   'Leave without saving?': 'Ohne Speichern verlassen?',
   'Left': 'Links',
   'Less': 'Weniger',
@@ -904,6 +921,7 @@ const german = <String, String>{
   'less ': 'weniger ',
   'Less ink': 'Weniger Farbe',
   'less than once a month': 'weniger als einmal im Monat',
+  'Let everyone watch?': 'Alle zuschauen lassen?',
   'Let go to tear it off.': 'Loslassen, um es abzureißen.',
   'Let it go': 'Verwerfen',
   'Let others hear excerpts of everything you make. Free has 2 creations a month.':
@@ -953,7 +971,11 @@ const german = <String, String>{
   'Make a sticker, a stamp or washi in your digital journal, and show it here.':
       'Mach in deinem digitalen Journal einen Sticker, einen Stempel oder Washi und zeig es hier.',
   'Make all of them look like this, on every page': 'Alle so aussehen lassen, auf jeder Seite',
+  'Make all of them look like this?': 'Alle so aussehen lassen?',
   'Make from a photo': 'Aus einem Foto machen',
+  'Make it private': 'Privat machen',
+  'Make it private?': 'Privat machen?',
+  'Make it public': 'Öffentlich machen',
   'Make the book': 'Buch anlegen',
   'Make the file': 'Datei erstellen',
   'Make the planner': 'Planer anlegen',
@@ -1068,6 +1090,8 @@ const german = <String, String>{
       'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
   'Nudity, violence or something shocking': 'Nacktheit, Gewalt oder Verstörendes',
   'On every page of all your planners.': 'Auf jeder Seite all deiner Planer.',
+  'On every page of this planner, also those to come.':
+      'Auf jeder Seite dieses Planers, auch auf den kommenden.',
   'On everything you share, unless you choose otherwise for one of them.':
       'Gilt für alles, was du teilst, außer du wählst bei einem davon etwas anderes.',
   'On how many pages?': 'Auf wie vielen Seiten?',
@@ -1112,6 +1136,8 @@ const german = <String, String>{
   'Only people they follow can comment here.':
       'Hier können nur Leute kommentieren, denen dieses Konto folgt.',
   'Only the line': 'Nur die Linie',
+  'Only the look changes. Where things are stays, and so does what you planned.':
+      'Nur das Aussehen ändert sich. Wo etwas ist, bleibt, und was du geplant hast, auch.',
   'Only their followers can comment here.': 'Hier können nur Follower kommentieren.',
   'Only this day': 'Nur dieser Tag',
   'Only this page changes.': 'Nur diese Seite ändert sich.',
@@ -1140,9 +1166,13 @@ const german = <String, String>{
   'order a cake': 'Kuchen bestellen',
   'Other news': 'Andere Neuigkeiten',
   'Other photo': 'Anderes Foto',
+  'Others can’t hear it any more.': 'Andere können es nicht mehr hören.',
   'Others hear them once the page is in the feed.':
       'Andere hören sie, sobald die Seite im Feed ist.',
   'Others may use it': 'Andere dürfen es benutzen',
+  'Others no longer see it.': 'Andere sehen es nicht mehr.',
+  'Others no longer see this page. The rest of the post stays.':
+      'Andere sehen diese Seite nicht mehr. Der Rest des Beitrags bleibt.',
   'Others see it on your profile.': 'Andere sehen es in deinem Profil.',
   'Others won’t hear the excerpts any more either.':
       'Auch andere hören die Ausschnitte dann nicht mehr.',
@@ -1157,8 +1187,12 @@ const german = <String, String>{
       'Frühere Seiten bleiben, wie sie sind, ebenso was du auf anderen selbst verschoben hast.',
   'Pages in it: {count}.': 'Seiten darin: {count}.',
   'Pages in the bin: {count}.': 'Seiten im Papierkorb: {count}.',
+  'Pages in the same post: {count}.': 'Seiten im selben Beitrag: {count}.',
   'Pages in this post: {count}': 'Seiten in diesem Beitrag: {count}',
+  'Pages it’s on stay as they are.': 'Seiten, auf denen er ist, bleiben, wie sie sind.',
   'Pages made with it stay as they are.': 'Seiten, die damit gemacht sind, bleiben, wie sie sind.',
+  'Pages where you chose something else yourself keep that.':
+      'Seiten, für die du selbst etwas anderes gewählt hast, behalten das.',
   'Pages: {count}': 'Seiten: {count}',
   'Pages: {count}.': 'Seiten: {count}.',
   'Paint': 'Farbe',
@@ -1217,6 +1251,7 @@ const german = <String, String>{
   'Previous pages': 'Vorherige Seiten',
   'Print': 'Abzug',
   'Printed': 'Druckschrift',
+  'Private materials stay hidden.': 'Privates Material bleibt verborgen.',
   'PRO + Recording': 'PRO + Aufnahme',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Aufnahme ist zu Ende. Was in der Cloud ist, bleibt dort: Hör es an und lade es herunter, wann du willst.',
   'Profile photo': 'Profilfoto',
@@ -1236,7 +1271,9 @@ const german = <String, String>{
   'Put in the bin': 'In den Papierkorb',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Leg es 10–15 cm neben das Papier, mit dem Mikrofon zu deinen Händen.',
+  'Put page {number} in the bin?': 'Seite {number} in den Papierkorb legen?',
   'Put the tab on': 'Markierung anbringen',
+  'Put {count} pages in the bin?': '{count} Seiten in den Papierkorb legen?',
   'Put “{name}” in the bin?': '„{name}“ in den Papierkorb legen?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Noch ist es ruhig. Gib dem, was du teilst, einen Hashtag, dann kann er hier stehen.',
@@ -1272,6 +1309,8 @@ const german = <String, String>{
   'Reminders': 'Erinnerungen',
   'Reminders and live': 'Erinnerungen und Live',
   'Remove frame': 'Rahmen entfernen',
+  'Remove this note?': 'Diese Notiz entfernen?',
+  'Remove this video?': 'Dieses Video entfernen?',
   'Repeat': 'Wiederholen',
   'Reply': 'Antworten',
   'Reply to {name}…': 'Antwort an {name} …',
@@ -1334,6 +1373,7 @@ const german = <String, String>{
   'Show how it was made': 'Zeigen, wie sie entstanden ist',
   'Show it in the feed': 'Im Feed zeigen',
   'Show it now': 'Jetzt zeigen',
+  'Show it to everyone?': 'Allen zeigen?',
   'Show this page in the feed?': 'Diese Seite im Feed zeigen?',
   'Show to everyone again': 'Wieder für alle zeigen',
   'Show what was used': 'Zeigen, was verwendet wurde',
@@ -1378,6 +1418,7 @@ const german = <String, String>{
       'Warten noch auf Verbindung: {count}. Schließe ab, sobald alles gesendet ist.',
   'Stock corrected by itself': 'Bestand automatisch korrigiert',
   'Stop sharing': 'Nicht mehr teilen',
+  'Stop sharing this?': 'Das nicht mehr teilen?',
   'Stop the video': 'Video beenden',
   'Straight': 'Gerade',
   'Strike through': 'Durchgestrichen',
@@ -1390,13 +1431,18 @@ const german = <String, String>{
   'Take it': 'Mitnehmen',
   'Take it again': 'Noch einmal mitnehmen',
   'Take it along for your own pages. It’s free, and who made it stays with it.': 'Nimm es für deine eigenen Seiten mit. Es ist kostenlos, und wer es gemacht hat, bleibt vermerkt.',
+  'Take it out': 'Herausnehmen',
+  'Take it out of the feed?': 'Aus dem Feed nehmen?',
   'Take it out of this post': 'Aus diesem Beitrag nehmen',
   'Take off': 'Abnehmen',
   'Take off the plan': 'Aus dem Plan nehmen',
   'Take the tab off': 'Markierung entfernen',
   'Take this colour out': 'Diese Farbe entfernen',
   'Take this line off': 'Diese Zeile entfernen',
+  'Take this material back?': 'Dieses Material zurücknehmen?',
+  'Take this page out of the post?': 'Diese Seite aus dem Beitrag nehmen?',
   'Take to today': 'Auf heute nehmen',
+  'Take “{name}” away?': '„{name}“ entfernen?',
   'Taken away. The days it was ticked stay.': 'Entfernt. Die abgehakten Tage bleiben.',
   'Taken back: {what}': 'Zurückgenommen: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Rund um jeden Schritt genommen. Hör erst rein und schalte aus, was du nicht teilen möchtest.',
@@ -1433,6 +1479,7 @@ const german = <String, String>{
       'Die .csv-Dateien öffnest du mit jeder Tabellen-App, etwa Google Sheets oder Excel.',
   'The bin': 'Papierkorb',
   'The day it was begun: {date}': 'Der Tag, an dem du angefangen hast: {date}',
+  'The days it was ticked stay.': 'Die abgehakten Tage bleiben.',
   'The easiest. A microphone that’s plugged in is used by itself.':
       'Am einfachsten. Ein angestecktes Mikrofon wird von selbst benutzt.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
@@ -1452,6 +1499,8 @@ const german = <String, String>{
       'Die Seiten ab hier sind so angeordnet wie diese.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Das Stück löst sich, und das Foto hat auf dieser Seite ein Loch. Das Original bleibt ganz erhalten.',
+  'The recording isn’t on this phone, so you can’t share it again from here.':
+      'Die Aufnahme ist nicht auf diesem Handy, also kannst du sie von hier nicht wieder teilen.',
   'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
   'The rest of the recording stays yours alone.': 'Der Rest der Aufnahme bleibt nur bei dir.',
   'The same in all your planners. Tap one to change it, or its icon.':
@@ -2150,13 +2199,16 @@ const german = <String, String>{
   'Use more': 'Mehr benutzen',
   'Use my mix': 'Meine Mischung nehmen',
   'Use my mix with PRO': 'Meine Mischung mit PRO nehmen',
+  'Use on every page': 'Auf jeder Seite verwenden',
   'Use this arrangement': 'Diese Anordnung nehmen',
   'Use this arrangement?': 'Diese Anordnung verwenden?',
   'Use this colour': 'Diese Farbe nehmen',
   'Use this layout': 'Dieses Layout verwenden',
+  'Use this on every page?': 'Das auf jeder Seite verwenden?',
   'Use this phone': 'Dieses Handy nutzen',
   'Use this phone as the microphone?': 'Dieses Handy als Mikrofon nutzen?',
   'Use this style': 'Diesen Stil nehmen',
+  'Use this style for the whole planner?': 'Diesen Stil für den ganzen Planer verwenden?',
   'Use Washi instead': 'Stattdessen Washi nehmen',
   'Use {count}': '{count} verwenden',
   'Use {label} with PRO': '{label} mit PRO nehmen',
@@ -2242,6 +2294,7 @@ const german = <String, String>{
   'What do you make things with?': 'Womit gestaltest du?',
   'What each creation cost': 'Was jedes Werk gekostet hat',
   'What for': 'Wofür',
+  'What has this colour keeps it.': 'Was diese Farbe hat, behält sie.',
   'What I kept reaching for': 'Wonach ich immer wieder griff',
   'What I used': 'Was ich benutzt habe',
   'What is it good for?': 'Wofür ist es gut?',
@@ -2265,10 +2318,14 @@ const german = <String, String>{
       'Was du hier verschoben, gefärbt oder entfernt hast, ist wieder wie auf den anderen Seiten.',
   'What you planned stays, and so do your own washi, stickers and pen.':
       'Was du geplant hast, bleibt, ebenso deine Washi, Sticker und Stiftstriche.',
+  'What you planned stays, and so does what you moved or coloured yourself.':
+      'Was du geplant hast, bleibt, ebenso was du selbst verschoben oder gefärbt hast.',
   'What you report shows here, with what the moderators decided.':
       'Was du meldest, siehst du hier, samt Entscheidung der Moderation.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Ausgaben pro Laden, Kosten pro Werk, beliebige Tage.',
+  'What you used of it is in your stock again.':
+      'Was du davon verbraucht hast, ist wieder in deinem Vorrat.',
   'What you write': 'Was du schreibst',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Alles, was du tust oder machst, bleibt auf diesem Handy und wird von selbst gesendet, sobald du wieder online bist.',
   'What’s in my drawer': 'Was in meiner Schublade ist',
@@ -2299,6 +2356,7 @@ const german = <String, String>{
   'Who can hear it?': 'Wer kann es hören?',
   'Who can see it': 'Wer es sehen kann',
   'Who is this page for?': 'Für wen ist diese Seite?',
+  'Whoever is watching can’t go on watching.': 'Wer gerade zuschaut, kann nicht weiter zuschauen.',
   'Whoever watches live doesn’t hear this': 'Wer live zuschaut, hört das nicht',
   'Whole again': 'Wieder ganz',
   'Whole photo': 'Ganzes Foto',
@@ -2322,6 +2380,8 @@ const german = <String, String>{
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
   'With sound': 'Mit Ton',
   'With the cover': 'Mit dem Umschlag',
+  'With the likes and comments it had, and the same words.':
+      'Mit den Likes und Kommentaren von vorher und denselben Worten.',
   'Within the rules': 'Entspricht den Regeln',
   'Without internet': 'Ohne Internet',
   'Without sound': 'Ohne Ton',
@@ -2353,6 +2413,7 @@ const german = <String, String>{
   'You are already signed in.': 'Du bist schon angemeldet.',
   'You buy a sheet with 20 stickers, and add it here.':
       'Du kaufst einen Bogen mit 20 Stickern und fügst ihn hier hinzu.',
+  'You can add it again with “{button}”.': 'Mit „{button}“ kannst du sie wieder hinzufügen.',
   'You can always do both.': 'Beides geht jederzeit.',
   'You can change it later.': 'Du kannst es später ändern.',
   'You can change this at any time.': 'Das kannst du jederzeit ändern.',
@@ -2361,6 +2422,7 @@ const german = <String, String>{
   'You can leave it empty': 'Kann leer bleiben',
   'You can pause it on the main phone too.': 'Du kannst auch am Haupthandy pausieren.',
   'You can put it back for {days} days.': 'Du kannst es {days} Tage lang zurücklegen.',
+  'You can put them back for {days} days.': 'Du kannst sie {days} Tage lang zurücklegen.',
   'You can undo it right after.': 'Du kannst es gleich danach rückgängig machen.',
   'You can’t comment here.': 'Du kannst hier nicht kommentieren.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2372,6 +2434,7 @@ const german = <String, String>{
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Am {formatShortMonthDay} bekommst du {limit} neue. Die Live-Session ist gespeichert, das Video kann warten.',
   'You help keep snailog running, for everyone.':
       'Du hilfst, snailog für alle am Laufen zu halten.',
+  'You just go on with your session.': 'Deine Session läuft einfach weiter.',
   'You keep using them': 'Du benutzt sie immer wieder',
   'You know your way around': 'Du kennst dich schon aus',
   'You made your 2 papers': 'Deine 2 Papiere sind gemacht',
@@ -2392,6 +2455,7 @@ const german = <String, String>{
   'your favourite pen': 'dein Lieblingsstift',
   'Your first page is waiting.': 'Deine erste Seite wartet.',
   'Your first photo goes here': 'Hier kommt dein erstes Foto hin',
+  'Your followers are told.': 'Deine Follower bekommen Bescheid.',
   'Your followers hear of it once you’re online again.':
       'Deine Follower erfahren davon, sobald du wieder online bist.',
   'Your followers see this, and can ask for a reminder.':

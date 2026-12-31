@@ -14,6 +14,7 @@ import '../../../ui/in_parts.dart';
 import '../../../ui/limits.dart';
 import '../../../ui/list_end.dart';
 import '../../../ui/snail_trail.dart';
+import '../../../ui/surely.dart';
 import '../../../ui/unfinished.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
@@ -205,6 +206,33 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
     _pack = WashiPack.of(item.pack);
   });
 
+  /// Whether it's meant that way when others see it from now on, or no longer do.
+  Future<bool> _sureOfSight() async {
+    final before = widget.item.visibility;
+    if (_visibility == before) return true;
+    if (_visibility == VisibilityEnum.public) {
+      return surely(
+        context,
+        title: tr('Show it to everyone?'),
+        action: tr('Make it public'),
+        points: [
+          (Icons.public_rounded, tr('Everyone sees it right away.')),
+          (Icons.lock_outline_rounded, tr('Private materials stay hidden.')),
+        ],
+      );
+    }
+    if (_visibility != VisibilityEnum.private) return true;
+    return surely(
+      context,
+      title: tr('Make it private?'),
+      action: tr('Make it private'),
+      points: [
+        (Icons.public_off_rounded, tr('Others no longer see it.')),
+        (Icons.favorite_outline_rounded, tr('Its likes and comments stay for when it’s back.')),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     if (_busy) return;
     final item = widget.item;
@@ -217,6 +245,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
       // What was changed is still here when they're back.
       if (!await offerPack(context, ref, _pack) || !mounted) return;
     }
+    if (!await _sureOfSight() || !mounted) return;
     FocusScope.of(context).unfocus();
     // A hashtag still being typed joins the others as its field loses focus.
     await Future<void>.delayed(Duration.zero);

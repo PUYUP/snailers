@@ -11,6 +11,7 @@ import '../../../core/network/photo_upload.dart' show PreparedPhoto;
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/bubble.dart';
+import '../../../ui/surely.dart';
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../../kept/kept_collection.dart' show keptProvider;
@@ -613,7 +614,10 @@ class _OnItsWay extends ConsumerWidget {
               style: compact.copyWith(
                 foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
               ),
-              onPressed: () => unawaited(runAction(context, () => talk.takeBack(comment.id))),
+              onPressed: () => unawaited(() async {
+                if (!await _sureUnsent(context) || !context.mounted) return;
+                await runAction(context, () => talk.takeBack(comment.id));
+              }()),
               child: Text(tr('Delete')),
             ),
           ],
@@ -656,7 +660,9 @@ class _OnItsWay extends ConsumerWidget {
               style: compact.copyWith(
                 foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
               ),
-              onPressed: () => talk.letGo(comment.id),
+              onPressed: () => unawaited(() async {
+                if (await _sureUnsent(context)) talk.letGo(comment.id);
+              }()),
               child: Text(tr('Delete')),
             ),
           ],
@@ -665,6 +671,18 @@ class _OnItsWay extends ConsumerWidget {
     );
   }
 }
+
+/// What was written is only here still.
+Future<bool> _sureUnsent(BuildContext context) => surely(
+  context,
+  grave: true,
+  title: tr('Delete this comment?'),
+  action: tr('Delete'),
+  points: [
+    (Icons.cloud_off_rounded, tr('It isn’t posted yet, so what you wrote is only here.')),
+    forGood,
+  ],
+);
 
 /// One tap opens it, two give it a heart, and holding it shows what else there is. The first
 /// tap waits a moment to see whether there's another.

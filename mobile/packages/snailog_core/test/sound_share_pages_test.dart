@@ -525,6 +525,10 @@ void main() {
     await shot(tester, 'share-away');
     await tester.tap(find.text('Stop sharing').first);
     await settle(tester, 4);
+    await shot(tester, 'as8');
+    expect(server.shares.length, 220);
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop sharing'));
+    await settle(tester, 4);
     expect(server.shares.length, 219);
     await tester.pumpWidget(const SizedBox());
   });
