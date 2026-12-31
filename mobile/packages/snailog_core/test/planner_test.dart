@@ -1,0 +1,452 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart' hide Ink;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
+import 'package:snailog_core/src/features/canvas/plan_icons.dart';
+import 'package:snailog_core/src/features/canvas/plan_page.dart';
+import 'package:snailog_core/src/features/canvas/planner.dart';
+import 'package:snailog_core/src/features/canvas/shelf.dart';
+import 'package:snailog_core/src/features/canvas/things.dart';
+
+import 'support/journal_server.dart';
+import 'support/shots.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final day = DateTime(2027, 1, 6);
+  late Directory root;
+  late PretendServer server;
+  setUp(() async {
+    root = Directory.systemTemp.createTempSync('planner');
+    server = PretendServer();
+    await loadLetters();
+  });
+  tearDown(() => root.deleteSync(recursive: true));
+
+  Future<Shelf> phone(String name) => Shelf.open(Directory('${root.path}/$name'));
+  Future<bool> sync(Shelf shelf) => JournalKeeper(shelf, server.client, server.dio).run();
+
+  Future<Book> planner(Shelf shelf, {PlanLook look = const PlanLook(), String id = 'b1'}) async {
+    final book = Book(
+      id: id,
+      name: 'Day planner',
+      size: BookSize.a5,
+      cover: const Cover(color: Color(0xFFC9654F)),
+      pages: [planPage(id, day)],
+    );
+    await shelf.addPlanner(book, look, day);
+    return book;
+  }
+
+  PlanEntry at(int hour, String text, {int? remind, String id = '', DateTime? on}) => PlanEntry(
+    id: id.isEmpty ? 'e$hour' : id,
+    planner: 'b1',
+    day: on ?? day,
+    kind: PlanKind.plan,
+    text: text,
+    begins: hour * 60,
+    remind: remind,
+  );
+  PlanEntry task(int place, String text, {bool done = false}) => PlanEntry(
+    id: 't$place',
+    planner: 'b1',
+    day: day,
+    kind: PlanKind.task,
+    text: text,
+    place: place,
+    done: done,
+  );
+
+  Thing on(Leaf leaf, String id) => leaf.things.firstWhere((one) => one.id == id);
+  bool has(Leaf leaf, String id) => leaf.things.any((one) => one.id == id);
+  Leaf but(Leaf leaf, String id, Thing? Function(Thing one) change) => Leaf(
+    paper: leaf.paper,
+    things: [for (final one in leaf.things) ?(one.id == id ? change(one) : one)],
+  );
+  Thing down(Thing one) => one.moved(Offset.zero, const Offset(0, 60));
+
+  /// As the editor does it.
+  Future<Leaf> keep(Shelf shelf, String page, Leaf leaf) async {
+    final settled = await shelf.settled(page, leaf);
+    await shelf.write(page, settled.leaf);
+    await shelf.save();
+    return settled.leaf;
+  }
+
+  test('a day is set out, and is an ordinary page', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    await shelf.putEntry(at(6, 'morning walk', remind: 10));
+    await shelf.putEntry(at(9, 'meeting'));
+    await shelf.putEntry(task(0, 'buy paper', done: true));
+    await shelf.keepHabit(book, day, 'habit_read', kept: true);
+    await shelf.feel(book, day, DayMood.fine);
+    final page = planPage('b1', day);
+    final leaf = await shelf.read(page);
+    expect((on(leaf, 'plan.say.0600') as Words).text, 'morning walk');
+    expect((on(leaf, 'plan.day.0') as Words).text, 'Wednesday');
+    expect((on(leaf, 'plan.date.0') as Words).text, 'January 6, 2027');
+    expect(has(leaf, 'plan.bell.0600'), isTrue);
+    expect(has(leaf, 'plan.bell.0900'), isFalse);
+    expect(has(leaf, 'plan.tick.0'), isTrue);
+    expect(leaf.tape, isEmpty);
+    expect(shelf.dayOf(page), day);
+    // Nothing is another one when it's set out again, or read from its file.
+    expect(await shelf.renew(page), isFalse);
+    final again = await phone('a');
+    expect(again.plans.on('b1', day).plans.map((one) => one.text), ['morning walk', 'meeting']);
+    final read = await again.read(page);
+    expect((await again.settled(page, read)).leaf.text, read.text);
+  });
+
+  test('wherever something is moved, it stays what it was', () async {
+    final shelf = await phone('a');
+    await planner(shelf);
+    await shelf.putEntry(at(6, 'morning walk', remind: 10));
+    final page = planPage('b1', day);
+    var leaf = await shelf.read(page);
+    leaf = but(leaf, 'plan.hour.0600', down);
+    leaf = await keep(shelf, page, but(leaf, 'plan.say.0600', down));
+    expect(on(leaf, 'plan.say.0600').printed, isFalse);
+    expect(on(leaf, 'plan.bell.0600').printed, isTrue);
+    expect(shelf.plans.entries.values.single.toJson(), at(6, 'morning walk', remind: 10).toJson());
+    // Written otherwise in the planner, it's that on the page, where it was moved to.
+    final low = (on(leaf, 'plan.say.0600') as Words).pose.at;
+    await shelf.putEntry(at(6, 'run'));
+    leaf = await shelf.read(page);
+    final say = on(leaf, 'plan.say.0600') as Words;
+    expect((say.text, say.pose.at), ('run', low));
+    expect(has(leaf, 'plan.bell.0600'), isFalse);
+  });
+
+  test('words written over on the page are written over in the plans', () async {
+    final shelf = await phone('a');
+    await planner(shelf);
+    await shelf.putEntry(at(6, 'morning walk', remind: 10));
+    final page = planPage('b1', day);
+    final before = await shelf.read(page);
+    Leaf saying(String text) =>
+        but(before, 'plan.say.0600', (one) => (one as Words).changed(text: text));
+    await keep(shelf, page, saying('run'));
+    expect(shelf.plans.entries['e6']!.text, 'run');
+    // Taken away, and there again with undo.
+    var leaf = await keep(shelf, page, but(before, 'plan.say.0600', (_) => null));
+    expect(shelf.plans.entries, isEmpty);
+    expect(has(leaf, 'plan.bell.0600'), isFalse);
+    expect(has(leaf, 'plan.hour.0600'), isTrue);
+    leaf = await keep(shelf, page, before);
+    expect(shelf.plans.entries.values.single.toJson(), at(6, 'morning walk', remind: 10).toJson());
+    // What only shows something is only gone from the page.
+    leaf = await keep(shelf, page, but(before, 'plan.bell.0600', (_) => null));
+    expect(shelf.plans.entries['e6']!.remind, 10);
+    expect(leaf.paper.gone, {'plan.bell.0600'});
+    await shelf.putEntry(at(7, 'coffee'));
+    expect(has(await shelf.read(page), 'plan.bell.0600'), isFalse);
+  });
+
+  test('a day is in the book once something is written on it, in its place', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final (before, after) = (DateTime(2027, 1, 2), DateTime(2027, 2, 1));
+    expect((await shelf.dayPage(book, after)).things, isNotEmpty);
+    expect(book.pages, [planPage('b1', day)]);
+    final undo = await shelf.putEntry(at(8, 'trip', on: after));
+    await shelf.putEntry(at(8, 'tidy up', on: before, id: 'x'));
+    expect(book.pages, [
+      for (final one in [before, day, after]) planPage('b1', one),
+    ]);
+    await undo();
+    expect(shelf.plans.on('b1', after).isEmpty, isTrue);
+    expect(has(await shelf.read(planPage('b1', after)), 'plan.say.0800'), isFalse);
+  });
+
+  test('the look of all, and of all of a kind', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final next = dayAfter(day);
+    await shelf.putEntry(at(6, 'morning walk'));
+    await shelf.putEntry(at(6, 'sleep late', on: next, id: 'n'));
+    final page = planPage('b1', day), other = planPage('b1', next);
+    final leaf = await keep(
+      shelf,
+      page,
+      but(
+        await shelf.read(page),
+        'plan.hour.0600',
+        (one) => (one as Words).changed(style: one.style.copyWith(color: const Color(0xFF00AA00))),
+      ),
+    );
+    final undo = await shelf.styleAll(book, day, [on(leaf, 'plan.hour.0600')]);
+    Future<Color> colour(String page, String id) async =>
+        (on(await shelf.read(page), id) as Words).style.color;
+    expect(await colour(other, 'plan.hour.0600'), const Color(0xFF00AA00));
+    expect(await colour(page, 'plan.hour.0800'), const Color(0xFF00AA00));
+    expect(on(await shelf.read(page), 'plan.hour.0600').printed, isTrue);
+    await undo();
+    expect(await colour(other, 'plan.hour.0600'), const PlanLook().main);
+    // Another colour for the whole planner: only what someone changed stays.
+    await shelf.restyle(book, const PlanLook().but(main: const Color(0xFF14607C)));
+    await shelf.renewStale();
+    expect(await colour(other, 'plan.hour.0600'), const Color(0xFF14607C));
+    expect(await colour(page, 'plan.hour.0600'), const Color(0xFF00AA00));
+  });
+
+  test('the pages from a day on are set out like it', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final next = dayAfter(day), last = dayAfter(day, -1);
+    await shelf.putEntry(at(6, 'morning walk'));
+    await shelf.putEntry(at(6, 'late', on: next, id: 'n'));
+    await shelf.putEntry(at(6, 'early', on: last, id: 'l'));
+    final page = planPage('b1', day);
+    var leaf = await shelf.read(page);
+    leaf = but(leaf, 'plan.hour.0600', down);
+    leaf = but(leaf, 'plan.washi.0', (_) => null);
+    leaf = Leaf(
+      paper: leaf.paper.withColor(const Color(0xFFEAF4F8)),
+      things: [
+        ...leaf.things,
+        const Sticker(id: 's1', picture: 'cafe/1', pose: Pose(Offset(40, 40)), size: Size(20, 20)),
+      ],
+    );
+    await keep(shelf, page, leaf);
+    await shelf.arrangeLike(book, day);
+    List<String> own(Leaf leaf) => [
+      ...leaf.paper.gone,
+      for (final one in leaf.things)
+        if (isPlanned(one.id) && !one.printed) one.id,
+    ];
+    final eased = await shelf.read(page);
+    expect(own(eased), isEmpty);
+    expect(own(await keep(shelf, page, eased)), isEmpty);
+    final low = (on(leaf, 'plan.hour.0600') as Words).pose.at.dy;
+    final after = await shelf.read(planPage('b1', next));
+    expect((on(after, 'plan.hour.0600') as Words).pose.at.dy, closeTo(low, 0.02));
+    expect((on(after, 'plan.say.0600') as Words).text, 'late');
+    expect([has(after, 'plan.washi.0'), has(after, 's1')], [false, false]);
+    expect(after.paper.color, const Color(0xFFEAF4F8));
+    final before = await shelf.read(planPage('b1', last));
+    expect(has(before, 'plan.washi.0'), isTrue);
+    expect((on(before, 'plan.hour.0600') as Words).pose.at.dy, lessThan(low - 50));
+    // Again from the next day on: the page before it keeps how it was.
+    var there = await shelf.read(planPage('b1', next));
+    there = but(there, 'plan.hour.0800', down);
+    await keep(shelf, planPage('b1', next), there);
+    await shelf.arrangeLike(book, next);
+    final kept = await shelf.read(page);
+    expect((on(kept, 'plan.hour.0600') as Words).pose.at.dy, closeTo(low, 0.02));
+    expect([has(kept, 'plan.washi.0'), has(kept, 's1')], [false, true]);
+    final far = await shelf.dayPage(book, dayAfter(day, 30));
+    expect((on(far, 'plan.hour.0600') as Words).pose.at.dy, closeTo(low, 0.02));
+    expect(has(far, 'plan.washi.0'), isFalse);
+  });
+
+  test('something that comes back: ticked, another on one day, over', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final routine = Routine(
+      id: 'r1',
+      planner: 'b1',
+      kind: PlanKind.plan,
+      since: day,
+      text: 'gym',
+      begins: 1080,
+      weekdays: const {3, 5},
+    );
+    await shelf.plan({'routine r1': routine.toJson()}, on: book, day: day);
+    List<String> texts(DateTime day) => [
+      for (final one in shelf.plans.on('b1', day).plans) one.text,
+    ];
+    expect(texts(day), ['gym']);
+    expect(
+      [texts(dayAfter(day)), texts(dayAfter(day, 2))],
+      [
+        <String>[],
+        ['gym'],
+      ],
+    );
+    // Taken away on one day only.
+    await shelf.dropEntry(shelf.plans.on('b1', day).plans.single);
+    expect(
+      [texts(day), texts(dayAfter(day, 2))],
+      [
+        <String>[],
+        ['gym'],
+      ],
+    );
+  });
+
+  test('two phones have the same planner', () async {
+    var one = await phone('a');
+    await planner(one);
+    await one.putEntry(at(6, 'morning walk', remind: 10));
+    expect(await sync(one), isTrue);
+    var two = await phone('b');
+    expect(await sync(two), isTrue);
+    final page = planPage('b1', day);
+    expect((await two.read(page)).text, (await one.read(page)).text);
+    expect(two.plans.told, one.plans.told);
+    // Each does something without internet.
+    await two.putEntry(at(9, 'meeting'));
+    await keep(two, page, but(await two.read(page), 'plan.hour.0600', down));
+    one = await phone('a');
+    await one.putEntry(task(0, 'buy paper'));
+    await one.putEntry(at(8, 'other day', on: dayAfter(day), id: 'y'));
+    expect(await sync(one), isTrue);
+    two = await phone('b');
+    await sync(two);
+    expect(await sync(two), isTrue);
+    one = await phone('a');
+    await sync(one);
+    expect(await sync(one), isTrue);
+    for (final shelf in [one, two]) {
+      final leaf = await shelf.read(page);
+      expect((on(leaf, 'plan.say.0900') as Words).text, 'meeting');
+      expect((on(leaf, 'plan.task.0') as Words).text, 'buy paper');
+      expect(on(leaf, 'plan.hour.0600').printed, isFalse);
+      expect(shelf.books.last.pages, [page, planPage('b1', dayAfter(day))]);
+    }
+    expect((await two.read(page)).text, (await one.read(page)).text);
+    final calls = server.pageWrites.length;
+    expect(await sync(await phone('b')), isTrue);
+    expect(server.pageWrites.length, calls);
+  });
+
+  test('a planner in the bin is whole when it comes back, and gone when it is burnt', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    await shelf.putEntry(at(6, 'morning walk'));
+    await sync(shelf);
+    final undo = await shelf.throwBook(book);
+    expect(shelf.plans.entries, isNotEmpty);
+    await undo();
+    expect(shelf.isPlanner(shelf.books.last), isTrue);
+    await shelf.throwBook(book);
+    await shelf.burn([book]);
+    expect(shelf.plans.entries, isEmpty);
+    expect(shelf.plans.looks, isEmpty);
+    expect(await sync(shelf), isTrue);
+    expect(
+      server.kept.entries.where((one) => one.key.startsWith('entry') && one.value.$2 != null),
+      isEmpty,
+    );
+    expect(shelf.plans.habits, isNotEmpty);
+  });
+
+  test('hundreds of days', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final watch = Stopwatch()..start();
+    for (var i = 0; i < 300; i++) {
+      final on = dayAfter(day, i);
+      await shelf.plan(
+        {
+          for (var n = 0; n < 6; n++)
+            'entry d${i}_$n': at(7 + n * 2, 'thing $n of $i', on: on).toJson(),
+        },
+        on: book,
+        day: on,
+      );
+    }
+    final filled = watch.elapsedMilliseconds;
+    watch.reset();
+    await shelf.restyle(book, const PlanLook().but(tick: PlanTick.heart, round: true));
+    final asked = watch.elapsedMilliseconds;
+    await shelf.renewStale();
+    final styled = watch.elapsedMilliseconds;
+    watch.reset();
+    await phone('a');
+    // ignore: avoid_print
+    print(
+      '300 days: filled $filled, restyle $asked, all of them $styled, opened '
+      '${watch.elapsedMilliseconds} ms; ${shelf.plansFile.lengthSync() ~/ 1024} kB',
+    );
+    expect(book.pages, hasLength(300));
+    expect(asked, lessThan(1500));
+  }, timeout: const Timeout(Duration(seconds: 60)));
+
+  testWidgets('how it looks', (tester) async {
+    if (shots.isEmpty) return;
+    await tester.runAsync(() async {
+      final shelf = await phone('a');
+      final book = await planner(shelf);
+      await shelf.putEntry(at(6, 'jalan pagi', remind: 10));
+      await shelf.putEntry(at(9, 'rapat dengan tim dari kantor cabang Surabaya'));
+      await shelf.putEntry(at(12, 'makan siang'));
+      await shelf.putEntry(task(0, 'beli kertas', done: true));
+      await shelf.putEntry(task(1, 'telepon ibu'));
+      await shelf.keepHabit(book, day, 'habit_read', kept: true);
+      await shelf.feel(book, day, DayMood.happy);
+      await shelf.putEntry(
+        PlanEntry(
+          id: 'n1',
+          planner: 'b1',
+          day: day,
+          kind: PlanKind.note,
+          place: 0,
+          text: 'Pagi ini embunnya tebal sekali, difoto dulu sebelum hilang.',
+        ),
+      );
+      Future<void> save(String name) async {
+        final leaf = planPage('b1', day);
+        final (image, whole: _) = await shelf.thumbs.draw(leaf, book.size, 520);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+      }
+
+      await save('plan1');
+      final all = [...planIcons.keys];
+      await shelf.write(
+        planPage('b1', day),
+        Leaf(
+          things: [
+            for (final (index, name) in all.indexed)
+              Ink.drawn('i$index', [
+                for (final line in planIcons[name]!)
+                  Stroke(
+                    nib: Nib.rule,
+                    color: const Color(0xFF84492A),
+                    size: 1,
+                    points: [
+                      for (var i = 0; i < line.length; i += 2)
+                        Offset(line[i] / 11, line[i + 1] / 11) +
+                            Offset(18.0 + index % 5 * 28, 22.0 + index ~/ 5 * 30),
+                    ],
+                  ),
+              ]),
+          ],
+        ),
+      );
+      await save('icons');
+      await shelf.write(planPage('b1', day), const Leaf());
+      await shelf.putEntry(at(10, 'dokter gigi', id: 'q').but(begins: () => 630, ends: () => 700));
+      for (var i = 3; i < 9; i++) {
+        await shelf.putEntry(at(12 + i, 'acara $i', id: 'm$i'));
+      }
+      await shelf.restyle(
+        book,
+        const PlanLook().but(
+          main: planColours[3].main,
+          soft: planColours[3].soft,
+          tick: PlanTick.heart,
+          round: true,
+          title: 'PlusJakartaSans',
+          text: 'PlusJakartaSans',
+        ),
+      );
+      await shelf.renewStale();
+      await save('plan2');
+      await shelf.restyle(
+        book,
+        const PlanLook().but(sections: {PlanSection.task}, main: planColours[1].main),
+      );
+      await shelf.renewStale();
+      await save('plan3');
+      final empty = await shelf.dayPage(book, DateTime(2027, 9, 29));
+      await shelf.write(planPage('b1', day), empty);
+      await save('plan4');
+    });
+  });
+}

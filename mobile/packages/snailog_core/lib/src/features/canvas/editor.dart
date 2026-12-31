@@ -13,6 +13,7 @@ import 'photo_cuts.dart';
 import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
+import 'plan_page.dart';
 import 'shelf.dart';
 import 'small_pictures.dart';
 import 'skeletons.dart';
@@ -230,13 +231,35 @@ class CanvasEditor extends ChangeNotifier {
     _saving?.cancel();
     _saving = null;
     if (!ready) return true;
+    final kept = _keep();
+    shelf.atWork = kept;
+    return kept;
+  }
+
+  Future<bool> _keep() async {
     // Its own page, also when another one was opened in the meantime.
-    final (page, now) = (_page, (things: things, paper: paper));
+    final page = _page;
+    var now = (things: things, paper: paper);
     try {
       if (!identical(_kept?.things, now.things) || !identical(_kept?.paper, now.paper)) {
         if ((_kept?.things.isEmpty ?? false) && now.things.isNotEmpty) shelf.beginsNow(page);
         _kept = now;
-        await shelf.write(page, Leaf(paper: now.paper, things: now.things));
+        var leaf = Leaf(paper: now.paper, things: now.things);
+        if (planIn(page) != null) {
+          // What was written over or taken away there is changed in the planner as well.
+          final (leaf: settled, :other) = await shelf.settled(page, leaf);
+          leaf = settled;
+          if (identical(_kept, now) && identical(things, now.things) && !busy) {
+            final was = things;
+            things = leaf.things;
+            paper = leaf.paper;
+            if (_steps[was] case final step? when !identical(was, things)) _steps[things] = step;
+            _kept = now = (things: things, paper: paper);
+            if (other) _mapStickers();
+            if (!_closed) notifyListeners();
+          }
+        }
+        await shelf.write(page, leaf);
       }
       if (!_closed) _recorder?.keep();
       await shelf.save();
@@ -280,6 +303,8 @@ class CanvasEditor extends ChangeNotifier {
     final to = (from < 0 ? pageIndex : from) + by;
     if (to < 0) return;
     if (to < pages.length) return open(shelf.book, pages[to]);
+    // Of a planner there's one for each day, and it's there once something is on it.
+    if (day != null) return;
     if (!more || !await save()) return;
     if (await _more([Leaf(paper: paper)]) case [final fresh]) await open(shelf.book, fresh);
   }
@@ -358,6 +383,10 @@ class CanvasEditor extends ChangeNotifier {
     if (from.isEmpty) return;
     to.add((things: things, paper: paper));
     final state = from.removeLast();
+    // What was done to every page is undone on every page.
+    final undone = identical(from, _undo);
+    final step = _steps[undone ? things : state.things];
+    if (step != null) unawaited((undone ? step.$1 : step.$2)().onError((_, _) {}));
     things = state.things;
     paper = state.paper;
     chosen = {};
@@ -375,6 +404,84 @@ class CanvasEditor extends ChangeNotifier {
     _mapStickers();
     _later();
     notifyListeners();
+  }
+
+  // ---- a page of a planner
+
+  /// The day it's for; null for any other page.
+  DateTime? get day =>
+      cover != null || !shelf.isPlanner(shelf.current) ? null : planIn(shelf.page)?.$2;
+
+  /// What belongs to the planner and is chosen.
+  List<Thing> get planned => day == null
+      ? const []
+      : [
+          for (final thing in chosenThings)
+            if (isPlanned(thing.id)) thing,
+        ];
+
+  /// It's set out otherwise than the other pages.
+  bool get isOwn => day != null && PlanPage.isOwn(things, paper);
+
+  /// By what's on the page since: what was done to all pages of the planner then, back and
+  /// again.
+  final _steps = Expando<(Undo, Undo)>();
+
+  Future<void> _everywhere(Future<Undo> Function() work, String said) async {
+    if (!await save() || _closed) return;
+    final page = _page;
+    final Undo undo;
+    try {
+      undo = await work();
+    } on Object catch (error) {
+      debugPrint('journal: not on all pages: $error');
+      if (!_closed) tell(notKept);
+      return;
+    }
+    final leaf = await shelf.read(page);
+    if (_closed || page != _page) return;
+    _remember();
+    things = leaf.things;
+    paper = leaf.paper;
+    _kept = (things: things, paper: paper);
+    _steps[things] = (undo, () => work().then((_) {}));
+    _changed();
+    tell(said);
+  }
+
+  /// All of what's chosen look like that on every page.
+  Future<void> alikeEverywhere() {
+    final (some, on) = (planned, day!);
+    return _everywhere(
+      () => shelf.styleAll(shelf.current, on, some),
+      tr('They all look like this now, on every page.'),
+    );
+  }
+
+  /// The pages after this one are set out like it.
+  Future<void> arrangeNext() {
+    final on = day!;
+    return _everywhere(
+      () => shelf.arrangeLike(shelf.current, on),
+      tr('The pages from here on are set out like this one.'),
+    );
+  }
+
+  /// What's chosen, or the whole page, as the planner has it.
+  Future<void> plainAgain({bool all = false}) async {
+    final (page, on) = (_page, day!);
+    final leaf = Leaf(paper: paper, things: things);
+    final out = await shelf.setOut(shelf.current, on, leaf);
+    if (_closed || page != _page || !identical(things, leaf.things)) return;
+    if (all) {
+      _remember();
+      final bare = out.bare(leaf);
+      things = bare.things;
+      paper = bare.paper;
+      return _changed();
+    }
+    final plain = out.plain(leaf, [for (final one in planned) one.id]);
+    if (plain.isNotEmpty) _act(() => _replace(plain));
   }
 
   void usePaper(Paper paper) {

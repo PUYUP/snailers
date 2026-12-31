@@ -24,6 +24,7 @@ import 'package:snailog_api/api_v1.dart'
 
 import '../../core/network/photo_upload.dart';
 import 'merge.dart';
+import 'planner.dart' show Plans;
 import 'recording.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -310,6 +311,8 @@ class JournalKeeper {
     try {
       for (var round = 0; round < 6 && !_closed; round++) {
         await _pull();
+        // What's planned came, and the pages it's on: they're set out with it.
+        if (!_closed && await shelf.renewStale()) _news = true;
         if (!_healed) await _heal();
         _unsettled = false;
         await _pushThings();
@@ -387,6 +390,7 @@ class JournalKeeper {
     'post',
     'label',
     'roll',
+    ...Plans.kinds,
   };
 
   static Json? _data(String? text) => text == null ? null : jsonDecode(text) as Json;
@@ -591,7 +595,10 @@ class JournalKeeper {
     final here = {...shelf.allPages, ...shelf.burnt};
     final lost = [
       for (final page in _pages.keys)
-        if (!here.contains(page) && !page.startsWith(Book.frontMark)) page,
+        if (!here.contains(page) &&
+            !page.startsWith(Book.frontMark) &&
+            !page.startsWith(patternMark))
+          page,
     ];
     if (lost.isEmpty) return;
     lost.forEach(shelf.rescue);

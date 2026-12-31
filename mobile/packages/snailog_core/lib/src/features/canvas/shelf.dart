@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
+import 'plan_page.dart';
+import 'planner.dart';
 import 'recording.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
@@ -17,6 +19,7 @@ import 'thumbs.dart';
 
 part 'shelf_bin.dart';
 part 'shelf_kept.dart';
+part 'shelf_plans.dart';
 
 /// The books there are, by the size of their pages in millimetres.
 enum BookSize {
@@ -89,16 +92,30 @@ PhotoPaper? photoPaperOf(String? id) => photoPapers[id] ?? othersPapers[id];
 
 /// The paper of a page.
 class Paper {
-  const Paper({this.color = const Color(0xFFFFFDF7), this.ruling = Ruling.dots, this.photo});
+  const Paper({
+    this.color = const Color(0xFFFFFDF7),
+    this.ruling = Ruling.dots,
+    this.photo,
+    this.gone = const {},
+    this.since,
+  });
 
   factory Paper.fromJson(Map<String, Object?> json) => Paper(
     color: Color(json['color'] as int? ?? 0xFFFFFDF7),
     ruling: Ruling.values.asNameMap()[json['ruling']] ?? Ruling.dots,
     photo: json['photo'] as String?,
+    gone: {...(json['gone'] as List<Object?>? ?? const []).cast<String>()},
+    since: DateTime.tryParse(json['since'] as String? ?? ''),
   );
 
   final Color color;
   final Ruling ruling;
+
+  /// Of a page of a planner: the names of what someone took off it.
+  final Set<String> gone;
+
+  /// Of how the pages of a planner are set out: the first day that's so.
+  final DateTime? since;
 
   /// The id of a [PhotoPaper], in place of the [color]; and the name of its picture.
   final String? photo;
@@ -109,14 +126,24 @@ class Paper {
 
   bool get isDark => look.computeLuminance() < 0.3;
 
-  Paper withColor(Color color) => Paper(color: color, ruling: ruling);
-  Paper withPhoto(String photo) => Paper(color: color, ruling: ruling, photo: photo);
-  Paper withRuling(Ruling ruling) => Paper(color: color, ruling: ruling, photo: photo);
+  Paper withColor(Color color) => Paper(color: color, ruling: ruling, gone: gone, since: since);
+  Paper withPhoto(String photo) =>
+      Paper(color: color, ruling: ruling, photo: photo, gone: gone, since: since);
+  Paper withRuling(Ruling ruling) =>
+      Paper(color: color, ruling: ruling, photo: photo, gone: gone, since: since);
+  Paper without(Set<String> gone, {DateTime? since}) =>
+      Paper(color: color, ruling: ruling, photo: photo, gone: gone, since: since ?? this.since);
+
+  /// Whether it looks like [other].
+  bool isLike(Paper other) =>
+      color == other.color && ruling == other.ruling && photo == other.photo;
 
   Map<String, Object?> toJson() => {
     'color': color.toARGB32(),
     'ruling': ruling.name,
     'photo': ?photo,
+    if (gone.isNotEmpty) 'gone': [...gone]..sort(),
+    if (since case final since?) 'since': PageLabel.dayKey(since),
   };
 }
 
@@ -137,11 +164,13 @@ class Leaf {
 
   bool get isEmpty => things.isEmpty;
 
-  /// How much of each roll is on it.
+  /// How much of each roll is on it. What belongs to a planner doesn't come from one.
   Map<String, double> get tape {
     final used = <String, double>{};
     for (final thing in things) {
-      if (thing is Tape) used[thing.roll] = (used[thing.roll] ?? 0) + thing.length;
+      if (thing is Tape && !isPlanned(thing.id)) {
+        used[thing.roll] = (used[thing.roll] ?? 0) + thing.length;
+      }
     }
     return used;
   }
@@ -625,6 +654,19 @@ class Shelf {
   /// Words that stickers and washi were given, by their id, to find them again.
   final Map<String, Set<String>> tags = {};
 
+  /// What's planned, in all the planners there are (`shelf_plans.dart`).
+  final Plans plans = Plans();
+
+  /// Pages of planners that something was changed for, and that still have to be set out anew.
+  final Set<String> stale = {};
+
+  /// What was taken off a page while it was being decorated, to be there again as it was.
+  final Map<String, PlanEntry> _letGo = {};
+  Future<bool>? _renewing;
+
+  /// The page that was open last is being kept.
+  Future<void> atWork = Future.value();
+
   /// Pages that aren't private, or weren't, by their id. More in `showing.dart`.
   final Map<String, Post> posts = {};
 
@@ -766,6 +808,7 @@ class Shelf {
   void release(String page) {
     final others = (_held.remove(page) ?? 1) - 1;
     if (others > 0) _held[page] = others;
+    if (stale.isNotEmpty) unawaited(renewStale().onError((_, _) => false));
     onWritten?.call();
   }
 
@@ -844,6 +887,7 @@ class Shelf {
 
   Future<void> _read() async {
     await _look();
+    await _readPlans();
     try {
       if (recordedFile.existsSync()) {
         final marks = jsonDecode(await recordedFile.readAsString()) as Map<String, Object?>;
@@ -978,8 +1022,9 @@ class Shelf {
 
   /// It's asked after everything that's done to a page, and mostly there's nothing new.
   Future<void> save() {
+    final planned = _savePlans();
     final text = _text;
-    if (text == _saved) return _writing;
+    if (text == _saved) return planned ?? _writing;
     _saved = text;
     return _next(() async {
       try {

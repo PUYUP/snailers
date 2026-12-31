@@ -423,6 +423,8 @@ class PageUse {
 
 /// When something called [id] was made: that's what an id begins with.
 DateTime? madeAt(String id) {
+  // One of a planner is of the day it's for.
+  if (planIn(id) case (_, final day)?) return day;
   if (!RegExp(r'^[0-9a-z]{11,14}$').hasMatch(id)) return null;
   final at = DateTime.fromMicrosecondsSinceEpoch(int.parse(id.substring(0, 10), radix: 36));
   return at.year > 2024 && at.year < 2085 ? at : null;

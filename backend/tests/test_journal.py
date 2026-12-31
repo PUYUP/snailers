@@ -18,10 +18,13 @@ from apps.collection.models import Item
 from apps.journal import recordings
 from apps.journal.models import (
     Book,
+    HabitDay,
     Label,
     Lettering,
+    Mood,
     Page,
     Picture,
+    PlanEntry,
     Post,
     Recording,
     RollUse,
@@ -37,6 +40,7 @@ from tests.test_feed import call, client_for, creation
 pytestmark = pytest.mark.django_db
 
 JOURNAL = "/api/v1/journal"
+PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood")
 
 ENTITIES: dict[str, dict[str, Any]] = {
     "sticker": {"ratio": 1.25},
@@ -55,6 +59,53 @@ ENTITIES: dict[str, dict[str, Any]] = {
     "tags": {"words": ["musim hujan", "kopi"]},
     "roll": {"used": 812.5},
     "label": {"name": "Pasar malam", "day": "2026-12-28", "tab": "red", "word": "Penting"},
+    "planner": {
+        "each": "day",
+        "title": "Caveat",
+        "text": "Patrick Hand",
+        "color": 0xFF84492A,
+        "soft": 0xFFF6DDB0,
+        "paper": 0xFFFFFDF7,
+        "ruling": "dots",
+        "tick": "heart",
+        "round": False,
+        "sections": ["plan", "tasks"],
+        "hours": [0, 480, 1410],
+    },
+    "entry": {
+        "planner": "b1",
+        "day": "2027-01-06",
+        "kind": "plan",
+        "text": "jalan pagi",
+        "place": 0,
+        "begins": 360,
+        "ends": 400,
+        "remind": 0,
+        "done": False,
+        "routine": "routine_1",
+        "skipped": False,
+    },
+    "routine": {
+        "planner": "b1",
+        "kind": "task",
+        "since": "2027-01-04",
+        "until": "2027-06-30",
+        "text": "siram tanaman",
+        "place": 3,
+        "begins": 0,
+        "ends": 1440,
+        "remind": 10,
+        "weekdays": [1, 3, 7],
+    },
+    "habit": {
+        "name": "Minum air",
+        "icon": "glass",
+        "place": 0,
+        "since": "2027-01-01",
+        "until": "2027-02-01",
+    },
+    "habitday": {"habit": "habit_1", "day": "2027-01-06"},
+    "mood": {"day": "2027-01-06", "mood": "happy"},
 }
 BOX: dict[str, Any] = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
 THINGS: list[dict[str, Any]] = [
@@ -400,6 +451,76 @@ def test_the_bin_is_emptied_after_a_while(me: APIClient) -> None:
     assert empty_bins() == 0
 
 
+def test_the_pages_of_a_planner_have_a_day(me: APIClient) -> None:
+    first, second, wrong = "plan_b1_20270106", "plan_b1_20270107", "plan_b1_20270231"
+    keep(me, book(pages=(first, "p1", wrong)))
+    write(me, second, THINGS)
+    days = dict(Page.objects.values_list("key", "day"))
+    assert days == {
+        first: dt.date(2027, 1, 6),
+        second: dt.date(2027, 1, 7),
+        "p1": None,
+        wrong: None,
+    }
+    # How its pages are set out isn't one of them, whichever comes first.
+    write(me, "pattern_b1", THINGS)
+    write(me, "pattern_b2", THINGS)
+    (kept,) = keep(me, book("b2", pages=("p2",)))
+    assert kept["data"]["pages"] == ["p2"]
+    pattern = Page.objects.get(key="pattern_b2")
+    assert (pattern.kind, pattern.book) == (Page.Kind.PATTERN, Book.objects.get(key="b2"))
+    assert Page.objects.get(key="pattern_b1").book == Book.objects.get(key="b1")
+
+
+def test_a_page_knows_what_was_taken_off_it(me: APIClient) -> None:
+    page = f"{JOURNAL}/pages/plan_b1_20270106/"
+    paper = {"color": 0xFFFFFDF7, "gone": ["plan.bell.0600", "plan.under.2"]}
+    kept = write(me, "plan_b1_20270106", THINGS, paper=paper)
+    assert call(me, "get", page)["paper"] == paper
+    kept = write(me, "plan_b1_20270106", THINGS, base=kept["revision"])
+    assert call(me, "get", page)["paper"] == {}
+    row = Page.objects.get()
+    assert (row.gone, row.since, row.day) == (None, None, dt.date(2027, 1, 6))
+    write(me, "pattern_b1", THINGS, paper={"since": "2027-01-06"})
+    assert call(me, "get", f"{JOURNAL}/pages/pattern_b1/")["paper"] == {"since": "2027-01-06"}
+
+
+def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
+    kept = keep(
+        me,
+        book(),
+        book("b2"),
+        *({"kind": kind, "key": f"{kind}_1", "data": ENTITIES[kind]} for kind in PLANNED),
+        {"kind": "entry", "key": "other", "data": ENTITIES["entry"] | {"planner": "b2"}},
+        {"kind": "planner", "key": "b1", "data": ENTITIES["planner"]},
+    )
+    write(me, "pattern_b1", THINGS)
+    seen = changed(me)["revision"]
+    base = kept[0]["revision"]
+    keep(me, {"kind": "book", "key": "b1", "base": base, "removed": True})
+    gone = {(one["kind"], one["key"]) for one in changed(me, seen)["changes"]}
+    assert gone == {
+        ("book", "b1"),
+        ("page", "pattern_b1"),
+        ("planner", "b1"),
+        ("entry", "entry_1"),
+        ("routine", "routine_1"),
+    }
+    # The phone says so as well: that's nothing new.
+    (again,) = keep(me, {"kind": "entry", "key": "entry_1", "base": 0, "removed": True})
+    assert (again["saved"], again["removed"]) == (True, True)
+    assert PlanEntry.objects.get(removed_at=None).key == "other"
+
+
+def test_the_washi_of_a_planner_comes_from_no_roll(me: APIClient) -> None:
+    long_ago = timezone.now() - dt.timedelta(days=31)
+    keep(me, book("old", pages=("p1",), thrown=round(long_ago.timestamp() * 1000)))
+    write(me, "p1", [THINGS[0] | {"id": "plan.washi"}])
+    Book.objects.update(updated_at=long_ago)
+    assert empty_bins() == 1
+    assert not RollUse.objects.exists()
+
+
 def test_the_front_is_no_page_of_the_book(me: APIClient) -> None:
     write(me, "front_b1", THINGS[:1])  # may come before its book
     (kept,) = keep(me, book(pages=("p1",)))
@@ -449,6 +570,12 @@ def test_nonsense_on_a_page(me: APIClient, thing: dict[str, Any]) -> None:
         {"kind": "sticker", "key": "a", "data": {"ratio": None}},
         {"kind": "book", "key": "a", "data": {"name": "a", "size": "a5", "color": 1}},
         {"kind": "palette", "key": "own", "data": {"colors": [-1]}},
+        {"kind": "entry", "key": "a", "data": {"planner": "b", "day": "2027-01-06"}},
+        {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"day": "2027-02-30"}},
+        {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"begins": 1441}},
+        {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"kind": "wish"}},
+        {"kind": "routine", "key": "a", "data": ENTITIES["routine"] | {"weekdays": [0]}},
+        {"kind": "mood", "key": "a", "data": {"mood": "happy"}},
     ],
 )
 def test_nonsense_otherwise(me: APIClient, change: dict[str, Any]) -> None:
@@ -540,7 +667,11 @@ def test_no_picture_at_all(me: APIClient) -> None:
 
 
 def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None:
-    keep(me, book(pages=("p1",)))
+    keep(
+        me,
+        book(pages=("p1",)),
+        *({"kind": kind, "key": kind, "data": ENTITIES[kind]} for kind in PLANNED),
+    )
     write(me, "p1", THINGS)
     bring(me, "s", png())
     file = str(Picture.objects.get().file)
@@ -548,7 +679,7 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
         erase_owner_journal(me.user)  # type: ignore[attr-defined]
         me.user.delete()  # type: ignore[attr-defined]
     assert not default_storage.exists(file)
-    for model in (Shelf, Book, Page, Thing, Stroke, Picture):
+    for model in (Shelf, Book, Page, Thing, Stroke, Picture, PlanEntry, HabitDay, Mood):
         assert not model.objects.exists()
 
 

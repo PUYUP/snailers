@@ -15,10 +15,12 @@ val uploadKey = Properties().apply {
 
 android {
     namespace = "com.snailog.journal"
-    compileSdk = flutter.compileSdkVersion
+    // The bells of the planner need a newer one than Flutter asks for.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -66,6 +68,8 @@ flutter {
 }
 
 dependencies {
+    // Times of the bells of the planner, on Android before 8.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Finds what's in a photo, on the phone itself; its model comes with Google Play services.
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
 }

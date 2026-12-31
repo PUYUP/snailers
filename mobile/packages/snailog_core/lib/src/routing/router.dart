@@ -38,6 +38,7 @@ import '../features/notifications/presentation/notifications_page.dart';
 import '../features/pro/pro_page.dart';
 import '../features/book/book_page.dart';
 import '../features/canvas/canvas_page.dart';
+import '../features/canvas/shelf.dart' show PageLabel;
 import '../features/stats/stats_page.dart';
 import '../features/stats/year_page.dart';
 import '../features/packs/pack_page.dart';
@@ -87,6 +88,10 @@ abstract final class Routes {
   /// Stickers, stamps, washi and paper of one's own; with [make] a new one right away.
   static String canvasThings([OwnKind kind = OwnKind.stickers, bool make = false]) =>
       '/canvas/things?kind=${kind.name}${make ? '&make=1' : ''}';
+
+  /// A planner at a day of it.
+  static String planner(String book, DateTime day) =>
+      '/canvas/planner/${Uri.encodeComponent(book)}/${PageLabel.dayKey(day)}';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
@@ -221,6 +226,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             book: state.uri.queryParameters['book'],
           ),
           routes: [
+            GoRoute(
+              path: 'planner/:book/:day',
+              builder: (_, state) => PlannerPage(
+                state.pathParameters['book']!,
+                day: DateTime.tryParse(state.pathParameters['day']!),
+              ),
+            ),
             GoRoute(
               path: 'things',
               builder: (_, state) => CollectionThingsPage(

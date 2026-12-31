@@ -228,13 +228,17 @@ extension Moving on Shelf {
     final here = {for (final book in books) ...book.pages};
     final all = [...gone];
     bin.removeWhere(all.contains);
-    await _burn([
+    final pages = [
       for (final book in all) ...[
         for (final page in book.pages)
           if (!here.contains(page)) page,
-        if (!book.isOnePage) book.front,
+        if (!book.isOnePage) ...[book.front, ?patternOf(book)],
       ],
-    ]);
+    ];
+    for (final book in all) {
+      if (isPlanner(book)) plans.forget(book.id);
+    }
+    await _burn(pages);
     for (final book in all) {
       await _dropCover(book.cover);
     }
@@ -320,7 +324,7 @@ extension Moving on Shelf {
       final groups = <String, String>{};
       leaves.add(
         Leaf(
-          paper: leaf.paper,
+          paper: leaf.paper.without(const {}),
           things: [
             for (final thing in fitted(leaf, size.page, to.size.page).things)
               thing.marked(
@@ -449,7 +453,7 @@ extension Moving on Shelf {
   /// days: it's of today.
   void beginsNow(String page) {
     final (label, now) = (labels[page] ?? const PageLabel(), DateTime.now());
-    if (label.day != null || page.startsWith(Book.frontMark)) return;
+    if (label.day != null || page.startsWith(Book.frontMark) || planIn(page) != null) return;
     if (dayOf(page) case final day? when PageLabel.dayKey(day) != PageLabel.dayKey(now)) {
       labels[page] = PageLabel(
         name: label.name,

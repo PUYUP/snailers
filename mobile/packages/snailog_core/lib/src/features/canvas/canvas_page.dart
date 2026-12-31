@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:convert' show jsonEncode;
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart' show BaseOptions, Dio, ResponseType;
-import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List, listEquals;
+import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List, listEquals, setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -77,6 +78,10 @@ import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';
 import 'paper_photo.dart';
+import 'plan_icons.dart';
+import 'plan_page.dart';
+import 'plan_rings.dart';
+import 'planner.dart';
 import 'postage_page.dart';
 import 'recording.dart';
 import 'rolls.dart';
@@ -111,6 +116,9 @@ part 'page_moves.dart';
 part 'page_sight.dart';
 part 'page_tabs.dart';
 part 'pdf_page.dart';
+part 'planner_page.dart';
+part 'planner_sheets.dart';
+part 'planner_start.dart';
 part 'made_view.dart';
 part 'making_page.dart';
 part 'use_layout.dart';
@@ -868,11 +876,15 @@ class _TopBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                      button(
-                        last ? Icons.add_rounded : Icons.chevron_right_rounded,
-                        last ? tr('Add a page') : tr('Next page'),
-                        last ? onAdd : () => editor.turn(1, more: false),
-                      ),
+                      // A planner gets its pages by themselves.
+                      if (last && editor.day != null)
+                        button(Icons.chevron_right_rounded, tr('Next page'), null)
+                      else
+                        button(
+                          last ? Icons.add_rounded : Icons.chevron_right_rounded,
+                          last ? tr('Add a page') : tr('Next page'),
+                          last ? onAdd : () => editor.turn(1, more: false),
+                        ),
                       button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
                     ],
                     button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
@@ -1349,6 +1361,7 @@ class _Choices extends StatelessWidget {
     );
 
     final locked = editor.allLocked;
+    final planned = editor.planned.isNotEmpty;
     return Row(
       children: [
         if (editor.chosen.length > 1)
@@ -1363,17 +1376,32 @@ class _Choices extends StatelessWidget {
         if (editor.tool == Tool.washi && !editor.selecting)
           act(Icons.content_cut_rounded, tr('Ends'), onEnds, spoken: tr('Cut the ends')),
         if (editor.boxes.isNotEmpty) act(Icons.rounded_corner_rounded, tr('Rounding'), onCorners),
-        act(Icons.copy_rounded, tr('Copy'), editor.duplicate, spoken: tr('Duplicate')),
+        if (planned) ...[
+          act(
+            Icons.done_all_rounded,
+            tr('All alike'),
+            () => unawaited(editor.alikeEverywhere()),
+            spoken: tr('Make all of them look like this, on every page'),
+          ),
+          act(
+            Icons.settings_backup_restore_rounded,
+            tr('Plain'),
+            () => unawaited(editor.plainAgain()),
+            spoken: tr('Back to the planner style'),
+          ),
+        ] else
+          act(Icons.copy_rounded, tr('Copy'), editor.duplicate, spoken: tr('Duplicate')),
         act(Icons.delete_outline_rounded, tr('Bin'), editor.remove, spoken: tr('Take off')),
         act(Icons.arrow_upward_rounded, tr('Up'), editor.toFront, spoken: tr('To the front')),
         act(Icons.arrow_downward_rounded, tr('Down'), editor.toBack, spoken: tr('To the back')),
-        act(
-          locked ? Icons.lock_rounded : Icons.lock_open_rounded,
-          locked ? tr('Locked') : tr('Lock'),
-          editor.lock,
-          spoken: locked ? tr('Unlock') : tr('Lock'),
-          on: locked,
-        ),
+        if (!planned || locked)
+          act(
+            locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+            locked ? tr('Locked') : tr('Lock'),
+            editor.lock,
+            spoken: locked ? tr('Unlock') : tr('Lock'),
+            on: locked,
+          ),
         act(Icons.check_rounded, tr('Done'), editor.letGo, done: true),
       ],
     );
@@ -1527,7 +1555,9 @@ class _Dock extends StatelessWidget {
                   children: [
                     SizedBox(
                       height: 86,
-                      child: editor.selecting || editor.tool == Tool.hand
+                      child: editor.isOwn && editor.looking && editor.chosen.isEmpty
+                          ? _Arranged(editor)
+                          : editor.selecting || editor.tool == Tool.hand
                           ? _Explained(
                               editor.chosen.isNotEmpty && editor.allLocked
                                   ? tr('Locked: it stays where it is. Tap Locked to free it.')
@@ -1626,6 +1656,52 @@ class _Dock extends StatelessWidget {
       ),
     );
   }
+}
+
+/// On a page of a planner that's set out otherwise than the others: the next ones can be like
+/// it, or this one like them again.
+class _Arranged extends StatelessWidget {
+  const _Arranged(this.editor);
+
+  final CanvasEditor editor;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+    child: Row(
+      spacing: 10,
+      children: [
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 62),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            onPressed: () => unawaited(editor.arrangeNext()),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tr('Use this arrangement')),
+                  Text(
+                    tr('for the pages from here on'),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        IconButton.filledTonal(
+          tooltip: tr('The whole page back to the planner style'),
+          onPressed: () => unawaited(editor.plainAgain(all: true)),
+          icon: const Icon(Icons.settings_backup_restore_rounded),
+          style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A few words in a row that's only so high: with large letters they get smaller again, so
@@ -3528,76 +3604,79 @@ class _PaperSheetState extends State<_PaperSheet> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
-            child: Text(tr('Laid out ahead'), style: _heading(context)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(
-              tr(
-                'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.',
-              ),
-              style: Theme.of(context).textTheme.bodyLarge,
+          // A page of a planner is that already.
+          if (editor.day == null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
+              child: Text(tr('Laid out ahead'), style: _heading(context)),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-            child: Text(
-              tr('On how many pages?'),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ),
-          _row([
-            for (final count in const [1, 4, 7])
-              _Pill(
-                label: count == 1 ? tr('One page') : tr('{count} pages', {'count': count}),
-                on: _count == count,
-                field: true,
-                onTap: () => setState(() => _count = count),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                tr(
+                  'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.',
+                ),
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
-          ]),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-            child: Text(switch (_count) {
-              4 => tr('4 pages in a row with the same layout, for 4 weeks say.'),
-              7 => tr('7 pages in a row with the same layout, for 7 days say.'),
-              _ => tr('Just one page.'),
-            }, style: Theme.of(context).textTheme.bodyLarge),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 170,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                _Small(
-                  label: tr('Save this page'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    widget.onKeep();
-                  },
-                  child: SizedBox(
-                    height: 112,
-                    width: 82,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: 8,
-                      children: [
-                        const _Make(Icons.bookmark_add_outlined),
-                        if (!editor.pro) const ProBadge(),
-                      ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+              child: Text(
+                tr('On how many pages?'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+            _row([
+              for (final count in const [1, 4, 7])
+                _Pill(
+                  label: count == 1 ? tr('One page') : tr('{count} pages', {'count': count}),
+                  on: _count == count,
+                  field: true,
+                  onTap: () => setState(() => _count = count),
+                ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+              child: Text(switch (_count) {
+                4 => tr('4 pages in a row with the same layout, for 4 weeks say.'),
+                7 => tr('7 pages in a row with the same layout, for 7 days say.'),
+                _ => tr('Just one page.'),
+              }, style: Theme.of(context).textTheme.bodyLarge),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 170,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _Small(
+                    label: tr('Save this page'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      widget.onKeep();
+                    },
+                    child: SizedBox(
+                      height: 112,
+                      width: 82,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 8,
+                        children: [
+                          const _Make(Icons.bookmark_add_outlined),
+                          if (!editor.pro) const ProBadge(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                for (final layout in editor.shelf.layouts.take(_inRow)) _layout(layout),
-                if (editor.shelf.layouts.length > _inRow) _More(onTap: _allLayouts),
-                for (final skeleton in Skeleton.values.take(_inRow)) _ready(skeleton),
-                _More(onTap: _allLayouts),
-              ],
+                  for (final layout in editor.shelf.layouts.take(_inRow)) _layout(layout),
+                  if (editor.shelf.layouts.length > _inRow) _More(onTap: _allLayouts),
+                  for (final skeleton in Skeleton.values.take(_inRow)) _ready(skeleton),
+                  _More(onTap: _allLayouts),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -3749,7 +3828,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
     await _editor.save();
     if (!mounted) return;
     final before = _shelf.book;
-    await _toCover();
+    await Navigator.push<Book>(context, MaterialPageRoute(builder: (_) => _NewBookPage(_editor)));
     // Made, and maybe left with the back button.
     if (_shelf.book == before) return;
     await _editor.load();
@@ -3810,25 +3889,27 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
                   return did == null || did.$1 != null ? null : (tr('The tab is off.'), did.$2);
                 }),
               ),
-              (
-                Icons.drive_file_move_outline,
-                tr('Move'),
-                () => Navigator.pop(context, () => bring(copy: false)),
-              ),
+              if (planIn(page) == null)
+                (
+                  Icons.drive_file_move_outline,
+                  tr('Move'),
+                  () => Navigator.pop(context, () => bring(copy: false)),
+                ),
               (
                 Icons.copy_rounded,
                 tr('Copy'),
                 () => Navigator.pop(context, () => bring(copy: true)),
               ),
-              (
-                Icons.delete_outline_rounded,
-                tr('Bin'),
-                () => Navigator.pop(context, () async {
-                  final shown = _shelf.postWith(page)?.isShown ?? false;
-                  final undo = await _stored(this.context, () => _shelf.throwPages([page]));
-                  return undo == null ? null : (_binned([number], shown: shown), undo);
-                }),
-              ),
+              if (planIn(page) == null)
+                (
+                  Icons.delete_outline_rounded,
+                  tr('Bin'),
+                  () => Navigator.pop(context, () async {
+                    final shown = _shelf.postWith(page)?.isShown ?? false;
+                    final undo = await _stored(this.context, () => _shelf.throwPages([page]));
+                    return undo == null ? null : (_binned([number], shown: shown), undo);
+                  }),
+                ),
             ]),
           ],
         ),

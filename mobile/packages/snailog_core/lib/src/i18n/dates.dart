@@ -85,6 +85,28 @@ String shortMonthOfYear(DateTime day) => _eastAsian
 /// "Saturday", as it's written inside a sentence.
 String weekdayOf(DateTime day) => nameInside(weekdayNames[day.weekday - 1]);
 
+/// "January 6, 2027", as it's written on a page.
+String wholeDate(DateTime day) {
+  final month = monthNames[day.month - 1];
+  return switch (appLanguage) {
+    AppLanguage.english => '$month ${day.day}, ${day.year}',
+    AppLanguage.japanese ||
+    AppLanguage.chinese => '${day.year}年${month.replaceAll(' ', '')}${day.day}日',
+    AppLanguage.korean => '${day.year}년 $month ${day.day}일',
+    AppLanguage.german => '${day.day}. $month ${day.year}',
+    AppLanguage.spanish ||
+    AppLanguage.portuguese => '${day.day} de ${nameInside(month)} de ${day.year}',
+    _ => '${day.day} ${nameInside(month)} ${day.year}',
+  };
+}
+
+/// "09:30", "09.30": [minutes] since midnight.
+String clockTime(int minutes) {
+  String two(int number) => '$number'.padLeft(2, '0');
+  final point = appLanguage == AppLanguage.indonesian ? '.' : ':';
+  return '${two(minutes ~/ 60 % 24)}$point${two(minutes % 60)}';
+}
+
 /// "January 2", and the year when it isn't this one: "January 2, 2027".
 String dayAndYear(BuildContext context, DateTime day) {
   if (day.year == DateTime.now().year) return dayOfMonth(context, day);

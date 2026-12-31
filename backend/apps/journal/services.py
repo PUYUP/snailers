@@ -2,6 +2,7 @@
 
 import datetime as dt
 import math
+import re
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -28,14 +29,18 @@ from apps.journal.codec import (
 )
 from apps.journal.models import (
     Book,
+    HabitDay,
     Kept,
     Label,
     Lettering,
     Page,
     Picture,
+    PlanEntry,
+    Planner,
     Post,
     Recording,
     RollUse,
+    Routine,
     Shelf,
     Stamp,
     Sticker,
@@ -45,8 +50,14 @@ from apps.journal.models import (
 )
 from apps.users.models import User
 
-FRONT = "front_"  # and the key of its book: the page with what's on the cover
+# These and the key of a book: the page with what's on its cover, and the one that says how those
+# of a planner are set out.
+OF_BOOK = {"front_": Page.Kind.FRONT, "pattern_": Page.Kind.PATTERN}
+# A page of a planner says itself which day it's for: two phones make the same one.
+DATED = re.compile(r"plan_.+_(\d{8})")
+PLANNED = "plan."  # a thing on it that shows what's planned begins with this
 MAX_KEPT = 20_000  # of a kind, for one person: nobody comes near by hand
+MAX_KEPT_DAILY = 100_000  # of what someone can fill in many times a day, for years
 MAX_NAMES = 200_000  # the same, with those that were thrown away
 MAX_PAGES_IN_BOOK = 2_000
 MAX_READ = 3_000_000  # characters, about: how much of the pages asked for goes in one answer
@@ -117,7 +128,8 @@ def _mine(model: type[models.Model], owner: User) -> models.QuerySet[Any]:
 def has_room(model: type[models.Model], owner: User) -> bool:
     here = Count("pk", filter=Q(removed_at=None))
     count = _mine(model, owner).aggregate(here=here, all=Count("pk"))
-    return bool(count["here"] < MAX_KEPT and count["all"] < MAX_NAMES)
+    most = MAX_KEPT_DAILY if model in (PlanEntry, HabitDay) else MAX_KEPT
+    return bool(count["here"] < most and count["all"] < MAX_NAMES)
 
 
 # --------------------------------------------------------------- everything but pages ----
@@ -179,11 +191,39 @@ def _throw_away(turn: Turn, row: Any) -> None:
     if isinstance(row, Book):
         # Only what's on its cover goes with it. Of its pages the app says so itself: one can be
         # on its way to another book, which may not have come through yet.
-        _clear(turn, list(row.pages.filter(removed_at=None, kind=Page.Kind.FRONT)))
+        _clear(turn, list(row.pages.filter(removed_at=None, kind__in=OF_BOOK.values())))
+        _forget_plans(turn, row.key)
     if isinstance(row, Post):
         showing.take_back(row, turn.next)
     if isinstance(row, Sticker | Stamp | Washi):
         made.hide(turn.owner, [row.key])
+
+
+def _forget_plans(turn: Turn, planner: str) -> None:
+    """What was planned in a planner goes with it. Habits and moods don't: they're of the
+    person. There can be thousands."""
+    now = timezone.now()
+    for kind, model, of in (
+        ("planner", Planner, "key"),
+        ("entry", PlanEntry, "planner"),
+        ("routine", Routine, "planner"),
+    ):
+        rows = list(_mine(model, turn.owner).filter(removed_at=None, **{of: planner}))
+        for row in rows:
+            row.removed_at, row.updated_at, row.revision = now, now, turn.next()
+        model._default_manager.bulk_update(
+            rows, ["removed_at", "updated_at", "revision"], batch_size=500
+        )
+        turn.forget(kind, [row.key for row in rows])
+
+
+def _day_of(key: str) -> dt.date | None:
+    if not (dated := DATED.fullmatch(key)):
+        return None
+    try:
+        return dt.datetime.strptime(dated[1], "%Y%m%d").date()
+    except ValueError:
+        return None
 
 
 def _bind(turn: Turn, book: Book, keys: Any) -> None:
@@ -198,7 +238,7 @@ def _bind(turn: Turn, book: Book, keys: Any) -> None:
     here = {page.key: page for page in Page.objects.filter(owner=turn.owner, key__in=keys)}
     Page.objects.bulk_create(
         [
-            Page(owner=turn.owner, key=key, book=book, position=at)
+            Page(owner=turn.owner, key=key, book=book, position=at, day=_day_of(key))
             for at, key in enumerate(keys)
             if key not in here
         ]
@@ -210,7 +250,8 @@ def _bind(turn: Turn, book: Book, keys: Any) -> None:
             page.book, page.position = book, at
             moved.append(page)
     Page.objects.bulk_update(moved, ["book", "position"])
-    Page.objects.filter(owner=turn.owner, key=FRONT + book.key).update(book=book)
+    whole = [mark + book.key for mark in OF_BOOK]
+    Page.objects.filter(owner=turn.owner, key__in=whole).update(book=book)
 
 
 def _remove_page(turn: Turn, change: Json) -> Json:
@@ -295,10 +336,12 @@ def write_page(
         if page is None:
             if not has_room(Page, owner):
                 raise ValidationError({"page": ["Too many pages."]})
-            page = Page(owner=owner, key=key)
-            if key.startswith(FRONT):
-                page.kind = Page.Kind.FRONT
-                page.book = Book.objects.filter(owner=owner, key=key.removeprefix(FRONT)).first()
+            page = Page(owner=owner, key=key, day=_day_of(key))
+            for mark, kind in OF_BOOK.items():
+                if key.startswith(mark):
+                    page.kind = kind
+                    of = Book.objects.filter(owner=owner, key=key.removeprefix(mark))
+                    page.book = of.first()
         if page.removed_at or page.revision != base:
             return {**_page_header(page), "saved": False, "missing": []}
         here = dict(Thing.objects.filter(page=page).values_list("key", "pk"))
@@ -319,8 +362,9 @@ def write_page(
         if missing:
             return {**_page_header(page), "saved": False, "missing": missing}
 
+        blank = Page()
         for column in PAPER.columns:
-            setattr(page, column, None if column == "paper_color" else "")
+            setattr(page, column, getattr(blank, column))
         for column, value in columns.items():
             setattr(page, column, value)
         page.revision = turn.next()
@@ -444,8 +488,10 @@ def empty_bins() -> int:
 
 def _use_up(turn: Turn, pages: list[Page]) -> None:
     used: dict[str, float] = defaultdict(float)
-    tapes = Thing.objects.filter(page__in=pages, kind="tape").values_list("roll", "line")
-    for roll, line in tapes:
+    tapes = Thing.objects.filter(page__in=pages, kind="tape")
+    # The washi that belongs to a planner doesn't come from a roll.
+    own = tapes.exclude(key__startswith=PLANNED)
+    for roll, line in own.values_list("roll", "line"):
         spots = list(batched(line or [], 2, strict=False))
         used[roll] += sum(math.dist(a, b) for a, b in pairwise(spots))
     for roll, length in used.items():

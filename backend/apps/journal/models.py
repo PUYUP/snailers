@@ -92,6 +92,7 @@ class Page(Kept):
     class Kind(models.TextChoices):
         PAGE = "page"
         FRONT = "front", "cover"  # what was stuck on the cover of the book
+        PATTERN = "pattern"  # how the pages of a planner are set out, by whoever changed it
 
     book = models.ForeignKey(
         Book,
@@ -103,9 +104,15 @@ class Page(Kept):
     )
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PAGE)
     position = models.PositiveIntegerField(default=0)  # in the book
+    # Of a planner: the day it's for, or the first one of the week or the month.
+    day = models.DateField(null=True, blank=True)
     paper_color = models.BigIntegerField(null=True)
     ruling = models.CharField(max_length=20, blank=True)
     paper_photo = models.CharField(max_length=KEY_LENGTH, blank=True)
+    # What someone took off the page that a planner puts on each; and of a pattern: from which
+    # day on the pages are set out like it.
+    gone = ArrayField(models.CharField(max_length=KEY_LENGTH), null=True, blank=True)
+    since = models.DateField(null=True, blank=True)
 
     class Meta(Kept.Meta):
         ordering = ["position", "id"]
@@ -225,6 +232,102 @@ class Stroke(models.Model):
 
     def __str__(self) -> str:
         return self.nib
+
+
+# --------------------------------------------------------------------------- planners ----
+#
+# What's planned is kept here, whatever it looks like: on a page there are only things that show
+# it, named after their place (`plan.hour.0600`), and they can lie anywhere. Times are those of a
+# clock on the wall, in minutes since midnight: a walk at six is at six wherever someone is.
+
+
+class Planner(Kept):
+    """A book whose pages have a date and are filled in; the key is that of the book. How its
+    pages look, set once for all of them."""
+
+    each = models.CharField(max_length=10)  # a page for each day, week or month
+    title_font = models.CharField(max_length=80, blank=True)
+    text_font = models.CharField(max_length=80, blank=True)
+    color = models.BigIntegerField(null=True)
+    soft_color = models.BigIntegerField(null=True)
+    paper_color = models.BigIntegerField(null=True)
+    ruling = models.CharField(max_length=20, blank=True)
+    tick = models.CharField(max_length=20, blank=True)  # what's put in a box when it's done
+    round_boxes = models.BooleanField(null=True)
+    sections = ArrayField(models.CharField(max_length=20), null=True, blank=True)
+    hours = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)
+
+
+class PlanEntry(Kept):
+    """Something on a day of a planner: at an hour, to be done, or a note."""
+
+    class Kind(models.TextChoices):
+        PLAN = "plan"
+        TASK = "task"
+        NOTE = "note"
+
+    planner = models.CharField(max_length=KEY_LENGTH)
+    day = models.DateField()
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    text = models.TextField(blank=True)
+    place = models.PositiveIntegerField(null=True, blank=True)  # which row
+    begins = models.PositiveSmallIntegerField(null=True, blank=True)
+    ends = models.PositiveSmallIntegerField(null=True, blank=True)
+    done = models.BooleanField(null=True)
+    remind = models.PositiveIntegerField(
+        null=True, blank=True, help_text="The phone rings so many minutes before; null for never."
+    )
+    # One day of something that comes back: only when that day is another than the rest of them,
+    # or ticked off; `skipped` when it isn't there on that one.
+    routine = models.CharField(max_length=KEY_LENGTH, blank=True)
+    skipped = models.BooleanField(null=True)
+
+    class Meta(Kept.Meta):
+        indexes = [
+            *Kept.Meta.indexes,
+            models.Index(fields=["owner", "day"], name="plan_entry_on_day"),
+        ]
+
+
+class Routine(Kept):
+    """Something in a planner that comes back: every day, or on some days of the week. One row
+    for all of them."""
+
+    planner = models.CharField(max_length=KEY_LENGTH)
+    kind = models.CharField(max_length=10, choices=PlanEntry.Kind.choices)
+    text = models.TextField(blank=True)
+    place = models.PositiveIntegerField(null=True, blank=True)
+    begins = models.PositiveSmallIntegerField(null=True, blank=True)
+    ends = models.PositiveSmallIntegerField(null=True, blank=True)
+    remind = models.PositiveIntegerField(null=True, blank=True)
+    weekdays = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)  # Monday: 1
+    since = models.DateField()
+    until = models.DateField(null=True, blank=True)  # the last day
+
+
+class Habit(Kept):
+    """What someone wants to do every day. Of the person and not of a planner: it's the same in
+    all of them."""
+
+    name = models.CharField(max_length=60)
+    icon = models.CharField(max_length=20, blank=True)
+    place = models.PositiveIntegerField(null=True, blank=True)
+    since = models.DateField(null=True, blank=True)
+    until = models.DateField(null=True, blank=True)  # the last day it was wanted
+
+
+class HabitDay(Kept):
+    """A habit was kept up on that day."""
+
+    habit = models.CharField(max_length=KEY_LENGTH)
+    day = models.DateField()
+
+
+class Mood(Kept):
+    """How a day was."""
+
+    day = models.DateField()
+    mood = models.CharField(max_length=20)
 
 
 # ------------------------------------------------------------------ the collection ----

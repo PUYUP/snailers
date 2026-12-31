@@ -93,7 +93,7 @@ class _BinPageState extends ConsumerState<_BinPage> with _Makers, _OnShelf {
 
   /// Which journal, when the one it was in isn't there any more.
   Future<Book?> _another() async {
-    if (_shelf.books.length > 1) say(context, tr('Its journal is gone. Choose another one.'));
+    if (_shelf.journals.length > 1) say(context, tr('Its journal is gone. Choose another one.'));
     return chooseJournal(context, _shelf);
   }
 

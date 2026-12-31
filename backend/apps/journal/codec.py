@@ -17,15 +17,21 @@ from rest_framework.exceptions import ValidationError
 from apps.journal.models import (
     KEY_LENGTH,
     Book,
+    Habit,
+    HabitDay,
     Label,
     Layout,
     Lettering,
+    Mood,
     Page,
     Palette,
     Paper,
     Picture,
+    PlanEntry,
+    Planner,
     Post,
     RollUse,
+    Routine,
     Stamp,
     Sticker,
     Stroke,
@@ -103,6 +109,27 @@ def day(value: Any) -> dt.date:
         return dt.date.fromisoformat(word(value))
     except ValueError as error:
         raise Wrong("a day") from error
+
+
+def minutes(value: Any) -> int:
+    """Of a day, since midnight."""
+    value = whole(value)
+    if not 0 <= value <= 24 * 60:
+        raise Wrong("minutes of a day")
+    return value
+
+
+def weekday(value: Any) -> int:
+    value = whole(value)
+    if not 1 <= value <= 7:
+        raise Wrong("a day of the week")
+    return value
+
+
+def plan(value: Any) -> str:
+    if value not in PlanEntry.Kind.values:
+        raise Wrong("plan, task or note")
+    return str(value)
 
 
 def text(longest: int) -> Check:
@@ -206,7 +233,7 @@ class Shape:
         extra: Json = getattr(row, "extra", {})
         data = dict(extra)
         for name, (column, _) in self.must.items():
-            data[name] = getattr(row, column)
+            data[name] = _plain(getattr(row, column))
         for name, (column, _) in self.may.items():
             if (value := getattr(row, column)) is not None and value != "":
                 data[name] = _plain(value)
@@ -357,7 +384,14 @@ def thing_data(row: Thing) -> Json:
 # --------------------------------------------------------------- everything but pages ----
 
 PAPER = Shape(
-    {}, {"color": ("paper_color", color), "ruling": ("ruling", word), "photo": ("paper_photo", key)}
+    {},
+    {
+        "color": ("paper_color", color),
+        "ruling": ("ruling", word),
+        "photo": ("paper_photo", key),
+        "gone": ("gone", many(key, most=500)),
+        "since": ("since", day),
+    },
 )
 
 MORE_PAGES, BOXES, USED = 9, 200, 120  # in a post; on a page of it; what it was made with
@@ -425,6 +459,15 @@ def used(value: Any) -> list[list[Json] | None]:
 
     return many(page, most=MORE_PAGES + 1)(value)
 
+
+# What something in a planner says and when it is, on one day or on many.
+_PLANNED: dict[str, tuple[str, Check]] = {
+    "text": ("text", text(2000)),
+    "place": ("place", place),
+    "begins": ("begins", minutes),
+    "ends": ("ends", minutes),
+    "remind": ("remind", place),
+}
 
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     "book": (
@@ -504,6 +547,57 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
         ),
     ),
     "roll": (RollUse, Shape({"used": ("used", number)})),
+    "planner": (
+        Planner,
+        Shape(
+            {"each": ("each", text(10))},
+            {
+                "title": ("title_font", text(80)),
+                "text": ("text_font", text(80)),
+                "color": ("color", color),
+                "soft": ("soft_color", color),
+                "paper": ("paper_color", color),
+                "ruling": ("ruling", word),
+                "tick": ("tick", word),
+                "round": ("round_boxes", yes),
+                "sections": ("sections", many(word, most=20)),
+                "hours": ("hours", many(minutes, most=48)),
+            },
+        ),
+    ),
+    "entry": (
+        PlanEntry,
+        Shape(
+            {"planner": ("planner", key), "day": ("day", day), "kind": ("kind", plan)},
+            {**_PLANNED, "done": ("done", yes), "routine": ("routine", key)}
+            | {"skipped": ("skipped", yes)},
+        ),
+    ),
+    "routine": (
+        Routine,
+        Shape(
+            {"planner": ("planner", key), "kind": ("kind", plan), "since": ("since", day)},
+            {
+                **_PLANNED,
+                "weekdays": ("weekdays", many(weekday, most=7)),
+                "until": ("until", day),
+            },
+        ),
+    ),
+    "habit": (
+        Habit,
+        Shape(
+            {"name": ("name", text(60))},
+            {
+                "icon": ("icon", word),
+                "place": ("place", place),
+                "since": ("since", day),
+                "until": ("until", day),
+            },
+        ),
+    ),
+    "habitday": (HabitDay, Shape({"habit": ("habit", key), "day": ("day", day)})),
+    "mood": (Mood, Shape({"day": ("day", day), "mood": ("mood", word)})),
 }
 PICTURE = Shape(
     {

@@ -9,10 +9,12 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart' show clockTime, weekdayNames;
 import '../../i18n/tr.dart';
 import '../book/book_file.dart';
 import '../book/book_maker.dart' show packPage;
 import '../canvas/journal_pdf.dart' show JournalPrint;
+import '../canvas/planner.dart';
 import '../canvas/shelf.dart';
 import '../canvas/things.dart';
 import 'sheets.dart';
@@ -94,6 +96,7 @@ class Everything {
       }
       if (shelf != null) {
         await _journals(shelf);
+        _planned(shelf);
         await _made(shelf);
       }
       for (final sheet in _sheets.values) {
@@ -300,6 +303,78 @@ class Everything {
       // None is still at it when this is over.
       await Future.wait([for (final one in packing) one.onError((_, _) {})]);
     }
+  }
+
+  /// What was planned, and how the days went. What comes back is told once, with its days.
+  void _planned(Shelf shelf) {
+    final plans = shelf.plans;
+    final books = {for (final book in shelf.books) book.id: book.name};
+    final sheet = _sheets['planner'] = Sheet('planner', [
+      'book',
+      'date',
+      'planned',
+      'text',
+      'begins',
+      'ends',
+      'reminder',
+      'repeats',
+      'done',
+    ]);
+    String at(int? minutes) => minutes == null ? '' : clockTime(minutes);
+    String kindOf(PlanKind kind) => switch (kind) {
+      PlanKind.plan => tr('Schedule'),
+      PlanKind.task => tr('Tasks'),
+      PlanKind.note => tr('Notes'),
+    };
+    final rows = <(String, List<String>)>[
+      for (final one in plans.entries.values)
+        if (!one.skipped && books.containsKey(one.planner))
+          (
+            PageLabel.dayKey(one.day),
+            [
+              books[one.planner]!,
+              PageLabel.dayKey(one.day),
+              kindOf(one.kind),
+              one.text,
+              at(one.begins),
+              at(one.ends),
+              '${one.remind ?? ''}',
+              '',
+              if (one.done) tr('Yes') else '',
+            ],
+          ),
+      for (final one in plans.routines.values)
+        if (books.containsKey(one.planner))
+          (
+            PageLabel.dayKey(one.since),
+            [
+              books[one.planner]!,
+              PageLabel.dayKey(one.since),
+              kindOf(one.kind),
+              one.text,
+              at(one.begins),
+              at(one.ends),
+              '${one.remind ?? ''}',
+              one.weekdays.isEmpty
+                  ? tr('Every day')
+                  : [
+                      for (final day in [...one.weekdays]..sort()) weekdayNames[day - 1],
+                    ].join(', '),
+              '',
+            ],
+          ),
+      for (final (habit, day) in plans.keptUp)
+        (
+          PageLabel.dayKey(day),
+          ['', PageLabel.dayKey(day), tr('Habits'), habit.name, '', '', '', '', tr('Yes')],
+        ),
+      for (final (day, mood) in plans.moods)
+        (
+          PageLabel.dayKey(day),
+          ['', PageLabel.dayKey(day), tr('Mood'), moodName(mood), '', '', '', '', ''],
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    rows.map((one) => one.$2).forEach(sheet.add);
   }
 
   Future<void> _packed(ui.Image picture, String path) async =>

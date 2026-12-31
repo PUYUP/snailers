@@ -97,7 +97,16 @@ class JournalStock {
         JournalPart.books,
         id.substring(Book.frontMark.length),
       ),
+      'page' when id.startsWith(patternMark) => (
+        JournalPart.books,
+        id.substring(patternMark.length),
+      ),
       'page' || 'post' || 'label' => (JournalPart.pages, id),
+      'planner' => (JournalPart.books, id),
+      'entry' => switch (shelf.plans.entries[id]) {
+        final one? => (JournalPart.pages, planPage(one.planner, one.day)),
+        null => null,
+      },
       'sticker' => (id.startsWith('post_') ? JournalPart.postage : JournalPart.stickers, id),
       'stamp' => (JournalPart.stamps, id),
       'paper' => (JournalPart.papers, id),

@@ -165,6 +165,25 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   urutan di jurnal tidak berubah. Dari lembar titik tiga, pilihan beberapa halaman, dan lembar buku di kanvas.
   Selalu di luar kertas: tidak ada di PDF, gambar yang dibagikan, atau halaman publik. Ikut saat halaman
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
+- **Planner** (`planner*.dart`, `plan_page.dart`, `shelf_plans.dart`): buku berjenis planner, satu halaman per
+  hari yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
+  kebiasaan (`Habit`, `HabitDay`), dan suasana hati (`Mood`) masing-masing satu baris di server; kebiasaan dan
+  suasana hati milik orangnya, sama di semua planner. Di HP: `plans.json`.
+  - `PlanPage` menyusun halamannya dari data dan gaya (`PlanLook`). Benda bernama `plan.<peran>.<tempat>`;
+    `printed` berarti belum pernah diubah tangan. Yang diubah (dipindah, diputar, diwarnai) tetap begitu, dan
+    kata-katanya tetap mengikuti data. Di mana pun letaknya, datanya tidak berubah.
+  - Teks jadwal yang dibuang dari halaman menghapus jadwalnya (bisa dibatalkan). Jam, lonceng, dan garis hanya
+    hilang dari halaman itu (`Paper.gone`). Hari dan tanggal selalu mengikuti halamannya.
+  - Ketuk biasa untuk mengisi; "Hias halaman" membuka kanvas. "Semua begini" berlaku untuk semua yang sejenis,
+    "Pakai susunan ini" untuk halaman mulai hari itu (halaman contoh `pattern_<buku>`), "Gaya planner"
+    mengembalikan. Tempelan sendiri tidak ikut. Washi bawaan gaya tidak memakai gulungan.
+  - Halamannya tidak dipindah, dibuang satu per satu, atau ditambah sendiri; jurnal lain tidak bisa menaruh
+    halaman di planner.
+  - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)
+    didaftarkan setiap kali ada yang berubah atau aplikasi dibuka, dan lagi setelah HP dinyalakan ulang. Tugas
+    yang sudah dicentang tetap berbunyi. Tepat di menitnya perlu izin alarm Android (`SCHEDULE_EXACT_ALARM`);
+    tanpa itu bisa terlambat beberapa menit.
+  - Ada juga di unduhan data (`planner.csv`). Minggu dan bulan belum ada.
 - **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
   kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan
   aksen tidak berpengaruh. Tanpa kata: per bulan. Isi halaman dibaca sekali di isolate lain dan diingat di

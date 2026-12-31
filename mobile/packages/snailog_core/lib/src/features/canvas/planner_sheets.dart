@@ -1,0 +1,1046 @@
+part of 'canvas_page.dart';
+
+/// What was chosen about something in a planner.
+class _Planned {
+  const _Planned(this.now, {this.weekdays, this.routine, this.only = false});
+
+  /// Null to take it away.
+  final PlanEntry? now;
+
+  /// The days of the week it comes back on, none for every day; null for once.
+  final Set<int>? weekdays;
+
+  /// What it was one day of until now, and whether it's about that day [only].
+  final Routine? routine;
+  final bool only;
+
+  /// What that is in [plans]. [before] is what was there.
+  Map<String, Json?> changes(Plans plans, PlanEntry? before) {
+    final (now, routine) = (this.now, this.routine);
+    if (routine != null && before != null) {
+      if (only) {
+        final one = now == null ? before.but(skipped: true) : now.but(id: before.id);
+        return {'entry ${before.id}': one.toJson()};
+      }
+      final day = before.day;
+      return {
+        'routine ${routine.id}': routine.since.isBefore(day)
+            ? routine.endingOn(dayAfter(day, -1)).toJson()
+            : null,
+        for (final one in plans.entries.values)
+          if (one.routine == routine.id && !one.day.isBefore(day)) 'entry ${one.id}': null,
+        if (now != null) ..._fresh(now.but(id: freshId(), routine: () => null)),
+      };
+    }
+    return {
+      if (before != null && (now == null || weekdays != null)) 'entry ${before.id}': null,
+      if (now != null) ..._fresh(now),
+    };
+  }
+
+  Map<String, Json?> _fresh(PlanEntry now) {
+    final weekdays = this.weekdays;
+    if (weekdays == null) return {'entry ${now.id}': now.toJson()};
+    final one = Routine(
+      id: freshId(),
+      planner: now.planner,
+      kind: now.kind,
+      since: now.day,
+      text: now.text,
+      place: now.place,
+      begins: now.begins,
+      ends: now.ends,
+      remind: now.remind,
+      weekdays: weekdays,
+    );
+    return {
+      'routine ${one.id}': one.toJson(),
+      if (now.done && one.isOn(now.day))
+        'entry ${one.idOn(now.day)}': one.on(now.day).but(done: true).toJson(),
+    };
+  }
+}
+
+/// All about one thing in a planner: what, when, whether the phone rings for it and how often
+/// it comes back. Gives a [_Planned].
+class _PlanSheet extends ConsumerStatefulWidget {
+  const _PlanSheet({required this.entry, required this.isNew, this.routine});
+
+  final PlanEntry entry;
+  final bool isNew;
+  final Routine? routine;
+
+  @override
+  ConsumerState<_PlanSheet> createState() => _PlanSheetState();
+}
+
+class _PlanSheetState extends ConsumerState<_PlanSheet> {
+  late PlanEntry _now = widget.entry;
+  late final _text = TextEditingController(text: widget.entry.text);
+  late Set<int>? _weekdays = widget.routine?.weekdays;
+
+  bool get _plan => _now.kind == PlanKind.plan;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<int?> _askTime(int start) async {
+    FocusScope.of(context).unfocus();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: start ~/ 60 % 24, minute: start % 60),
+    );
+    return picked == null || !mounted ? null : picked.hour * 60 + picked.minute;
+  }
+
+  Future<void> _begin() async {
+    final at = await _askTime(_now.begins ?? 540);
+    if (at == null) return;
+    setState(() {
+      // As long as it was.
+      final long = switch ((_now.begins, _now.ends)) {
+        (final begins?, final ends?) => ends - begins,
+        _ => null,
+      };
+      final ends = long == null ? null : at + long;
+      _now = _now.but(begins: () => at, ends: () => ends == null || ends > 1440 ? null : ends);
+    });
+  }
+
+  Future<void> _end() async {
+    final begins = _now.begins ?? 540;
+    final at = await _askTime(_now.ends ?? math.min(begins + 60, 1439));
+    if (at == null || !mounted) return;
+    if (at <= begins) return say(context, tr('It can’t end before it begins.'));
+    setState(() => _now = _now.but(ends: () => at));
+  }
+
+  Future<void> _pickDay() async {
+    FocusScope.of(context).unfocus();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _now.day,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+    );
+    if (day != null && mounted) setState(() => _now = _now.but(day: dateOf(day)));
+  }
+
+  /// Whether it's about this day only; null when it's left as it is.
+  Future<bool?> _askWhich() => showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(tr('It comes back. Which ones?')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr('Only this day')),
+          ),
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('This one and all after it')),
+          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _leave({required bool away}) async {
+    final text = _text.text.trim();
+    final now = away ? null : _now.but(text: text);
+    var only = false;
+    final routine = widget.routine;
+    if (routine != null) {
+      final before = widget.entry;
+      final same =
+          now != null &&
+          jsonEncode(now.toJson()) == jsonEncode(before.toJson()) &&
+          setEquals(_weekdays, routine.weekdays);
+      if (same) return Navigator.pop(context);
+      // Another rhythm can only be for those still to come.
+      if (now == null || setEquals(_weekdays, routine.weekdays)) {
+        final which = await _askWhich();
+        if (which == null || !mounted) return;
+        only = which;
+      }
+    }
+    if (!mounted) return;
+    Navigator.pop(context, _Planned(now, weekdays: _weekdays, routine: routine, only: only));
+  }
+
+  Widget _caption(String text) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+  );
+
+  Widget _time(String label, int? at, {required VoidCallback onTap, VoidCallback? onNone}) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Material(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(
+                height: 54,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          at == null ? '–' : clockTime(at),
+                          semanticsLabel: at == null ? tr('None') : null,
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    if (at != null && onNone != null)
+                      IconButton(
+                        tooltip: tr('None'),
+                        onPressed: onNone,
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.only(right: 14),
+                        child: Icon(Icons.schedule_rounded, size: 21),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final weekdays = _weekdays;
+    final rings = switch ((_now.begins, _now.remind)) {
+      (final begins?, final remind?) => (begins - remind) % 1440,
+      _ => null,
+    };
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Semantics(
+                      button: widget.routine == null,
+                      hint: widget.routine == null ? tr('Another day') : null,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: widget.routine == null ? _pickDay : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  _dayInWords(context, _now.day),
+                                  style: _heading(context),
+                                ),
+                              ),
+                              if (widget.routine == null)
+                                const Icon(Icons.edit_calendar_outlined, size: 21),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: const Key('plan-what'),
+                    controller: _text,
+                    autofocus: widget.isNew && widget.entry.text.isEmpty,
+                    maxLength: 500,
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: _plan ? tr('What’s planned?') : tr('What’s to be done?'),
+                      counterText: '',
+                    ),
+                  ),
+                  if (_plan) ...[
+                    const SizedBox(height: 14),
+                    Row(
+                      spacing: 12,
+                      children: [
+                        _time(tr('Time'), _now.begins, onTap: () => unawaited(_begin())),
+                        _time(
+                          tr('Until'),
+                          _now.ends,
+                          onTap: () => unawaited(_end()),
+                          onNone: () => setState(() => _now = _now.but(ends: () => null)),
+                        ),
+                      ],
+                    ),
+                    _caption(tr('Remind me')),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final (before, label) in [
+                          (null, tr('No')),
+                          (0, tr('On time')),
+                          (10, tr('{count} minutes before', {'count': 10})),
+                          (30, tr('{count} minutes before', {'count': 30})),
+                          (60, tr('1 hour before')),
+                        ])
+                          _Pill(
+                            label: label,
+                            field: true,
+                            on: _now.remind == before,
+                            onTap: () => setState(() => _now = _now.but(remind: () => before)),
+                          ),
+                      ],
+                    ),
+                  ],
+                  _caption(tr('Repeat')),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Pill(
+                        label: tr('Once'),
+                        field: true,
+                        on: weekdays == null,
+                        onTap: () => setState(() => _weekdays = null),
+                      ),
+                      _Pill(
+                        label: tr('Every day'),
+                        field: true,
+                        on: weekdays != null && weekdays.isEmpty,
+                        onTap: () => setState(() => _weekdays = const {}),
+                      ),
+                      _Pill(
+                        label: tr('Choose days'),
+                        field: true,
+                        on: weekdays != null && weekdays.isNotEmpty,
+                        onTap: () => setState(() {
+                          if (_weekdays?.isNotEmpty ?? false) return;
+                          _weekdays = {_now.day.weekday};
+                        }),
+                      ),
+                    ],
+                  ),
+                  if (weekdays != null && weekdays.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        for (var weekday = 1; weekday <= 7; weekday++)
+                          Expanded(
+                            child: _WeekdayPick(
+                              weekday,
+                              on: weekdays.contains(weekday),
+                              onTap: () => setState(() {
+                                final now = {...weekdays};
+                                if (!now.remove(weekday)) now.add(weekday);
+                                if (now.isNotEmpty) {
+                                  _weekdays = now.length == 7 ? const {} : now;
+                                }
+                              }),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (rings != null) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      spacing: 10,
+                      children: [
+                        Icon(Icons.notifications_active_outlined, color: colors.primary),
+                        Expanded(
+                          child: Text(
+                            tr('Your phone rings at {time}, also without internet.', {
+                              'time': clockTime(rings),
+                            }),
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  onPressed: _text.text.trim().isEmpty ? null : () => _leave(away: false),
+                  child: Text(tr('Save')),
+                ),
+                if (!widget.isNew)
+                  TextButton(
+                    onPressed: () => _leave(away: true),
+                    style: TextButton.styleFrom(foregroundColor: colors.error),
+                    child: Text(tr('Take off the plan')),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeekdayPick extends StatelessWidget {
+  const _WeekdayPick(this.weekday, {required this.on, required this.onTap});
+
+  /// 1 for Monday.
+  final int weekday;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: weekdayNames[weekday - 1],
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: on ? colors.primary : colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            alignment: Alignment.center,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                shortWeekday(weekday - 1),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: on ? colors.onPrimary : colors.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---- habits
+
+/// One of [planIcons], as on the page.
+class _PlanIcon extends StatelessWidget {
+  const _PlanIcon(this.name, {this.color});
+
+  final String name;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(26),
+    painter: _IconPainter(name, color ?? Theme.of(context).colorScheme.onSurface),
+  );
+}
+
+class _IconPainter extends CustomPainter {
+  const _IconPainter(this.name, this.color);
+
+  final String name;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 19
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(size.width / 240);
+    for (final line in planIcons[name] ?? planIcons['star']!) {
+      final path = Path()..moveTo(line[0].toDouble(), line[1].toDouble());
+      for (var i = 2; i < line.length; i += 2) {
+        path.lineTo(line[i].toDouble(), line[i + 1].toDouble());
+      }
+      canvas.drawPath(path, ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_IconPainter old) => old.name != name || old.color != color;
+}
+
+/// What someone wants to do every day: the same in all their planners.
+class _HabitSheet extends StatefulWidget {
+  const _HabitSheet(this.shelf, this.book, this.day);
+
+  final Shelf shelf;
+  final Book book;
+  final DateTime day;
+
+  @override
+  State<_HabitSheet> createState() => _HabitSheetState();
+}
+
+class _HabitSheetState extends State<_HabitSheet> {
+  /// What was just taken away, and the way back: a snack bar would be behind this.
+  Undo? _undo;
+
+  /// From today on, or from the day that's open if that was before.
+  DateTime get _from {
+    final today = dateOf(DateTime.now());
+    return widget.day.isBefore(today) ? widget.day : today;
+  }
+
+  List<Habit> get _all => widget.shelf.plans.habitsOn(
+    widget.day.isBefore(dateOf(DateTime.now())) ? dateOf(DateTime.now()) : widget.day,
+  );
+
+  Future<Undo?> _put(Map<String, Json?> changes) async {
+    final undo = await _stored(context, () => widget.shelf.plan(changes));
+    if (mounted) setState(() => _undo = null);
+    return undo;
+  }
+
+  Future<void> _edit(Habit? old) async {
+    final said = await showDialog<({String name, String icon, bool away})>(
+      context: context,
+      builder: (_) => _HabitDialog(old),
+    );
+    if (said == null || !mounted) return;
+    if (said.away) {
+      final undo = await _put({
+        // The days it was kept up stay as they are.
+        'habit ${old!.id}': widget.shelf.plans.wasKept(old.id)
+            ? old.but(until: dayAfter(dateOf(DateTime.now()), -1)).toJson()
+            : null,
+      });
+      if (undo != null && mounted) setState(() => _undo = undo);
+      return;
+    }
+    final all = _all;
+    final now =
+        old?.but(name: said.name, icon: said.icon) ??
+        Habit(
+          id: 'habit_${freshId()}',
+          name: said.name,
+          icon: said.icon,
+          place: all.isEmpty ? 0 : all.last.place + 1,
+          since: _from,
+        );
+    await _put({'habit ${now.id}': now.toJson()});
+  }
+
+  Future<void> _order(int from, int to) async {
+    final all = [..._all];
+    final one = all.removeAt(from);
+    all.insert(to, one);
+    await _put({
+      for (final (place, habit) in all.indexed)
+        if (habit.place != place) 'habit ${habit.id}': habit.but(place: place).toJson(),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final all = _all;
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+          child: Text(tr('Habits'), style: _heading(context)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          child: Text(
+            tr('The same in all your planners. Tap one to change it.'),
+            style: theme.textTheme.bodyLarge,
+          ),
+        ),
+        Flexible(
+          child: ReorderableListView.builder(
+            shrinkWrap: true,
+            buildDefaultDragHandles: false,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: all.length,
+            onReorderItem: (from, to) => unawaited(_order(from, to)),
+            itemBuilder: (context, index) {
+              final one = all[index];
+              return ListTile(
+                key: ValueKey(one.id),
+                contentPadding: const EdgeInsets.only(left: 14, right: 4),
+                leading: _PlanIcon(one.icon, color: theme.colorScheme.primary),
+                title: Text(one.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: ReorderableDragStartListener(
+                  index: index,
+                  child: const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Icon(Icons.drag_handle_rounded),
+                  ),
+                ),
+                onTap: () => unawaited(_edit(one)),
+              );
+            },
+          ),
+        ),
+        if (_undo case final undo?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
+            child: Row(
+              children: [
+                Expanded(child: Text(tr('Taken away. The days it was ticked stay.'))),
+                TextButton(
+                  onPressed: () => unawaited(() async {
+                    await _stored(context, () => undo().then((_) => true));
+                    if (mounted) setState(() => _undo = null);
+                  }()),
+                  child: Text(tr('Undo')),
+                ),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+          child: all.length < Habit.most
+              ? FilledButton.tonalIcon(
+                  onPressed: () => unawaited(_edit(null)),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(tr('New habit')),
+                )
+              : Text(
+                  tr('Up to {count} fit on a page.', {'count': Habit.most}),
+                  textAlign: TextAlign.center,
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HabitDialog extends StatefulWidget {
+  const _HabitDialog(this.old);
+
+  final Habit? old;
+
+  @override
+  State<_HabitDialog> createState() => _HabitDialogState();
+}
+
+class _HabitDialogState extends State<_HabitDialog> {
+  late final _name = TextEditingController(text: widget.old?.name);
+  late String _icon = widget.old?.icon ?? 'star';
+
+  /// Those that are signs on the page aren't habits.
+  static final _icons = [
+    for (final name in planIcons.keys)
+      if (!const {'bell', 'check', 'cross', 'happy', 'fine', 'low'}.contains(name)) name,
+  ];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _leave({bool away = false}) =>
+      Navigator.pop(context, (name: _name.text.trim(), icon: _icon, away: away));
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(widget.old == null ? tr('New habit') : tr('Change the habit')),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: widget.old == null,
+            maxLength: 40,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: tr('What’s the habit?'), counterText: ''),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final (index, icon) in _icons.indexed)
+                Semantics(
+                  button: true,
+                  selected: icon == _icon,
+                  label: tr('Icon {number}', {'number': index + 1}),
+                  child: Material(
+                    color: icon == _icon ? colors.primary : colors.surfaceContainerHighest,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setState(() => _icon = icon),
+                      child: Padding(
+                        padding: const EdgeInsets.all(11),
+                        child: _PlanIcon(
+                          icon,
+                          color: icon == _icon ? colors.onPrimary : colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.old != null)
+          TextButton(
+            onPressed: () => _leave(away: true),
+            style: TextButton.styleFrom(foregroundColor: colors.error),
+            child: Text(tr('Take away')),
+          ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: _name.text.trim().isEmpty ? null : _leave, child: Text(tr('Save'))),
+      ],
+    );
+  }
+}
+
+// ---- the calendar
+
+/// The days of a planner by the month: which are filled in, and which have a tab. Gives the day
+/// that's tapped.
+class _CalendarPage extends StatefulWidget {
+  const _CalendarPage(this.shelf, this.book, this.day);
+
+  final Shelf shelf;
+  final Book book;
+  final DateTime day;
+
+  @override
+  State<_CalendarPage> createState() => _CalendarPageState();
+}
+
+class _CalendarPageState extends State<_CalendarPage> {
+  late DateTime _month = DateTime(widget.day.year, widget.day.month);
+
+  void _turn(int by) => setState(() => _month = DateTime(_month.year, _month.month + by));
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final today = dateOf(DateTime.now());
+    final days = DateTime(_month.year, _month.month + 1, 0).day;
+    final before = _month.weekday - 1;
+    final marked = [
+      for (final page in widget.shelf.markedIn(widget.book).reversed)
+        if (planIn(page)?.$2 case final day?)
+          if (day.year == _month.year && day.month == _month.month) (page, day),
+    ];
+    return Scaffold(
+      backgroundColor: _table(context),
+      appBar: AppBar(
+        backgroundColor: _table(context),
+        title: Text('${monthNames[_month.month - 1]} ${_month.year}'),
+        actions: [
+          IconButton(
+            tooltip: tr('Month before'),
+            onPressed: () => _turn(-1),
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+          IconButton(
+            tooltip: tr('Next month'),
+            onPressed: () => _turn(1),
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: GestureDetector(
+        excludeFromSemantics: true,
+        onHorizontalDragEnd: (at) {
+          final speed = at.primaryVelocity ?? 0;
+          if (speed.abs() > 250) _turn(speed < 0 ? 1 : -1);
+        },
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
+          children: [
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          shortWeekday(i),
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (var week = 0; week * 7 < before + days; week++)
+              Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: switch (week * 7 + i - before + 1) {
+                        final number when number >= 1 && number <= days => () {
+                          final day = DateTime(_month.year, _month.month, number);
+                          return _CalendarDay(
+                            day,
+                            on: day == widget.day,
+                            today: day == today,
+                            filled: widget.shelf.plans.isFilled(widget.book.id, day),
+                            tab: widget.shelf.tabOf(planPage(widget.book.id, day)),
+                            onTap: () => Navigator.pop(context, day),
+                          );
+                        }(),
+                        _ => const SizedBox(),
+                      },
+                    ),
+                ],
+              ),
+            if (today.year != _month.year || today.month != _month.month)
+              Align(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.pop(context, today),
+                  icon: const Icon(Icons.today_rounded),
+                  label: Text(tr('Today')),
+                ),
+              ),
+            if (marked.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+                child: Text(tr('Marked this month'), style: _heading(context)),
+              ),
+              for (final (page, day) in marked)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context, day),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Container(
+                              width: 92,
+                              color: widget.shelf.tabOf(page)!.colour.color,
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                widget.shelf.tabOf(page)!.word,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.ink,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: _aboutDay(context, page, day),
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded),
+                            const SizedBox(width: 12),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What the day is called, or else the first thing on it.
+  Widget _aboutDay(BuildContext context, String page, DateTime day) {
+    final name = widget.shelf.nameOf(page);
+    final plan = widget.shelf.plans.on(widget.book.id, day);
+    final first = name.isNotEmpty
+        ? name
+        : [...plan.plans, ...plan.tasks.values, ?plan.note].firstOrNull?.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (first != null)
+          Text(
+            first,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+        Text(_dayInWords(context, day), style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    );
+  }
+}
+
+class _CalendarDay extends StatelessWidget {
+  const _CalendarDay(
+    this.day, {
+    required this.on,
+    required this.today,
+    required this.filled,
+    required this.tab,
+    required this.onTap,
+  });
+
+  final DateTime day;
+  final bool on;
+  final bool today;
+  final bool filled;
+  final PageTab? tab;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final sheet = filled || tab != null;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: [
+        _dayInWords(context, day),
+        if (today) tr('Today'),
+        if (tab case final tab?) _spokenTab(tab) else if (filled) tr('Filled in'),
+      ].join(', '),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(2.5),
+        child: Material(
+          color: sheet
+              ? const Color(0xFFFFFDF7)
+              : colors.surfaceContainerLow.withValues(alpha: 0.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: on || today
+                ? BorderSide(color: colors.primary, width: on ? 3 : 1.6)
+                : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: 64,
+              child: Stack(
+                children: [
+                  if (sheet)
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      top: 34,
+                      child: Column(
+                        spacing: 4,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(height: 2, color: const Color(0xFFD9C7AE)),
+                          FractionallySizedBox(
+                            widthFactor: 0.6,
+                            child: Container(height: 2, color: const Color(0xFFD9C7AE)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (tab case final tab?)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 14,
+                      child: ColoredBox(color: tab.colour.color),
+                    ),
+                  Positioned(
+                    left: 8,
+                    top: 7,
+                    child: Text(
+                      '${day.day}',
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: sheet ? AppTheme.ink : colors.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -44,6 +44,16 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     if (mounted) setState(() {});
   }
 
+  /// Where [page] is used: a day of a planner is filled in, any other page decorated.
+  Future<void> _toPlace(String page) async {
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => _placeOf(page)));
+    if (mounted) setState(() {});
+  }
+
+  /// A new one of either kind.
+  Future<Book?> _toNewBook() =>
+      Navigator.push<Book>(context, MaterialPageRoute(builder: (_) => _NewBookPage(_editor!)));
+
   /// A new book, or another cover for [old].
   Future<Book?> _toCover([Book? old]) => Navigator.push<Book>(
     context,
@@ -100,6 +110,8 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
 
   Future<void> _begin() async {
     final shelf = _editor!.shelf;
+    // With planners alone there's no journal to begin a page in.
+    if (shelf.journals.isEmpty) return _newBook();
     final book =
         shelf.books.where((one) => one.id == widget.book).firstOrNull ??
         await chooseJournal(context, shelf);
@@ -109,13 +121,17 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
   Future<void> _toBook(Book book, {bool newPage = false}) async {
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => JournalPagesPage(book.id, newPage: newPage)),
+      MaterialPageRoute(
+        builder: (_) => _editor!.shelf.isPlanner(book)
+            ? PlannerPage(book.id)
+            : JournalPagesPage(book.id, newPage: newPage),
+      ),
     );
     if (mounted) setState(() {});
   }
 
   Future<void> _newBook() async {
-    final book = await _toCover();
+    final book = await _toNewBook();
     if (!mounted) return;
     // It can have been made and left with the back button.
     book == null ? setState(() {}) : await _toBook(book);
@@ -234,7 +250,9 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                   key: ValueKey(book.id),
                   // Without a label on it, its name is nowhere else.
                   label: book.showsName
-                      ? tr('Pages: {count}', {'count': book.pages.length})
+                      ? shelf.isPlanner(book)
+                            ? tr('Planner')
+                            : tr('Pages: {count}', {'count': book.pages.length})
                       : book.name,
                   onTap: () => _toBook(book),
                   onLongPress: () => _options(book),
@@ -326,10 +344,12 @@ extension _OfABook<T extends ConsumerStatefulWidget> on _Moves<T> {
     required VoidCallback onThrow,
     VoidCallback? onChoose,
     VoidCallback? onBin,
+    List<(IconData, String, VoidCallback)> first = const [],
   }) async {
     final blank = await _moving.blankOf(book);
     if (!mounted) return;
     final pages = [...book.pages.where((page) => page != blank)];
+    final planner = _moving.isPlanner(book);
     final chosen = await showModalBottomSheet<VoidCallback>(
       context: context,
       isScrollControlled: true,
@@ -357,6 +377,7 @@ extension _OfABook<T extends ConsumerStatefulWidget> on _Moves<T> {
             children: [
               _JournalRow(_maker, book, onTap: null),
               const SizedBox(height: 8),
+              for (final (icon, label, then) in first) row(icon, label, then),
               if (onChoose != null && pages.isNotEmpty)
                 row(Icons.checklist_rtl_rounded, tr('Choose pages'), onChoose),
               row(Icons.edit_outlined, tr('Edit the book'), onEdit),
@@ -379,7 +400,12 @@ extension _OfABook<T extends ConsumerStatefulWidget> on _Moves<T> {
                   onBin,
                   count: _moving.inBin.length,
                 ),
-              row(Icons.delete_outline_rounded, tr('Throw away the journal'), onThrow, away: true),
+              row(
+                Icons.delete_outline_rounded,
+                planner ? tr('Throw away the planner') : tr('Throw away the journal'),
+                onThrow,
+                away: true,
+              ),
             ],
           ),
         );
@@ -502,7 +528,12 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     unawaited(_look());
   }
 
+  /// A planner has a page for every day it's filled in: none is begun, moved or thrown away
+  /// here, and one that's tapped is the day to go to.
+  bool get _planned => _shelf.isPlanner(_book!);
+
   Future<void> _go(String page) async {
+    if (planIn(page) case (_, final day)?) return Navigator.pop(context, day);
     await _toPage(page);
     // Its last page can have been torn out there.
     if (!mounted) return;
@@ -655,6 +686,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
 
   /// Held: it's chosen, and goes along with the finger with all others that are.
   void _lift(String page) => setState(() {
+    if (_planned) return;
     _chosen = {...?_chosen, page};
     _carried = _inOrder(_chosen!);
   });
@@ -725,13 +757,15 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
             unawaited(_share(pages));
           }),
         ),
-        (
-          Icons.drive_file_move_outline,
-          tr('Move'),
-          when(() => unawaited(_bringTo(pages, copy: false))),
-        ),
+        if (!_planned)
+          (
+            Icons.drive_file_move_outline,
+            tr('Move'),
+            when(() => unawaited(_bringTo(pages, copy: false))),
+          ),
         (Icons.copy_rounded, tr('Copy'), when(() => unawaited(_bringTo(pages, copy: true)))),
-        (Icons.delete_outline_rounded, tr('Bin'), when(() => unawaited(_tear(pages)))),
+        if (!_planned)
+          (Icons.delete_outline_rounded, tr('Bin'), when(() => unawaited(_tear(pages)))),
       ]),
     );
   }
@@ -981,7 +1015,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
       // How many are newer than those seen here; at the very front is the empty one.
       final newer = group * _PageGroups.each;
       final here = math.min(_PageGroups.each, pages.length - newer);
-      final empty = group == 0 ? 1 : 0;
+      final empty = group == 0 && !_planned ? 1 : 0;
       // Some can have gone on another phone.
       final chosen = _chosen?.intersection({...pages});
       final marked = [
@@ -1012,7 +1046,11 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                         pages.isEmpty
                             ? tr('Your first page is waiting.')
                             : chosen != null
-                            ? tr('Drag them to another place, or choose what to do below.')
+                            ? (_planned
+                                  ? tr('Choose what to do below.')
+                                  : tr('Drag them to another place, or choose what to do below.'))
+                            : _planned
+                            ? tr('Tap a page to go to its day, or its dots for all you can do.')
                             : tr('Tap the dots for all you can do. Hold a page to move it.'),
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
@@ -1082,6 +1120,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                     return _Movable(
                       key: ValueKey(page),
                       page: page,
+                      fixed: _planned,
                       lifted: _carried.contains(page),
                       onLift: () => _lift(page),
                       onCarry: _carry,
@@ -1360,10 +1399,14 @@ class _Movable extends StatefulWidget {
     required this.onDrop,
     required this.load,
     required this.child,
+    this.fixed = false,
     super.key,
   });
 
   final String page;
+
+  /// It stays where it is.
+  final bool fixed;
 
   /// It's on its way right now.
   final bool lifted;
@@ -1424,7 +1467,7 @@ class _MovableState extends State<_Movable> with AutomaticKeepAliveClientMixin {
         children: [
           LongPressDraggable<String>(
             data: widget.page,
-            maxSimultaneousDrags: 1,
+            maxSimultaneousDrags: widget.fixed ? 0 : 1,
             dragAnchorStrategy: pointerDragAnchorStrategy,
             // Above the finger, so that where it goes can be seen.
             feedback: FractionalTranslation(

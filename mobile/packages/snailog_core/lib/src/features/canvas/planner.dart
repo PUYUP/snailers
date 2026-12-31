@@ -1,0 +1,697 @@
+/// What's planned, as it's kept: on the days of a planner, whatever its pages look like. Times
+/// are those of a clock on the wall, in minutes since midnight.
+library;
+
+import 'dart:convert';
+import 'dart:ui' show Color;
+
+import 'package:flutter/foundation.dart' show listEquals;
+
+import '../../i18n/tr.dart';
+import 'shelf.dart' show Json, PageLabel, Ruling;
+
+DateTime dateOf(DateTime at) => DateTime(at.year, at.month, at.day);
+
+/// [day] and [by] days: not hours, or it's another day when the clocks are changed.
+DateTime dayAfter(DateTime day, [int by = 1]) => DateTime(day.year, day.month, day.day + by);
+
+/// `20270106`.
+String dayMark(DateTime day) => PageLabel.dayKey(day).replaceAll('-', '');
+
+/// What a page of a planner is for.
+enum PlanEach { day, week, month }
+
+/// The parts of a page that can be left out.
+enum PlanSection { plan, task, habit, note, mood }
+
+/// What's put in a box when something is done.
+enum PlanTick { check, heart, star, cross, full, shell }
+
+enum PlanKind { plan, task, note }
+
+enum DayMood { happy, fine, low }
+
+String moodName(DayMood mood) => switch (mood) {
+  DayMood.happy => tr('Happy'),
+  DayMood.fine => tr('All right'),
+  DayMood.low => tr('Not so good'),
+};
+
+/// A colour for all of a planner: its lines and headings, and a light one that goes with it;
+/// and a washi that suits both.
+typedef PlanColour = ({String name, Color main, Color soft, String roll});
+
+/// How the pages of a planner look, set once for all of them.
+class PlanLook {
+  const PlanLook({
+    this.each = PlanEach.day,
+    this.title = 'Caveat',
+    this.text = 'Caveat',
+    this.main = const Color(0xFF84492A),
+    this.soft = const Color(0xFFF6DDB0),
+    this.paper = const Color(0xFFFFFDF7),
+    this.ruling = Ruling.dots,
+    this.tick = PlanTick.check,
+    this.round = false,
+    this.sections = const {...PlanSection.values},
+    this.hours = usualHours,
+  });
+
+  factory PlanLook.fromJson(Json json) {
+    Color color(String key, Color other) => switch (json[key]) {
+      final int value => Color(value),
+      _ => other,
+    };
+    const plain = PlanLook();
+    return PlanLook(
+      each: PlanEach.values.asNameMap()[json['each']] ?? PlanEach.day,
+      title: json['title'] as String? ?? plain.title,
+      text: json['text'] as String? ?? plain.text,
+      main: color('color', plain.main),
+      soft: color('soft', plain.soft),
+      paper: color('paper', plain.paper),
+      ruling: Ruling.values.asNameMap()[json['ruling']] ?? Ruling.dots,
+      tick: PlanTick.values.asNameMap()[json['tick']] ?? PlanTick.check,
+      round: json['round'] == true,
+      sections: switch (json['sections']) {
+        final List<Object?> all => {
+          for (final one in PlanSection.values)
+            if (all.contains(one.name)) one,
+        },
+        _ => plain.sections,
+      },
+      hours: switch (json['hours']) {
+        final List<Object?> all when all.isNotEmpty => [...all.cast<int>()],
+        _ => usualHours,
+      },
+    );
+  }
+
+  static const usualHours = [360, 480, 600, 720, 840, 960, 1140];
+
+  final PlanEach each;
+
+  /// Fonts, by the names they have in `fonts.dart`.
+  final String title;
+  final String text;
+  final Color main;
+  final Color soft;
+  final Color paper;
+  final Ruling ruling;
+  final PlanTick tick;
+  final bool round;
+  final Set<PlanSection> sections;
+
+  /// Those that have a row of their own, also with nothing in it.
+  final List<int> hours;
+
+  PlanLook but({
+    PlanEach? each,
+    String? title,
+    String? text,
+    Color? main,
+    Color? soft,
+    Color? paper,
+    Ruling? ruling,
+    PlanTick? tick,
+    bool? round,
+    Set<PlanSection>? sections,
+    List<int>? hours,
+  }) => PlanLook(
+    each: each ?? this.each,
+    title: title ?? this.title,
+    text: text ?? this.text,
+    main: main ?? this.main,
+    soft: soft ?? this.soft,
+    paper: paper ?? this.paper,
+    ruling: ruling ?? this.ruling,
+    tick: tick ?? this.tick,
+    round: round ?? this.round,
+    sections: sections ?? this.sections,
+    hours: hours ?? this.hours,
+  );
+
+  Json toJson() => {
+    'each': each.name,
+    'title': title,
+    'text': text,
+    'color': main.toARGB32(),
+    'soft': soft.toARGB32(),
+    'paper': paper.toARGB32(),
+    'ruling': ruling.name,
+    'tick': tick.name,
+    'round': round,
+    'sections': [
+      for (final one in PlanSection.values)
+        if (sections.contains(one)) one.name,
+    ],
+    'hours': hours,
+  };
+}
+
+/// Something on one day of a planner. What comes back on many days is a [Routine]; one day of
+/// it is an entry only when it was ticked off, or is another than the rest.
+class PlanEntry {
+  const PlanEntry({
+    required this.id,
+    required this.planner,
+    required this.day,
+    required this.kind,
+    this.text = '',
+    this.place,
+    this.begins,
+    this.ends,
+    this.done = false,
+    this.remind,
+    this.routine,
+    this.skipped = false,
+  });
+
+  factory PlanEntry.fromJson(String id, Json json) => PlanEntry(
+    id: id,
+    planner: json['planner']! as String,
+    day: DateTime.parse(json['day']! as String),
+    kind: PlanKind.values.byName(json['kind']! as String),
+    text: json['text'] as String? ?? '',
+    place: json['place'] as int?,
+    begins: json['begins'] as int?,
+    ends: json['ends'] as int?,
+    done: json['done'] == true,
+    remind: json['remind'] as int?,
+    routine: json['routine'] as String?,
+    skipped: json['skipped'] == true,
+  );
+
+  final String id;
+
+  /// The id of its book.
+  final String planner;
+  final DateTime day;
+  final PlanKind kind;
+  final String text;
+
+  /// In which row, of what has no hour.
+  final int? place;
+  final int? begins;
+  final int? ends;
+  final bool done;
+
+  /// The phone rings so many minutes before it; null for never.
+  final int? remind;
+
+  /// The id of what it's one day of.
+  final String? routine;
+  final bool skipped;
+
+  /// When the phone rings for it.
+  DateTime? get rings => remind == null || begins == null || skipped
+      ? null
+      : DateTime(day.year, day.month, day.day, 0, begins! - remind!);
+
+  PlanEntry but({
+    String? id,
+    DateTime? day,
+    String? text,
+    int? place,
+    int? Function()? begins,
+    int? Function()? ends,
+    bool? done,
+    int? Function()? remind,
+    String? Function()? routine,
+    bool? skipped,
+  }) => PlanEntry(
+    id: id ?? this.id,
+    planner: planner,
+    day: day ?? this.day,
+    kind: kind,
+    text: text ?? this.text,
+    place: place ?? this.place,
+    begins: begins == null ? this.begins : begins(),
+    ends: ends == null ? this.ends : ends(),
+    done: done ?? this.done,
+    remind: remind == null ? this.remind : remind(),
+    routine: routine == null ? this.routine : routine(),
+    skipped: skipped ?? this.skipped,
+  );
+
+  Json toJson() => {
+    'planner': planner,
+    'day': PageLabel.dayKey(day),
+    'kind': kind.name,
+    if (text.isNotEmpty) 'text': text,
+    'place': ?place,
+    'begins': ?begins,
+    'ends': ?ends,
+    'remind': ?remind,
+    if (done) 'done': true,
+    'routine': ?routine,
+    if (skipped) 'skipped': true,
+  };
+}
+
+/// Something that comes back, every day or on some days of the week.
+class Routine {
+  const Routine({
+    required this.id,
+    required this.planner,
+    required this.kind,
+    required this.since,
+    this.text = '',
+    this.place,
+    this.begins,
+    this.ends,
+    this.remind,
+    this.weekdays = const {},
+    this.until,
+  });
+
+  factory Routine.fromJson(String id, Json json) => Routine(
+    id: id,
+    planner: json['planner']! as String,
+    kind: PlanKind.values.byName(json['kind']! as String),
+    since: DateTime.parse(json['since']! as String),
+    text: json['text'] as String? ?? '',
+    place: json['place'] as int?,
+    begins: json['begins'] as int?,
+    ends: json['ends'] as int?,
+    remind: json['remind'] as int?,
+    weekdays: {...(json['weekdays'] as List<Object?>? ?? const []).cast<int>()},
+    until: DateTime.tryParse(json['until'] as String? ?? ''),
+  );
+
+  final String id;
+  final String planner;
+  final PlanKind kind;
+  final DateTime since;
+  final String text;
+  final int? place;
+  final int? begins;
+  final int? ends;
+  final int? remind;
+
+  /// 1 for Monday; none for every day.
+  final Set<int> weekdays;
+
+  /// The last day it can be on.
+  final DateTime? until;
+
+  bool isOn(DateTime day) =>
+      !day.isBefore(since) &&
+      !(until?.isBefore(day) ?? false) &&
+      (weekdays.isEmpty || weekdays.contains(day.weekday));
+
+  /// What the entry of [day] is called, if there is one.
+  String idOn(DateTime day) => '${id}_${dayMark(day)}';
+
+  PlanEntry on(DateTime day) => PlanEntry(
+    id: idOn(day),
+    planner: planner,
+    day: day,
+    kind: kind,
+    text: text,
+    place: place,
+    begins: begins,
+    ends: ends,
+    remind: remind,
+    routine: id,
+  );
+
+  Routine endingOn(DateTime day) => Routine(
+    id: id,
+    planner: planner,
+    kind: kind,
+    since: since,
+    text: text,
+    place: place,
+    begins: begins,
+    ends: ends,
+    remind: remind,
+    weekdays: weekdays,
+    until: day,
+  );
+
+  Json toJson() => {
+    'planner': planner,
+    'kind': kind.name,
+    'since': PageLabel.dayKey(since),
+    if (text.isNotEmpty) 'text': text,
+    'place': ?place,
+    'begins': ?begins,
+    'ends': ?ends,
+    'remind': ?remind,
+    if (weekdays.isNotEmpty) 'weekdays': [...weekdays]..sort(),
+    if (until case final until?) 'until': PageLabel.dayKey(until),
+  };
+}
+
+/// What someone wants to do every day; the same in all their planners.
+class Habit {
+  const Habit({
+    required this.id,
+    required this.name,
+    this.icon = 'star',
+    this.place = 0,
+    this.since,
+    this.until,
+  });
+
+  factory Habit.fromJson(String id, Json json) => Habit(
+    id: id,
+    name: json['name']! as String,
+    icon: json['icon'] as String? ?? 'star',
+    place: json['place'] as int? ?? 0,
+    since: DateTime.tryParse(json['since'] as String? ?? ''),
+    until: DateTime.tryParse(json['until'] as String? ?? ''),
+  );
+
+  /// As many as there's room for on a page.
+  static const most = 12;
+
+  final String id;
+  final String name;
+
+  /// One of `planIcons`.
+  final String icon;
+  final int place;
+  final DateTime? since;
+
+  /// The last day it was wanted.
+  final DateTime? until;
+
+  bool isOn(DateTime day) => !(since?.isAfter(day) ?? false) && !(until?.isBefore(day) ?? false);
+
+  Habit but({String? name, String? icon, int? place, DateTime? until}) => Habit(
+    id: id,
+    name: name ?? this.name,
+    icon: icon ?? this.icon,
+    place: place ?? this.place,
+    since: since,
+    until: until ?? this.until,
+  );
+
+  Json toJson() => {
+    'name': name,
+    'icon': icon,
+    'place': place,
+    if (since case final since?) 'since': PageLabel.dayKey(since),
+    if (until case final until?) 'until': PageLabel.dayKey(until),
+  };
+}
+
+/// All there is of one day in a planner.
+class DayPlan {
+  const DayPlan(
+    this.day, {
+    this.plans = const [],
+    this.tasks = const {},
+    this.note,
+    this.habits = const [],
+    this.mood,
+  });
+
+  final DateTime day;
+
+  /// By their hour.
+  final List<PlanEntry> plans;
+
+  /// By their row.
+  final Map<int, PlanEntry> tasks;
+  final PlanEntry? note;
+  final List<(Habit, bool)> habits;
+  final DayMood? mood;
+
+  /// Nobody wrote or ticked anything: what only comes back by itself doesn't count.
+  bool get isEmpty =>
+      plans.isEmpty &&
+      tasks.isEmpty &&
+      note == null &&
+      mood == null &&
+      habits.every((one) => !one.$2);
+}
+
+/// Everything someone planned, in all their planners.
+class Plans {
+  /// By the id of the book.
+  final Map<String, PlanLook> looks = {};
+  final Map<String, PlanEntry> _entries = {};
+  final Map<String, Routine> routines = {};
+  final Map<String, Habit> habits = {};
+
+  /// The days a habit was kept up, by `habit_20270106`.
+  final Map<String, ({String habit, DateTime day})> _kept = {};
+
+  /// By `20270106`.
+  final Map<String, DayMood> _moods = {};
+
+  /// The entries of each day, by `planner 20270106`.
+  final Map<String, Set<String>> _onDay = {};
+
+  Map<String, PlanEntry> get entries => _entries;
+
+  /// Something changed since it was last written down.
+  bool touched = false;
+
+  static String _spot(PlanEntry one) => '${one.planner} ${dayMark(one.day)}';
+
+  void put(PlanEntry one) {
+    drop(one.id);
+    _entries[one.id] = one;
+    (_onDay[_spot(one)] ??= {}).add(one.id);
+  }
+
+  PlanEntry? drop(String id) {
+    final before = _entries.remove(id);
+    if (before != null) _onDay[_spot(before)]?.remove(id);
+    return before;
+  }
+
+  DayMood? moodOf(DateTime day) => _moods[dayMark(day)];
+  void feel(DateTime day, DayMood? mood) =>
+      mood == null ? _moods.remove(dayMark(day)) : _moods[dayMark(day)] = mood;
+
+  static String keptId(String habit, DateTime day) => '${habit}_${dayMark(day)}';
+  bool isKept(String habit, DateTime day) => _kept.containsKey(keptId(habit, day));
+  void keepUp(String habit, DateTime day, {required bool kept}) {
+    final id = keptId(habit, day);
+    kept ? _kept[id] = (habit: habit, day: day) : _kept.remove(id);
+  }
+
+  /// Every time a habit was kept up, and how every day went.
+  Iterable<(Habit, DateTime)> get keptUp => [
+    for (final one in _kept.values)
+      if (habits[one.habit] case final habit?) (habit, one.day),
+  ];
+  Iterable<(DateTime, DayMood)> get moods => [
+    for (final MapEntry(:key, :value) in _moods.entries) (DateTime.parse(key), value),
+  ];
+
+  bool wasKept(String habit) => _kept.values.any((one) => one.habit == habit);
+
+  List<Habit> habitsOn(DateTime day) => [
+    for (final one in habits.values)
+      if (one.isOn(day)) one,
+  ]..sort((a, b) => a.place != b.place ? a.place.compareTo(b.place) : a.id.compareTo(b.id));
+
+  /// What's on [day], with what comes back on it.
+  List<PlanEntry> entriesOn(String planner, DateTime day) {
+    final here = _onDay['$planner ${dayMark(day)}'] ?? const <String>{};
+    return [
+      for (final id in here)
+        if (!_entries[id]!.skipped) _entries[id]!,
+      for (final one in routines.values)
+        if (one.planner == planner && one.isOn(day) && !_entries.containsKey(one.idOn(day)))
+          one.on(day),
+    ];
+  }
+
+  DayPlan on(String planner, DateTime day) {
+    final all = entriesOn(planner, day);
+    List<PlanEntry> of(PlanKind kind, int Function(PlanEntry one) by) => [
+      for (final one in all)
+        if (one.kind == kind) one,
+    ]..sort((a, b) => by(a) != by(b) ? by(a).compareTo(by(b)) : a.id.compareTo(b.id));
+    final tasks = <int, PlanEntry>{};
+    for (final one in of(PlanKind.task, (one) => one.place ?? 1 << 20)) {
+      // Two phones can have written in the same row.
+      var row = one.place ?? 0;
+      while (tasks.containsKey(row)) {
+        row++;
+      }
+      tasks[row] = one;
+    }
+    return DayPlan(
+      day,
+      plans: of(PlanKind.plan, (one) => one.begins ?? 0),
+      tasks: tasks,
+      note: of(PlanKind.note, (one) => one.place ?? 0).firstOrNull,
+      habits: [for (final one in habitsOn(day)) (one, isKept(one.id, day))],
+      mood: moodOf(day),
+    );
+  }
+
+  /// What still had to be done on the last day before [day] with anything left, a week back at
+  /// the most. What comes back by itself doesn't have to be taken along.
+  List<PlanEntry> leftBefore(String planner, DateTime day) {
+    for (var back = 1; back <= 7; back++) {
+      final left = [
+        for (final one in entriesOn(planner, dayAfter(day, -back)))
+          if (one.kind == PlanKind.task && !one.done && one.routine == null) one,
+      ]..sort((a, b) => (a.place ?? 0).compareTo(b.place ?? 0));
+      if (left.isNotEmpty) return left;
+    }
+    return const [];
+  }
+
+  /// Whether there's something about [day] to know from afar. What's there every day isn't: all
+  /// of them would have it.
+  bool isFilled(String planner, DateTime day) =>
+      hasAny(planner, day) ||
+      routines.values.any(
+        (one) => one.planner == planner && one.weekdays.isNotEmpty && one.isOn(day),
+      );
+
+  /// Whether anything is written on [day] in [planner], or ticked or felt then.
+  bool hasAny(String planner, DateTime day) {
+    if (_onDay['$planner ${dayMark(day)}']?.any((id) => !_entries[id]!.skipped) ?? false) {
+      return true;
+    }
+    return moodOf(day) != null || habits.keys.any((habit) => isKept(habit, day));
+  }
+
+  /// All that belongs to [planner] goes with it.
+  void forget(String planner) {
+    touched = true;
+    looks.remove(planner);
+    routines.removeWhere((_, one) => one.planner == planner);
+    for (final id in [
+      for (final one in _entries.values)
+        if (one.planner == planner) one.id,
+    ]) {
+      drop(id);
+    }
+  }
+
+  // -------------------------------------------------------------------- as it's kept ----
+
+  static const kinds = {'planner', 'entry', 'routine', 'habit', 'habitday', 'mood'};
+
+  static final _texts = Expando<String>();
+  static String _text(Object one, Json Function() tell) => _texts[one] ??= jsonEncode(tell());
+
+  static String _keptText(({String habit, DateTime day}) one) =>
+      jsonEncode({'habit': one.habit, 'day': PageLabel.dayKey(one.day)});
+
+  static DateTime _dayIn(String mark) => DateTime.parse(mark.substring(mark.length - 8));
+
+  static String _moodText(String mark, DayMood mood) =>
+      jsonEncode({'day': PageLabel.dayKey(_dayIn(mark)), 'mood': mood.name});
+
+  /// Everything by `kind id`, as the server has it.
+  Map<String, String> get told => {
+    for (final MapEntry(:key, :value) in looks.entries) 'planner $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in _entries.entries) 'entry $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in routines.entries)
+      'routine $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in habits.entries) 'habit $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in _kept.entries) 'habitday $key': _keptText(value),
+    for (final MapEntry(:key, :value) in _moods.entries) 'mood $key': _moodText(key, value),
+  };
+
+  String? tell(String kind, String id) => switch (kind) {
+    'planner' => looks[id] == null ? null : _text(looks[id]!, looks[id]!.toJson),
+    'entry' => _entries[id] == null ? null : _text(_entries[id]!, _entries[id]!.toJson),
+    'routine' => routines[id] == null ? null : _text(routines[id]!, routines[id]!.toJson),
+    'habit' => habits[id] == null ? null : _text(habits[id]!, habits[id]!.toJson),
+    'habitday' => _kept[id] == null ? null : _keptText(_kept[id]!),
+    'mood' => _moods[id] == null ? null : _moodText(id, _moods[id]!),
+    _ => null,
+  };
+
+  /// [data] the way this phone would tell it.
+  static Json asKept(String kind, String id, Json data) => switch (kind) {
+    'planner' => PlanLook.fromJson(data).toJson(),
+    'entry' => PlanEntry.fromJson(id, data).toJson(),
+    'routine' => Routine.fromJson(id, data).toJson(),
+    'habit' => Habit.fromJson(id, data).toJson(),
+    'habitday' => {'habit': data['habit'], 'day': data['day']},
+    'mood' => {'day': data['day'], 'mood': (_moodIn(data)).name},
+    _ => const {},
+  };
+
+  /// One of a newer app looks like the one in the middle.
+  static DayMood _moodIn(Json data) => DayMood.values.asNameMap()[data['mood']] ?? DayMood.fine;
+
+  /// Puts [data] in its place, or takes away what's there. Gives the days that look otherwise
+  /// now, in which planner; null for all of them.
+  Iterable<(String?, DateTime?)> take(String kind, String id, Json? data) {
+    touched = true;
+    switch (kind) {
+      case 'planner':
+        data == null ? looks.remove(id) : looks[id] = PlanLook.fromJson(data);
+        return [(id, null)];
+      case 'entry':
+        final before = drop(id);
+        final now = data == null ? null : PlanEntry.fromJson(id, data);
+        if (now != null) put(now);
+        return [
+          for (final one in [?before, ?now]) (one.planner, one.day),
+        ];
+      case 'routine':
+        final before = routines.remove(id);
+        final now = data == null ? null : Routine.fromJson(id, data);
+        if (now != null) routines[id] = now;
+        return [
+          for (final one in [?before, ?now]) (one.planner, null),
+        ];
+      case 'habit':
+        data == null ? habits.remove(id) : habits[id] = Habit.fromJson(id, data);
+        return const [(null, null)];
+      case 'habitday':
+        final day = data == null ? _dayIn(id) : DateTime.parse(data['day']! as String);
+        data == null ? _kept.remove(id) : _kept[id] = (habit: data['habit']! as String, day: day);
+        return [(null, day)];
+      case 'mood':
+        final day = _dayIn(id);
+        feel(day, data == null ? null : _moodIn(data));
+        return [(null, day)];
+    }
+    return const [];
+  }
+
+  String get text {
+    final all = {for (final kind in kinds) kind: <String>[]};
+    for (final MapEntry(:key, :value) in told.entries) {
+      final space = key.indexOf(' ');
+      all[key.substring(0, space)]!.add('${jsonEncode(key.substring(space + 1))}:$value');
+    }
+    return '{${[for (final MapEntry(:key, :value) in all.entries) '"$key":{${value.join(',')}}'].join(',')}}';
+  }
+
+  /// What can't be read is left out: the server has it still.
+  void read(Json json) {
+    for (final kind in kinds) {
+      for (final MapEntry(:key, :value) in (json[kind] as Json? ?? const {}).entries) {
+        try {
+          take(kind, key, value! as Json);
+        } on Object {
+          continue;
+        }
+      }
+    }
+  }
+}
+
+/// Whether [a] and [b] would set out a page alike.
+bool sameLook(PlanLook a, PlanLook b) =>
+    a.each == b.each &&
+    a.title == b.title &&
+    a.text == b.text &&
+    a.main == b.main &&
+    a.soft == b.soft &&
+    a.paper == b.paper &&
+    a.ruling == b.ruling &&
+    a.tick == b.tick &&
+    a.round == b.round &&
+    a.sections.length == b.sections.length &&
+    a.sections.containsAll(b.sections) &&
+    listEquals(a.hours, b.hours);

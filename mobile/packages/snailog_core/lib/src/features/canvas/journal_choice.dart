@@ -15,7 +15,7 @@ Future<Shelf?> openShelf(BuildContext context) async {
 /// Which journal something new goes into. With only one there's nothing to ask. Null when
 /// it doesn't go anywhere after all.
 Future<Book?> chooseJournal(BuildContext context, Shelf shelf) async {
-  if (shelf.books.length == 1) return shelf.books.single;
+  if (shelf.journals.length == 1) return shelf.journals.single;
   return showModalBottomSheet<Book>(
     context: context,
     isScrollControlled: true,
@@ -85,7 +85,10 @@ class _JournalChoice extends ConsumerStatefulWidget {
 class _JournalChoiceState extends ConsumerState<_JournalChoice> {
   /// For the pictures on the covers; there's no page open here.
   late final _editor = CanvasEditor(widget.shelf, pro: ref.read(hasEverythingProvider));
-  late final List<Book> _all = booksByUse(widget.shelf);
+  late final List<Book> _all = [
+    for (final book in booksByUse(widget.shelf))
+      if (!widget.shelf.isPlanner(book)) book,
+  ];
   String _wanted = '';
 
   @override
@@ -206,7 +209,9 @@ class _JournalRow extends StatelessWidget {
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      tr('Pages: {count}', {'count': book.pages.length}),
+                      editor.shelf.isPlanner(book)
+                          ? tr('Planner')
+                          : tr('Pages: {count}', {'count': book.pages.length}),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

@@ -11,6 +11,7 @@ import '../../core/storage/token_storage.dart';
 import '../home/home_order.dart' show hasDigitalProvider;
 import 'journal_keeper.dart';
 import 'journal_stock.dart';
+import 'plan_rings.dart';
 import 'shelf.dart';
 import 'showing.dart';
 
@@ -68,6 +69,7 @@ class JournalSync extends Notifier<JournalKept> {
       debugPrint('journal: no shelf: $error');
       return;
     }
+    _ring();
     if (DateTime.now().difference(_done) > _fresh || state != JournalKept.saved) await _run();
   }
 
@@ -76,6 +78,7 @@ class JournalSync extends Notifier<JournalKept> {
     _stop();
     state = JournalKept.saving;
     ref.read(journalStockProvider.notifier).tell(null);
+    unawaited(ref.read(planRingsProvider).stop());
   }
 
   void _stop() {
@@ -91,6 +94,7 @@ class JournalSync extends Notifier<JournalKept> {
 
   /// Not at every line that's drawn, but it doesn't wait until someone's finished either.
   void _written() {
+    _ring();
     if (_busy) {
       _again = true;
       return;
@@ -99,6 +103,11 @@ class JournalSync extends Notifier<JournalKept> {
     final first = _first ??= now;
     if (_next != null && now.difference(first) > _latest) return;
     _in(_soon);
+  }
+
+  /// What's planned may be another by now.
+  void _ring() {
+    if (_keeper?.shelf case final shelf?) unawaited(ref.read(planRingsProvider).look(shelf));
   }
 
   /// Everything that isn't there yet goes to the server right now.
@@ -143,6 +152,7 @@ class JournalSync extends Notifier<JournalKept> {
       // Pages others see that were changed since, wherever that was done. What that makes is
       // brought the next time.
       if (keeper == _keeper) await keeper.shelf.renewAll();
+      _ring();
     } on Object catch (error) {
       if (error is! DioException) debugPrint('journal: $error');
       _failed++;

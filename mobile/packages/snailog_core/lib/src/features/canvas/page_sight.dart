@@ -288,9 +288,11 @@ class _PageSheet extends ConsumerWidget {
               (Icons.bookmark_border_rounded, tr('Mark'), () => done(onMark))
             else
               (Icons.bookmark_rounded, tr('Edit tab'), () => done(onMark)),
-            (Icons.drive_file_move_outline, tr('Move'), () => done(onMove)),
+            // One of a planner belongs to its day.
+            if (planIn(page) == null)
+              (Icons.drive_file_move_outline, tr('Move'), () => done(onMove)),
             (Icons.copy_rounded, tr('Copy'), () => done(onCopy)),
-            (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),
+            if (planIn(page) == null) (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),
           ]),
           const SizedBox(height: 12),
           if (post.isShown)

@@ -3,10 +3,13 @@ part of 'canvas_page.dart';
 /// A new book, or another cover for one there is: its name, colour, a photo or a pattern, and
 /// a sticker on it. Gives the book, once it's kept.
 class _BookPage extends ConsumerStatefulWidget {
-  const _BookPage(this.editor, {this.old});
+  const _BookPage(this.editor, {this.old, this.name = ''});
 
   final CanvasEditor editor;
   final Book? old;
+
+  /// Of a new one, as far as that's known.
+  final String name;
 
   @override
   ConsumerState<_BookPage> createState() => _BookPageState();
@@ -15,7 +18,7 @@ class _BookPage extends ConsumerStatefulWidget {
 class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   /// The one there is; a new one becomes that once it's decorated.
   late Book? _book = widget.old;
-  late final _name = TextEditingController(text: widget.old?.name);
+  late final _name = TextEditingController(text: widget.old?.name ?? widget.name);
   late BookSize _size = widget.old?.size ?? BookSize.a5;
   late Cover _cover = widget.old?.cover ?? Cover(color: _covers[1]);
 

@@ -50,7 +50,7 @@ String _capital(String text) =>
 
 String _heading(String column) => switch (column) {
   'name' || 'item' => tr('Name'),
-  'kind' => tr('Kind'),
+  'kind' || 'planned' => tr('Kind'),
   'status' => tr('Status'),
   'left' => tr('In stock'),
   'unit' => tr('Unit'),
@@ -85,6 +85,11 @@ String _heading(String column) => switch (column) {
   'book' => tr('Digital journal'),
   'page' => _capital(tr('page')),
   'text' => tr('Text'),
+  'begins' => tr('Time'),
+  'ends' => tr('Until'),
+  'reminder' => tr('Remind me'),
+  'repeats' => tr('Repeat'),
+  'done' => tr('Done'),
   // From a newer server.
   _ => _capital(column.replaceAll('_', ' ')),
 };

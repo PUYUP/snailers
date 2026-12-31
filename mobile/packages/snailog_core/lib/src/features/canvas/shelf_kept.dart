@@ -24,6 +24,7 @@ extension KeptShelf on Shelf {
     for (final MapEntry(:key, :value) in labels.entries)
       'label $key': _onceTold(value, value.toJson),
     for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': jsonEncode({'used': value}),
+    ...plans.told,
   };
 
   /// The same of one of them; null when it isn't there.
@@ -63,7 +64,7 @@ extension KeptShelf on Shelf {
       null => null,
     },
     'roll' => _gone.containsKey(id) ? jsonEncode({'used': _gone[id]}) : null,
-    _ => null,
+    _ => plans.tell(kind, id),
   };
 
   /// Without their id, unlike in the file of the shelf.
@@ -84,7 +85,7 @@ extension KeptShelf on Shelf {
     'post' => Post.fromJson(data).toJson(),
     'label' => PageLabel.fromJson(data).toJson(),
     'roll' => {'used': _double(data['used'])},
-    _ => const <String, Object?>{},
+    _ => Plans.asKept(kind, id, data),
   });
 
   static double _double(Object? value) => (value! as num).toDouble();
@@ -150,8 +151,11 @@ extension KeptShelf on Shelf {
 
   /// Every page there is, covers too, and what's in the bin.
   Iterable<String> get allPages => [
-    for (final book in books) ...[...book.pages, book.front],
-    for (final book in bin) ...[...book.pages, if (!book.isOnePage) book.front],
+    for (final book in books) ...[...book.pages, book.front, ?patternOf(book)],
+    for (final book in bin) ...[
+      ...book.pages,
+      if (!book.isOnePage) ...[book.front, ?patternOf(book)],
+    ],
   ];
 
   /// How often [page] was written since the app started, on file already or not.
@@ -213,6 +217,8 @@ extension KeptShelf on Shelf {
         data == null ? labels.remove(id) : labels[id] = PageLabel.fromJson(data);
       case 'roll':
         data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
+      default:
+        stale.addAll(_pagesFor(plans.take(kind, id, data)));
     }
   }
 
@@ -220,6 +226,7 @@ extension KeptShelf on Shelf {
   void tidy() {
     books.sort((a, b) => a.id.compareTo(b.id));
     _once();
+    books.where(isPlanner).forEach(_byDay);
     stickers.sort((a, b) => a.id.compareTo(b.id));
     stamps.sort((a, b) => b.compareTo(a));
     washi.sort((a, b) => b.id.compareTo(a.id));
@@ -312,7 +319,9 @@ extension KeptShelf on Shelf {
       );
     }
     for (final book in books) {
-      if (book.pages.isEmpty) book.pages.add(freshId());
+      if (book.pages.isEmpty) {
+        book.pages.add(isPlanner(book) ? planPage(book.id, DateTime.now()) : freshId());
+      }
     }
     final open = books.where((one) => one.id == book).firstOrNull ?? books.last;
     book = open.id;

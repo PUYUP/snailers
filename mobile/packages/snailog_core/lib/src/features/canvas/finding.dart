@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
 
 import '../../i18n/dates.dart';
+import 'plan_page.dart' show isPlanned, isWritten;
 import 'shelf.dart';
 import 'showing.dart';
 
@@ -107,6 +108,8 @@ class Finding extends ChangeNotifier {
       if (json['paper'] case {'photo': final String paper}) things.add('paper:$paper');
       for (final thing in json['things'] as List<Object?>? ?? const []) {
         bare = false;
+        // Of a planner only what somebody wrote: its headings are on every page.
+        if (thing case {'id': final String id} when isPlanned(id) && !isWritten(id)) continue;
         switch (thing) {
           case {'kind': 'words', 'text': final String text} when text.trim().isNotEmpty:
             words.add(text.trim());

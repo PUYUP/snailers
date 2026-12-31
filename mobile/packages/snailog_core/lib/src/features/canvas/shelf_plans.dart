@@ -1,0 +1,420 @@
+part of 'shelf.dart';
+
+const _planMark = 'plan_';
+
+/// And the id of its book: the page that says how those of a planner are set out.
+const patternMark = 'pattern_';
+
+/// The page of a planner for [day]: two phones make the same one.
+String planPage(String book, DateTime day) => '$_planMark${book}_${dayMark(day)}';
+
+final _planned = RegExp(r'^plan_(.+)_(\d{8})$');
+
+/// The planner that [page] is in and the day it's for; null for any other page.
+(String, DateTime)? planIn(String page) {
+  if (!page.startsWith(_planMark)) return null;
+  final found = _planned.firstMatch(page);
+  return found == null ? null : (found[1]!, DateTime.parse(found[2]!));
+}
+
+/// Planners: books whose pages show what's planned. What that is, is in [Shelf.plans]; the
+/// pages are made from it, and are like any other page from then on.
+extension Planning on Shelf {
+  File get plansFile => File('${_folder.path}/plans.json');
+
+  Future<void> _readPlans() async {
+    try {
+      if (!plansFile.existsSync()) return;
+      final json = jsonDecode(await plansFile.readAsString()) as Json;
+      plans.read(json);
+      stale.addAll((json['stale'] as List<Object?>? ?? const []).cast());
+    } on Object {
+      // The server has it too.
+      await plansFile.copy('${plansFile.path}.${DateTime.now().millisecondsSinceEpoch}');
+    }
+    plans.touched = false;
+  }
+
+  /// Null when nothing of it changed.
+  Future<void>? _savePlans() {
+    if (!plans.touched) return null;
+    plans.touched = false;
+    final text = '{"stale":${jsonEncode([...stale])},${plans.text.substring(1)}';
+    final written = _next(() async {
+      try {
+        await Shelf._keepText(plansFile, text);
+      } on Object {
+        plans.touched = true;
+        rethrow;
+      }
+    });
+    // Also when the shelf itself is waited for instead.
+    return written..ignore();
+  }
+
+  bool isPlanner(Book book) => plans.looks.containsKey(book.id);
+  String? patternOf(Book book) => isPlanner(book) ? '$patternMark${book.id}' : null;
+
+  /// Its pages by their day.
+  void _byDay(Book book) {
+    int place(String page) => planIn(page) == null ? 1 : 0;
+    final now = [...book.pages]
+      ..sort((a, b) => place(a) != place(b) ? place(a) - place(b) : a.compareTo(b));
+    book.pages
+      ..clear()
+      ..addAll(now);
+  }
+
+  /// Those that look otherwise when something of [some] changed: a planner or all of them, and
+  /// one day or each.
+  Set<String> _pagesFor(Iterable<(String?, DateTime?)> some) {
+    final all = <String>{};
+    for (final (planner, day) in some) {
+      for (final book in [...books, ...bin]) {
+        if (planner == null ? !isPlanner(book) : book.id != planner) continue;
+        if (day == null) {
+          all.addAll(book.pages.where((page) => planIn(page) != null));
+        } else if (planPage(book.id, day) case final page when book.pages.contains(page)) {
+          all.add(page);
+        }
+      }
+    }
+    return all;
+  }
+
+  // --------------------------------------------------------------- what's on the pages ----
+
+  Book? _bookOfPlan(String id) =>
+      [...books, ...bin].where((one) => one.id == id && isPlanner(one)).firstOrNull;
+
+  /// How the page of [day] in [book] is set out by itself; [leaf] is what's on it now.
+  Future<PlanPage> setOut(Book book, DateTime day, [Leaf? leaf]) async => PlanPage(
+    size: book.size.page,
+    look: plans.looks[book.id]!,
+    plan: plans.on(book.id, day),
+    pattern: await read('$patternMark${book.id}'),
+    also: {
+      for (final thing in leaf?.things ?? const <Thing>[])
+        if (isPlanned(thing.id) && !thing.printed) ?PlanPage.sectionOf(thing.id),
+    },
+  );
+
+  /// The page of [day] as it is now, also when it's in the book only once something is written
+  /// on it; and what it's made of.
+  Future<(PlanPage, Leaf)> dayOn(Book book, DateTime day) async {
+    final page = planPage(book.id, day);
+    final leaf = changedAt(page) == null ? null : await read(page);
+    final out = await setOut(book, day, leaf);
+    return (out, out.over(leaf));
+  }
+
+  Future<Leaf> dayPage(Book book, DateTime day) async => (await dayOn(book, day)).$2;
+
+  /// Sets out [page] with what's planned now. Whether that made it another one.
+  Future<bool> renew(String page) async {
+    final (id, day) = planIn(page) ?? ('', DateTime(0));
+    final book = _bookOfPlan(id);
+    if (book == null || coming.contains(page) || holds(page)) return false;
+    while (true) {
+      final times = timesWritten(page);
+      final here = changedAt(page) == null ? null : await readable(page);
+      // One that can't be read isn't written over.
+      if (here == null && changedAt(page) != null) return false;
+      final now = (await setOut(book, day, here)).over(here);
+      if (holds(page)) return false;
+      if (timesWritten(page) != times) continue;
+      if (now.text == here?.text) return false;
+      await write(page, now);
+      return true;
+    }
+  }
+
+  /// All of [stale], but what somebody has in hand. Whether any is another one now.
+  Future<bool> renewStale() => _renewing ??= _renewStale().whenComplete(() => _renewing = null);
+
+  Future<bool> _renewStale() async {
+    if (stale.isEmpty) return false;
+    var other = false;
+    final all = [...stale]..sort((a, b) => b.compareTo(a));
+    // The one that's looked at first.
+    if (all.remove(page)) all.insert(0, page);
+    for (final page in all) {
+      if (holds(page) || coming.contains(page)) continue;
+      stale.remove(page);
+      try {
+        other |= await renew(page);
+      } on Object {
+        stale.add(page);
+        rethrow;
+      }
+    }
+    plans.touched = true;
+    await save();
+    return other;
+  }
+
+  // --------------------------------------------------------------------- what's done ----
+
+  /// Puts what's in [changes], by `kind id`, in its place; null takes it away. With [on], its
+  /// page of [day] is there from now on.
+  Future<Undo> plan(Map<String, Json?> changes, {Book? on, DateTime? day}) async {
+    final before = <String, Json?>{};
+    final others = <String>{};
+    for (final MapEntry(key: name, value: data) in changes.entries) {
+      final space = name.indexOf(' ');
+      final (kind, id) = (name.substring(0, space), name.substring(space + 1));
+      final had = plans.tell(kind, id);
+      before[name] = had == null ? null : jsonDecode(had) as Json;
+      others.addAll(_pagesFor(plans.take(kind, id, data)));
+    }
+    if (on != null && day != null) {
+      final page = planPage(on.id, day);
+      if (!on.pages.contains(page)) {
+        on.pages.add(page);
+        _byDay(on);
+      }
+      others.remove(page);
+      await renew(page);
+    }
+    stale.addAll(others);
+    plans.touched = true;
+    await save();
+    if (others.isNotEmpty) {
+      unawaited(
+        renewStale()
+            .then((other) {
+              if (other) arrived.value++;
+            })
+            .onError((_, _) {}),
+      );
+    }
+    return () async => plan(before, on: on, day: day);
+  }
+
+  /// [now] in the place of [before], or taken away. One day of something that comes back isn't
+  /// taken away but skipped, or it would be there again.
+  static Map<String, Json?> _entry(PlanEntry? before, PlanEntry? now) => {
+    if (now != null) 'entry ${now.id}': now.toJson(),
+    if (before != null && before.id != now?.id)
+      'entry ${before.id}': before.routine == null ? null : before.but(skipped: true).toJson(),
+  };
+
+  Book _planner(String id) => _bookOfPlan(id)!;
+
+  /// Something new, or another text, hour or whatever for what's there.
+  Future<Undo> putEntry(PlanEntry now, {PlanEntry? before}) =>
+      plan(_entry(before, now), on: _planner(now.planner), day: now.day);
+
+  Future<Undo> dropEntry(PlanEntry one) =>
+      plan(_entry(one, null), on: _planner(one.planner), day: one.day);
+
+  /// What wasn't done goes to the first free rows of [day].
+  Future<Undo> takeAlong(List<PlanEntry> left, Book book, DateTime day) {
+    final rows = {...plans.on(book.id, day).tasks.keys};
+    var row = -1;
+    return plan(
+      {
+        for (final one in left)
+          'entry ${one.id}': one
+              .but(
+                day: day,
+                place: () {
+                  do {
+                    row++;
+                  } while (rows.contains(row));
+                  return row;
+                }(),
+              )
+              .toJson(),
+      },
+      on: book,
+      day: day,
+    );
+  }
+
+  Future<Undo> keepHabit(Book book, DateTime day, String habit, {required bool kept}) => plan(
+    {
+      'habitday ${Plans.keptId(habit, day)}': kept
+          ? {'habit': habit, 'day': PageLabel.dayKey(day)}
+          : null,
+    },
+    on: book,
+    day: day,
+  );
+
+  Future<Undo> feel(Book book, DateTime day, DayMood? mood) => plan(
+    {
+      'mood ${dayMark(day)}': mood == null
+          ? null
+          : {'day': PageLabel.dayKey(day), 'mood': mood.name},
+    },
+    on: book,
+    day: day,
+  );
+
+  /// A new planner, open at [day].
+  Future<void> addPlanner(Book added, PlanLook look, DateTime day) async {
+    plans.take('planner', added.id, look.toJson());
+    if (plans.habits.isEmpty) {
+      // To begin with: they can be changed and left out.
+      for (final (place, (id, name, icon)) in [
+        ('habit_water', tr('Drink water'), 'glass'),
+        ('habit_read', tr('Read'), 'book'),
+        ('habit_move', tr('Exercise'), 'shoe'),
+        ('habit_sleep', tr('Enough sleep'), 'moon'),
+      ].indexed) {
+        plans.take('habit', id, Habit(id: id, name: name, icon: icon, place: place).toJson());
+      }
+    }
+    try {
+      await addBook(added);
+    } on Object {
+      plans.forget(added.id);
+      rethrow;
+    }
+    await renew(planPage(added.id, day));
+    await save();
+  }
+
+  /// Another look for all pages of [book]; that of [day] has it at once.
+  Future<Undo> restyle(Book book, PlanLook look, [DateTime? day]) async {
+    final undo = await plan({'planner ${book.id}': look.toJson()});
+    if (day != null && book.pages.contains(planPage(book.id, day))) {
+      await renew(planPage(book.id, day));
+    }
+    return undo;
+  }
+
+  /// Those that pages can be begun in, brought to and taken from: all but the planners.
+  List<Book> get journals => [
+    for (final book in books)
+      if (!isPlanner(book)) book,
+  ];
+
+  // -------------------------------------------------------- what's done to a page by hand ----
+
+  /// [leaf] as it's kept on [page] after someone was at it in the editor: what they wrote or
+  /// took away there is changed in the plans too. `other` when it looks otherwise by that.
+  Future<({Leaf leaf, bool other})> settled(String page, Leaf leaf) async {
+    final (id, day) = planIn(page) ?? ('', DateTime(0));
+    final book = _bookOfPlan(id);
+    if (book == null) return (leaf: leaf, other: false);
+    final out = await setOut(book, day, leaf);
+    final (leaf: now, :said, :undone) = out.changedOn(leaf);
+    final changes = <String, Json?>{};
+    for (final MapEntry(key: name, value: text) in said.entries) {
+      final spot = out.spots[name];
+      if (spot == null) continue;
+      final (had, slot) = (spot.entry, '$page $name');
+      if (text == null || text.isEmpty) {
+        if (had == null) continue;
+        _letGo[slot] = had;
+        changes.addAll(_entry(had, null));
+        continue;
+      }
+      final entry =
+          had ??
+          // Back again: with its bell and all.
+          _letGo.remove(slot) ??
+          PlanEntry(
+            id: freshId(),
+            planner: id,
+            day: day,
+            kind: spot.kind,
+            begins: spot.begins,
+            place: spot.place,
+          );
+      changes.addAll(_entry(null, entry.but(text: text, skipped: false)));
+    }
+    for (final row in undone) {
+      final one = out.plan.tasks[row];
+      if (one == null || changes.containsKey('entry ${one.id}')) continue;
+      changes['entry ${one.id}'] = one.but(done: false).toJson();
+    }
+    if (changes.isEmpty) return (leaf: now, other: false);
+    for (final MapEntry(key: name, value: data) in changes.entries) {
+      plans.take('entry', name.substring('entry '.length), data);
+    }
+    return (leaf: (await setOut(book, day, now)).over(now), other: true);
+  }
+
+  // ------------------------------------------------------------- the same on all pages ----
+
+  /// Writes how the pages of [book] are set out, and what else is to be on [pages]. They're all
+  /// set out anew then.
+  Future<Undo> _setPattern(Book book, Leaf now, [Map<String, Leaf> pages = const {}]) async {
+    final name = '$patternMark${book.id}';
+    final before = {name: await read(name), for (final page in pages.keys) page: await read(page)};
+    Future<void> put(Leaf pattern, Map<String, Leaf> pages) async {
+      await write(name, pattern);
+      for (final MapEntry(key: page, value: leaf) in pages.entries) {
+        await write(page, leaf);
+      }
+      stale.addAll(_pagesFor([(book.id, null)]));
+      plans.touched = true;
+      await save();
+      if (await renewStale()) arrived.value++;
+    }
+
+    await put(now, pages);
+    return () => put(before[name]!, {...before}..remove(name));
+  }
+
+  PlanPage _outWith(Book book, DateTime day, Leaf pattern) => PlanPage(
+    size: book.size.page,
+    look: plans.looks[book.id]!,
+    plan: plans.on(book.id, day),
+    pattern: pattern,
+  );
+
+  /// All of the same kind look like [some], on every page; where they are stays. [some] are on
+  /// the page of [day].
+  Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
+    final pattern = await read('$patternMark${book.id}');
+    final looks = {
+      for (final one in some)
+        if (isPlanned(one.id)) everyOne(one.id): one,
+    };
+    final fresh = Leaf(
+      paper: pattern.paper,
+      things: [
+        for (final thing in pattern.things)
+          if (!looks.containsKey(thing.id)) thing,
+        for (final MapEntry(key: id, value: one) in looks.entries)
+          one.marked(id: id, locked: false, printed: true, group: () => null),
+      ],
+    );
+    final page = planPage(book.id, day);
+    final roles = {for (final id in looks.keys) roleOf(id)};
+    return _setPattern(book, fresh, {
+      page: _outWith(book, day, fresh).alike(await read(page), roles),
+    });
+  }
+
+  /// The pages from that of [day] on are set out like it, where nobody changed them. Those
+  /// before it stay as they are.
+  Future<Undo> arrangeLike(Book book, DateTime day) async {
+    final name = planPage(book.id, day);
+    final pattern = await read('$patternMark${book.id}');
+    final leaf = await read(name);
+    final fresh = (await setOut(book, day, leaf)).asPattern(leaf);
+    final since = pattern.paper.since;
+    final pages = {name: _outWith(book, day, fresh).eased(leaf)};
+    if (pattern.things.any((one) => one.id != everyOne(one.id)) || pattern.paper.gone.isNotEmpty) {
+      for (final page in book.pages) {
+        final at = planIn(page)?.$2;
+        if (at == null || !at.isBefore(day) || (since != null && at.isBefore(since))) continue;
+        if (changedAt(page) == null) continue;
+        final here = await read(page);
+        pages[page] = (await setOut(book, at, here)).asOwn(here);
+      }
+    }
+    return _setPattern(book, fresh, pages);
+  }
+
+  /// The page of [day] is in the book from now on, whatever is on it.
+  Future<String> openDay(Book book, DateTime day) async {
+    await plan(const {}, on: book, day: day);
+    return planPage(book.id, day);
+  }
+}

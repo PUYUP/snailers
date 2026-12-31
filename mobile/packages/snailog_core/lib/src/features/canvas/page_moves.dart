@@ -341,7 +341,7 @@ class _PlacePageState extends ConsumerState<_PlacePage> with _Makers {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final rest = _rest;
-    final many = _shelf.books.length > 1;
+    final many = _shelf.journals.length > 1 || !_shelf.journals.contains(_to);
     return Scaffold(
       backgroundColor: _table(context),
       appBar: AppBar(backgroundColor: _table(context), title: Text(_title)),

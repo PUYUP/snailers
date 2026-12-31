@@ -65,7 +65,7 @@ class _FindPageState extends ConsumerState<_FindPage> with _Makers, _OnShelf {
 
   Future<void> _toFound(FoundPage one) async {
     FocusScope.of(context).unfocus();
-    await _toPage(one.page);
+    await _toPlace(one.page);
     await _finding?.look();
   }
 
