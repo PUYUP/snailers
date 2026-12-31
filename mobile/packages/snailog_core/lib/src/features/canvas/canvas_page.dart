@@ -250,6 +250,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   // ---- its sound
 
   late final SoundRecorder _recorder = ref.read(soundRecorderProvider.notifier);
+  bool get _mixes => _editor?.mixing ?? false;
   bool get _recordsHere => _recorder.of?.kind == SoundKind.page;
 
   /// What's heard belongs to the page that's open.
@@ -317,6 +318,30 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
       _typingFocus.requestFocus();
       if (_editor?.single case final words?) _editor!.showBelow(96, words);
     });
+  }
+
+  // ---- a colour that's being mixed
+
+  ({Color start, bool own, ValueChanged<Color> onColor})? _mixer;
+  GlobalKey<ColourMixerState> _mixerKey = GlobalKey();
+
+  /// The next touch takes a colour from the page.
+  bool _taking = false;
+
+  void _mix(Color start, {required bool own, required ValueChanged<Color> onColor}) {
+    _mixerKey = GlobalKey();
+    _taking = false;
+    _mixer = (start: start, own: own, onColor: onColor);
+    _editor!.beginMix();
+  }
+
+  void _mixed(Color? color) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final (editor, mixer) = (_editor!, _mixer!);
+    _taking = false;
+    // Also when nothing was moved: it's the one they chose.
+    if (color != null) editor.mixed(() => mixer.onColor(color));
+    editor.endMix(keep: color != null);
   }
 
   void _written() {
@@ -644,9 +669,10 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
       (_, pro) => editor.use(() => editor.pro = pro, keepChoice: true),
     );
     return PopScope(
-      canPop: !_writing,
+      canPop: !_writing && !_mixes,
       onPopInvokedWithResult: (popped, _) {
-        popped ? _leave() : _written();
+        if (popped) return _leave();
+        _mixes ? _mixed(null) : _written();
       },
       child: ListenableBuilder(
         listenable: editor,
@@ -660,14 +686,26 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   editor,
                   covered: EdgeInsets.only(
                     top: room.top + _TopBar.heightFor(editor),
-                    bottom: room.bottom + _Dock.height,
+                    bottom: room.bottom + (editor.mixing ? ColourMixer.height : _Dock.height),
                   ),
                   onTouch: () {
+                    // On to something else: the colour is as they left it.
+                    if (editor.mixing) _mixerKey.currentState?.keep();
                     if (_settings) setState(() => _settings = false);
                     if (editor.cornering) editor.cornering = false;
                   },
                 ),
               ),
+              if (editor.mixing && _taking)
+                Positioned.fill(
+                  child: ColourFromPage(
+                    draw: editor.seen,
+                    toPage: editor.toPage,
+                    wide: editor.book.page.width,
+                    onColor: (color) => _mixerKey.currentState?.take(color),
+                    onDone: () => setState(() => _taking = false),
+                  ),
+                ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -677,6 +715,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   recording: ref.watch(soundRecorderProvider.select((now) => now.on)),
                   // What has to be said is said whatever is chosen: that it can't be kept, say.
                   say:
+                      (editor.mixing && _taking
+                          ? tr('Touch the colour on the page.')
+                          : editor.mixing
+                          ? ''
+                          : null) ??
                       editor.message ??
                       editor.measured ??
                       (editor.cornering ? tr('Tap the corners to make round.') : null) ??
@@ -698,6 +741,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       editor,
                       onKeep: _keepLayout,
                       onPhoto: _makePaper,
+                      onMix: _mix,
                       onUsed: () => unawaited(_used()),
                     ),
                   ),
@@ -706,12 +750,25 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 0,
+                // The code of a colour is typed in the bar: it goes up with the keyboard.
+                bottom: editor.mixing ? MediaQuery.viewInsetsOf(context).bottom : 0,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _Dock(
                       editor,
+                      mix: _mix,
+                      mixer: editor.mixing
+                          ? ColourMixer(
+                              key: _mixerKey,
+                              start: _mixer!.start,
+                              own: _mixer!.own,
+                              onChanged: (color) => editor.mixed(() => _mixer!.onColor(color)),
+                              onDone: _mixed,
+                              taking: _taking,
+                              onTake: () => setState(() => _taking = !_taking),
+                            )
+                          : null,
                       writing: _writing,
                       settings: _settings,
                       onSettings: () {
@@ -1571,6 +1628,8 @@ class _Act extends StatelessWidget {
 class _Dock extends StatelessWidget {
   const _Dock(
     this.editor, {
+    required this.mix,
+    required this.mixer,
     required this.writing,
     required this.settings,
     required this.onSettings,
@@ -1590,6 +1649,10 @@ class _Dock extends StatelessWidget {
   static const height = 144.0;
 
   final CanvasEditor editor;
+  final MixColour mix;
+
+  /// A colour is being mixed: then that's all there is in it.
+  final Widget? mixer;
 
   /// Words are being typed: that has a button of its own to finish.
   final bool writing;
@@ -1620,124 +1683,131 @@ class _Dock extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: height,
-          child: Stack(
-            children: [
-              if (rows.isNotEmpty)
-                Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-                ),
-              // Out of sight, not away: a drawer stays where it was pushed to.
-              Offstage(
-                key: const ValueKey('drawer'),
-                offstage: rows.isNotEmpty,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 86,
-                      child: editor.isOwn && editor.looking && editor.chosen.isEmpty
-                          ? _Arranged(editor)
-                          : editor.faced.isNotEmpty && !editor.allLocked
-                          ? _FaceTray(editor)
-                          : editor.selecting || editor.tool == Tool.hand
-                          ? _Coloured(
-                              editor,
-                              _Explained(
-                                editor.chosen.isNotEmpty && editor.allLocked
-                                    ? tr('Locked: it stays where it is. Tap Locked to free it.')
-                                    : editor.chosen.length > 1
-                                    ? tr(
-                                        '{count} things chosen. Move, turn or resize them together.',
-                                        {'count': editor.chosen.length},
-                                      )
-                                    : !editor.selecting
-                                    ? editor.chosen.isEmpty
-                                          ? tr(
-                                              'Tap a thing to move or change it, or pick a tool below.',
-                                            )
-                                          : tr(
-                                              'Drag the thing to move it. Tap beside it when done.',
-                                            )
-                                    : tr('Tap a few things, or drag a box around them.'),
-                              ),
-                            )
-                          : Row(
-                              children: [
-                                const SizedBox(width: 10),
-                                _Lead(
-                                  editor,
-                                  onTap: editor.tool == Tool.stickers ? onPhoto : onSettings,
+          height: mixer == null ? height : ColourMixer.height,
+          child: MixesHere(
+            mix: mix,
+            child: Stack(
+              children: [
+                ?mixer,
+                if (rows.isNotEmpty)
+                  Offstage(
+                    offstage: mixer != null,
+                    child: Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+                    ),
+                  ),
+                // Out of sight, not away: a drawer stays where it was pushed to.
+                Offstage(
+                  key: const ValueKey('drawer'),
+                  offstage: rows.isNotEmpty || mixer != null,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 86,
+                        child: editor.isOwn && editor.looking && editor.chosen.isEmpty
+                            ? _Arranged(editor)
+                            : editor.faced.isNotEmpty && !editor.allLocked
+                            ? _FaceTray(editor)
+                            : editor.selecting || editor.tool == Tool.hand
+                            ? _Coloured(
+                                editor,
+                                _Explained(
+                                  editor.chosen.isNotEmpty && editor.allLocked
+                                      ? tr('Locked: it stays where it is. Tap Locked to free it.')
+                                      : editor.chosen.length > 1
+                                      ? tr(
+                                          '{count} things chosen. Move, turn or resize them together.',
+                                          {'count': editor.chosen.length},
+                                        )
+                                      : !editor.selecting
+                                      ? editor.chosen.isEmpty
+                                            ? tr(
+                                                'Tap a thing to move or change it, or pick a tool below.',
+                                              )
+                                            : tr(
+                                                'Drag the thing to move it. Tap beside it when done.',
+                                              )
+                                      : tr('Tap a few things, or drag a box around them.'),
                                 ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: switch (editor.tool) {
-                                    Tool.hand => const SizedBox(),
-                                    Tool.washi => _WashiTray(
-                                      editor,
-                                      onRollEmpty: onRollEmpty,
-                                      onMore: onMore,
-                                      onMake: onMake,
-                                    ),
-                                    Tool.stickers => switch (editor.single) {
-                                      final Photo piece when piece.piece != null => _PieceTray(
+                              )
+                            : Row(
+                                children: [
+                                  const SizedBox(width: 10),
+                                  _Lead(
+                                    editor,
+                                    onTap: editor.tool == Tool.stickers ? onPhoto : onSettings,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: switch (editor.tool) {
+                                      Tool.hand => const SizedBox(),
+                                      Tool.washi => _WashiTray(
                                         editor,
-                                        piece,
-                                        onToSticker: () => onToSticker(piece),
-                                      ),
-                                      final Photo photo => _PhotoTray(
-                                        editor,
-                                        photo,
-                                        onCrop: () => onCrop(photo),
-                                        onScissors: () => onScissors(photo),
-                                      ),
-                                      _ => _StickerTray(
-                                        editor,
+                                        onRollEmpty: onRollEmpty,
                                         onMore: onMore,
-                                        onCut: onCut,
-                                        onPostage: onPostage,
+                                        onMake: onMake,
                                       ),
+                                      Tool.stickers => switch (editor.single) {
+                                        final Photo piece when piece.piece != null => _PieceTray(
+                                          editor,
+                                          piece,
+                                          onToSticker: () => onToSticker(piece),
+                                        ),
+                                        final Photo photo => _PhotoTray(
+                                          editor,
+                                          photo,
+                                          onCrop: () => onCrop(photo),
+                                          onScissors: () => onScissors(photo),
+                                        ),
+                                        _ => _StickerTray(
+                                          editor,
+                                          onMore: onMore,
+                                          onCut: onCut,
+                                          onPostage: onPostage,
+                                        ),
+                                      },
+                                      Tool.frames => _FrameTray(editor, onMore: onMore),
+                                      Tool.pens => _PenTray(
+                                        editor,
+                                        onStamp: settings ? () {} : onSettings,
+                                      ),
+                                      Tool.words => _WordTray(editor, onMore: onMore),
                                     },
-                                    Tool.frames => _FrameTray(editor, onMore: onMore),
-                                    Tool.pens => _PenTray(
-                                      editor,
-                                      onStamp: settings ? () {} : onSettings,
-                                    ),
-                                    Tool.words => _WordTray(editor, onMore: onMore),
-                                  },
-                                ),
-                              ],
-                            ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: editor.chosen.isNotEmpty && !writing
-                          ? _Choices(editor, onEnds: onSettings, onCorners: onCorners)
-                          : _Tabs(
-                              labels: [
-                                (Icons.back_hand_outlined, tr('Hand')),
-                                (Icons.highlight_alt_rounded, tr('Select')),
-                                (Icons.album_outlined, 'Washi'),
-                                (Icons.emoji_emotions_outlined, tr('Stickers')),
-                                (Icons.category_outlined, tr('Shapes')),
-                                (Icons.edit_outlined, tr('Pens')),
-                                (Icons.title_rounded, tr('Text')),
-                              ],
-                              selected: switch (editor) {
-                                CanvasEditor(selecting: true) => 1,
-                                CanvasEditor(tool: Tool.hand) => 0,
-                                _ => editor.tool.index + 1,
-                              },
-                              onSelected: (index) => editor.take(switch (index) {
-                                0 => Tool.hand,
-                                1 => null,
-                                _ => Tool.values[index - 1],
-                              }),
-                            ),
-                    ),
-                  ],
+                                  ),
+                                ],
+                              ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: editor.chosen.isNotEmpty && !writing
+                            ? _Choices(editor, onEnds: onSettings, onCorners: onCorners)
+                            : _Tabs(
+                                labels: [
+                                  (Icons.back_hand_outlined, tr('Hand')),
+                                  (Icons.highlight_alt_rounded, tr('Select')),
+                                  (Icons.album_outlined, 'Washi'),
+                                  (Icons.emoji_emotions_outlined, tr('Stickers')),
+                                  (Icons.category_outlined, tr('Shapes')),
+                                  (Icons.edit_outlined, tr('Pens')),
+                                  (Icons.title_rounded, tr('Text')),
+                                ],
+                                selected: switch (editor) {
+                                  CanvasEditor(selecting: true) => 1,
+                                  CanvasEditor(tool: Tool.hand) => 0,
+                                  _ => editor.tool.index + 1,
+                                },
+                                onSelected: (index) => editor.take(switch (index) {
+                                  0 => Tool.hand,
+                                  1 => null,
+                                  _ => Tool.values[index - 1],
+                                }),
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -3622,10 +3692,12 @@ class _PaperSheet extends StatefulWidget {
     this.editor, {
     required this.onKeep,
     required this.onPhoto,
+    required this.onMix,
     required this.onUsed,
   });
 
   final CanvasEditor editor;
+  final MixColour onMix;
   final VoidCallback onUsed;
   final VoidCallback onKeep;
   final void Function([PhotoPaper? old]) onPhoto;
@@ -3788,10 +3860,17 @@ class _PaperSheetState extends State<_PaperSheet> {
           ),
           // What the paper is: a colour, or one of the photos.
           _part(tr('Colour or photo')),
-          _ColorRow(
-            colors: _papers,
-            chosen: editor.paper.photo == null ? editor.paper.color : null,
-            onColor: (color) => editor.usePaper(editor.paper.withColor(color)),
+          MixesHere(
+            // On the page itself, with this out of the way.
+            mix: (start, {required own, required onColor}) {
+              Navigator.pop(context);
+              widget.onMix(start, own: own, onColor: onColor);
+            },
+            child: _ColorRow(
+              colors: _papers,
+              chosen: editor.paper.photo == null ? editor.paper.color : null,
+              onColor: (color) => editor.usePaper(editor.paper.withColor(color)),
+            ),
           ),
           SizedBox(
             height: 128,

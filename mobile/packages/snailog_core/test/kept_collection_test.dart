@@ -17,12 +17,15 @@ import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/kept/kept_collection.dart';
+import 'package:snailog_core/src/features/stats/recaps.dart';
 import 'package:snailog_core/src/features/kept/kept_pictures.dart';
 import 'package:snailog_core/src/features/kept/kept_rules.dart' show Json;
 import 'package:snailog_core/src/features/kept/kept_store.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
+import 'package:snailog_core/src/features/modules/hobbies.dart' show hobbyProvider;
 
 import 'support/fake_server.dart';
+import 'support/hobbies.dart';
 
 class _Tokens extends Mock implements TokenStorage {}
 
@@ -71,6 +74,7 @@ void main() {
     final app = ProviderContainer(
       retry: neverByItself,
       overrides: [
+        hobbyProvider.overrideWithValue(journalApp),
         apiDioProvider.overrideWithValue(server.dio),
         tokenStorageProvider.overrideWithValue(tokens),
         photoUploaderProvider.overrideWithValue(uploader),
@@ -156,6 +160,28 @@ void main() {
     expect((await store.rows()).items.keys, contains(id));
     expect(await store.acts(), isEmpty);
     expect(now().acts, isEmpty);
+  });
+
+  test('a month can be looked back on with what the phone has', () async {
+    server.does('POST', 'items/', {'kind': 'creation', 'name': 'Rain'});
+    server.does('POST', 'items/', {'kind': 'durable', 'name': 'Scissors'});
+    await kept().start();
+    await kept().now();
+    server.unreachable = true;
+    final now = DateTime.now(), range = monthRange(now.year, now.month);
+    final seen = app.listen(recapProvider(range), (_, _) {});
+    final recap = await app.read(recapProvider(range).future);
+    expect(recap.stats.creations, 1);
+    expect(recap.days, {DateTime(now.year, now.month, now.day)});
+    // The server not being there takes nothing away.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(app.read(recapProvider(range)).value!.stats.creations, 1);
+    expect(app.read(recapProvider(range)).hasError, isFalse);
+    seen.close();
+    // A month with nothing here, and nobody to ask.
+    final other = monthRange(2025, 1), none = app.listen(recapProvider(other), (_, _) {});
+    await expectLater(app.read(recapProvider(other).future), throwsA(isA<Object>()));
+    none.close();
   });
 
   test('a copy comes in parts, and goes on where it was', () async {

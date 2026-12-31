@@ -1536,11 +1536,11 @@ void main() {
       tester.getTopLeft(find.byKey(const Key('colour-square'))) + const Offset(250, 40),
     );
     await tester.tapAt(
-      tester.getTopLeft(find.byKey(const Key('colour-hue'))) + const Offset(240, 20),
+      tester.getTopLeft(find.byKey(const Key('colour-hue'))) + const Offset(240, 16),
     );
     await tester.pump();
     await save('p1');
-    await tester.tap(find.text('Use this colour'));
+    await tester.tap(find.byTooltip('Use this colour'));
     await tester.pumpAndSettle();
     await save('p2');
     final mixed = ownColours.value.single;

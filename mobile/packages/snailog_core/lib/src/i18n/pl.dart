@@ -199,6 +199,7 @@ const polish = <String, String>{
   'Arrangement': 'Układ',
   'Arrow': 'Strzałka',
   'As it is, without a frame or words.': 'Tak jak jest, bez ramki i napisów.',
+  'As it was': 'Jak było',
   'As it was to begin with': 'Jak na początku',
   'As long as it isn’t ticked': 'Dopóki nieodhaczony',
   'As long as none is chosen': 'Dopóki żaden nie jest wybrany',
@@ -2177,6 +2178,7 @@ const polish = <String, String>{
   'Torn': 'Oddarty',
   'Torn edge': 'Podarty',
   'Total': 'Razem',
+  'Touch the colour on the page.': 'Dotknij koloru na stronie.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Licz każdy wzór osobno ({unit}), na przykład kota na arkuszu naklejek.',
   'Travel': 'Podróż',

@@ -111,7 +111,7 @@ final reminderProvider = FutureProvider.autoDispose<Reminder?>((ref) async {
     try {
       return (await ref.watch(recapProvider(reminder.range).future)).isEmpty ? null : reminder;
     } on Object {
-      return null; // not without internet: there's nothing to open
+      return null; // nothing on this phone, and no internet
     }
   }
   // It's not for someone who has only just come.

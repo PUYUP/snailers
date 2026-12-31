@@ -199,6 +199,7 @@ const indonesian = <String, String>{
   'Arrangement': 'Susunan',
   'Arrow': 'Panah',
   'As it is, without a frame or words.': 'Apa adanya, tanpa bingkai dan tulisan.',
+  'As it was': 'Seperti semula',
   'As it was to begin with': 'Seperti semula',
   'As long as it isn’t ticked': 'Selama belum dicentang',
   'As long as none is chosen': 'Selama belum ada yang dipilih',
@@ -2171,6 +2172,7 @@ const indonesian = <String, String>{
   'Torn': 'Sobekan',
   'Torn edge': 'Sobek',
   'Total': 'Total',
+  'Touch the colour on the page.': 'Sentuh warnanya di halaman.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Hitung satu desain di tiap {unit} tersendiri, misalnya gambar kucing di lembar stiker.',
   'Travel': 'Jalan-jalan',

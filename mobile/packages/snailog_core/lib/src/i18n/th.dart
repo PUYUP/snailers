@@ -197,6 +197,7 @@ const thai = <String, String>{
   'Arrangement': 'การจัดเรียง',
   'Arrow': 'ลูกศร',
   'As it is, without a frame or words.': 'ตามที่เป็น ไม่มีกรอบหรือข้อความ',
+  'As it was': 'เหมือนเดิม',
   'As it was to begin with': 'กลับเป็นเหมือนตอนแรก',
   'As long as it isn’t ticked': 'ตอนที่ยังไม่ได้ติ๊ก',
   'As long as none is chosen': 'ตอนที่ยังไม่ได้เลือก',
@@ -2134,6 +2135,7 @@ const thai = <String, String>{
   'Torn': 'ฉีก',
   'Torn edge': 'ขอบฉีก',
   'Total': 'รวม',
+  'Touch the colour on the page.': 'แตะสีบนหน้า',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'นับแต่ละลายใน{unit}แยกกัน เช่น แมวหนึ่งตัวบนแผ่นสติกเกอร์',
   'Travel': 'ท่องเที่ยว',

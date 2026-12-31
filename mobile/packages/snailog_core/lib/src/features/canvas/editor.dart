@@ -151,6 +151,7 @@ class CanvasEditor extends ChangeNotifier {
     bool late() => _closed || turn != _turn;
     _recorder?.close();
     ready = false;
+    _mixing = null;
     final page = _open;
     if (shelf.coming.contains(page)) {
       // Made on another phone, and not on this one yet: it would look empty.
@@ -378,6 +379,81 @@ class CanvasEditor extends ChangeNotifier {
     _redo.clear();
   }
 
+  // ---- mixing a colour
+
+  /// As it all was before a colour was being mixed; null when none is.
+  ({
+    List<Thing> things,
+    Paper paper,
+    List<_State> undo,
+    List<_State> redo,
+    Map<Nib, Color> inks,
+    Color frameColor,
+    Blend? frameBlend,
+    Color? frameEdge,
+    double frameWide,
+    WordStyle wordStyle,
+  })?
+  _mixing;
+  bool get mixing => _mixing != null;
+
+  void beginMix() {
+    _mixing = (
+      things: things,
+      paper: paper,
+      undo: [..._undo],
+      redo: [..._redo],
+      inks: {...inks},
+      frameColor: frameColor,
+      frameBlend: frameBlend,
+      frameEdge: frameEdge,
+      frameWide: frameWide,
+      wordStyle: wordStyle,
+    );
+    message = null;
+    notifyListeners();
+  }
+
+  /// [change] gives the colour as it's mixed so far. Each time anew to what there was before,
+  /// and however often it's done it's one step back.
+  void mixed(VoidCallback change) {
+    final was = _mixing;
+    if (was == null) return;
+    things = was.things;
+    paper = was.paper;
+    change();
+    _undo
+      ..clear()
+      ..addAll(was.undo);
+    if (!identical(things, was.things) || !identical(paper, was.paper)) {
+      _undo.add((things: was.things, paper: was.paper));
+    }
+  }
+
+  void endMix({required bool keep}) {
+    final was = _mixing;
+    if (was == null) return;
+    _mixing = null;
+    if (keep) return notifyListeners();
+    things = was.things;
+    paper = was.paper;
+    _undo
+      ..clear()
+      ..addAll(was.undo);
+    _redo
+      ..clear()
+      ..addAll(was.redo);
+    inks
+      ..clear()
+      ..addAll(was.inks);
+    frameColor = was.frameColor;
+    frameBlend = was.frameBlend;
+    frameEdge = was.frameEdge;
+    frameWide = was.frameWide;
+    wordStyle = was.wordStyle;
+    _changed();
+  }
+
   void undo() => _step(_undo, _redo);
   void redo() => _step(_redo, _undo);
 
@@ -387,6 +463,7 @@ class CanvasEditor extends ChangeNotifier {
       return;
     }
     if (from.isEmpty) return;
+    _mixing = null;
     to.add((things: things, paper: paper));
     final state = from.removeLast();
     // What was done to every page is undone on every page.
@@ -774,10 +851,29 @@ class CanvasEditor extends ChangeNotifier {
   /// The page may be seen on all of [space], and fits in what isn't [covered] by bars.
   void roomIs(Size space, [EdgeInsets covered = EdgeInsets.zero]) {
     if (space == _space && covered == _covered) return;
+    final near = space == _space && zoomed;
     _space = space;
     _covered = covered;
-    fit(tell: false);
+    if (!near) {
+      _lifted = 0;
+      return fit(tell: false);
+    }
+    // Who looks at something closely goes on doing so: what's chosen is only moved out from
+    // under the bar, and back again once that's smaller.
+    _fits(_free, book.page);
+    origin = origin.translate(0, _lifted);
+    _lifted = 0;
+    if (chosen.isEmpty) return;
+    final low = chosenThings.map((one) => toScreen(one.bounds.bottomLeft).dy).reduce(math.max);
+    final high = chosenThings.map((one) => toScreen(one.bounds.topLeft).dy).reduce(math.min);
+    final up = math.min(low + 12 - _free.bottom, high - _free.top - 12);
+    if (up <= 0) return;
+    _lifted = up;
+    origin = origin.translate(0, -up);
   }
+
+  /// How far the page went up for a higher bar.
+  double _lifted = 0;
 
   EdgeInsets _covered = EdgeInsets.zero;
   Rect get _free => _covered.deflateRect(Offset.zero & (_space ?? Size.zero));
@@ -785,6 +881,13 @@ class CanvasEditor extends ChangeNotifier {
   void fit({bool tell = true}) {
     final space = _free;
     final page = book.page;
+    _fits(space, page);
+    scale = _fitScale;
+    origin = _fitOrigin;
+    if (tell) notifyListeners();
+  }
+
+  void _fits(Rect space, Size page) {
     _fitScale = math.min((space.width - 12) / page.width, (space.height - 14) / page.height);
     _fitOrigin =
         space.topLeft +
@@ -792,9 +895,6 @@ class CanvasEditor extends ChangeNotifier {
           (space.width - page.width * _fitScale) / 2,
           (space.height - page.height * _fitScale) / 2,
         );
-    scale = _fitScale;
-    origin = _fitOrigin;
-    if (tell) notifyListeners();
   }
 
   Offset toPage(Offset screen) => (screen - origin) / scale;

@@ -199,6 +199,7 @@ const french = <String, String>{
   'Arrangement': 'Disposition',
   'Arrow': 'Flèche',
   'As it is, without a frame or words.': 'Tel quel, sans cadre ni texte.',
+  'As it was': 'Comme avant',
   'As it was to begin with': 'Comme au début',
   'As long as it isn’t ticked': 'Tant que ce n’est pas coché',
   'As long as none is chosen': 'Tant qu’aucune n’est choisie',
@@ -2187,6 +2188,7 @@ const french = <String, String>{
   'Torn': 'Déchiré',
   'Torn edge': 'Déchiré',
   'Total': 'Total',
+  'Touch the colour on the page.': 'Touche la couleur sur la page.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Suis chaque motif par {unit} séparément, comme un chat sur une planche de stickers.',
   'Travel': 'Voyage',

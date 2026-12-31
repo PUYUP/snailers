@@ -199,6 +199,7 @@ const italian = <String, String>{
   'Arrangement': 'Disposizione',
   'Arrow': 'Freccia',
   'As it is, without a frame or words.': 'Così com’è, senza cornice né testo.',
+  'As it was': 'Com’era',
   'As it was to begin with': 'Com’era all’inizio',
   'As long as it isn’t ticked': 'Finché non è spuntata',
   'As long as none is chosen': 'Finché nessuno è scelto',
@@ -2180,6 +2181,7 @@ const italian = <String, String>{
   'Torn': 'Strappato',
   'Torn edge': 'Strappato',
   'Total': 'Totale',
+  'Touch the colour on the page.': 'Tocca il colore sulla pagina.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Conta ogni disegno per {unit} separatamente, come un gatto su un foglio di sticker.',
   'Travel': 'Viaggio',

@@ -198,6 +198,7 @@ const spanish = <String, String>{
   'Arrangement': 'Disposición',
   'Arrow': 'Flecha',
   'As it is, without a frame or words.': 'Tal cual, sin marco ni texto.',
+  'As it was': 'Como estaba',
   'As it was to begin with': 'Como al principio',
   'As long as it isn’t ticked': 'Mientras no esté marcado',
   'As long as none is chosen': 'Mientras no haya ninguno elegido',
@@ -2169,6 +2170,7 @@ const spanish = <String, String>{
   'Torn': 'Rasgado',
   'Torn edge': 'Rasgado',
   'Total': 'Total',
+  'Touch the colour on the page.': 'Toca el color en la página.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Cuenta cada diseño por {unit} por separado, como un gato en una hoja de stickers.',
   'Travel': 'Viaje',

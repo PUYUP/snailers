@@ -8,6 +8,7 @@ import '../../config/app_config.dart';
 import '../canvas/shelf.dart';
 import '../canvas/used.dart';
 import '../collection/application/collection_providers.dart';
+import '../kept/kept_collection.dart' show keptProvider;
 import '../modules/hobbies.dart';
 import 'stats_providers.dart';
 
@@ -40,13 +41,109 @@ class Recap {
   bool get isEmpty => stats.creations == 0 && days.isEmpty && pages == 0;
 }
 
-final recapProvider = FutureProvider.autoDispose.family<Recap, StatsRange>((ref, range) async {
+/// When each creation in those days was finished, by what this phone keeps itself; null when it
+/// keeps nothing.
+final madeHereProvider = FutureProvider.autoDispose.family<List<DateTime>?, StatsRange>((
+  ref,
+  range,
+) async {
+  final kept = ref.watch(keptProvider.notifier);
+  final module = ref.watch(hobbyProvider).module.toJson();
+  final (from, until) = _between(range);
+  final made = <DateTime>[];
+  String? cursor;
+  for (var page = 0; page < 40; page++) {
+    final said = await kept.look('/api/v1/collection/items/', {
+      'module': module,
+      'kind': 'creation',
+      'draft': false,
+      'page_size': 100,
+      'cursor': ?cursor,
+    });
+    if (said is! Map) return page == 0 ? null : made;
+    for (final item in (said['results']! as List).cast<Map<String, Object?>>()) {
+      final at = DateTime.parse(item['published_at']! as String).toLocal();
+      if (!at.isBefore(from) && at.isBefore(until)) made.add(at);
+    }
+    cursor = switch (said['next']) {
+      final String next => Uri.parse(next).queryParameters['cursor'],
+      _ => null,
+    };
+    if (cursor == null) break;
+  }
+  return made;
+});
+
+/// The first moment of [range], and the first one after it.
+(DateTime, DateTime) _between(StatsRange range) =>
+    (range.start!, DateTime(range.end!.year, range.end!.month, range.end!.day + 1));
+
+/// What can be told from [made] alone, in the words of the server. The rest is nothing.
+Stats _statsOf(List<DateTime> made, StatsRange range) {
+  String day(DateTime at) => at.toIso8601String().substring(0, 10);
+  final days = <String, int>{};
+  for (final at in made) {
+    days[day(at)] = (days[day(at)] ?? 0) + 1;
+  }
+  int count(bool Function(DateTime at) which) => made.where(which).length;
+  return Stats.fromJson({
+    'start': day(range.start!),
+    'end': day(range.end!),
+    for (final name in const ['minutes', 'timed', 'longest', 'purchases', 'likes', 'waiting_count'])
+      name: 0,
+    for (final name in const ['minutes_before', 'spent_before', 'cost_per_creation']) name: null,
+    'creations_before': null,
+    'currency': '',
+    'spent': '0',
+    for (final name in const ['spent_other', 'shops', 'creation_costs', 'materials', 'tools'])
+      name: const <Object?>[],
+    'tags': const <Object?>[],
+    'waiting': const <Object?>[],
+    'creations': made.length,
+    'active_days': days.length,
+    'best_streak': 0,
+    'days': [
+      for (final MapEntry(:key, :value) in days.entries) {'date': key, 'count': value},
+    ],
+    'weekdays': [
+      for (var weekday = 1; weekday <= 7; weekday++) count((at) => at.weekday == weekday),
+    ],
+    'hours': [for (var hour = 0; hour < 24; hour++) count((at) => at.hour == hour)],
+    'bucket': 'month',
+    'buckets': [
+      for (
+        var month = DateTime(range.start!.year, range.start!.month);
+        !month.isAfter(range.end!);
+        month = DateTime(month.year, month.month + 1)
+      )
+        {
+          'start': day(month),
+          'minutes': 0,
+          'spent': '0',
+          'creations': count((at) => at.year == month.year && at.month == month.month),
+        },
+    ],
+  });
+}
+
+/// First what's on this phone, at once; then what the server says, if it can be reached. Only
+/// when there's nothing here and no connection either there's nothing to show.
+final recapProvider = StreamProvider.autoDispose.family<Recap, StatsRange>((ref, range) async* {
   final today = ref.watch(todayProvider);
-  final (stats, digital) = await (
-    ref.watch(statsProvider(range).future),
-    ref.watch(journalSumProvider(range).future),
-  ).wait;
-  return Recap(stats, digital, today);
+  final (told, pages, here) = (
+    ref.watch(statsProvider(range).future)..ignore(),
+    ref.watch(journalSumProvider(range).future)..ignore(),
+    ref.watch(madeHereProvider(range).future)..ignore(),
+  );
+  final digital = await pages;
+  final made = await here.onError((_, _) => null);
+  final mine = Recap(_statsOf(made ?? const [], range), digital, today);
+  if (!mine.isEmpty) yield mine;
+  try {
+    yield Recap(await told, digital, today);
+  } on Object {
+    if (mine.isEmpty) rethrow;
+  }
 });
 
 /// A photo of what was finished, or a page of a digital journal in small.
@@ -60,10 +157,7 @@ final recapPrintsProvider = FutureProvider.autoDispose.family<List<RecapPrint>, 
   ref,
   range,
 ) async {
-  final (from, until) = (
-    range.start!,
-    DateTime(range.end!.year, range.end!.month, range.end!.day + 1),
-  );
+  final (from, until) = _between(range);
   final query = const ItemQuery(
     kind: KindEnum.creation,
     draft: false,

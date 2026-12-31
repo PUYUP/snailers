@@ -47,6 +47,10 @@ tapi tidak dipakai sebagai foto.
 Semua bulan dan tahun ada di **Kilas balik** (`/stats/back`, `recaps_page.dart`), dibuka dari kartu di
 My stats: satu tahun sekali tampil, dari yang pertama ada isinya sampai sekarang.
 
+**Tanpa internet**: `recapProvider` menampilkan dulu yang ada di HP (karya dari salinan koleksi,
+`madeHereProvider`, dan halaman digital), lalu angka dari server begitu ada. Pesan gagal hanya bila di HP
+tidak ada apa-apa dan server tidak bisa dihubungi.
+
 ## Siput yang mengingatkan
 
 Di kepala home (`home/masthead.dart`, `home/reminder.dart`) siput membawa kalender kecil:

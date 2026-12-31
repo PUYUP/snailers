@@ -189,6 +189,7 @@ const japanese = <String, String>{
   'Arrangement': '並べ方',
   'Arrow': '矢印',
   'As it is, without a frame or words.': 'フレームや文字なし、そのままです。',
+  'As it was': '元に戻す',
   'As it was to begin with': '最初の見た目に戻す',
   'As long as it isn’t ticked': 'チェックしていないとき',
   'As long as none is chosen': 'まだ何も選んでいないとき',
@@ -2061,6 +2062,7 @@ const japanese = <String, String>{
   'Torn': 'ちぎった形',
   'Torn edge': 'ちぎり',
   'Total': '合計',
+  'Touch the colour on the page.': 'ページの中の色にふれてください。',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'シールシートのねこのように、{unit}の中のデザインを1つずつ数えます。',
   'Travel': '旅行',

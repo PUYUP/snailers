@@ -199,6 +199,7 @@ const portuguese = <String, String>{
   'Arrangement': 'Arranjo',
   'Arrow': 'Seta',
   'As it is, without a frame or words.': 'Como está, sem moldura nem texto.',
+  'As it was': 'Como estava',
   'As it was to begin with': 'Como no início',
   'As long as it isn’t ticked': 'Enquanto não estiver marcado',
   'As long as none is chosen': 'Enquanto nenhum foi escolhido',
@@ -2169,6 +2170,7 @@ const portuguese = <String, String>{
   'Torn': 'Rasgado',
   'Torn edge': 'Rasgada',
   'Total': 'Total',
+  'Touch the colour on the page.': 'Toque na cor na página.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Conte cada desenho por {unit} em separado, como um gato em uma cartela de adesivos.',
   'Travel': 'Viagem',

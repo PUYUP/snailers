@@ -184,6 +184,7 @@ const chinese = <String, String>{
   'Arrangement': '排列',
   'Arrow': '箭頭',
   'As it is, without a frame or words.': '保持原樣，沒有相框和文字。',
+  'As it was': '恢復原狀',
   'As it was to begin with': '恢復原本的樣子',
   'As long as it isn’t ticked': '還沒打勾時',
   'As long as none is chosen': '還沒選任何一個時',
@@ -2027,6 +2028,7 @@ const chinese = <String, String>{
   'Torn': '撕開',
   'Torn edge': '撕邊',
   'Total': '總計',
+  'Touch the colour on the page.': '點一下頁面上的顏色。',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       '分別計算每{unit}上的款式，例如貼紙上的貓。',
   'Travel': '旅行',

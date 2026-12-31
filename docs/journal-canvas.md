@@ -48,8 +48,12 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Stylus**: tekanan mengatur tebal, kemiringan melebarkan pensil dan krayon (`Stroke.flat`), tombolnya
   jadi penghapus selama ditekan, dan saat melayang ujungnya sudah terlihat. Mouse dan jari tidak punya
   tekanan.
-- **Pipet** di lembar warna (`colour_sheet.dart`): ambil warna dari halaman yang sedang dikerjakan, dengan
-  kaca pembesar.
+- **Campur warna** ada di bilah bawah (`ColourMixer`, tinggi 212), bukan lembar di atas halaman: halaman
+  bergeser sedikit dan tetap terlihat, benda yang dipilih langsung berganti warna selama digeser
+  (`beginMix`/`mixed`/`endMix` di `editor.dart`, satu langkah undo), ✓ memakai dan menyimpan warnanya,
+  silang atau tombol kembali memulangkan semuanya. Lembar lama (`mixColour`) hanya untuk tempat tanpa
+  halaman di bawahnya: pembuat washi, sampul buku, perangko, wajah mood.
+- **Pipet** di sana (`colour_sheet.dart`): sentuh halaman yang sedang dikerjakan, dengan kaca pembesar.
 - Memotong benda dari foto: ML Kit di Android (`ThingsInPhoto.kt`), Vision di iOS 17 ke atas
   (`ThingsInPhoto.swift`), selain itu dilingkari dengan jari. Fotonya tidak keluar dari HP.
   Selama mencari dan memotong ada animasinya (`cut_moves.dart`); diketuk berarti dilewati.

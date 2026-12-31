@@ -63,6 +63,23 @@ Future<Color?> mixColour(BuildContext context, Color start, {bool own = false}) 
       builder: (_) => _ColourSheet(start, own: own),
     );
 
+typedef MixColour = void Function(
+  Color start, {
+  required bool own,
+  required ValueChanged<Color> onColor,
+});
+
+/// Around a row of colours that has a page above it: there a colour is mixed in the bar the
+/// row is in ([ColourMixer]), with nothing over the page.
+class MixesHere extends InheritedWidget {
+  const MixesHere({required this.mix, required super.child, super.key});
+
+  final MixColour mix;
+
+  @override
+  bool updateShouldNotify(MixesHere old) => false;
+}
+
 /// Colours to pick from: a way to mix one, then those someone mixed, then [colors].
 class ColourRow extends StatelessWidget {
   const ColourRow({
@@ -80,6 +97,9 @@ class ColourRow extends StatelessWidget {
   final ValueChanged<Color> onColor;
 
   Future<void> _mix(BuildContext context, Color start, {bool own = false}) async {
+    if (context.getInheritedWidgetOfExactType<MixesHere>() case final here?) {
+      return here.mix(start, own: own, onColor: onColor);
+    }
     final color = await mixColour(context, start, own: own);
     if (color != null) onColor(color);
   }
@@ -263,25 +283,12 @@ class _ColourSheetState extends State<_ColourSheet> {
     }
   }
 
-  static const _dotsAcross = 720.0;
-
-  /// The colour there, of a few dots together: a photo is made of all kinds of them.
   void _takeAt(Offset spot) {
     final (:image, :dots) = _seen!;
-    var (r, g, b, n) = (0, 0, 0, 0);
-    for (var y = spot.dy.round() - 1; y <= spot.dy.round() + 1; y++) {
-      for (var x = spot.dx.round() - 1; x <= spot.dx.round() + 1; x++) {
-        if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
-        final at = (y * image.width + x) * 4;
-        r += dots.getUint8(at);
-        g += dots.getUint8(at + 1);
-        b += dots.getUint8(at + 2);
-        n++;
-      }
-    }
-    if (n == 0) return;
+    final color = _colourAt(image, dots, spot);
+    if (color == null) return;
     _spot = spot;
-    _mix(HSVColor.fromColor(Color.fromARGB(255, r ~/ n, g ~/ n, b ~/ n)));
+    _mix(HSVColor.fromColor(color));
   }
 
   void _mix(HSVColor next) {
@@ -343,17 +350,7 @@ class _ColourSheetState extends State<_ColourSheet> {
                   tooltip: tr('Delete'),
                   icon: const Icon(Icons.delete_outline_rounded),
                   onPressed: () => unawaited(() async {
-                    final sure = await surely(
-                      context,
-                      grave: true,
-                      title: tr('Delete this colour?'),
-                      action: tr('Delete'),
-                      points: [
-                        (Icons.palette_outlined, tr('What has this colour keeps it.')),
-                        forGood,
-                      ],
-                    );
-                    if (!sure || !context.mounted) return;
+                    if (!await _surelyDrop(context) || !context.mounted) return;
                     ownColours.drop(widget.start);
                     Navigator.pop(context);
                   }()),
@@ -446,6 +443,398 @@ class _ColourSheetState extends State<_ColourSheet> {
       ),
     );
   }
+}
+
+/// Whether this colour of one's own is to go; what has it keeps it.
+Future<bool> _surelyDrop(BuildContext context) => surely(
+  context,
+  grave: true,
+  title: tr('Delete this colour?'),
+  action: tr('Delete'),
+  points: [(Icons.palette_outlined, tr('What has this colour keeps it.')), forGood],
+);
+
+/// Mixing a colour in the bar below a page: what it's for has it at once.
+class ColourMixer extends StatefulWidget {
+  const ColourMixer({
+    required this.start,
+    required this.own,
+    required this.onChanged,
+    required this.onDone,
+    required this.taking,
+    required this.onTake,
+    super.key,
+  });
+
+  static const height = 212.0;
+
+  final Color start;
+
+  /// It's one of those someone mixed: it's changed, and can be thrown away.
+  final bool own;
+  final ValueChanged<Color> onChanged;
+
+  /// Null when it's to be as it was.
+  final ValueChanged<Color?> onDone;
+
+  /// A colour is taken from the page: see [ColourMixerState.take].
+  final bool taking;
+  final VoidCallback onTake;
+
+  @override
+  State<ColourMixer> createState() => ColourMixerState();
+}
+
+class ColourMixerState extends State<ColourMixer> {
+  late HSVColor _now = HSVColor.fromColor(widget.start);
+  late final _code = TextEditingController(text: codeOf(widget.start));
+
+  Color get _color => _now.toColor();
+
+  void take(Color color) => _mix(HSVColor.fromColor(color));
+
+  void _mix(HSVColor next) {
+    setState(() => _now = next.saturation == 0 ? next.withHue(_now.hue) : next);
+    _code.text = codeOf(_color);
+    widget.onChanged(_color);
+  }
+
+  void _typed(String text) {
+    if (colourOf(text) case final color?) {
+      final next = HSVColor.fromColor(color);
+      // The hue of a grey is nowhere: it stays where it was.
+      setState(() => _now = next.saturation == 0 ? next.withHue(_now.hue) : next);
+      widget.onChanged(_color);
+    }
+  }
+
+  /// It's among one's own from now on.
+  void keep() {
+    if (widget.own) ownColours.drop(widget.start);
+    ownColours.add(_color);
+    widget.onDone(_color);
+  }
+
+  Future<void> _drop() async {
+    if (!await _surelyDrop(context) || !mounted) return;
+    ownColours.drop(widget.start);
+    widget.onDone(null);
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final hue = HSVColor.fromAHSV(1, _now.hue, 1, 1).toColor();
+    final dark = _color.computeLuminance() < 0.45;
+    final on = dark ? const Color(0xFFFFFFFF) : const Color(0xFF2B211B);
+    const size = BoxConstraints.tightFor(width: 46, height: 46);
+    // Beside the bin there's just room for the code then.
+    final narrow = MediaQuery.sizeOf(context).width < 350;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: narrow ? 1 : 1.2,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        child: Column(
+          children: [
+            _Field(
+              key: const Key('colour-square'),
+              height: 104,
+              label: tr('Light and strength'),
+              onAt: (at) => _mix(_now.withSaturation(at.dx).withValue(1 - at.dy)),
+              painter: _SquarePainter(hue, Offset(_now.saturation, 1 - _now.value), _color),
+            ),
+            const SizedBox(height: 5),
+            _Field(
+              key: const Key('colour-hue'),
+              height: 32,
+              label: tr('Hue'),
+              onAt: (at) => _mix(_now.withHue(math.min(359.9, at.dx * 360))),
+              painter: _HuePainter(_now.hue / 360, hue),
+            ),
+            const SizedBox(height: 5),
+            Row(
+              spacing: narrow ? 2 : 6,
+              children: [
+                IconButton(
+                  tooltip: tr('As it was'),
+                  constraints: size,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => widget.onDone(null),
+                ),
+                IconButton(
+                  tooltip: tr('Take a colour from the page'),
+                  constraints: size,
+                  isSelected: widget.taking,
+                  style: widget.taking
+                      ? IconButton.styleFrom(
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                        )
+                      : null,
+                  icon: const Icon(Icons.colorize_rounded),
+                  onPressed: widget.onTake,
+                ),
+                // The colour as it is now, with its code to read and to type.
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: TextField(
+                      controller: _code,
+                      onChanged: _typed,
+                      maxLength: 7,
+                      textAlign: TextAlign.center,
+                      textAlignVertical: TextAlignVertical.center,
+                      expands: true,
+                      maxLines: null,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => keep(),
+                      textCapitalization: TextCapitalization.characters,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      cursorColor: on,
+                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[#0-9a-fA-F]'))],
+                      style: TextStyle(
+                        color: on,
+                        fontSize: narrow ? 14 : 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      decoration: InputDecoration(
+                        semanticCounterText: '',
+                        counterText: '',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        filled: true,
+                        fillColor: _color,
+                        border: _edge,
+                        enabledBorder: _edge,
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: colors.onSurface, width: 2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.own)
+                  IconButton(
+                    tooltip: tr('Delete'),
+                    constraints: size,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => unawaited(_drop()),
+                  ),
+                IconButton(
+                  tooltip: tr('Use this colour'),
+                  constraints: BoxConstraints.tightFor(width: narrow ? 54 : 62, height: 46),
+                  style: IconButton.styleFrom(
+                    backgroundColor: colors.tertiary,
+                    foregroundColor: colors.onTertiary,
+                  ),
+                  icon: const Icon(Icons.check_rounded),
+                  onPressed: keep,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static final _edge = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: const BorderSide(color: Color(0x383C230F)),
+  );
+}
+
+/// Over the page while a colour is taken from it: the finger is on the page itself, and what's
+/// under it is seen larger beside it.
+class ColourFromPage extends StatefulWidget {
+  const ColourFromPage({
+    required this.draw,
+    required this.toPage,
+    required this.wide,
+    required this.onColor,
+    required this.onDone,
+    super.key,
+  });
+
+  final PageDrawer draw;
+
+  /// Where on the page, [wide] across, a place on the screen is.
+  final Offset Function(Offset screen) toPage;
+  final double wide;
+  final ValueChanged<Color> onColor;
+
+  /// The finger is up again.
+  final VoidCallback onDone;
+
+  @override
+  State<ColourFromPage> createState() => _ColourFromPageState();
+}
+
+class _ColourFromPageState extends State<ColourFromPage> {
+  ui.Image? _image;
+  ByteData? _dots;
+
+  /// Of the finger on the screen, and of what's under it in the dots of the page.
+  (Offset, Offset)? _at;
+  Color _color = const Color(0xFFFFFFFF);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_see());
+  }
+
+  Future<void> _see() async {
+    try {
+      final image = await widget.draw(_dotsAcross);
+      final dots = await image.toByteData();
+      if (!mounted || dots == null) return image.dispose();
+      setState(() {
+        _image = image;
+        _dots = dots;
+      });
+    } on Object catch (error) {
+      debugPrint('The page can’t be seen: $error');
+      if (mounted) widget.onDone();
+    }
+  }
+
+  void _to(Offset screen) {
+    final (image, dots) = (_image, _dots);
+    if (image == null || dots == null) return;
+    final spot = widget.toPage(screen) * (image.width / widget.wide);
+    final color = _colourAt(image, dots, spot);
+    if (color == null) return; // beside the page
+    setState(() {
+      _at = (screen, spot);
+      _color = color;
+    });
+    widget.onColor(color);
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tr('Take a colour from the page'),
+    child: RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: {
+        EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+          EagerGestureRecognizer.new,
+          (_) {},
+        ),
+      },
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (event) => _to(event.localPosition),
+        onPointerMove: (event) => _to(event.localPosition),
+        onPointerUp: (_) {
+          if (_at != null) widget.onDone();
+        },
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: switch ((_image, _at)) {
+            (final image?, (final screen, final spot)) => _GlassPainter(
+              image,
+              screen,
+              spot,
+              _color,
+            ),
+            _ => null,
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+class _GlassPainter extends CustomPainter {
+  const _GlassPainter(this.page, this.at, this.spot, this.color);
+
+  final ui.Image page;
+  final Offset at;
+  final Offset spot;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => _glassOver(canvas, size, page, at, spot, 0.5, color);
+
+  @override
+  bool shouldRepaint(_GlassPainter old) => old.at != at || old.color != color || old.page != page;
+}
+
+const _dotsAcross = 720.0;
+
+/// The colour at [spot], of a few dots together: a photo is made of all kinds of them. Null
+/// beside the page.
+Color? _colourAt(ui.Image image, ByteData dots, Offset spot) {
+  var (r, g, b, n) = (0, 0, 0, 0);
+  for (var y = spot.dy.round() - 1; y <= spot.dy.round() + 1; y++) {
+    for (var x = spot.dx.round() - 1; x <= spot.dx.round() + 1; x++) {
+      if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
+      final at = (y * image.width + x) * 4;
+      r += dots.getUint8(at);
+      g += dots.getUint8(at + 1);
+      b += dots.getUint8(at + 2);
+      n++;
+    }
+  }
+  return n == 0 ? null : Color.fromARGB(255, r ~/ n, g ~/ n, b ~/ n);
+}
+
+/// What's under the finger [at], larger, in a ring of its [color]: above the finger, or under it
+/// where there's no room. [scale] is how large a dot of the [page] is.
+void _glassOver(
+  Canvas canvas,
+  Size size,
+  ui.Image page,
+  Offset at,
+  Offset spot,
+  double scale,
+  Color color,
+) {
+  const glass = 40.0, closer = 4.0;
+  final up = at.dy > glass * 2.4;
+  final middle = Offset(
+    at.dx.clamp(glass, math.max(glass, size.width - glass)),
+    at.dy + (up ? -glass * 1.7 : glass * 1.7),
+  );
+  final round = Rect.fromCircle(center: middle, radius: glass);
+  Paint ring(double width, Color color) => Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width;
+  canvas
+    ..drawCircle(at, 5, ring(3, const Color(0xFFFFFFFF)))
+    ..drawCircle(at, 5, ring(1.2, const Color(0xFF3C230F)))
+    ..drawCircle(middle.translate(0, 2), glass + 2, Paint()..color = const Color(0x40000000))
+    ..save()
+    ..clipPath(Path()..addOval(round))
+    ..drawRect(round, Paint()..color = const Color(0xFFFFFFFF))
+    ..drawImageRect(
+      page,
+      Rect.fromCircle(center: spot, radius: glass / scale / closer),
+      round,
+      Paint()..filterQuality = FilterQuality.low,
+    )
+    ..restore()
+    ..drawCircle(middle, glass - 4, ring(9, color))
+    ..drawCircle(middle, glass, ring(2, const Color(0xFFFFFFFF)))
+    ..drawCircle(middle, 3, ring(1.4, const Color(0xFFFFFFFF)));
 }
 
 /// Something to put a finger in anywhere: it tells where, from 0 to 1.
@@ -543,8 +932,6 @@ class _PagePainter extends CustomPainter {
   final Offset? spot;
   final Color color;
 
-  static const _glass = 40.0, _closer = 4.0;
-
   @override
   void paint(Canvas canvas, Size size) {
     final all = Rect.fromLTWH(0, 0, page.width.toDouble(), page.height.toDouble());
@@ -558,34 +945,7 @@ class _PagePainter extends CustomPainter {
     if (spot == null) return;
     final scale = size.width / page.width;
     final at = spot * scale;
-    // Above the finger; under it at the top of the page, where there's no room.
-    final up = at.dy > _glass * 2.4;
-    final middle = Offset(
-      at.dx.clamp(_glass, math.max(_glass, size.width - _glass)),
-      at.dy + (up ? -_glass * 1.7 : _glass * 1.7),
-    );
-    final round = Rect.fromCircle(center: middle, radius: _glass);
-    Paint ring(double width, Color color) => Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width;
-    canvas
-      ..drawCircle(at, 5, ring(3, const Color(0xFFFFFFFF)))
-      ..drawCircle(at, 5, ring(1.2, const Color(0xFF3C230F)))
-      ..drawCircle(middle.translate(0, 2), _glass + 2, Paint()..color = const Color(0x40000000))
-      ..save()
-      ..clipPath(Path()..addOval(round))
-      ..drawRect(round, Paint()..color = const Color(0xFFFFFFFF))
-      ..drawImageRect(
-        page,
-        Rect.fromCircle(center: spot, radius: _glass / scale / _closer),
-        round,
-        Paint()..filterQuality = FilterQuality.low,
-      )
-      ..restore()
-      ..drawCircle(middle, _glass - 4, ring(9, color))
-      ..drawCircle(middle, _glass, ring(2, const Color(0xFFFFFFFF)))
-      ..drawCircle(middle, 3, ring(1.4, const Color(0xFFFFFFFF)));
+    _glassOver(canvas, size, page, at, spot, scale, color);
   }
 
   @override

@@ -199,6 +199,7 @@ const german = <String, String>{
   'Arrangement': 'Anordnung',
   'Arrow': 'Pfeil',
   'As it is, without a frame or words.': 'So, wie es ist, ohne Rahmen und Text.',
+  'As it was': 'Wie vorher',
   'As it was to begin with': 'Wie am Anfang',
   'As long as it isn’t ticked': 'Solange nicht abgehakt',
   'As long as none is chosen': 'Solange keine gewählt ist',
@@ -2182,6 +2183,7 @@ const german = <String, String>{
   'Torn': 'Gerissen',
   'Torn edge': 'Gerissen',
   'Total': 'Gesamt',
+  'Touch the colour on the page.': 'Tippe auf die Farbe auf der Seite.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Zähle jedes Design pro {unit} einzeln, etwa eine Katze auf einem Stickerbogen.',
   'Travel': 'Reise',

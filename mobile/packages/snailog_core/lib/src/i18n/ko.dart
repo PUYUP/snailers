@@ -190,6 +190,7 @@ const korean = <String, String>{
   'Arrangement': '배열',
   'Arrow': '화살표',
   'As it is, without a frame or words.': '틀이나 글 없이 있는 그대로예요.',
+  'As it was': '원래대로',
   'As it was to begin with': '처음 모습으로',
   'As long as it isn’t ticked': '아직 체크하지 않았을 때',
   'As long as none is chosen': '아직 아무것도 고르지 않았을 때',
@@ -2073,6 +2074,7 @@ const korean = <String, String>{
   'Torn': '찢은 모양',
   'Torn edge': '찢은 느낌',
   'Total': '합계',
+  'Touch the colour on the page.': '페이지에 있는 색을 눌러 보세요.',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       '스티커 시트의 고양이처럼 {unit}마다 디자인을 따로 세요.',
   'Travel': '여행',

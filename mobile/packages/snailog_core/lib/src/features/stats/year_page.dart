@@ -65,7 +65,7 @@ class _YearPageState extends ConsumerState<YearPage> {
     return Scaffold(
       appBar: itemBar(context, title: tr('Your {year}', {'year': widget.year})),
       body: switch (recap) {
-        AsyncValue(:final value?) when photos.hasValue || !photos.isLoading =>
+        AsyncValue(:final value?) =>
           value.isEmpty
               ? Center(
                   child: QuietMessage(
