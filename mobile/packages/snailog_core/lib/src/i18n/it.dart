@@ -2,6 +2,7 @@
 const italian = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} da acquisti passati)',
+  '+ Other': '+ Altro',
   '+{hiddenMaterials} private': '+{hiddenMaterials} privati',
   '+{more} more': '+{more} altri',
   ', by {maker}': ', di {maker}',
@@ -305,6 +306,7 @@ const italian = <String, String>{
   'Choose excerpts': 'Scegli gli estratti',
   'Choose for me': 'Scegli per me',
   'Choose from library': 'Scegli dalla galleria',
+  'Choose more things, to move or join them': 'Scegli altri elementi, da spostare o unire',
   'Choose pages': 'Scegli le pagine',
   'Choose the cover': 'Scegli la copertina',
   'Choose what to do below.': 'Scegli qui sotto cosa fare.',

@@ -862,19 +862,29 @@ class PlanPage {
   // ------------------------------------------------- what someone made of it, over that ----
 
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
-  Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
-    (final Words own, final Words fresh) when fresh.id == noteId => _noted(own, fresh),
-    (final Words own, final Words fresh)
-        when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
-      _retold(own, fresh.text),
-    (final Frame own, final Frame fresh) => _filled(own, fresh),
-    (final Ink own, final Ink fresh) when roleOf(fresh.id) == 'icon' => _inked(
-      own,
-      // Of a habit that isn't kept up yet it's as someone coloured it.
-      fresh.strokes.first.color == own.strokes.first.color ? null : _lightOf(fresh),
-    ),
-    _ => own,
-  };
+  Thing _content(Thing own, Thing fresh, [Map<String, Thing> all = const {}]) =>
+      switch ((own, fresh)) {
+        (final Words own, final Words fresh) when fresh.id == noteId => _noted(own, fresh),
+        (final Words own, final Words fresh)
+            when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
+          _retold(own, fresh.text),
+        (final Frame own, final Frame fresh) => _filled(own, fresh),
+        (final Ink own, final Ink fresh) when roleOf(fresh.id) == 'icon' => _inked(
+          own,
+          // Of a habit that isn't kept up yet it's as someone coloured it.
+          fresh.strokes.first.color == own.strokes.first.color
+              ? null
+              : _lightOf(fresh) ??
+                    // Coloured while it was kept up: now as the line around it.
+                    (_lightOf(own) == null
+                        ? null
+                        : switch (all[fresh.id.replaceFirst('icon', 'habit')]) {
+                            Frame(:final line?) => line,
+                            _ => fresh.strokes.first.color,
+                          }),
+        ),
+        _ => own,
+      };
 
   /// [own] with other words in it, as wide as it was and from the same corner on.
   static Words _retold(Words own, String text) {
@@ -908,7 +918,11 @@ class PlanPage {
           filled: () => fresh.filled == null
               ? null
               : own.filled ??
-                    (roleOf(fresh.id) == 'habit' ? own.line ?? fresh.filled : fresh.filled),
+                    switch (own.line) {
+                      final line? when roleOf(fresh.id) == 'habit' => line,
+                      final line? when line != fresh.line => lighter(line),
+                      _ => fresh.filled,
+                    },
         )
       : own;
 
@@ -1007,7 +1021,7 @@ class PlanPage {
     final fresh = {
       for (final id in made.keys)
         if (!gone.contains(id))
-          id: own[id] == null ? _expected(id, own) : _content(own[id]!, made[id]!),
+          id: own[id] == null ? _expected(id, own) : _content(own[id]!, made[id]!, own),
     };
     final things = <Thing>[];
     for (final thing in now.things) {

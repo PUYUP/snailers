@@ -2,6 +2,7 @@
 const chinese = <String, String>{
   '#hashtag': '#主題標籤',
   ' ({x} from past purchases)': '（過去購買{x}）',
+  '+ Other': '+ 加選',
   '+{hiddenMaterials} private': '+{hiddenMaterials} 不公開',
   '+{more} more': '還有 {more} 項',
   ', by {maker}': '，{maker}',
@@ -289,6 +290,7 @@ const chinese = <String, String>{
   'Choose excerpts': '選擇片段',
   'Choose for me': '幫我選',
   'Choose from library': '從相簿選擇',
+  'Choose more things, to move or join them': '再選其他物件，一起移動或組合',
   'Choose pages': '選擇頁面',
   'Choose the cover': '選擇封面',
   'Choose what to do below.': '在下方選擇要做什麼。',

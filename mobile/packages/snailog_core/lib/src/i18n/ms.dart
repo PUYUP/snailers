@@ -2,6 +2,7 @@
 const malay = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} daripada pembelian lama)',
+  '+ Other': '+ Lain',
   '+{hiddenMaterials} private': '+{hiddenMaterials} peribadi',
   '+{more} more': '+{more} lagi',
   ', by {maker}': ', oleh {maker}',
@@ -306,6 +307,8 @@ const malay = <String, String>{
   'Choose excerpts': 'Pilih petikan',
   'Choose for me': 'Pilihkan untuk saya',
   'Choose from library': 'Pilih daripada galeri',
+  'Choose more things, to move or join them':
+      'Pilih benda lain juga, untuk digerakkan atau digabungkan',
   'Choose pages': 'Pilih halaman',
   'Choose the cover': 'Pilih kulit',
   'Choose what to do below.': 'Pilih di bawah apa yang hendak dibuat.',

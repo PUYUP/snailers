@@ -2,6 +2,7 @@
 const thai = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} จากการซื้อครั้งก่อน)',
+  '+ Other': '+ เพิ่ม',
   '+{hiddenMaterials} private': '+{hiddenMaterials} ส่วนตัว',
   '+{more} more': '+{more} เพิ่มเติม',
   ', by {maker}': ', โดย {maker}',
@@ -303,6 +304,7 @@ const thai = <String, String>{
   'Choose excerpts': 'เลือกช่วงเสียง',
   'Choose for me': 'เลือกให้ฉัน',
   'Choose from library': 'เลือกจากแกลเลอรี',
+  'Choose more things, to move or join them': 'เลือกสิ่งอื่นเพิ่ม เพื่อย้ายหรือรวมกัน',
   'Choose pages': 'เลือกหน้า',
   'Choose the cover': 'เลือกภาพปก',
   'Choose what to do below.': 'เลือกด้านล่างว่าจะทำอะไร',

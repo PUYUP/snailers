@@ -3,6 +3,7 @@
 const indonesian = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} dari pembelian lama)',
+  '+ Other': '+ Lain',
   '+{hiddenMaterials} private': '+{hiddenMaterials} privat',
   '+{more} more': '+{more} lagi',
   ', by {maker}': ', oleh {maker}',
@@ -307,6 +308,7 @@ const indonesian = <String, String>{
   'Choose excerpts': 'Pilih cuplikan',
   'Choose for me': 'Pilihkan untukku',
   'Choose from library': 'Pilih dari galeri',
+  'Choose more things, to move or join them': 'Pilih benda lain juga, untuk digeser atau digabung',
   'Choose pages': 'Pilih halaman',
   'Choose the cover': 'Pilih sampul',
   'Choose what to do below.': 'Pilih di bawah mau diapakan.',

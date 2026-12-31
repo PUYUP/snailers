@@ -2,6 +2,7 @@
 const polish = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} z wcześniejszych zakupów)',
+  '+ Other': '+ Inne',
   '+{hiddenMaterials} private': '+{hiddenMaterials} prywatne',
   '+{more} more': '+{more} więcej',
   ', by {maker}': ', autor: {maker}',
@@ -305,6 +306,8 @@ const polish = <String, String>{
   'Choose excerpts': 'Wybierz fragmenty',
   'Choose for me': 'Wybierz za mnie',
   'Choose from library': 'Wybierz z galerii',
+  'Choose more things, to move or join them':
+      'Wybierz więcej rzeczy, aby je przesunąć lub połączyć',
   'Choose pages': 'Wybierz strony',
   'Choose the cover': 'Wybierz okładkę',
   'Choose what to do below.': 'Wybierz poniżej, co zrobić.',

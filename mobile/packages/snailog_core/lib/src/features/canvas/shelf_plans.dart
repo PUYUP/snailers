@@ -88,11 +88,14 @@ extension Planning on Shelf {
       [...books, ...bin].where((one) => one.id == id && isPlanner(one)).firstOrNull;
 
   /// How the page of [day] in [book] is set out by itself; [leaf] is what's on it now.
-  Future<PlanPage> setOut(Book book, DateTime day, [Leaf? leaf]) async => PlanPage(
+  Future<PlanPage> setOut(Book book, DateTime day, [Leaf? leaf]) async =>
+      _outWith(book, day, await read('$patternMark${book.id}'), leaf);
+
+  PlanPage _outWith(Book book, DateTime day, Leaf pattern, Leaf? leaf) => PlanPage(
     size: book.size.page,
     look: plans.looks[book.id]!,
     plan: plans.on(book.id, day),
-    pattern: await read('$patternMark${book.id}'),
+    pattern: pattern,
     lines: leaf?.paper.gone ?? const {},
     also: {
       for (final thing in leaf?.things ?? const <Thing>[])
@@ -447,13 +450,6 @@ extension Planning on Shelf {
     return () => put(before[name]!, {...before}..remove(name));
   }
 
-  PlanPage _outWith(Book book, DateTime day, Leaf pattern) => PlanPage(
-    size: book.size.page,
-    look: plans.looks[book.id]!,
-    plan: plans.on(book.id, day),
-    pattern: pattern,
-  );
-
   /// All of the same kind look like [some], on every page; where they are stays. [some] are on
   /// the page of [day].
   Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
@@ -473,9 +469,10 @@ extension Planning on Shelf {
     );
     final page = planPage(book.id, day);
     final roles = {for (final id in looks.keys) roleOf(id)};
-    return _setPattern(book, fresh, {
-      page: _outWith(book, day, fresh).alike(await read(page), roles),
-    });
+    final leaf = await read(page);
+    final out = _outWith(book, day, fresh, leaf);
+    // Set out anew right away: it's the open one, which isn't written over while someone's at it.
+    return _setPattern(book, fresh, {page: out.over(out.alike(leaf, roles))});
   }
 
   /// The pages from that of [day] on are set out like it, where nobody changed them. Those
@@ -486,7 +483,7 @@ extension Planning on Shelf {
     final leaf = await read(name);
     final fresh = (await setOut(book, day, leaf)).asPattern(leaf);
     final since = pattern.paper.since;
-    final pages = {name: _outWith(book, day, fresh).eased(leaf)};
+    final pages = {name: _outWith(book, day, fresh, leaf).eased(leaf)};
     if (pattern.things.any((one) => one.id != everyOne(one.id)) || pattern.paper.gone.isNotEmpty) {
       for (final page in book.pages) {
         final at = planIn(page)?.$2;

@@ -2,6 +2,7 @@
 const german = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} aus früheren Käufen)',
+  '+ Other': '+ Mehr',
   '+{hiddenMaterials} private': '+{hiddenMaterials} privat',
   '+{more} more': '+{more} weitere',
   ', by {maker}': ', von {maker}',
@@ -304,6 +305,7 @@ const german = <String, String>{
   'Choose excerpts': 'Ausschnitte wählen',
   'Choose for me': 'Für mich auswählen',
   'Choose from library': 'Aus der Galerie wählen',
+  'Choose more things, to move or join them': 'Mehr auswählen, zum Verschieben oder Verbinden',
   'Choose pages': 'Seiten auswählen',
   'Choose the cover': 'Titelbild wählen',
   'Choose what to do below.': 'Wähle unten, was damit passiert.',

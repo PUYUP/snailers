@@ -192,6 +192,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     barisnya membawa barisnya.
   - Tanpa kebiasaan, bagiannya hilang dari halaman; tombol "Kebiasaan" di bawah halaman tetap ada, dan yang pernah
     dihapus (atau bawaan awal) bisa dimasukkan lagi dengan sekali ketuk.
+  - Suasana hati dan kebiasaan (lingkaran dan gambarnya) diberi warna seperti gabungan lain: satu baris warna untuk
+    semua yang dipilih kalau jenisnya campur. Yang sedang dipilih atau dicentang terisi warna itu.
+  - Beberapa benda sekaligus: pilih satu, "+ Lain", ketuk yang lain, lalu geser bersama atau "Gabung". Titik
+    pegangan yang hanya diketuk meneruskan ketukannya ke benda di bawahnya. Berlaku di semua jurnal digital.
   - Semua 24 jam bisa dipilih. Di atas 16 jam, jadwal memakai seluruh sisi kiri dan bagian lain di kanan.
   - Catatan ditulis di halaman tersendiri, sampai 5000 huruf. Di planner (juga PDF dan gambar) yang tidak muat
     tampil awalnya saja dengan "…"; utuhnya ada di data, di pencarian, dan lewat "Baca catatan lengkap".

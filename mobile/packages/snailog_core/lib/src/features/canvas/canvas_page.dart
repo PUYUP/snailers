@@ -1375,6 +1375,13 @@ class _Choices extends StatelessWidget {
                   spoken: tr('Ungroup'),
                 )
               : act(Icons.layers_outlined, tr('Join'), editor.groupOrPart, spoken: tr('Group')),
+        if (!editor.selecting && !locked)
+          act(
+            Icons.library_add_outlined,
+            tr('+ Other'),
+            editor.chooseMore,
+            spoken: tr('Choose more things, to move or join them'),
+          ),
         if (editor.tool == Tool.washi && !editor.selecting)
           act(Icons.content_cut_rounded, tr('Ends'), onEnds, spoken: tr('Cut the ends')),
         if (editor.boxes.isNotEmpty) act(Icons.rounded_corner_rounded, tr('Rounding'), onCorners),
@@ -1560,21 +1567,26 @@ class _Dock extends StatelessWidget {
                       child: editor.isOwn && editor.looking && editor.chosen.isEmpty
                           ? _Arranged(editor)
                           : editor.selecting || editor.tool == Tool.hand
-                          ? _Explained(
-                              editor.chosen.isNotEmpty && editor.allLocked
-                                  ? tr('Locked: it stays where it is. Tap Locked to free it.')
-                                  : editor.chosen.length > 1
-                                  ? tr(
-                                      '{count} things chosen. Move, turn or resize them together.',
-                                      {'count': editor.chosen.length},
-                                    )
-                                  : !editor.selecting
-                                  ? editor.chosen.isEmpty
-                                        ? tr(
-                                            'Tap a thing to move or change it, or pick a tool below.',
-                                          )
-                                        : tr('Drag the thing to move it. Tap beside it when done.')
-                                  : tr('Tap a few things, or drag a box around them.'),
+                          ? _Coloured(
+                              editor,
+                              _Explained(
+                                editor.chosen.isNotEmpty && editor.allLocked
+                                    ? tr('Locked: it stays where it is. Tap Locked to free it.')
+                                    : editor.chosen.length > 1
+                                    ? tr(
+                                        '{count} things chosen. Move, turn or resize them together.',
+                                        {'count': editor.chosen.length},
+                                      )
+                                    : !editor.selecting
+                                    ? editor.chosen.isEmpty
+                                          ? tr(
+                                              'Tap a thing to move or change it, or pick a tool below.',
+                                            )
+                                          : tr(
+                                              'Drag the thing to move it. Tap beside it when done.',
+                                            )
+                                    : tr('Tap a few things, or drag a box around them.'),
+                              ),
                             )
                           : Row(
                               children: [
@@ -1708,6 +1720,26 @@ class _Arranged extends StatelessWidget {
 
 /// A few words in a row that's only so high: with large letters they get smaller again, so
 /// none are cut off.
+/// What's said about the things that are chosen, and below it a colour for all of them: they're
+/// of several kinds, so there's no tool that has it.
+class _Coloured extends StatelessWidget {
+  const _Coloured(this.editor, this.said);
+
+  final CanvasEditor editor;
+  final Widget said;
+
+  @override
+  Widget build(BuildContext context) => editor.canPaint
+      ? Column(
+          children: [
+            Expanded(child: said),
+            _ColorRow(height: 48, chosen: editor.paintNow, onColor: editor.paintAll),
+            const SizedBox(height: 2),
+          ],
+        )
+      : said;
+}
+
 class _Explained extends StatelessWidget {
   const _Explained(this.text);
 

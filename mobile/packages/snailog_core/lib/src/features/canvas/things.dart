@@ -830,6 +830,9 @@ enum Lean { down, across, slant, round }
 /// From the colour of a shape to another one.
 typedef Blend = ({Color to, Lean lean});
 
+/// [color] as it fills what has a line of it around.
+Color lighter(Color color) => Color.lerp(color, const Color(0xFFFFFFFF), 0.7)!;
+
 /// A box or another form, with a [line] around it, [filled] or both.
 class Frame extends Boxed {
   const Frame({

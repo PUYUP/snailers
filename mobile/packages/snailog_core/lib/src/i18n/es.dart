@@ -2,6 +2,7 @@
 const spanish = <String, String>{
   '#hashtag': '#hashtag',
   ' ({x} from past purchases)': ' ({x} de compras anteriores)',
+  '+ Other': '+ Otro',
   '+{hiddenMaterials} private': '+{hiddenMaterials} privados',
   '+{more} more': '+{more} más',
   ', by {maker}': ', de {maker}',
@@ -304,6 +305,7 @@ const spanish = <String, String>{
   'Choose excerpts': 'Elegir fragmentos',
   'Choose for me': 'Elegir por mí',
   'Choose from library': 'Elegir de la galería',
+  'Choose more things, to move or join them': 'Elegir más cosas, para moverlas o unirlas',
   'Choose pages': 'Elegir páginas',
   'Choose the cover': 'Elegir la portada',
   'Choose what to do below.': 'Elige abajo qué hacer.',

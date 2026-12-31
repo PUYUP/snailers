@@ -2,6 +2,7 @@
 const japanese = <String, String>{
   '#hashtag': '#ハッシュタグ',
   ' ({x} from past purchases)': '（過去の購入から{x}）',
+  '+ Other': '+ 追加',
   '+{hiddenMaterials} private': '+{hiddenMaterials} 非公開',
   '+{more} more': 'ほか{more}件',
   ', by {maker}': '、{maker}',
@@ -295,6 +296,7 @@ const japanese = <String, String>{
   'Choose excerpts': '抜粋を選ぶ',
   'Choose for me': 'おまかせで選ぶ',
   'Choose from library': 'ライブラリから選ぶ',
+  'Choose more things, to move or join them': 'ほかのものも選んで、動かしたりまとめたりする',
   'Choose pages': 'ページを選ぶ',
   'Choose the cover': '表紙を選ぶ',
   'Choose what to do below.': '下からすることを選んでください。',

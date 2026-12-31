@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
+import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
@@ -394,6 +395,95 @@ void main() {
     Navigator.pop(tester.element(find.text('New habit')));
     await until(tester, said('Change the habits'));
     await save(tester, 'ps4');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a mood and a habit in another colour, and two things joined', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    await tap(tester, find.text('Decorate the page'));
+    await until(tester, find.byType(CanvasPage));
+    final page = planPage('b1', day);
+    Future<Map<String, Thing>> now() async => {
+      for (final one in (await work(tester, () => shelf.read(page))).things) one.id: one,
+    };
+    Future<Color> colour(int which) async {
+      // Of those in sight.
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Colour \d')).at(which));
+      await settle(tester, 12);
+      return tester.widget<ColourRow>(find.byType(ColourRow).first).chosen!;
+    }
+
+    final (happy, reading, hour, below) = (
+      const Offset(258, 570),
+      const Offset(240, 490),
+      const Offset(33, 356),
+      const Offset(33, 388),
+    );
+    await tester.tapAt(happy);
+    await until(tester, find.byType(ColourRow));
+    await save(tester, 'pc1');
+    final green = await colour(1);
+    await save(tester, 'pc2');
+    expect((await now())['plan.mood.happy'], isA<Frame>().having((one) => one.line, 'line', green));
+    expect((await now())['plan.face.happy'], isA<Ink>());
+    expect(((await now())['plan.face.happy']! as Ink).strokes.first.color, green);
+    // On all of them.
+    await tap(tester, find.text('All alike'));
+    Color? low(Map<String, Thing> all) => (all['plan.mood.low']! as Frame).line;
+    for (var i = 0; i < 20 && low(await now()) != green; i++) {
+      await settle(tester, 4);
+    }
+    await save(tester, 'pc9');
+    expect(low(await now()), green);
+    expect(((await now())['plan.face.low']! as Ink).strokes.first.color, green);
+    // A habit that was kept up: its sign stays in sight, and is as the ring when it isn't.
+    await tap(tester, find.text('Done'));
+    await tester.tapAt(reading);
+    await until(tester, find.byType(ColourRow));
+    final other = await colour(2);
+    await settle(tester, 8);
+    final habit = (await now())['plan.habit.habit_read']! as Frame;
+    expect((habit.line, habit.filled), (other, other));
+    Color sign(Map<String, Thing> all) => (all['plan.icon.habit_read']! as Ink).strokes.first.color;
+    expect(sign(await now()).computeLuminance(), greaterThan(0.6));
+    await save(tester, 'pc3');
+    await tap(tester, find.text('Done'));
+
+    // One, another one, joined; and moved together.
+    final was = await now();
+    await tester.tapAt(hour);
+    await until(tester, find.text('+ Other'));
+    await tap(tester, find.text('+ Other'));
+    await save(tester, 'pc4');
+    await tester.tapAt(below);
+    await until(tester, find.text('Join'));
+    await save(tester, 'pc5');
+    await tap(tester, find.text('Join'));
+    await until(tester, find.text('Split'));
+    await save(tester, 'pc6');
+    await tap(tester, find.text('Done'));
+    await tester.tapAt(hour);
+    await until(tester, find.text('Split'));
+    await tester.dragFrom(hour, const Offset(0, -60));
+    await settle(tester, 12);
+    final moved = await now();
+    for (final id in ['plan.hour.1200', 'plan.hour.1400']) {
+      expect(
+        (moved[id]! as Boxed).pose.at.dy,
+        lessThan((was[id]! as Boxed).pose.at.dy - 10),
+        reason: id,
+      );
+    }
+    await tap(tester, find.text('Done'));
+    // Filled in: the mood in its own colour, and the habit not kept up.
+    await tap(tester, find.byIcon(Icons.arrow_back_rounded));
+    await until(tester, find.text('Decorate the page'));
+    await work(tester, () => shelf.feel(book(), day, DayMood.happy));
+    await work(tester, () => shelf.keepHabit(book(), day, 'habit_read', kept: false));
+    final after = await now();
+    expect((after['plan.mood.happy']! as Frame).filled, lighter(green));
+    expect((after['plan.habit.habit_read']! as Frame).filled, isNull);
+    expect(sign(after), other);
     expect(tester.takeException(), isNull);
   });
 

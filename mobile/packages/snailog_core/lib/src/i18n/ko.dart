@@ -2,6 +2,7 @@
 const korean = <String, String>{
   '#hashtag': '#해시태그',
   ' ({x} from past purchases)': ' (지난 구매에서 {x})',
+  '+ Other': '+ 추가',
   '+{hiddenMaterials} private': '+{hiddenMaterials} 비공개',
   '+{more} more': '외 {more}개',
   ', by {maker}': ', {maker}',
@@ -296,6 +297,7 @@ const korean = <String, String>{
   'Choose excerpts': '발췌 고르기',
   'Choose for me': '대신 골라 주기',
   'Choose from library': '앨범에서 선택',
+  'Choose more things, to move or join them': '다른 것도 골라 함께 옮기거나 묶기',
   'Choose pages': '페이지 고르기',
   'Choose the cover': '표지 고르기',
   'Choose what to do below.': '아래에서 할 일을 고르세요.',

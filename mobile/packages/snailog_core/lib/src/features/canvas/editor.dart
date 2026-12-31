@@ -752,9 +752,26 @@ class CanvasEditor extends ChangeNotifier {
     _lent = tool != Tool.hand;
   }
 
+  /// More is being chosen to go with what was: once nothing is, or it's joined, the hand is
+  /// back.
+  bool _adding = false;
+
+  void chooseMore() {
+    final adding = !selecting;
+    take(null);
+    _adding = adding;
+  }
+
+  void _added() {
+    _adding = false;
+    selecting = false;
+    _lend();
+  }
+
   @override
   void notifyListeners() {
     if (_cornering && boxes.isEmpty) _cornering = false;
+    if (_adding && chosen.isEmpty) _added();
     if (_lent && chosen.isEmpty) {
       _lent = false;
       tool = Tool.hand;
@@ -935,6 +952,7 @@ class CanvasEditor extends ChangeNotifier {
     };
     use(() {
       _lent = false;
+      _adding = false;
       boxing = false;
       shaping = false;
       selecting = next == null;
@@ -1093,6 +1111,7 @@ class CanvasEditor extends ChangeNotifier {
         ? things
         : [...things.where((one) => !chosen.contains(one.id)), ...chosenThings];
     _replace({for (final thing in all) thing.id: thing});
+    if (_adding && group != null) _added();
   });
 
   void duplicate() {
@@ -1373,6 +1392,49 @@ class CanvasEditor extends ChangeNotifier {
     frameColor = color;
     notifyListeners();
   }
+
+  /// What of things of several kinds can be given one colour together.
+  Iterable<Thing> get _paintable =>
+      chosenThings.where((one) => !one.locked && (one is Frame || one is Ink || one is Words));
+  bool get canPaint => _paintable.isNotEmpty;
+  Color? get paintNow => switch (_paintable.firstOrNull) {
+    Frame(:final line, :final filled) => line ?? filled,
+    Ink(:final strokes) => strokes.first.color,
+    Words(:final style) => style.color,
+    _ => null,
+  };
+
+  /// Everything that's chosen in one colour, whatever it is. What's filled otherwise than its
+  /// line stays lighter than that, and what's on something full of it can still be seen.
+  void paintAll(Color color) => _act(() {
+    final all = [..._paintable];
+    bool isFull(Frame one) => one.filled != null && (one.line == null || one.line == one.filled);
+    final full = [
+      for (final one in all.whereType<Frame>())
+        if (isFull(one)) one,
+    ];
+    Color on(Thing thing) => full.any((one) => one.bounds.contains(thing.bounds.center))
+        ? (color.computeLuminance() < 0.4 ? const Color(0xFFFFFFFF) : const Color(0xFF2B211B))
+        : color;
+    _replace({
+      for (final one in all)
+        one.id: switch (one) {
+          final Frame frame => frame.coloured(
+            line: () => frame.line == null ? null : color,
+            filled: () => frame.filled == null
+                ? null
+                : isFull(frame)
+                ? color
+                : lighter(color),
+          ),
+          final Ink ink => ink.keeping([
+            for (final stroke in ink.strokes) stroke.coloured(on(ink)),
+          ]),
+          final Words words => _set(words, style: words.style.copyWith(color: on(words))),
+          _ => one,
+        },
+    });
+  });
 
   /// The second colour for what's chosen and for what comes next; none for one colour.
   void blendTo(Blend? blend) {
@@ -2356,7 +2418,13 @@ class CanvasEditor extends ChangeNotifier {
         if (did == _Doing.side && _marked) stretched = true;
         final page = Offset.zero & book.page;
         if (!_marked) {
-          if (did == _Doing.moving && !_peeled) _touched(_start);
+          // A handle that's only tapped is in the way of what's below it: that's meant then.
+          final below = did == _Doing.moving || !(selecting || looking)
+              ? null
+              : under(_start).firstOrNull;
+          if (did == _Doing.moving && !_peeled || below != null && !chosen.contains(below.id)) {
+            _touched(_start);
+          }
         } else if (_peeled && !page.contains(point)) {
           things = [...things.where((one) => !chosen.contains(one.id))];
           message = tr('Thrown away. Undo brings it back.');
