@@ -333,7 +333,7 @@ void main() {
   });
 
   test('a hot or a full phone: it doesn’t begin, and says why', () async {
-    phone.now = const PhoneState(heat: 3, free: 30000000000);
+    phone.now = const PhoneState(heat: 4, free: 30000000000);
     expect(await recorder().start(about), isFalse);
     expect(now().problem, contains('too hot'));
     expect(now().on, isFalse);
@@ -346,29 +346,37 @@ void main() {
   test('a battery that gets hot is said, and it pauses before it’s too much', () async {
     PhoneState at(double celsius, {bool charging = false}) =>
         PhoneState(heat: 0, celsius: celsius, charging: charging, free: 30000000000);
-    phone.now = at(44);
+    // Where a phone settles that films for an hour: nothing to say about it.
+    phone.now = at(48);
     await recorder().start(about);
     expect(now().warm, isFalse);
-    phone.now = at(48, charging: true);
-    await recorder().look();
-    expect(now().warm, isTrue);
-    phone.now = at(47.5);
-    await recorder().look();
-    expect(now().warm, isTrue);
-    phone.now = at(46.9);
+    phone.now = at(49.6, charging: true);
     await recorder().look();
     expect((now().films, now().warm), (true, false));
+    phone.now = at(52, charging: true);
+    await recorder().look();
+    expect((now().films, now().warm), (true, true));
+    phone.now = at(51.5);
+    await recorder().look();
+    expect(now().warm, isTrue);
+    phone.now = at(50.9);
+    await recorder().look();
+    expect((now().films, now().warm), (true, false));
+    // The phone slows itself down: said too, but it goes on.
+    phone.now = const PhoneState(heat: 3, celsius: 48, free: 30000000000);
+    await recorder().look();
+    expect((now().films, now().warm), (true, true));
     clock = clock.add(const Duration(minutes: 1));
-    phone.now = at(52);
+    phone.now = at(55);
     await recorder().look();
     expect((now().phase, now().done.length), (VideoPhase.paused, 1));
-    expect(now().problem, contains('52.0 °C'));
+    expect(now().problem, contains('55.0 °C'));
     expect(now().hot, isTrue);
     // Not at once again: it has to cool down first.
-    phone.now = at(51);
+    phone.now = at(54);
     expect(await recorder().resume(), isFalse);
     expect(now().phase, VideoPhase.paused);
-    phone.now = at(49);
+    phone.now = at(52.5);
     expect(await recorder().resume(), isTrue);
     expect((now().warm, now().hot), (true, false));
     expect(await recorder().stop(), hasLength(2));
@@ -554,14 +562,14 @@ void main() {
     clock = clock.add(const Duration(minutes: 1, seconds: 5));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('1:05'), findsOneWidget);
-    phone.now = const PhoneState(heat: 0, celsius: 49, charging: true, free: 30000000000);
+    phone.now = const PhoneState(heat: 0, celsius: 53, charging: true, free: 30000000000);
     await tester.runAsync(() => recorder().look());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     // Small, and out of the way; it shakes now and then.
     final warm = find.byTooltip('This phone is getting hot');
     expect(tester.getSize(warm).width, lessThanOrEqualTo(44));
-    expect(find.descendant(of: warm, matching: find.text('49°')), findsOneWidget);
+    expect(find.descendant(of: warm, matching: find.text('53°')), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
     await shot(tester, 'video-recording');
     // On a small phone it's over what the camera sees, at the right under it.
@@ -576,7 +584,7 @@ void main() {
     await tester.tap(warm);
     await settle();
     expect(find.text('Unplug the charger, and keep it out of the sun.'), findsOneWidget);
-    expect(find.text('49.0 °C'), findsOneWidget);
+    expect(find.text('53.0 °C'), findsOneWidget);
     expect(find.text('About 49 h 10 m of video'), findsOneWidget);
     await shot(tester, 'video-warm-sheet');
     await tester.tapAt(const Offset(180, 20));
@@ -587,17 +595,23 @@ void main() {
     expect(now().films, isTrue);
 
     // Too hot: how hot, and from when on it can go on; also on a small phone.
-    phone.now = const PhoneState(heat: 0, celsius: 52.4, free: 30000000000);
+    phone.now = const PhoneState(heat: 0, celsius: 55.4, free: 30000000000);
     unawaited(recorder().look());
     tester.view.physicalSize = const Size(1080, 1500);
-    await settle(find.text('52.4 °C'));
+    await settle(find.text('55.4 °C'));
     expect(find.text('Paused: too hot'), findsOneWidget);
-    expect(find.textContaining('You can go on below 50 °C'), findsOneWidget);
+    expect(find.textContaining('You can go on below 53 °C'), findsOneWidget);
     expect(
       tester.getRect(find.textContaining('You can go on below')).bottom,
       lessThan(tester.getRect(find.text('With sound')).top),
     );
     await shot(tester, 'video-too-hot');
+    // Cool enough by its degrees, but the phone itself says no: then no degrees to wait for.
+    phone.now = const PhoneState(heat: 4, celsius: 48, free: 30000000000);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(find.text('48.0 °C'));
+    expect(find.textContaining('You can go on below'), findsNothing);
+    expect(find.textContaining('Let it cool down'), findsOneWidget);
     phone.now = const PhoneState(heat: 0, celsius: 41, free: 30000000000);
     await tester.pump(const Duration(seconds: 5));
     await settle(find.text('41.0 °C'));

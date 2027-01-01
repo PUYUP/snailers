@@ -427,7 +427,8 @@ class _PausedState extends ConsumerState<_Paused> {
                               Text(
                                 cool
                                     ? tr('Cool enough. Tap ▶ to go on.')
-                                    : celsius != null
+                                    // Cooler than that, and the phone itself still says no.
+                                    : celsius != null && celsius >= less
                                     ? tr(
                                         'You can go on below {less} °C. What was recorded is kept.',
                                         {'less': less.round()},

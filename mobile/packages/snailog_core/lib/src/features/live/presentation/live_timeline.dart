@@ -8,6 +8,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../i18n/tr.dart';
 import '../../../theme/app_theme.dart';
+import '../../sound/sound_widgets.dart' show clockText;
 import '../application/lasted.dart';
 import '../application/span.dart';
 
@@ -23,6 +24,10 @@ double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilli
 /// What went on for a while, sound and video, is as long as that, in a row of its own: photos and
 /// notes come while it's recorded, and would cover it. They take turns there; only with two
 /// phones they go on at the same time, and then the row is shared.
+///
+/// While the maker is live it's [running]: it goes along with the clock by itself, and the needle is
+/// now. What's being recorded ends there, with how long it is already, counting: without that a long
+/// one seems to stand still against the side of the screen.
 class LiveTimeline extends StatefulWidget {
   const LiveTimeline({
     required this.start,
@@ -32,11 +37,15 @@ class LiveTimeline extends StatefulWidget {
     this.at,
     this.lasted = const Lasted(),
     this.onTime,
+    this.running = false,
     super.key,
   });
 
   final DateTime start;
   final List<TimelineEntry> entries;
+
+  /// It goes on by itself. It can be pulled back to see what was before, and returns by itself.
+  final bool running;
 
   /// What the needle is at while it's played, in place of the moment [selected].
   final DateTime? at;
@@ -55,8 +64,14 @@ class LiveTimeline extends StatefulWidget {
   /// How much the row of the recordings takes.
   static const bandRow = 28.0;
 
-  /// Minutes across the ruler's width.
-  static const span = 30.0;
+  /// Minutes across the ruler's width; fewer while it's [running], to see it move.
+  static const span = 30.0, runningSpan = 12.0;
+
+  /// Where now is while it's [running]: what was is seen, and there's room for how long it takes.
+  static const nowAt = 0.72;
+
+  /// How long it stays where it was pulled to.
+  static const lookingBack = Duration(seconds: 5);
 
   /// How far to drag for each moment.
   static const swipeStep = 40.0;
@@ -71,8 +86,15 @@ class _LiveTimelineState extends State<LiveTimeline> {
   int _at = 0;
   double _dragged = 0;
 
-  /// What's being recorded grows by itself.
+  /// What's being recorded grows by itself, and the clock goes on.
   Timer? _growing;
+  Duration? _every;
+
+  /// While it's running: how many minutes it was pulled back, whether it's being pulled now, and
+  /// when it returns.
+  double _back = 0;
+  bool _pulling = false;
+  Timer? _returning;
 
   @override
   void initState() {
@@ -87,18 +109,40 @@ class _LiveTimelineState extends State<LiveTimeline> {
   }
 
   void _grow() {
-    if (!widget.lasted.grows) {
-      _growing?.cancel();
-      _growing = null;
-    } else {
-      _growing ??= Timer.periodic(const Duration(seconds: 5), (_) => setState(() {}));
-    }
+    // A second at a time and nothing in between: the phone is warm enough from recording.
+    final every = switch (widget) {
+      LiveTimeline(running: true, lasted: Lasted(grows: true)) => const Duration(seconds: 1),
+      LiveTimeline(running: true) ||
+      LiveTimeline(lasted: Lasted(grows: true)) => const Duration(seconds: 5),
+      _ => null,
+    };
+    if (every == _every) return;
+    _growing?.cancel();
+    _every = every;
+    _growing = every == null ? null : Timer.periodic(every, (_) => setState(() {}));
   }
 
   @override
   void dispose() {
     _growing?.cancel();
+    _returning?.cancel();
     super.dispose();
+  }
+
+  void _pull(double by, double width) {
+    // Until the beginning is at the left.
+    const shown = LiveTimeline.runningSpan * (LiveTimeline.nowAt - 0.08);
+    final most = math.max(0.0, minutesSince(widget.start, DateTime.now()) - shown);
+    setState(() {
+      _pulling = true;
+      _back = (_back + by / width * LiveTimeline.runningSpan).clamp(0, most);
+    });
+  }
+
+  void _letGo() {
+    _returning?.cancel();
+    setState(() => _pulling = false);
+    _returning = Timer(LiveTimeline.lookingBack, () => setState(() => _back = 0));
   }
 
   void _swipeStart(DragStartDetails details) {
@@ -128,6 +172,19 @@ class _LiveTimelineState extends State<LiveTimeline> {
   @override
   Widget build(BuildContext context) {
     final ruler = ClipRect(child: _ruler(context));
+    if (widget.running) {
+      return LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onHorizontalDragStart: (_) => _returning?.cancel(),
+          onHorizontalDragUpdate: (details) => _pull(details.delta.dx, box.maxWidth),
+          onHorizontalDragEnd: (_) => _letGo(),
+          onHorizontalDragCancel: _letGo,
+          child: ruler,
+        ),
+      );
+    }
     if (widget.onSelect == null) return ruler;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -140,28 +197,31 @@ class _LiveTimelineState extends State<LiveTimeline> {
   }
 
   Widget _ruler(BuildContext context) {
-    final LiveTimeline(:start, :entries, :onSelect, :lasted, selected: index) = widget;
+    final LiveTimeline(:start, :entries, :onSelect, :lasted, :running, selected: index) = widget;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final played = widget.at;
     final now = minutesSince(start, DateTime.now());
-    var anchor = played != null
+    final anchor = running
+        // How far back; what's now is added in every turn, so that nothing has to move for it.
+        ? -_back
+        : played != null
         ? minutesSince(start, played)
         : index == null || entries.isEmpty
         ? now
         : minutesSince(start, entries[index].at);
-    // Its end stays in sight while it's recorded.
-    if (onSelect == null && lasted.grows) anchor = math.max(anchor, now - LiveTimeline.span * 0.4);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: anchor),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: MediaQuery.disableAnimationsOf(context) || _pulling
           ? Duration.zero
           : const Duration(milliseconds: 380),
       curve: Curves.easeOutCubic,
-      builder: (context, center, _) => LayoutBuilder(
+      builder: (context, at, _) => LayoutBuilder(
         builder: (context, box) {
-          final perMinute = box.maxWidth / LiveTimeline.span;
-          double x(double minutes) => box.maxWidth / 2 + (minutes - center) * perMinute;
+          final center = running ? now + at : at;
+          final eye = box.maxWidth * (running ? LiveTimeline.nowAt : 0.5);
+          final perMinute = box.maxWidth / (running ? LiveTimeline.runningSpan : LiveTimeline.span);
+          double x(double minutes) => eye + (minutes - center) * perMinute;
           double xOf(int time) => x((time - start.millisecondsSinceEpoch) / 60000);
           Widget? band(
             List<Span> spans, {
@@ -196,7 +256,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
             onTap: onTime == null
                 ? null
                 : (at) {
-                    final minutes = center + (at - box.maxWidth / 2) / perMinute;
+                    final minutes = center + (at - eye) / perMinute;
                     final time = start.millisecondsSinceEpoch + (minutes * 60000).round();
                     // In a pause: what came after it.
                     final span = spans.where((span) => (span.ended ?? time + 1) > time).firstOrNull;
@@ -205,8 +265,19 @@ class _LiveTimelineState extends State<LiveTimeline> {
           );
           final onTime = widget.onTime;
           final together = lasted.together;
+
+          /// How long it has been recorded for, where it ends.
+          Widget? counting(List<Span> spans, {required double top, required double height}) =>
+              spans.isEmpty || spans.last.ended != null || !running
+              ? null
+              : Positioned(
+                  left: x(now) + 8,
+                  top: top + 6,
+                  height: height,
+                  child: _Counting(spans, size: together ? 11 : 13),
+                );
           final needle = Positioned(
-            left: box.maxWidth / 2 - 1,
+            left: (running ? x(now) : eye) - 1,
             top: 0,
             bottom: 20,
             child: IgnorePointer(child: Container(width: 2, color: colors.primary)),
@@ -219,6 +290,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   painter: _Ticks(
                     start: start,
                     center: center,
+                    eye: eye,
                     perMinute: perMinute,
                     top: lasted.isEmpty ? 46 : 46 + LiveTimeline.bandRow,
                     tick: colors.outline,
@@ -235,7 +307,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   painter: _MomentLines(
                     at: [
                       for (final (i, entry) in entries.indexed)
-                        if (i != index && !lasted.videos.containsKey(entry.id))
+                        if ((i != index || running) && !lasted.videos.containsKey(entry.id))
                           if (x(minutesSince(start, entry.at)) case final at
                               when at >= 0 && at <= box.maxWidth)
                             at,
@@ -256,6 +328,9 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   onStart: onTime == null ? null : () => onTime(null, lasted.sounds.first.began),
                   onTime: onTime == null ? null : (time) => onTime(null, time),
                 ),
+              ?counting(lasted.sounds, height: together ? 15 : 22, top: together ? 57 : 43),
+              for (final spans in lasted.videos.values)
+                ?counting(spans, height: together ? 15 : 22, top: together ? 40 : 43),
               if (played == null) needle,
               for (final (i, entry) in entries.indexed)
                 if (lasted.videos[entry.id] case final spans?)
@@ -305,6 +380,7 @@ class _Ticks extends CustomPainter {
   _Ticks({
     required this.start,
     required this.center,
+    required this.eye,
     required this.perMinute,
     required this.top,
     required this.tick,
@@ -312,7 +388,10 @@ class _Ticks extends CustomPainter {
   });
 
   final DateTime start;
+
+  /// The minute that's at [eye], from the left.
   final double center;
+  final double eye;
   final double perMinute;
 
   /// Where the markers above end.
@@ -325,7 +404,6 @@ class _Ticks extends CustomPainter {
     final paint = Paint()
       ..color = tick
       ..strokeWidth = 1;
-    final half = LiveTimeline.span / 2 + 1;
     final base = size.height - 20;
     // Ticks grow with the ruler's height (a tall timeline on a tall screen), clear of
     // the markers along the top.
@@ -334,9 +412,11 @@ class _Ticks extends CustomPainter {
     final minorTick = math.max(11.0, room * 0.35);
     // Ticks on whole clock minutes, wherever the session started.
     final offset = start.toLocal().second / 60;
-    for (var m = (center - half).floor(); m <= (center + half).ceil(); m++) {
+    final first = (center - eye / perMinute).floor() - 1;
+    final last = (center + (size.width - eye) / perMinute).ceil() + 1;
+    for (var m = first; m <= last; m++) {
       final minute = m - offset;
-      final x = size.width / 2 + (minute - center) * perMinute;
+      final x = eye + (minute - center) * perMinute;
       final clock = start.toLocal().add(Duration(seconds: (minute * 60).round()));
       final major = clock.minute % 5 == 0;
       canvas.drawLine(Offset(x, base), Offset(x, base - (major ? majorTick : minorTick)), paint);
@@ -362,7 +442,11 @@ class _Ticks extends CustomPainter {
 
   @override
   bool shouldRepaint(_Ticks old) =>
-      old.center != center || old.perMinute != perMinute || old.start != start || old.top != top;
+      old.center != center ||
+      old.eye != eye ||
+      old.perMinute != perMinute ||
+      old.start != start ||
+      old.top != top;
 }
 
 /// A thin dashed line from each moment's marker down to the ruler's base.
@@ -450,6 +534,50 @@ class _Marker extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How long something has been recorded for, without its pauses, next to a light that blinks. Drawn
+/// again each second along with the ruler, so it needs no clock of its own.
+class _Counting extends StatelessWidget {
+  const _Counting(this.spans, {required this.size});
+
+  final List<Span> spans;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final time = spans.fold(0, (all, span) => all + (span.ended ?? now) - span.began);
+    final lit = (now ~/ 1000).isEven || MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: Row(
+        spacing: 5,
+        children: [
+          Opacity(
+            opacity: lit ? 1 : 0.3,
+            child: SizedBox.square(
+              dimension: size - 4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.error),
+              ),
+            ),
+          ),
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Text(
+              clockText(time),
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontSize: size,
+                height: 1,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

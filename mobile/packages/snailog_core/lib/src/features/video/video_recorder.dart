@@ -81,12 +81,14 @@ class VideoRecorder extends Notifier<VideoNow> {
   /// Less room than this on the phone, and it stops: photos and the app itself need some too.
   static const leastRoom = 500 * 1000 * 1000;
 
-  /// From here on a phone turns things off by itself, and what's being recorded can be lost.
-  static const tooHot = 3;
+  /// How hot a phone says it is. At 3 it only slows itself down, which is worth a word; at 4 it has
+  /// done all it can, and after that it turns things off: what's being recorded can be lost.
+  static const getsHot = 3, tooHot = 4;
 
   /// Not every phone says that by itself, so there's its battery too, in degrees: from here on it's
-  /// said, here it pauses, and it doesn't begin (again) until it's cooler than that.
-  static const (double, double, double) battery = (48, 52, 50);
+  /// said, here it pauses, and it doesn't begin (again) until it's cooler than that. A phone that
+  /// films for an hour settles at about 48, and a battery can take up to 60 while it's used.
+  static const (double, double, double) battery = (52, 55, 53);
 
   /// How long it's been recording this time, without the pauses, in milliseconds.
   final length = ValueNotifier(0);
@@ -390,6 +392,7 @@ class VideoRecorder extends Notifier<VideoNow> {
 
   /// Once it's said it stays a little longer, so it doesn't come and go.
   bool _warms(PhoneState phone) =>
+      (phone.heat ?? 0) >= getsHot ||
       (phone.celsius ?? 0) >= (state.warm ? battery.$1 - 1 : battery.$1);
 
   static String? _stops(PhoneState phone, {required double from}) => switch (phone) {

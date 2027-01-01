@@ -113,7 +113,7 @@
         <li>More colors for the app, and your own mix</li>
         <li>What each page cost, spending per shop, and any dates you pick</li>
       </ul>
-      <p class="price"><b>Rp19.000</b> a month or <b>Rp149.000</b> a year</p>
+      <p class="price"><b data-idr="Rp19.000">$1.99</b> a month or <b data-idr="Rp149.000">$14.99</b> a year</p>
     </div>
     <div class="plan sound">
       <h3>PRO + Recording</h3>
@@ -123,10 +123,10 @@
         <li>Others can listen to a whole session, not just to excerpts</li>
         <li>If you stop, you can still play and download what's there</li>
       </ul>
-      <p class="price"><b>Rp28.000</b> a month or <b>Rp219.000</b> a year</p>
+      <p class="price"><b data-idr="Rp28.000">$2.99</b> a month or <b data-idr="Rp219.000">$21.99</b> a year</p>
     </div>
   </div>
-  <p class="terms">These are the prices in Indonesia. Elsewhere, the app shows them in your own currency. A year starts with 7 free days if you're new to PRO. Stop whenever you like, and everything you made stays yours.</p>
+  <p class="terms"><span data-idr="These are the prices in Indonesia.">Prices are in US dollars. Before you pay, Google Play shows the price in your own currency.</span> A year starts with 7 free days if you're new to PRO. Stop whenever you like, and everything you made stays yours.</p>
 </section>
 
 <section class="yours">
@@ -144,4 +144,5 @@
   <h2>Start with one page</h2>
   {% include "get.html" %}
 </section>
+<script defer src="/prices.js"></script>
 {% endblock %}

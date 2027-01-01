@@ -12,9 +12,11 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   (`soundHereProvider`) pilihan Foto | Video hilang dan kameranya untuk foto; selama video direkam tombol siput
   redup, dan sentuhannya memberi tahu kenapa. Kalau HP kedua yang mendengar, videonya bisu dan HP kedua jalan terus.
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
-  (`Phone.state()`: `heat` 3 ke atas, atau baterai 52 °C; mulai lagi baru bisa di bawah 50 °C). Dari 48 °C ada tombol kecil
-  di kanan bawah yang bergetar sesekali (`phone_warmth.dart`); sentuhannya membuka suhu, baterai, sisa ruang, dan sarannya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak
-  memberi suhu baterai, di sana hanya `heat`. Tombolnya 44, sebesar tombol lain di panggung, dengan derajatnya. Setiap pemberitahuan terlalu panas
+  (`Phone.state()`: `heat` 4 ke atas, atau baterai 55 °C; mulai lagi baru bisa di bawah 53 °C). Dari 52 °C, atau `heat` 3, ada
+  tombol kecil di kanan bawah yang bergetar sesekali (`phone_warmth.dart`); sentuhannya membuka suhu, baterai, sisa ruang, dan
+  sarannya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak memberi suhu baterai, di sana
+  hanya `heat`. Batasnya tadinya 48 dan 52: terlalu mepet, karena merekam lama suhu normalnya memang 48 °C (1 Jan 2027).
+  Baterai HP tahan sampai sekitar 60 °C selama dipakai; `heat` 3 hanya berarti HP memperlambat diri, 4 berarti usahanya habis. Tombolnya 44, sebesar tombol lain di panggung, dengan derajatnya. Setiap pemberitahuan terlalu panas
   menyebut suhunya sekarang dan mulai berapa derajat bisa lanjut; selama dijeda suhunya dibaca lagi tiap 5 detik.
 - Selama video direkam pilihan Foto | Video hilang, supaya hanya tombol jeda dan berhenti yang tersisa. Siput yang merekam menjadi
   tombol berhenti: kotak merah di lingkaran putih yang berdetak, dengan petunjuk sampai panelnya pernah dibuka saat merekam (`sound.stop.known`).
@@ -35,7 +37,7 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   yang tersimpan.
 - **Memanjang di lini masa** (`live_timeline.dart` `_Band`, `lasted.dart`): foto, catatan, dan bahan adalah titik; video dan
   suara adalah pita sepanjang waktu aslinya, dengan garis tipis di bagian yang dijeda. Keduanya di satu baris
-  sendiri di bawah titik-titiknya, supaya tidak tertutup; hanya dengan dua HP mereka bersamaan, lalu barisnya dibagi dua. Yang masih direkam tumbuh sendiri, juga saat HP kedua yang mendengar. Letak jedanya ada di server
+  sendiri di bawah titik-titiknya, supaya tidak tertutup; hanya dengan dua HP mereka bersamaan, lalu barisnya dibagi dua. Yang masih direkam tumbuh sendiri, juga saat HP kedua yang mendengar, dengan lamanya di ujungnya ([garis waktu yang berjalan](feed-and-live.md#layar-live-app)). Letak jedanya ada di server
   (`video_parts`: pasangan mulai dan panjang), hanya untuk pembuatnya; orang lain melihat satu titik.
 - **Diputar berurutan bersama suara dan foto** (`film.dart`): video adalah `FilmPiece` di dalam `Course` yang sama. Kalau ada
   suaranya, videonya yang memimpin waktu; kalau bisu di samping suara HP kedua, suaranya yang memimpin dan videonya

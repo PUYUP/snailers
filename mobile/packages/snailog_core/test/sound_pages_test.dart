@@ -212,9 +212,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(mic.isOpen, isTrue);
-    expect(find.text('0:42'), findsOneWidget);
+    // At the shell; the timeline counts too.
+    Finder shell(String time) =>
+        find.descendant(of: find.byType(StageRecordButton), matching: find.text(time));
+    expect(shell('0:42'), findsOneWidget);
     await hear(tester, 5);
-    expect(find.text('0:46'), findsOneWidget);
+    expect(shell('0:46'), findsOneWidget);
     await tester.tap(find.byType(StageRecordButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

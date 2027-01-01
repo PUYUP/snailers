@@ -213,6 +213,12 @@ melayang (Home, judul, LIVE + durasi, jumlah penonton), kartu **Now** (status), 
 horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di tengah, garis
 putus-putus di momen lain).
 
+Bagi yang sedang live garis waktunya **berjalan sendiri** (`LiveTimeline.running`): jarumnya "sekarang", di 72% lebar, 12
+menit selebar layar. Yang direkam berakhir di jarum itu, dengan titik merah yang berkedip dan lamanya (tanpa jeda) yang
+dihitung tiap detik. Tanpa itu rekaman panjang terlihat menabrak tepi layar dan berhenti. Digeser ke kanan untuk melihat
+yang lama; 5 detik setelah dilepas ia kembali sendiri. Digambar ulang sekali per detik, tanpa animasi di antaranya,
+supaya HP yang sedang merekam tidak tambah panas.
+
 - **Halaman karya hasil live** (`creation_viewer.dart`): layar ini juga halaman detail creation yang
   dibuat live, dari feed, Creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar
   pembuat berubah jadi halaman ini. Prosesnya nilai jualnya, jadi panggung dan garis waktu selalu

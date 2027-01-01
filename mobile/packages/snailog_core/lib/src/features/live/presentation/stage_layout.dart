@@ -124,8 +124,12 @@ class TimelineCard extends StatelessWidget {
     this.at,
     this.lasted = const Lasted(),
     this.onTime,
+    this.running = false,
     super.key,
   });
+
+  /// It goes along with the clock: see [LiveTimeline.running].
+  final bool running;
 
   /// What went on for a while, and a point in that: see [LiveTimeline].
   final Lasted lasted;
@@ -171,6 +175,7 @@ class TimelineCard extends StatelessWidget {
     at: at,
     lasted: lasted,
     onTime: onTime,
+    running: running,
   );
 
   @override

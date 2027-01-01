@@ -554,6 +554,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
               session: session,
               selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
               fill: true,
+              running: true,
               lasted: ref.lasted(session),
             ),
           ),
