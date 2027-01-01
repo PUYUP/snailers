@@ -7,6 +7,7 @@ import '../../i18n/tr.dart';
 import '../../ui/brand.dart';
 import '../../ui/nudge.dart';
 import '../modules/hobbies.dart' show amberShell;
+import '../../theme/palette.dart';
 import 'replay.dart';
 import 'sound_recorder.dart';
 
@@ -608,7 +609,10 @@ class HearButton extends StatelessWidget {
           spacing: 10,
           children: [
             if (icon case final icon?)
-              SizedBox.square(dimension: 36, child: Icon(icon, color: const Color(0xFF84492A)))
+              SizedBox.square(
+                dimension: 36,
+                child: Icon(icon, color: AppPalette.on(context).accent),
+              )
             else
               const Shell(size: 36),
             if (time case final time?) ClockText(time, style: _style),

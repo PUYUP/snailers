@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -186,7 +187,9 @@ class _MastheadState extends ConsumerState<Masthead> with SingleTickerProviderSt
         ),
         if (party)
           Positioned.fill(
-            child: IgnorePointer(child: CustomPaint(painter: _Party(_play.value - 3.4))),
+            child: IgnorePointer(
+              child: CustomPaint(painter: _Party(_play.value - 3.4, AppPalette.on(context))),
+            ),
           ),
         if (says > 0)
           Positioned(
@@ -329,7 +332,7 @@ class _Leaf extends StatelessWidget {
           child: MediaQuery.withNoTextScaling(
             child: Column(
               children: [
-                _line(top, 13, 8.5, const Color(0xFFF2937E)),
+                _line(top, 13, 8.5, const Color(0xFFF2937E).of(context)),
                 Expanded(child: _line(day, null, day.length > 2 ? 11.5 : 17, AppTheme.print)),
               ],
             ),
@@ -456,9 +459,10 @@ class _BalloonPainter extends CustomPainter {
 
 /// Confetti coming down and fireworks over it, [at] so many seconds.
 class _Party extends CustomPainter {
-  const _Party(this.at);
+  const _Party(this.at, this.palette);
 
   final double at;
+  final AppPalette palette;
 
   static const _colors = [
     Color(0xFFF2937E),
@@ -480,7 +484,10 @@ class _Party extends CustomPainter {
         ..rotate(i + t * 5)
         ..drawRRect(
           RRect.fromLTRBR(-4.5, -2.5, 4.5, 2.5, const Radius.circular(1.5)),
-          Paint()..color = _colors[i % 5].withValues(alpha: math.min(1, math.min(t, 1 - t) * 6)),
+          Paint()
+            ..color = palette
+                .dye(_colors[i % 5])
+                .withValues(alpha: math.min(1, math.min(t, 1 - t) * 6)),
         )
         ..restore();
     }
@@ -500,7 +507,9 @@ class _Party extends CustomPainter {
           Offset(size.width * x, y) + way * out * 0.45,
           Offset(size.width * x, y) + way * out,
           Paint()
-            ..color = _colors[ray.isEven ? 0 : 3].withValues(alpha: math.min(1, (1 - t) * 2.5))
+            ..color = palette
+                .dye(_colors[ray.isEven ? 0 : 3])
+                .withValues(alpha: math.min(1, (1 - t) * 2.5))
             ..strokeWidth = 2.6
             ..strokeCap = StrokeCap.round,
         );

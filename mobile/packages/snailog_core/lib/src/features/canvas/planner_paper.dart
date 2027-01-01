@@ -475,7 +475,7 @@ class _Progress extends StatelessWidget {
             value: part,
             strokeWidth: 5,
             strokeCap: StrokeCap.round,
-            color: AppTheme.orange,
+            color: AppTheme.orange.of(context),
             backgroundColor: Colors.white,
           ),
         ),

@@ -505,7 +505,7 @@ class HandPadPainter extends CustomPainter {
 
 /// The line that's written on, lighter than the rest: what's on it is seen through.
 class HandBandPainter extends CustomPainter {
-  HandBandPainter(this.line, this.dot, {required this.pad, required this.dark, this.hint})
+  HandBandPainter(this.line, this.dot, {required this.pad, required this.color, this.hint})
     : super(repaint: pad);
 
   /// Letters are set so many times as large: too small they aren't set well.
@@ -515,8 +515,8 @@ class HandBandPainter extends CustomPainter {
   final HandLine line;
   final double dot;
 
-  /// The paper is.
-  final bool dark;
+  /// Of the band itself; null on dark paper, where it's only a little lighter than that.
+  final Color? color;
 
   /// Where nothing is written yet.
   final Paragraph? hint;
@@ -533,8 +533,8 @@ class HandBandPainter extends CustomPainter {
           const Radius.circular(1.9),
         ),
         Paint()
-          ..color = dark ? const Color(0x24FFFFFF) : const Color(0xFFFFE9BD)
-          ..blendMode = dark ? BlendMode.srcOver : BlendMode.multiply,
+          ..color = color ?? const Color(0x24FFFFFF)
+          ..blendMode = color == null ? BlendMode.srcOver : BlendMode.multiply,
       );
       if (hint case final hint? when pad.strokes.isEmpty && pad.now == null) {
         canvas
@@ -547,7 +547,7 @@ class HandBandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(HandBandPainter old) =>
-      !identical(old.line, line) || old.dot != dot || old.dark != dark || old.hint != hint;
+      !identical(old.line, line) || old.dot != dot || old.color != color || old.hint != hint;
 }
 
 /// How near to the tip ink is rubbed out, where a millimetre of the line is [dot] large.

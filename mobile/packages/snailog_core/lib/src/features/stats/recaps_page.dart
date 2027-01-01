@@ -6,6 +6,7 @@ import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -226,8 +227,8 @@ class _Leaf extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       color: (count ?? 0) > 0 && onTap != null
-                          ? const Color(0xFFF2937E)
-                          : const Color(0xFFF0E4D6),
+                          ? const Color(0xFFF2937E).of(context)
+                          : const Color(0xFFF0E4D6).of(context),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,

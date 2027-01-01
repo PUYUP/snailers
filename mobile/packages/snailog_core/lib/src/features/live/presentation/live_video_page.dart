@@ -12,6 +12,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
@@ -206,7 +207,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
                               child: Theme(
                                 data: AppTheme.onPaper(context),
                                 child: ColoredBox(
-                                  color: const Color(0xFFF6EEE2),
+                                  color: const Color(0xFFF6EEE2).of(context),
                                   child: _inside(context),
                                 ),
                               ),

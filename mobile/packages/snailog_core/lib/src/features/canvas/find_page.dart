@@ -388,7 +388,7 @@ class _FoundRow extends StatelessWidget {
                       if (one.said.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text.rich(
-                          TextSpan(children: _marked(colors)),
+                          TextSpan(children: _marked(context, colors)),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyLarge,
@@ -406,7 +406,7 @@ class _FoundRow extends StatelessWidget {
   }
 
   /// What was asked for, standing out.
-  List<TextSpan> _marked(ColorScheme colors) {
+  List<TextSpan> _marked(BuildContext context, ColorScheme colors) {
     final spans = <TextSpan>[];
     var from = 0;
     for (final (start, end) in one.at) {
@@ -417,7 +417,7 @@ class _FoundRow extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.w800,
             color: AppTheme.ink,
-            backgroundColor: AppTheme.butter,
+            backgroundColor: AppTheme.butter.of(context),
           ),
         ),
       );

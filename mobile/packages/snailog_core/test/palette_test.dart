@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
+import 'package:snailog_core/src/features/canvas/canvas_page.dart' show journalTable;
+import 'package:snailog_core/src/features/canvas/plan_page.dart' show planColourFor, planColours;
 import 'package:snailog_core/src/features/profile/presentation/appearance.dart';
 import 'package:snailog_core/src/features/profile/presentation/colors_page.dart';
 import 'package:snailog_core/src/features/profile/presentation/mix_colors_page.dart';
@@ -66,6 +68,45 @@ void main() {
         readable(AppTheme.ink, palette.dye(paper), 'on paper', 7);
       }
     }
+  });
+
+  testWidgets('journals and planners lie on a table in the chosen colours', (tester) async {
+    final mixed = AppPalette.mixed(const ColorMix(hue: 300));
+    final tables = <Color>{};
+    for (final palette in [...AppPalette.all, mixed]) {
+      for (final theme in [AppTheme.light(palette), AppTheme.dark(palette)]) {
+        late Color table;
+        await tester.pumpWidget(
+          Theme(
+            data: theme,
+            child: Builder(
+              builder: (context) {
+                table = journalTable(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(tables.add(table), isTrue, reason: '${palette.id} has a table of its own');
+        expect(contrast(theme.colorScheme.onSurface, table), greaterThan(7), reason: palette.id);
+        if (palette.isHoney) continue;
+        final off = (oklchOf(table).hue - oklchOf(palette.button).hue).abs() % 360;
+        expect(math.min(off, 360 - off), lessThan(12), reason: palette.id);
+      }
+    }
+  });
+
+  test('a new planner begins in the chosen colours', () {
+    for (final palette in AppPalette.all) {
+      final (:main, :soft) = planColourFor(palette);
+      expect(planColours.map((one) => (one.main, one.soft)), contains((main, soft)));
+      if (palette.isHoney) continue;
+      final off = (oklchOf(main).hue - oklchOf(palette.accent).hue).abs() % 360;
+      expect(math.min(off, 360 - off), lessThan(15), reason: palette.id);
+      expect(contrast(AppTheme.ink, soft), greaterThan(7));
+    }
+    final mixed = AppPalette.mixed(const ColorMix(hue: 200));
+    expect(planColourFor(mixed), (main: mixed.accent, soft: mixed.first));
   });
 
   test('a mix is kept as it was; nonsense is not', () {

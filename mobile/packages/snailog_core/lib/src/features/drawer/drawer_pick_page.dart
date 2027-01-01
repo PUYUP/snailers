@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/controls.dart';
 import '../../ui/list_end.dart';
 import '../../ui/responsive.dart';
@@ -415,7 +416,7 @@ class _Star extends StatelessWidget {
     decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
     child: Padding(
       padding: const EdgeInsets.all(3),
-      child: Icon(icon, size: 22, color: color),
+      child: Icon(icon, size: 22, color: color.of(context)),
     ),
   );
 }

@@ -10,6 +10,7 @@ import 'package:flutter/painting.dart' show HSVColor;
 
 import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
+import '../../theme/palette.dart';
 import 'hand.dart';
 import 'plan_icons.dart';
 import 'planner.dart';
@@ -146,12 +147,34 @@ List<PlanColour> get planColours => [
   (name: tr('Sea'), main: const Color(0xFF14607C), soft: const Color(0xFFC6E6F1), roll: '/3'),
   (name: tr('Lavender'), main: const Color(0xFF5A3FA3), soft: const Color(0xFFDFD5FB), roll: '/2'),
   (
+    name: tr('Terracotta'),
+    main: const Color(0xFF96401A),
+    soft: const Color(0xFFFAD3BE),
+    roll: '/0',
+  ),
+  (
     name: tr('Charcoal'),
     main: const Color(0xFF3B3835),
     soft: const Color(0xFFE3DFDA),
     roll: 'night-sky/2',
   ),
 ];
+
+/// What a new planner begins with: the colours chosen for the app.
+({Color main, Color soft}) planColourFor(AppPalette palette) {
+  final own = switch (palette.id) {
+    'honey' => 0,
+    'sakura' => 1,
+    'matcha' => 2,
+    'ocean' => 3,
+    'lavender' => 4,
+    'terracotta' => 5,
+    _ => null,
+  };
+  if (own == null) return (main: palette.accent, soft: palette.first);
+  final (name: _, :main, :soft, roll: _) = planColours[own];
+  return (main: main, soft: soft);
+}
 
 /// The colours that a page is made for: of its paper, and of its planner.
 typedef PlanTones = ({Color paper, Color main, Color soft});

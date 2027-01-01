@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import '../../theme/palette.dart';
 import 'cut_moves.dart';
 import 'paint.dart';
 import 'tag_spot.dart';
@@ -122,6 +123,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
       child: CustomPaint(
         size: Size.infinite,
         painter: CuttingPainter(
+          grip: AppPalette.on(context).button,
           time: _snip,
           photo: _whole,
           at: photo,
@@ -269,7 +271,12 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                               onPanEnd: (_) => _finish(),
                               child: CustomPaint(
                                 size: _photo * fit,
-                                painter: _PhotoPainter(_whole, _line, fit),
+                                painter: _PhotoPainter(
+                                  _whole,
+                                  _line,
+                                  fit,
+                                  AppPalette.on(context).button,
+                                ),
                                 child: _looking
                                     ? RepaintBoundary(
                                         child: CustomPaint(painter: LookingPainter(_sweep)),
@@ -428,18 +435,19 @@ class _FoundPick extends StatelessWidget {
 }
 
 class _PhotoPainter extends CustomPainter {
-  const _PhotoPainter(this.photo, this.line, this.fit);
+  const _PhotoPainter(this.photo, this.line, this.fit, this.color);
 
   final ui.Image photo;
   final List<Offset> line;
   final double fit;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     paintImage(canvas: canvas, rect: Offset.zero & size, image: photo, fit: BoxFit.fill);
     if (line.length < 2) return;
     final path = Path()..addPolygon([for (final point in line) point * fit], false);
-    for (final (color, width) in [(const Color(0x8C000000), 7.0), (const Color(0xFFFFBB2C), 4.0)]) {
+    for (final (color, width) in [(const Color(0x8C000000), 7.0), (this.color, 4.0)]) {
       canvas.drawPath(
         path,
         Paint()

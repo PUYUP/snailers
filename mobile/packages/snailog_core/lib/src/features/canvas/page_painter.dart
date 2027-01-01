@@ -11,6 +11,7 @@ import 'paper_photo.dart' show paperPart;
 import 'photo_cuts.dart' show edgeOf;
 import 'shelf.dart';
 import 'things.dart';
+import '../../theme/palette.dart';
 
 /// The bare paper of a page, the way it lies in a book; [flat] for the printer: up to the
 /// corners, without a shadow.
@@ -371,9 +372,10 @@ class _Layer {
 
 /// Where the tip of a stylus is, and how much it covers, before it touches the page.
 class TipPainter extends CustomPainter {
-  TipPainter(this.editor) : super(repaint: editor.hovering);
+  TipPainter(this.editor, this.palette) : super(repaint: editor.hovering);
 
   final CanvasEditor editor;
+  final AppPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -387,21 +389,21 @@ class TipPainter extends CustomPainter {
     // To be seen on dark paper and on light.
     canvas
       ..drawCircle(at, reach, ring(3, const Color(0xB3FFFFFF)))
-      ..drawCircle(at, reach, ring(1.2, const Color(0xFF84492A)));
+      ..drawCircle(at, reach, ring(1.2, palette.accent));
   }
 
   @override
-  bool shouldRepaint(TipPainter old) => old.editor != editor;
+  bool shouldRepaint(TipPainter old) => old.editor != editor || old.palette != palette;
 }
 
 /// What moves: things held up, tape being pulled, a line being drawn, what's chosen.
 class HandPainter extends CustomPainter {
-  HandPainter(this.editor) : super(repaint: Listenable.merge([editor, editor.hand]));
+  HandPainter(this.editor, this.palette) : super(repaint: Listenable.merge([editor, editor.hand]));
 
   final CanvasEditor editor;
 
-  static const _brown = Color(0xFF84492A);
-  static const _yellow = Color(0xFFFFBB2C);
+  /// What's around a chosen thing is the app's, not the page's.
+  final AppPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -453,7 +455,7 @@ class HandPainter extends CustomPainter {
     if (editor.picking case final box?) {
       final rect = Rect.fromPoints(editor.toScreen(box.topLeft), editor.toScreen(box.bottomRight));
       canvas
-        ..drawRect(rect, Paint()..color = _yellow.withValues(alpha: 0.22))
+        ..drawRect(rect, Paint()..color = palette.button.withValues(alpha: 0.22))
         ..drawPath(_dashed(Path()..addRect(rect)), _line(1.6));
     }
     if ((!editor.lifting || editor.stretching) &&
@@ -464,8 +466,8 @@ class HandPainter extends CustomPainter {
     }
   }
 
-  static Paint _line(double width, [Color color = _brown]) => Paint()
-    ..color = color
+  Paint _line(double width, [Color? color]) => Paint()
+    ..color = color ?? palette.accent
     ..style = PaintingStyle.stroke
     ..strokeWidth = width;
 
@@ -491,7 +493,7 @@ class HandPainter extends CustomPainter {
       }
     }
     final locked = editor.allLocked;
-    final color = locked ? const Color(0xFF8A7A6C) : _brown;
+    final color = locked ? const Color(0xFF8A7A6C) : palette.accent;
     final single = editor.single;
     if (single is Tape) {
       canvas.save();
@@ -518,7 +520,7 @@ class HandPainter extends CustomPainter {
     // The end that's being cut stands out, so it's clear which one that is.
     final here = single is Tape ? editor.endAt : null;
     for (final (index, handle) in editor.handles.indexed) {
-      final (color, size) = index == here ? (_brown, 9.0) : (_yellow, 6.0);
+      final (color, size) = index == here ? (palette.accent, 9.0) : (palette.button, 6.0);
       canvas
         ..drawCircle(editor.toScreen(handle), size, Paint()..color = color)
         ..drawCircle(editor.toScreen(handle), size, _line(1.8));
@@ -543,7 +545,7 @@ class HandPainter extends CustomPainter {
         ..save()
         ..translate(at.dx, at.dy)
         ..rotate(turn + (index.isOdd ? math.pi / 2 : 0))
-        ..drawRRect(bar, Paint()..color = _yellow)
+        ..drawRRect(bar, Paint()..color = palette.button)
         ..drawRRect(bar, _line(1.8))
         ..restore();
     }

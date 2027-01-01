@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -459,7 +460,8 @@ void main() {
     await until(tester, find.text('Pages: 6'));
 
     await throwIt();
-    await tester.runAsync(() => shelf.throwPages(['f1']));
+    unawaited(shelf.throwPages(['f1']));
+    await becomes(tester, () => shelf.inBin.length, 2);
     shelf.arrived.value++;
     await settle(tester, 3);
     await tap(tester, find.byTooltip('The bin, 2'));
@@ -565,7 +567,8 @@ void main() {
     await save(tester, 'tab2');
 
     // Its name changed, the tab stays; and folded away it's one line.
-    await tester.runAsync(() => shelf.label('p5', name: 'Sea', day: null));
+    unawaited(shelf.label('p5', name: 'Sea', day: null));
+    await becomes(tester, () => shelf.nameOf('p5'), 'Sea');
     expect(shelf.tabOf('p5'), isNotNull);
     await tap(tester, find.text('Marked'));
     expect(find.text('Beach'), findsOneWidget);

@@ -1167,7 +1167,7 @@ extension _ByHand on _PlannerPageState {
                 line,
                 scale,
                 pad: _pad,
-                dark: seen.out.isDark,
+                color: seen.out.isDark ? null : const Color(0xFFFFE9BD).of(context),
                 hint: _isInked(open) || open.typed.isNotEmpty ? null : _hint(line.room),
               ),
             ),
@@ -1205,7 +1205,9 @@ extension _ByHand on _PlannerPageState {
             )
             ..pushStyle(
               ui.TextStyle(
-                color: _seen!.out.isDark ? const Color(0xB3FFFFFF) : const Color(0xFF7A5A33),
+                color: _seen!.out.isDark
+                    ? const Color(0xB3FFFFFF)
+                    : const Color(0xFF7A5A33).of(context),
               ),
             )
             ..addText(tr('Write here')))

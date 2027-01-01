@@ -199,6 +199,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Null for the ready-made ones.
   final ColorMix? mix;
 
+  /// Those the app has now.
+  static AppPalette on(BuildContext context) => Theme.of(context).extension<AppPalette>() ?? honey;
+
   /// The colour at [hue] on the wheel to mix with.
   static Color wheel(double hue) => oklch(0.8, 0.13, hue % 360);
 
@@ -232,6 +235,15 @@ class AppPalette extends ThemeExtension<AppPalette> {
     0xFFF6D6CB: (p) => p.shade(0.93, 0.04),
     0xFFE2D6C6: (p) => p.shade(0.88, 0.025),
     0xFFFFF3D6: (p) => p.shade(0.965, 0.02),
+    // The line of a planner that's written on.
+    0xFFFFE9BD: (p) => p.shade(0.94, 0.05),
+    0xFF7A5A33: (p) => p.shade(0.47, 0.06),
+    // A star, the wave of a sound that's recorded.
+    0xFFE08A00: (p) => p.shade(0.67, 0.15),
+    0xFFDD9A23: (p) => p.shade(0.72, 0.13),
+    // The table under a journal's page (AppTheme.wood).
+    0xFFFFD88A: (p) => p.shade(0.885, 0.07),
+    0xFF4A3A28: (p) => p.shade(0.345, 0.04),
     // Tapes.
     0xFFF2937E: (p) => p.shade(0.7, 0.13),
     0xFFF5B63F: (p) => p.button,
@@ -243,6 +255,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     0xFFA08BE0: (p) => _deeper(p.fourth, 0.7, 0.12),
     0xFF8E7BD8: (p) => _deeper(p.fourth, 0.67, 0.12),
     0xFFB98A5E: (p) => p.shade(0.65, 0.06),
+    0xFFF0E4D6: (p) => p.shade(0.92, 0.02),
+    0xFFF6EEE2: (p) => p.page,
     // Meters and charts.
     0xFFF58A1F: (p) => p.shade(0.7, 0.15),
     0xFFD9730D: (p) => p.shade(0.6, 0.14),
@@ -272,6 +286,5 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
 extension Dyed on Color {
   /// This colour in the palette someone chose for the app.
-  Color of(BuildContext context) =>
-      (Theme.of(context).extension<AppPalette>() ?? AppPalette.honey).dye(this);
+  Color of(BuildContext context) => AppPalette.on(context).dye(this);
 }

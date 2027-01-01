@@ -387,6 +387,7 @@ class _ScissorsPageState extends State<ScissorsPage> with TickerProviderStateMix
                                     taken: _taken,
                                     snip: _cut == null ? null : _snip,
                                     dashes: colors.primary,
+                                    grip: colors.tertiary,
                                   ),
                                 ),
                               ),
@@ -556,6 +557,7 @@ class _LinesPainter extends CustomPainter {
     required this.taken,
     required this.snip,
     required this.dashes,
+    required this.grip,
   }) : super(repaint: snip);
 
   final Photo photo;
@@ -567,6 +569,7 @@ class _LinesPainter extends CustomPainter {
   /// How far the scissors are, once they're at work.
   final Animation<double>? snip;
   final Color dashes;
+  final Color grip;
 
   Path _onScreen(List<Offset> points, {bool closed = true}) =>
       Path()..addPolygon([for (final point in points) pose.outside(point)], closed);
@@ -650,7 +653,7 @@ class _LinesPainter extends CustomPainter {
         ..translate(tip.dx, tip.dy)
         ..rotate((ahead - behind).direction)
         ..scale(1.5);
-      paintScissors(canvas, 0.2 + 0.24 * math.sin(snip!.value * 60).abs());
+      paintScissors(canvas, 0.2 + 0.24 * math.sin(snip!.value * 60).abs(), grip);
       canvas.restore();
     }
   }

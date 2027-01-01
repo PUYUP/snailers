@@ -749,6 +749,7 @@ class _WashiStripState extends State<_WashiStrip> {
               moved: _moved,
               byHand: widget.byHand,
               chosen: widget.chosen,
+              ink: AppPalette.on(context).accent,
             ),
           ),
         ),
@@ -764,6 +765,7 @@ class _StripPainter extends CustomPainter {
     required this.moved,
     required this.byHand,
     required this.chosen,
+    required this.ink,
   });
 
   final OwnWashi made;
@@ -771,6 +773,9 @@ class _StripPainter extends CustomPainter {
   final double moved;
   final bool byHand;
   final int? chosen;
+
+  /// Of the lines that help.
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -807,7 +812,7 @@ class _StripPainter extends CustomPainter {
           Offset.zero,
           one.size * wide * 0.58,
           Paint()
-            ..color = const Color(0xFF84492A)
+            ..color = ink
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.4,
         );
@@ -818,15 +823,15 @@ class _StripPainter extends CustomPainter {
 
   /// Where the piece ends on both sides, with the same one again beyond it, less bright.
   void _paintPiece(Canvas canvas, double along, double wide) {
-    final ink = Paint()
-      ..color = const Color(0xFF84492A)
+    final edge = Paint()
+      ..color = ink
       ..strokeWidth = 0.35;
     for (final (at, out) in [(0.0, -1), (WashiSpot.piece, 1)]) {
       final x = (at - along) * wide;
       final beyond = Rect.fromPoints(Offset(x, -wide * 2), Offset(x + out * 40 * wide, wide * 2));
       canvas.drawRect(beyond, Paint()..color = const Color(0x99FFFFFF));
       for (var y = -wide / 2 - 2; y < wide / 2 + 2; y += 2) {
-        canvas.drawLine(Offset(x, y), Offset(x, y + 1.1), ink);
+        canvas.drawLine(Offset(x, y), Offset(x, y + 1.1), edge);
       }
     }
   }

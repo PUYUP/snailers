@@ -33,6 +33,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 
 ## Cara kerja
 
+- **Warna aplikasi.** Meja di belakang halaman (`journalTable`), pegangan benda yang dipilih, garis potong, dan pita baris
+  tulis ikut warna yang dipilih orang (`AppPalette`), terang dan gelap. Isi halaman tidak: itu karya orangnya. Planner dan
+  buku baru dimulai dengan warna itu (`planColourFor`, `_coverFor`); yang sudah ada tetap. Warna tetap di kode harus
+  punya padanan di `_dyes` dan dipakai dengan `.of(context)`.
 - Ukuran dalam milimeter kertas. Benda tidak pernah diubah di tempat; memindahkannya membuat benda
   baru, sehingga urungkan cukup menyimpan daftar lama.
 - Halaman disimpan sebagai gambar (`PagePicture`). Bila satu benda berubah, hanya bagiannya yang

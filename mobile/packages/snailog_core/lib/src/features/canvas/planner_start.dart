@@ -98,11 +98,17 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
     FocusScope.of(context).unfocus();
     final typed = _name.text.trim();
     final navigator = Navigator.of(context);
+    final colour = planColourFor(AppPalette.on(context));
     final style = await navigator.push<_PlanStyle>(
       MaterialPageRoute(
         builder: (_) => _PlanStylePage(
           widget.editor,
-          look: const PlanLook().but(each: _each, gathers: _gathers),
+          look: const PlanLook().but(
+            each: _each,
+            gathers: _gathers,
+            main: colour.main,
+            soft: colour.soft,
+          ),
         ),
       ),
     );
@@ -678,16 +684,33 @@ class _PlanStylePageState extends State<_PlanStylePage> {
   );
 
   List<Widget> get _colouring => [
-    _wrap([
-      for (final one in planColours)
-        _circle(
-          one.main,
-          half: one.soft,
-          on: one.main == _look.main,
-          label: one.name,
-          onTap: () => _set(_look.but(main: one.main, soft: one.soft)),
+    // All of them in one row, on a narrow phone too.
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: planColours.length * 56),
+        child: Row(
+          children: [
+            for (final one in planColours)
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: _circle(
+                      one.main,
+                      half: one.soft,
+                      on: one.main == _look.main,
+                      label: one.name,
+                      onTap: () => _set(_look.but(main: one.main, soft: one.soft)),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
-    ]),
+      ),
+    ),
     _any(
       key: const Key('planner-colour'),
       now: _look.main,

@@ -208,7 +208,11 @@ void main() {
     await tap(tester, find.text('Days and headings by hand'));
     await tap(tester, find.text('Show my handwriting in this planner'));
     await becomes(tester, () => shelf.plans.looks['b1']!.penned, isTrue);
-    expect(find.text('Show my handwriting in this planner'), findsNothing);
+    await becomes(
+      tester,
+      () => find.text('Show my handwriting in this planner').evaluate().length,
+      0,
+    );
   });
 
   for (final each in PlanEach.values) {

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import '../../theme/palette.dart';
 import 'colour_sheet.dart';
 import 'cut_page.dart' show CutOut;
 import 'tag_spot.dart';
@@ -430,7 +431,13 @@ class _PostagePageState extends State<PostagePage> {
                   label: tr('{count} frames', {'count': _frames.length}),
                   child: CustomPaint(
                     size: _photo.size * _fit,
-                    painter: _FramesPainter(_whole, _frames, _fit, _paper),
+                    painter: _FramesPainter(
+                      _whole,
+                      _frames,
+                      _fit,
+                      _paper,
+                      AppPalette.on(context).button,
+                    ),
                   ),
                 ),
               ),
@@ -580,12 +587,15 @@ class _PostagePageState extends State<PostagePage> {
 
 /// The photo, darker where nothing is taken, and every frame as the stamp it will be.
 class _FramesPainter extends CustomPainter {
-  const _FramesPainter(this.photo, this.frames, this.fit, this.paper);
+  const _FramesPainter(this.photo, this.frames, this.fit, this.paper, this.color);
 
   final ui.Image photo;
   final List<TurnedFrame> frames;
   final double fit;
   final Color paper;
+
+  /// Of the frame that's held.
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -604,7 +614,7 @@ class _FramesPainter extends CustomPainter {
         continue;
       }
       final line = Paint()
-        ..color = const Color(0xFFFFBB2C)
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5;
       canvas.drawRect(box, line);
@@ -614,7 +624,7 @@ class _FramesPainter extends CustomPainter {
           const Radius.circular(8),
         );
         canvas
-          ..drawRRect(shape, Paint()..color = const Color(0xFFFFBB2C))
+          ..drawRRect(shape, Paint()..color = color)
           ..drawRRect(
             shape,
             Paint()

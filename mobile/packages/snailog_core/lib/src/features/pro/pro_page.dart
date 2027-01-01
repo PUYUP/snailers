@@ -23,7 +23,7 @@ import '../profile/presentation/home_page.dart' show meProvider;
 import '../share/share_look.dart';
 import '../sound/cloud/cloud.dart';
 import '../sound/cloud/where_it_is.dart';
-import '../sound/sound_panel.dart' show amberWave;
+import '../sound/sound_panel.dart' show soundWave;
 import '../sound/sound_widgets.dart' show WavePainter;
 import '../video/cloud/video_cloud.dart' show videoCloudProvider;
 import '../video/video_controls.dart' show videoIsThereProvider;
@@ -784,7 +784,7 @@ class _Heard extends StatelessWidget {
             painter: WavePainter([
               for (var i = 0; i < 40; i++)
                 0.15 + 0.8 * (math.sin(i * 1.3) * math.cos(i * 0.4)).abs(),
-            ], color: amberWave(context)),
+            ], color: soundWave(context)),
           ),
         ),
       ),

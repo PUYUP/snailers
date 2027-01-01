@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../canvas/canvas_page.dart' show openSoundsWith;
+import '../../theme/palette.dart';
 import 'cloud/cloud.dart';
 import 'cloud/where_it_is.dart';
 import 'course.dart';
@@ -169,7 +170,7 @@ class _Recording extends ConsumerWidget {
                   painter: WavePainter([
                     for (var i = wave.length; i < 56; i++) 0,
                     ...wave,
-                  ], color: paused ? colors.outline : amberWave(context)),
+                  ], color: paused ? colors.outline : soundWave(context)),
                 ),
               ),
             ),
@@ -454,10 +455,12 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
   }
 }
 
-/// Of the wave while it's recorded: the shell's own, darker on white so it can be seen.
-Color amberWave(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFF5B63F)
-    : const Color(0xFFDD9A23);
+/// Of the wave while it's recorded: that of the buttons, darker on white so it can be seen.
+Color soundWave(BuildContext context) =>
+    (Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFFF5B63F)
+            : const Color(0xFFDD9A23))
+        .of(context);
 
 class _Line extends StatelessWidget {
   const _Line({

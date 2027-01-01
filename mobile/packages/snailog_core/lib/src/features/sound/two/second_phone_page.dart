@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../i18n/tr.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/brand.dart';
 import '../../../ui/responsive.dart';
+import '../sound_panel.dart' show soundWave;
 import '../sound_recorder.dart';
 import '../sound_widgets.dart';
 import 'passing.dart';
@@ -44,7 +46,7 @@ class SecondPhonePage extends ConsumerWidget {
           : AnnotatedRegion(
               value: SystemUiOverlayStyle.light,
               child: Theme(
-                data: AppTheme.dark(),
+                data: AppTheme.dark(AppPalette.on(context)),
                 child: now.phase == SecondPhase.over ? _Over(now, onLeave: leave) : _Listens(now),
               ),
             ),
@@ -220,7 +222,6 @@ class _Listens extends ConsumerWidget {
     final phone = ref.watch(secondPhoneProvider.notifier);
     final paused = sound.phase == SoundPhase.paused;
     final busy = sound.phase == SoundPhase.starting;
-    const amber = Color(0xFFF5B63F);
     return _Sheet(
       buttons: [
         Row(
@@ -239,8 +240,8 @@ class _Listens extends ConsumerWidget {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: amber,
-                  foregroundColor: const Color(0xFF2B211B),
+                  backgroundColor: colors.tertiary,
+                  foregroundColor: colors.onTertiary,
                 ),
                 onPressed: busy ? null : phone.stop,
                 icon: const Icon(Icons.stop_rounded),
@@ -267,7 +268,7 @@ class _Listens extends ConsumerWidget {
         Text(
           paused ? tr('Recording is paused') : tr('Recording your sound'),
           textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(color: amber),
+          style: theme.textTheme.titleMedium?.copyWith(color: soundWave(context)),
         ),
         const SizedBox(height: 26),
         SizedBox(
@@ -279,7 +280,7 @@ class _Listens extends ConsumerWidget {
               painter: WavePainter([
                 for (var i = wave.length; i < 56; i++) 0,
                 ...wave,
-              ], color: paused ? colors.outline : amber),
+              ], color: paused ? colors.outline : soundWave(context)),
             ),
           ),
         ),
@@ -308,7 +309,7 @@ class _Says extends StatelessWidget {
     child: Row(
       spacing: 14,
       children: [
-        Icon(icon, size: 21, color: color ?? const Color(0xFFF5B63F)),
+        Icon(icon, size: 21, color: color ?? soundWave(context)),
         Expanded(
           child: Text(text, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: color)),
         ),
@@ -387,7 +388,7 @@ class _Over extends ConsumerWidget {
             child: LinearProgressIndicator(
               minHeight: 8,
               value: passing.stuck ? 0 : passing.sending,
-              color: const Color(0xFFF5B63F),
+              color: colors.tertiary,
               backgroundColor: colors.surfaceContainerHighest,
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/brand.dart';
 import '../../ui/washi.dart';
 import '../sound/sound_widgets.dart' show WavePainter;
@@ -52,7 +53,7 @@ class SoundCollage extends StatelessWidget {
                     height: size,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFFF5B63F).withValues(alpha: opacity),
+                      color: const Color(0xFFF5B63F).of(context).withValues(alpha: opacity),
                     ),
                   ),
                 ),

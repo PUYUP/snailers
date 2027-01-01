@@ -30,6 +30,10 @@ abstract final class AppTheme {
   static const sand = Color(0xFFE2D6C6);
   static const sky = Color(0xFFD3E6EC);
 
+  /// The table the pages of a journal or a planner lie on, by day and in the dark.
+  static const wood = Color(0xFFFFD88A);
+  static const woodInTheDark = Color(0xFF4A3A28);
+
   /// The card behind an item without a photo.
   static const print = Color(0xFFFFFFFF);
 
@@ -79,8 +83,7 @@ abstract final class AppTheme {
   }
 
   /// The light theme in the colours in use, for what's on paper that stays light in the dark.
-  static ThemeData onPaper(BuildContext context) =>
-      light(Theme.of(context).extension<AppPalette>() ?? AppPalette.honey);
+  static ThemeData onPaper(BuildContext context) => light(AppPalette.on(context));
 
   static ThemeData light([AppPalette palette = AppPalette.honey]) => _build(
     palette,

@@ -17,7 +17,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   late Book? _book = widget.old;
   late final _name = TextEditingController(text: widget.old?.name);
   late BookSize _size = widget.old?.size ?? BookSize.a5;
-  late Cover _cover = widget.old?.cover ?? Cover(color: _covers[1]);
+  late Cover _cover = widget.old?.cover ?? Cover(color: _coverFor(AppPalette.on(context)));
 
   /// The whole photo, to move about; [_bytes] is its file, if it's a new one.
   ui.Image? _image;
@@ -38,7 +38,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   @override
   void initState() {
     super.initState();
-    if (_cover.source case final source?) unawaited(_again(source));
+    if (widget.old?.cover.source case final source?) unawaited(_again(source));
   }
 
   @override

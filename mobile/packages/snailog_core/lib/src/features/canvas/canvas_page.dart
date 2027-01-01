@@ -164,6 +164,9 @@ const _papers = [
   Color(0xFF2B292E),
 ];
 
+/// What a new book is bound in: the amber of old, or the colour chosen for the app.
+Color _coverFor(AppPalette palette) => palette.isHoney ? _covers[1] : palette.shade(0.7, 0.115);
+
 const _covers = [
   Color(0xFFC9654F),
   Color(0xFFE3A33B),
@@ -846,10 +849,11 @@ Future<void> _showUsed(
 /// The table the book lies on.
 Color _table(BuildContext context) => journalTable(context);
 
-/// What a page lies on.
-Color journalTable(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF4A3A28)
-    : const Color(0xFFFFD88A);
+/// What a page lies on, in the colours chosen for the app.
+Color journalTable(BuildContext context) =>
+    (Theme.of(context).brightness == Brightness.dark ? AppTheme.woodInTheDark : AppTheme.wood).of(
+      context,
+    );
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
@@ -1286,8 +1290,12 @@ class _Stage extends StatelessWidget {
                             painter: PagePainter(editor, MediaQuery.devicePixelRatioOf(context)),
                           ),
                         ),
-                      RepaintBoundary(child: CustomPaint(painter: HandPainter(editor))),
-                      RepaintBoundary(child: CustomPaint(painter: TipPainter(editor))),
+                      RepaintBoundary(
+                        child: CustomPaint(painter: HandPainter(editor, AppPalette.on(context))),
+                      ),
+                      RepaintBoundary(
+                        child: CustomPaint(painter: TipPainter(editor, AppPalette.on(context))),
+                      ),
                     ],
                   ),
                 ),
@@ -1435,12 +1443,12 @@ class _Told extends StatelessWidget {
               child: Text(
                 back.label,
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.butter,
+                  color: AppTheme.butter.of(context),
                   decoration: TextDecoration.underline,
-                  decorationColor: AppTheme.butter,
+                  decorationColor: AppTheme.butter.of(context),
                 ),
               ),
             ),

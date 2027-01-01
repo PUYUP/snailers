@@ -175,6 +175,7 @@ class CuttingPainter extends CustomPainter {
     required this.cut,
     required this.from,
     required this.to,
+    this.grip = scissorsGrip,
   }) : super(repaint: time);
 
   final Animation<double> time;
@@ -190,6 +191,9 @@ class CuttingPainter extends CustomPainter {
   final ui.Image cut;
   final Rect from;
   final Rect to;
+
+  /// Of the scissors.
+  final Color grip;
 
   late final Path _shape = () {
     final shape = Path()..fillType = PathFillType.evenOdd;
@@ -273,7 +277,7 @@ class CuttingPainter extends CustomPainter {
       ..translate(tip.position.dx, tip.position.dy)
       ..rotate(turn)
       ..scale(1.3);
-    paintScissors(canvas, 0.2 + 0.24 * math.sin(time.value * 75).abs());
+    paintScissors(canvas, 0.2 + 0.24 * math.sin(time.value * 75).abs(), grip);
     canvas.restore();
   }
 
@@ -287,10 +291,12 @@ Duration cuttingTime(List<List<Offset>> loops, double fit) => Duration(
   milliseconds: (loops.isEmpty ? 0 : lengthOf(loops.first) * fit * 1.6).clamp(1500, 2600).round(),
 );
 
+/// What the scissors are held by, in the app's own colours.
+const scissorsGrip = Color(0xFFFFBB2C);
+
 /// Scissors that point to the right and cut where the canvas is, their blades [open] apart.
-void paintScissors(Canvas canvas, double open) {
+void paintScissors(Canvas canvas, double open, [Color grip = scissorsGrip]) {
   const steel = Color(0xFFF4F1EC);
-  const grip = Color(0xFFFFBB2C);
   const dark = Color(0x99000000);
   for (final (extra, blade, handle) in [(2.6, dark, dark), (0.0, steel, grip)]) {
     for (final side in const [1.0, -1.0]) {
