@@ -141,6 +141,7 @@ const polish = <String, String>{
   'All of PRO': 'Wszystko z PRO',
   'All of {days} is private.': 'Wszystko z okresu {days} jest prywatne.',
   'All of {year}': 'Cały {year}',
+  'All on this page': 'Wszystkie na tej stronie',
   'All pages': 'Wszystkie strony',
   'All photos ({count}) are on this phone too, in small.':
       'Wszystkie zdjęcia ({count}) też są w tym telefonie, w małym rozmiarze.',
@@ -181,6 +182,7 @@ const polish = <String, String>{
   'Another day': 'Inny dzień',
   'Another frame': 'Dodaj ramkę',
   'Another month': 'Inny miesiąc',
+  'Another name': 'Inna nazwa',
   'Another phone is listening already.': 'Inny telefon już słucha.',
   'Another time': 'Inna godzina',
   'any day': 'dowolny dzień',
@@ -1198,6 +1200,7 @@ const polish = <String, String>{
       'Komentować mogą tu tylko osoby, które obserwują to konto.',
   'Only this day': 'Tylko ten dzień',
   'Only this page changes.': 'Zmienia się tylko ta strona.',
+  'Only this task': 'Tylko to zadanie',
   'Only to look at': 'Tylko do oglądania',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Widać tu tylko to, co wybierzesz. Przy każdej rzeczy decydujesz, czy inni mogą jej używać.',
@@ -2160,6 +2163,7 @@ const polish = <String, String>{
   'Throw away the planner': 'Wyrzuć planer',
   'Thrown away. Undo brings it back.': 'Wyrzucone. Cofnij, aby przywrócić.',
   'Thursday': 'Czwartek',
+  'Tick box': 'Pole wyboru',
   'Tick boxes': 'Pola wyboru',
   'Tick it off': 'Odhacz',
   'Ticket': 'Bilet',
@@ -2381,6 +2385,7 @@ const polish = <String, String>{
   'What is it, and how did it go?': 'Co to jest i jak wyszło?',
   'What people make and share, and when they go live, shows here.':
       'Tu pojawia się to, co ludzie tworzą i udostępniają, oraz ich live.',
+  'What they’re called': 'Nazwy części',
   'What to do with this journal': 'Co zrobić z tym journalem',
   'What to do with this page': 'Co zrobić z tą stroną',
   'What to do with this planner': 'Co zrobić z tym planerem',

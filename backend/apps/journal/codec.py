@@ -468,6 +468,34 @@ def used(value: Any) -> list[list[Json] | None]:
     return many(page, most=MORE_PAGES + 1)(value)
 
 
+# How a mood, a habit or a box is shown.
+_LOOKS: dict[str, tuple[str, Check]] = {
+    "picture": ("picture", key),
+    "ratio": ("ratio", number),
+    "color": ("color", color),
+    "chosen": ("chosen_color", color),
+}
+_ICON = _LOOKS | {"planner": ("planner", key), "day": ("day", day)}
+_BOX = Shape({}, {**_LOOKS, "alone": ("alone", yes)})
+
+
+def by_word(check: Check) -> Check:
+    """Something for each part of a page, or of a box."""
+
+    def all_of(value: Any) -> Json:
+        if not isinstance(value, dict) or len(value) > 20:
+            raise Wrong("an object with at most 20 names")
+        return {word(name): check(one) for name, one in value.items()}
+
+    return all_of
+
+
+def box(value: Any) -> Json:
+    """How one looks: kept the way it's told."""
+    _BOX.take(value)
+    return dict(value)
+
+
 # What something in a planner says and when it is, on one day or on many.
 _PLANNED: dict[str, tuple[str, Check]] = {
     "text": ("text", text(5000)),
@@ -475,16 +503,7 @@ _PLANNED: dict[str, tuple[str, Check]] = {
     "begins": ("begins", minutes),
     "ends": ("ends", minutes),
     "remind": ("remind", place),
-}
-
-# How a mood or a habit is shown.
-_ICON: dict[str, tuple[str, Check]] = {
-    "picture": ("picture", key),
-    "ratio": ("ratio", number),
-    "color": ("color", color),
-    "chosen": ("chosen_color", color),
-    "planner": ("planner", key),
-    "day": ("day", day),
+    "boxes": ("boxes", by_word(box)),
 }
 
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
@@ -581,6 +600,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "sections": ("sections", many(word, most=20)),
                 "hours": ("hours", many(minutes, most=48)),
                 "gathers": ("gathers", many(key, most=50)),
+                "names": ("names", by_word(text(100))),
             },
         ),
     ),

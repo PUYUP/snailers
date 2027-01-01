@@ -140,6 +140,7 @@ const spanish = <String, String>{
   'All of PRO': 'Todo PRO',
   'All of {days} is private.': 'Todo lo de {days} es privado.',
   'All of {year}': 'Todo {year}',
+  'All on this page': 'Todas en esta página',
   'All pages': 'Todas las páginas',
   'All photos ({count}) are on this phone too, in small.':
       'Todas las fotos ({count}) también están en este teléfono, en pequeño.',
@@ -180,6 +181,7 @@ const spanish = <String, String>{
   'Another day': 'Otro día',
   'Another frame': 'Otro marco',
   'Another month': 'Otro mes',
+  'Another name': 'Otro nombre',
   'Another phone is listening already.': 'Otro teléfono ya está escuchando.',
   'Another time': 'Otra hora',
   'any day': 'cualquier día',
@@ -1188,6 +1190,7 @@ const spanish = <String, String>{
   'Only their followers can comment here.': 'Aquí solo pueden comentar quienes siguen esta cuenta.',
   'Only this day': 'Solo este día',
   'Only this page changes.': 'Solo cambia esta página.',
+  'Only this task': 'Solo esta tarea',
   'Only to look at': 'Solo para mirar',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Aquí solo se ve lo que elijas. En cada caso decides si otras personas pueden usarlo.',
@@ -2152,6 +2155,7 @@ const spanish = <String, String>{
   'Throw away the planner': 'Tirar la agenda',
   'Thrown away. Undo brings it back.': 'Tirado. Deshacer lo trae de vuelta.',
   'Thursday': 'Jueves',
+  'Tick box': 'Casilla',
   'Tick boxes': 'Casillas',
   'Tick it off': 'Marcar como hecha',
   'Ticket': 'Boleto',
@@ -2374,6 +2378,7 @@ const spanish = <String, String>{
   'What is it, and how did it go?': '¿Qué es y cómo te fue?',
   'What people make and share, and when they go live, shows here.':
       'Aquí aparece lo que la gente hace y comparte, y cuándo está en vivo.',
+  'What they’re called': 'Nombres de las secciones',
   'What to do with this journal': 'Qué hacer con este diario',
   'What to do with this page': 'Qué hacer con esta página',
   'What to do with this planner': 'Qué hacer con esta agenda',

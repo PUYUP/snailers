@@ -294,7 +294,7 @@ List<Widget Function(BuildContext context)> _gatheredOn(
                   child: _TaskBox(
                     editor.smalls,
                     done: one.done,
-                    faces: from.faces,
+                    faces: one.boxesOver(from.faces),
                     look: PlanLook(main: from.color),
                     size: 22,
                     label: one.done ? tr('Done') : null,
@@ -324,8 +324,13 @@ List<Widget Function(BuildContext context)> _gatheredOn(
 typedef PlanPlace = ({String planner, DateTime? day});
 
 /// [color] of a planner as it can be read on a sheet, which can be dark.
-Color _readable(BuildContext context, Color color) =>
-    Theme.of(context).brightness == Brightness.dark ? lighter(color) : color;
+Color _readable(BuildContext context, Color color) {
+  final theme = Theme.of(context);
+  return PlanPage.seenOn(
+    theme.brightness == Brightness.dark ? lighter(color) : color,
+    theme.colorScheme.surfaceContainerLow,
+  );
+}
 
 /// Every habit that's gathered on a page, also those it has no row for: how often each was kept up.
 /// Gives the planner of the one that's tapped.

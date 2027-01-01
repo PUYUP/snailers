@@ -57,7 +57,7 @@ extension Gathering on PlanPage {
             form: FrameForm.circle,
             pose: Pose(at * _unit),
             size: Size.square(6 * _unit),
-            filled: one.color,
+            filled: _colorOf(one),
             printed: true,
           ),
           one,
@@ -72,7 +72,7 @@ extension Gathering on PlanPage {
           y: y,
           w: wide,
           letters: letters,
-          ink: one.color,
+          ink: _colorOf(one),
         ),
         one,
         plan.day,
@@ -88,7 +88,7 @@ extension Gathering on PlanPage {
           y: y,
           w: others - 2,
           letters: letters,
-          ink: look.main,
+          ink: _main,
           align: TextAlign.right,
         ),
       );
@@ -151,12 +151,12 @@ extension Gathering on PlanPage {
       mood.name,
       face,
       felt: true,
-      main: from.color,
+      main: _colorOf(from),
       pose: Pose(at * _unit),
       unit: _unit,
       wide: wide,
     )) {
-      final mine = one is Frame ? one.coloured(line: () => from.color, wide: 0.75) : one;
+      final mine = one is Frame ? one.coloured(line: () => _colorOf(from), wide: 0.75) : one;
       _putFrom(
         mine.marked(
           id: '$_mark$_got${roleOf(one.id)}.$slot',
@@ -199,7 +199,7 @@ extension Gathering on PlanPage {
   /// Above them; with how many there are that aren't there.
   void _habitTitle(double x, double y, double most) {
     final hidden = _hiddenHabits;
-    _heading('${_mark}title.habit', tr('Habits'), x + 5, y + 8.5, most - (hidden > 0 ? 22 : 0), 14);
+    _heading(PlanSection.habit, x + 5, y + 8.5, most - (hidden > 0 ? 22 : 0), 14);
     if (hidden == 0) return;
     final title = _made['${_mark}title.habit']! as Boxed;
     _put(
@@ -210,7 +210,7 @@ extension Gathering on PlanPage {
         y: y + 8.5,
         w: 18,
         letters: 11,
-        ink: look.main,
+        ink: _main,
       ),
     );
   }

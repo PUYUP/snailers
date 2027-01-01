@@ -414,6 +414,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         isNew: spot.entry == null,
         isLine: line != null,
         each: _each,
+        editor: _editor,
         routine: _shelf.plans.routines[entry.routine],
       ),
     );
@@ -826,7 +827,6 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       _editor!,
       _moodsAs((faced) => plans.faceOf(book.id, faced)),
       main: plans.looks[widget.book]!.main,
-      everywhere: true,
       start: plans.moodOf(book.id, _day)?.name,
     );
     if (now.isEmpty || !mounted) return;
@@ -845,9 +845,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     final now = await _pickFaces(
       context,
       _editor!,
-      _boxesAs(look, (faced) => plans.faceOf(book.id, faced)),
+      _boxesAs(look.usual, (faced) => plans.faceOf(book.id, faced)),
       main: look.main,
-      everywhere: true,
       start: tickedBox,
     );
     if (now.isEmpty || !mounted) return;
@@ -1231,7 +1230,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                           field: true,
                           onTap: () => unawaited(_about(spot)),
                         ),
-                      ] else
+                      ] else ...[
                         _Pill(
                           icon: Icons.repeat_rounded,
                           label: tr('Repeat'),
@@ -1239,6 +1238,14 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                           field: true,
                           onTap: () => unawaited(_about(spot)),
                         ),
+                        _Pill(
+                          icon: Icons.emoji_emotions_outlined,
+                          label: tr('Icon'),
+                          on: entry?.boxes.isNotEmpty ?? false,
+                          field: true,
+                          onTap: () => unawaited(_about(spot)),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1685,11 +1692,9 @@ class _NotePageState extends State<_NotePage> {
   @override
   Widget build(BuildContext context) {
     final look = widget.look;
-    final face = fontStyle(look.text).copyWith(
-      fontSize: 21 * (planFonts[look.text]?.$1 ?? 0.9) / 0.9,
-      height: 1.45,
-      color: AppTheme.ink,
-    );
+    final ink = PlanPage.inkOn(look.paper);
+    final face = fontStyle(look.text)
+        .copyWith(fontSize: 21 * (planFonts[look.text]?.$1 ?? 0.9) / 0.9, height: 1.45, color: ink);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -1699,14 +1704,14 @@ class _NotePageState extends State<_NotePage> {
         backgroundColor: look.paper,
         appBar: AppBar(
           backgroundColor: look.paper,
-          foregroundColor: AppTheme.ink,
+          foregroundColor: ink,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(tr('Notes')),
               Text(
                 widget.title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ink),
               ),
             ],
           ),
@@ -1730,8 +1735,8 @@ class _NotePageState extends State<_NotePage> {
             maxLength: _NotePage.most,
             textAlignVertical: TextAlignVertical.top,
             textCapitalization: TextCapitalization.sentences,
-            style: face.copyWith(color: AppTheme.ink),
-            cursorColor: look.main,
+            style: face,
+            cursorColor: PlanPage.seenOn(look.main, look.paper),
             // Only when it's about to matter.
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
                 currentLength < _NotePage.most * 0.9 ? null : Text('$currentLength/$maxLength'),
@@ -1742,7 +1747,7 @@ class _NotePageState extends State<_NotePage> {
               focusedBorder: InputBorder.none,
               contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               hintText: tr('Write…'),
-              hintStyle: face.copyWith(color: AppTheme.ink.withValues(alpha: 0.45)),
+              hintStyle: face.copyWith(color: ink.withValues(alpha: 0.45)),
             ),
           ),
         ),
@@ -1911,7 +1916,12 @@ class _DayList extends StatelessWidget {
               final one = all[index];
               return ListTile(
                 leading: one.begins == null
-                    ? _TaskBox(pictures, done: one.done, faces: plan.faces, look: look)
+                    ? _TaskBox(
+                        pictures,
+                        done: one.done,
+                        faces: one.boxesOver(plan.faces),
+                        look: look,
+                      )
                     : Text(
                         clockTime(one.begins!),
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),

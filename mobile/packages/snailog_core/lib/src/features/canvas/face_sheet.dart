@@ -8,23 +8,28 @@ _Subjects _moodsAs(Face Function(Faced faced) face) => {
     mood.name: (name: moodName(mood), face: face(mood.name), usual: Face.usual(mood)),
 };
 
-/// The two of a box, in a planner that looks like [look].
-_Subjects _boxesAs(PlanLook look, Face Function(Faced faced) face) => {
-  for (final part in ofBoxes)
-    part: (name: _partName(part), face: face(part), usual: look.usual(part)),
+/// The two of a box. [usual] is how they look when nobody picks anything: in a planner what that
+/// has of its own, and for one task what there is on the rest of its page.
+_Subjects _boxesAs(Face Function(Faced faced) usual, Face Function(Faced faced) face) => {
+  for (final part in ofBoxes) part: (name: _partName(part), face: face(part), usual: usual(part)),
 };
+
+/// What something is picked for: every page of a planner, the one that's open, or one task.
+enum _Reach { planner, page, task }
 
 String _partName(Faced part) =>
     part == emptyBox ? tr('As long as it isn’t ticked') : tr('When it’s ticked');
 
 /// Opens the choice of how [all] of them look, and gives those that are other ones after it, however
-/// it was closed. They're put to use in one go: that can be on hundreds of pages.
+/// it was closed. They're put to use in one go: that can be on hundreds of pages. With [onReach] it
+/// can be for the page as well as for the task.
 Future<Map<Faced, Face>> _pickFaces(
   BuildContext context,
   CanvasEditor editor,
   _Subjects all, {
   required Color main,
-  required bool everywhere,
+  _Reach reach = _Reach.planner,
+  ValueChanged<_Reach>? onReach,
   Faced? start,
   bool colours = false,
   bool asks = true,
@@ -42,7 +47,8 @@ Future<Map<Faced, Face>> _pickFaces(
         all,
         now,
         main: main,
-        everywhere: everywhere,
+        reach: reach,
+        onReach: onReach,
         start: start ?? all.keys.first,
         colours: colours,
       ),
@@ -52,7 +58,7 @@ Future<Map<Faced, Face>> _pickFaces(
     for (final MapEntry(:key, :value) in now.entries)
       if (!value.isLike(all[key]!.face)) key: value,
   };
-  if (!everywhere || !asks || other.isEmpty || !context.mounted) return other;
+  if (reach != _Reach.planner || !asks || other.isEmpty || !context.mounted) return other;
   final sure = await surely(
     context,
     undo: true,
@@ -75,7 +81,8 @@ class _FaceSheet extends StatefulWidget {
     this.all,
     this.faces, {
     required this.main,
-    required this.everywhere,
+    required this.reach,
+    required this.onReach,
     required this.start,
     required this.colours,
   });
@@ -89,8 +96,8 @@ class _FaceSheet extends StatefulWidget {
   /// The colour of the planner.
   final Color main;
 
-  /// On every page, or on one only.
-  final bool everywhere;
+  final _Reach reach;
+  final ValueChanged<_Reach>? onReach;
   final Faced start;
   final bool colours;
 
@@ -101,6 +108,7 @@ class _FaceSheet extends StatefulWidget {
 class _FaceSheetState extends State<_FaceSheet> {
   late Faced _one = widget.start;
   late _FacePart _part = widget.colours ? _FacePart.colours : _partOf(_face);
+  late _Reach _reach = widget.reach;
   final _typed = TextEditingController();
   String? _emojis;
 
@@ -243,11 +251,14 @@ class _FaceSheetState extends State<_FaceSheet> {
     );
   }
 
+  /// It's likely to say what's to be done: shopping, or a pill.
+  bool get _isAbout => _habits || _reach == _Reach.task && _one == emptyBox;
+
   List<(String, List<String>)> get _signs => [
+    if (_isAbout) (tr('Activities'), _activities),
     if (_boxes) (tr('Ticks'), _one == emptyBox ? _empties : _ticks),
-    if (_habits) (tr('Activities'), _activities),
     ..._emoji,
-    if (!_habits) (tr('Activities'), _activities),
+    if (!_isAbout) (tr('Activities'), _activities),
   ];
 
   Widget get _allEmoji => Column(
@@ -521,7 +532,7 @@ class _FaceSheetState extends State<_FaceSheet> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (widget.everywhere && !_isUsual)
+              if (_reach != _Reach.page && !_isUsual)
                 IconButton(
                   tooltip: tr('As it was to begin with'),
                   onPressed: () => setState(() {
@@ -535,15 +546,34 @@ class _FaceSheetState extends State<_FaceSheet> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: Text(
-            widget.everywhere
-                ? tr('On every page of this planner, also those to come.')
-                : tr('Only on this page. With “All alike” it’s on every page.'),
-            style: Theme.of(context).textTheme.bodyMedium,
+        if (widget.onReach case final onReach?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _row([
+              for (final (reach, label) in [
+                (_Reach.task, tr('Only this task')),
+                (_Reach.page, tr('All on this page')),
+              ])
+                _Pill(
+                  label: label,
+                  field: true,
+                  on: reach == _reach,
+                  onTap: () {
+                    setState(() => _reach = reach);
+                    onReach(reach);
+                  },
+                ),
+            ], inset: 20),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(switch (_reach) {
+              _Reach.planner => tr('On every page of this planner, also those to come.'),
+              _Reach.page => tr('Only on this page. With “All alike” it’s on every page.'),
+              _Reach.task => tr('Only this task'),
+            }, style: Theme.of(context).textTheme.bodyMedium),
           ),
-        ),
         _subjects,
         if (_one == tickedBox && !_face.isPlain && widget.faces[emptyBox]!.isPlain) _inBox,
         const SizedBox(height: 10),
@@ -623,7 +653,7 @@ class _BoxPicture extends StatelessWidget {
     required this.main,
     required this.done,
     this.side = 46,
-    this.onPaper = false,
+    this.paper,
   });
 
   final SmallPictures pictures;
@@ -634,17 +664,17 @@ class _BoxPicture extends StatelessWidget {
   final bool done;
   final double side;
 
-  /// It's shown on the paper of the planner, which is as light in the dark.
-  final bool onPaper;
+  /// What it's shown on, which is as light in the dark; null for a sheet.
+  final Color? paper;
 
   @override
   Widget build(BuildContext context) {
-    final main = onPaper ? this.main : _readable(context, this.main);
+    final main = paper == null ? _readable(context, this.main) : this.main;
     return CustomPaint(
       size: Size.square(side),
       painter: _FacePainter(
         PlanPage.boxed(
-          PlanLook(main: main),
+          PlanLook(main: main, paper: paper ?? Theme.of(context).colorScheme.surfaceContainerLow),
           faces: faces,
           done: done,
         ),
@@ -667,13 +697,13 @@ class _TaskBox extends StatelessWidget {
     this.size = 24,
     this.color,
     this.label,
-    this.onPaper = false,
+    this.paper,
   });
 
   final SmallPictures pictures;
   final bool done;
 
-  /// Those of its planner: see [Plans.boxesOf].
+  /// Those of its planner, and its own over them: see [Plans.boxesOf] and [PlanEntry.boxesOver].
   final Map<Faced, Face> faces;
   final PlanLook look;
   final double size;
@@ -681,7 +711,7 @@ class _TaskBox extends StatelessWidget {
   /// Of the usual one.
   final Color? color;
   final String? label;
-  final bool onPaper;
+  final Color? paper;
 
   @override
   Widget build(BuildContext context) {
@@ -708,7 +738,7 @@ class _TaskBox extends StatelessWidget {
         done: done,
         // There's room around it for an emoji, as around an icon.
         side: size * 1.2,
-        onPaper: onPaper,
+        paper: paper,
       ),
     );
   }
@@ -752,28 +782,86 @@ _Subjects _chosenIn(CanvasEditor editor) {
   final (plans, book) = (editor.shelf.plans, editor.shelf.current.id);
   final one = editor.faced.first;
   return ofBoxes.contains(one)
-      ? _boxesAs(plans.looks[book]!, editor.faceOf)
+      ? _boxesAs(
+          editor.boxedTasks.isEmpty ? plans.looks[book]!.usual : editor.faceOf,
+          editor.faceNow,
+        )
       : moodCalled(one) == null
       ? _habitsAs(plans.habitsWith(book, editor.day!), editor.faceOf)
       : _moodsAs(editor.faceOf);
 }
 
-/// Opens the choice of how what's chosen looks, on this page only.
+/// Opens the choice of how what's chosen looks: on this page only, or the box of the task it's
+/// before.
 Future<void> _pickHere(BuildContext context, CanvasEditor editor, {bool colours = false}) async {
-  final (chosen, all) = (editor.faced, _chosenIn(editor));
+  final (chosen, all, tasks) = (editor.faced, _chosenIn(editor), editor.boxedTasks);
+  final (plans, book, day) = (editor.shelf.plans, editor.shelf.current.id, editor.day!);
+  var reach = tasks.isEmpty ? _Reach.page : _Reach.task;
   final now = await _pickFaces(
     context,
     editor,
     all,
-    main: editor.shelf.plans.looks[editor.shelf.current.id]!.main,
-    everywhere: false,
+    main: plans.looks[book]!.main,
+    reach: reach,
+    onReach: tasks.isEmpty ? null : (to) => reach = to,
     start: chosen.contains(emptyBox)
         ? (editor.onTicked ? tickedBox : emptyBox)
         : all.keys.where(chosen.contains).firstOrNull,
     colours: colours,
   );
-  if (now.isNotEmpty) await editor.showFaces(now);
+  if (!context.mounted) return;
+  if (reach == _Reach.task) {
+    if (now.isEmpty) return;
+    final changes = await _boxesFor(context, plans, tasks, now, editor.faceOf);
+    if (changes != null) await editor.changeHere(changes);
+    return;
+  }
+  final changes = <String, Json?>{
+    for (final MapEntry(key: faced, value: its) in all.entries)
+      if (now[faced] ?? its.face case final face when !face.isLike(editor.faceOf(faced)))
+        if (Plans.faceChange(book, faced, face, day) case (final name, final data)) name: data,
+    // They go along with the page.
+    for (final one in tasks)
+      if (one.boxes.isNotEmpty) 'entry ${one.id}': one.but(boxes: const {}).toJson(),
+  };
+  if (changes.isNotEmpty) await editor.changeHere(changes);
 }
+
+/// What makes the boxes of [tasks] look like [faces], where the rest of their page has [usual];
+/// null when it's left as it is. Of what comes back it's asked for which days.
+Future<Map<String, Json?>?> _boxesFor(
+  BuildContext context,
+  Plans plans,
+  List<PlanEntry> tasks,
+  Map<Faced, Face> faces,
+  Face Function(Faced faced) usual,
+) async {
+  bool? only;
+  if (tasks.any((one) => plans.routines.containsKey(one.routine))) {
+    only = await _askWhichDays(context);
+    if (only == null) return null;
+  }
+  final changes = <String, Json?>{};
+  for (final one in tasks) {
+    final now = one.but(boxes: _ownBoxes({...one.boxes, ...faces}, usual));
+    final routine = plans.routines[one.routine];
+    changes.addAll(
+      _Planned(
+        now,
+        weekdays: routine?.weekdays,
+        routine: routine,
+        only: only ?? false,
+      ).changes(plans, one),
+    );
+  }
+  return changes;
+}
+
+/// Those of [boxes] that are another than [usual]: the others go along with their planner.
+Map<Faced, Face> _ownBoxes(Map<Faced, Face> boxes, Face Function(Faced faced) usual) => {
+  for (final MapEntry(:key, :value) in boxes.entries)
+    if (!value.isLike(usual(key))) key: value,
+};
 
 /// What's at hand while moods, habits or boxes are chosen on the page.
 class _FaceTray extends StatelessWidget {
@@ -798,7 +886,9 @@ class _FaceTray extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            _boxes ? tr('Tick boxes') : chosen.map((one) => all[one]!.name).join(', '),
+            _boxes
+                ? (editor.boxedTasks.length == 1 ? editor.boxedTasks.single.text : tr('Tick boxes'))
+                : chosen.map((one) => all[one]!.name).join(', '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),

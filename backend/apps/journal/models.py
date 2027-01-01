@@ -262,6 +262,9 @@ class Planner(Kept):
     # Planners with smaller pages whose moods, habits and plans are on these as well. The app reads
     # them from there: nothing of theirs is kept twice, but for how the page looks.
     gathers = ArrayField(models.CharField(max_length=KEY_LENGTH), null=True, blank=True)
+    # What someone calls the parts of a page: {"task": "To buy"}. Those that aren't in it have the
+    # name the app gives them.
+    names = models.JSONField(null=True, blank=True)
 
 
 class PlanEntry(Kept):
@@ -287,6 +290,9 @@ class PlanEntry(Kept):
     # or ticked off; `skipped` when it isn't there on that one.
     routine = models.CharField(max_length=KEY_LENGTH, blank=True)
     skipped = models.BooleanField(null=True)
+    # How the box before this task looks, where that's another than those of its planner:
+    # {"box": {"picture": "emoji/🛒"}, "tick": {...}}, each like a `BoxIcon`.
+    boxes = models.JSONField(null=True, blank=True)
 
     class Meta(Kept.Meta):
         indexes = [
@@ -309,6 +315,7 @@ class Routine(Kept):
     weekdays = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)  # Monday: 1
     since = models.DateField()
     until = models.DateField(null=True, blank=True)  # the last day
+    boxes = models.JSONField(null=True, blank=True)  # as those of a `PlanEntry`
 
 
 class Habit(Kept):

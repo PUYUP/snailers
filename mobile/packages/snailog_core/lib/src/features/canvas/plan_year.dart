@@ -50,7 +50,7 @@ extension Yearly on PlanPage {
     }
     if (moods.length > 5) moods.length = 5;
     final taken = Gathering._moodsWide(moods.length, _yearMood, 44);
-    _heading(
+    _label(
       '${_mark}when.$slot',
       monthNames[month.day.month - 1],
       x + 4,
@@ -103,7 +103,7 @@ extension Yearly on PlanPage {
           y: y,
           w: math.min(needs, left),
           letters: letters,
-          ink: one.color,
+          ink: _colorOf(one),
         ),
         one,
         month,
@@ -126,7 +126,7 @@ extension Yearly on PlanPage {
           y: y + 22,
           w: step,
           letters: 8,
-          ink: look.main,
+          ink: _main,
           align: TextAlign.center,
         ),
       );

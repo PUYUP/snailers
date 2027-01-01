@@ -141,6 +141,7 @@ const thai = <String, String>{
   'All of PRO': 'ทุกอย่างใน PRO',
   'All of {days} is private.': 'ทุกอย่างใน {days} เป็นส่วนตัว',
   'All of {year}': 'ทั้งปี {year}',
+  'All on this page': 'ทั้งหมดในหน้านี้',
   'All pages': 'ทุกหน้า',
   'All photos ({count}) are on this phone too, in small.':
       'รูปทั้งหมด ({count}) ก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
@@ -179,6 +180,7 @@ const thai = <String, String>{
   'Another day': 'วันอื่น',
   'Another frame': 'เพิ่มกรอบ',
   'Another month': 'เดือนอื่น',
+  'Another name': 'เปลี่ยนชื่อ',
   'Another phone is listening already.': 'มีโทรศัพท์อีกเครื่องฟังอยู่แล้ว',
   'Another time': 'เวลาอื่น',
   'any day': 'วันไหนก็ได้',
@@ -1163,6 +1165,7 @@ const thai = <String, String>{
   'Only their followers can comment here.': 'เฉพาะผู้ติดตามเท่านั้นที่แสดงความคิดเห็นได้',
   'Only this day': 'เฉพาะวันนี้',
   'Only this page changes.': 'เปลี่ยนแค่หน้านี้',
+  'Only this task': 'เฉพาะงานนี้',
   'Only to look at': 'ดูได้อย่างเดียว',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'ที่นี่จะเห็นเฉพาะสิ่งที่คุณเลือก และคุณกำหนดได้ทีละชิ้นว่าคนอื่นใช้ได้หรือไม่',
@@ -2117,6 +2120,7 @@ const thai = <String, String>{
   'Throw away the planner': 'ทิ้งแพลนเนอร์',
   'Thrown away. Undo brings it back.': 'ทิ้งแล้ว กดเลิกทำเพื่อเอากลับมา',
   'Thursday': 'วันพฤหัสบดี',
+  'Tick box': 'ช่องทำเครื่องหมาย',
   'Tick boxes': 'ช่องทำเครื่องหมาย',
   'Tick it off': 'ติ๊กว่าเสร็จ',
   'Ticket': 'ตั๋ว',
@@ -2338,6 +2342,7 @@ const thai = <String, String>{
   'What is it, and how did it go?': 'นี่คืออะไร และเป็นอย่างไรบ้าง?',
   'What people make and share, and when they go live, shows here.':
       'สิ่งที่คนอื่นทำและแชร์ รวมถึงไลฟ์ จะแสดงที่นี่',
+  'What they’re called': 'ชื่อของแต่ละส่วน',
   'What to do with this journal': 'สิ่งที่ทำได้กับเจอร์นัลนี้',
   'What to do with this page': 'ทำอะไรกับหน้านี้',
   'What to do with this planner': 'ตัวเลือกของแพลนเนอร์นี้',

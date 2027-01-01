@@ -230,7 +230,7 @@ void main() {
     await tap(tester, find.text('Bin'));
     await tap(tester, find.text('Put in the bin'));
     await becomes(tester, trips, ['p1', 'p2', 'p3', 'p4', 'p5']);
-    expect(find.text('Page 6 is in the bin.'), findsOneWidget);
+    await until(tester, find.text('Page 6 is in the bin.'));
     await save(tester, 'm3');
     await tap(tester, find.text('Undo'), 8);
     await until(tester, find.text('6'));
@@ -453,7 +453,7 @@ void main() {
     }
 
     await throwIt();
-    expect(find.text('“Trips” is in the bin.'), findsOneWidget);
+    await until(tester, find.text('“Trips” is in the bin.'));
     await save(tester, 'n3');
     await tap(tester, find.text('Undo'));
     await until(tester, find.text('Pages: 6'));
@@ -532,7 +532,7 @@ void main() {
     await tap(tester, find.text('Put in the bin'));
     await becomes(tester, trips, ['p1', 'p2', 'p3', 'p4', 'p5']);
     await becomes(tester, () => shelf.page, 'p5');
-    expect(find.text('Page 6 is in the bin.'), findsOneWidget);
+    await until(tester, find.text('Page 6 is in the bin.'));
     await save(tester, 'n11');
     await tester.ensureVisible(find.text('Undo'));
     await tap(tester, find.text('Undo'), 8);

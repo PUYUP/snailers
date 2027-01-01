@@ -14,7 +14,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'plan_page.dart';
-import 'planner.dart' show Face, Faced, emptyBox, faceKind, tickedBox;
+import 'planner.dart' show Face, Faced, PlanEntry, Plans, emptyBox, faceKind, ofBoxes;
 import 'shelf.dart';
 import 'small_pictures.dart';
 import 'skeletons.dart';
@@ -538,35 +538,42 @@ class CanvasEditor extends ChangeNotifier {
       isOfBox(one.id) &&
       switch (one) {
         Sticker() => true,
-        Ink() => roleOf(one.id) == emptyBox || !faceOf(tickedBox).isPlain,
+        Ink() => roleOf(one.id) == emptyBox || !PlanPage.isSign(one),
         _ => false,
       };
+
+  /// The tasks whose boxes are chosen, each once; none when there's a box among them that nothing
+  /// is written behind.
+  List<PlanEntry> get boxedTasks {
+    final all = <String, PlanEntry>{};
+    for (final one in chosenThings) {
+      if (!isOfBox(one.id)) continue;
+      final task = PlanPage.taskAt(one.id, shelf.plans, shelf.current.id, day!);
+      if (task == null) return const [];
+      all[task.id] = task;
+    }
+    return [...all.values];
+  }
 
   /// Boxes are chosen that can still be coloured one by one, and have a picture instead.
   bool get boxed => faced.contains(emptyBox) && !chosenThings.every(_isPicture);
 
   /// One of the boxes that are chosen is ticked off.
-  bool get onTicked {
-    final tick = faceOf(tickedBox);
-    return chosenThings.any(
-      (one) =>
-          isPlanned(one.id) && roleOf(one.id) == tickedBox ||
-          // It's there in place of the box.
-          _isPicture(one) &&
-              (faceOf(emptyBox).isPlain ||
-                  one is Sticker && one.picture == tick.picture && !one.pale),
-    );
-  }
+  bool get onTicked => boxedTasks.any((one) => one.done);
 
   /// How a mood, a habit or a box looks on this page.
   Face faceOf(Faced faced) =>
       shelf.plans.ownFace(faced, shelf.current.id, day!) ??
       shelf.plans.faceOf(shelf.current.id, faced);
 
-  /// They look like that, on this page only.
-  Future<void> showFaces(Map<Faced, Face> faces) {
+  /// The same of what's chosen: the box of a task can be another than the rest.
+  Face faceNow(Faced faced) =>
+      (ofBoxes.contains(faced) ? boxedTasks.firstOrNull?.boxes[faced] : null) ?? faceOf(faced);
+
+  /// Puts [changes] of how things look in the planner; only this page shows them.
+  Future<void> changeHere(Map<String, Map<String, Object?>?> changes) {
     final on = day!;
-    return _everywhere(() => shelf.showFacesOn(shelf.current, on, faces), wide: false);
+    return _everywhere(() => shelf.changeOn(shelf.current, on, changes), wide: false);
   }
 
   /// By what's on the page since: what was done to all pages of the planner then, back and
@@ -648,9 +655,18 @@ class CanvasEditor extends ChangeNotifier {
   Future<void> plainAgain({bool all = false}) async {
     final (page, on) = (_page, day!);
     ({Undo undo, Undo redo, bool wide})? faces;
-    if (_ownFaces(all ? things : planned) case final own when own.isNotEmpty) {
+    final own = {
+      for (final faced in _ownFaces(all ? things : planned))
+        if (Plans.faceChange(shelf.current.id, faced, null, on) case (final name, final data))
+          name: data,
+      // What someone picked for a task belongs to that, as its words do: it only goes with its box.
+      if (!all)
+        for (final one in boxedTasks)
+          if (one.boxes.isNotEmpty) 'entry ${one.id}': one.but(boxes: const {}).toJson(),
+    };
+    if (own.isNotEmpty) {
       await _everywhere(
-        () => shelf.showFacesOn(shelf.current, on, {for (final faced in own) faced: null}),
+        () => shelf.changeOn(shelf.current, on, own),
         said: tr('It’s as in the planner again.'),
         wide: false,
       );
@@ -2000,8 +2016,10 @@ class CanvasEditor extends ChangeNotifier {
                   reach + math.max(1.5, thing.wide / 2) / thing.pose.scale ||
               thing.filled != null && (Path()..addPolygon(loop, true)).contains(spot);
         }
-        // An empty box is taken by its edge, so what's in it can be reached.
-        if (thing is Frame && thing.filled == null) {
+        // An empty box is taken by its edge, so what's in it can be reached. The small ones of a
+        // planner are taken anywhere: what's in those lies over them, and comes first.
+        final small = isPlanned(thing.id) && thing.size.shortestSide * thing.pose.scale < 16;
+        if (thing is Frame && thing.filled == null && !small) {
           final edge = math.max(3, thing.wide / 2 + 1.5) / thing.pose.scale;
           return x > thing.size.width / 2 - edge || y > thing.size.height / 2 - edge;
         }

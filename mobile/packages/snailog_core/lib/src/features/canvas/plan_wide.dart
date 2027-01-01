@@ -92,7 +92,7 @@ extension Wide on PlanPage {
   }
 
   void _smallNotes(double left, double right, double top, double bottom) {
-    _heading('${_mark}title.note', tr('Notes'), left + 5, top + 8.5, right - left - 10, 14);
+    _heading(PlanSection.note, left + 5, top + 8.5, right - left - 10, 14);
     _lined(left, right, top + 20, bottom, 17);
   }
 
@@ -103,7 +103,7 @@ extension Wide on PlanPage {
     final name = '${weekdayNames[day.day.weekday - 1]} ${day.day.day}';
     final moods = _moodsOf(day, others);
     final taken = Gathering._moodsWide(moods.length, _weekMood, 66);
-    _heading('${_mark}when.$slot', name, x + 5, y + 8.5, wide - 18.5 - taken, 14);
+    _label('${_mark}when.$slot', name, x + 5, y + 8.5, wide - 18.5 - taken, 14);
     _feelings(slot, moods, Offset(x + wide - 8, y + 8.5), _weekMood, 66);
     final whole = [
       ...days,
@@ -181,7 +181,7 @@ extension Wide on PlanPage {
           y: y + row / 2,
           w: hour,
           letters: letters,
-          ink: its?.color ?? look.main,
+          ink: _colorOf(its),
         ),
       );
       final rings = its == null && one.remind != null;
@@ -193,7 +193,7 @@ extension Wide on PlanPage {
         w: wide - hour - 3 - (rings ? 13 : 0),
         h: row - 1,
         letters: letters,
-        ink: its?.color ?? const Color(0xFF2B211B),
+        ink: _inkOf(its),
       );
       if (its == null) {
         _say(words, PlanSpot(PlanKind.plan, entry: one, begins: one.begins ?? 0, day: one.day));
@@ -210,7 +210,7 @@ extension Wide on PlanPage {
             'bell',
             at: Offset(x + wide - 5.5, y + row / 2),
             side: math.min(11, row * 0.7),
-            color: look.main,
+            color: _main,
           ),
         );
       }
@@ -232,7 +232,7 @@ extension Wide on PlanPage {
       final box = math.min(15.0, row * 0.72);
       final at = Offset(x + box / 2 + 0.5, y + row / 2);
       _rule('${got}line', own, x, x + wide, y + row);
-      _box(own, at, box, '$_mark${got}task.$own', done: entry?.done ?? false, wide: 0.6, its: its);
+      _box(own, at, box, '$_mark${got}task.$own', entry, wide: 0.6, its: its);
       final words = _short(
         '$_mark${got}task.$own',
         entry?.text ?? '',
@@ -241,7 +241,7 @@ extension Wide on PlanPage {
         w: wide - box - 5,
         h: row - 1,
         letters: letters,
-        ink: its?.color ?? const Color(0xFF2B211B),
+        ink: _inkOf(its),
       );
       if (its == null) {
         _say(
@@ -282,7 +282,7 @@ extension Wide on PlanPage {
       y: y,
       w: wide,
       letters: letters,
-      ink: look.main,
+      ink: _main,
       align: TextAlign.right,
     ),
   );
@@ -301,7 +301,7 @@ extension Wide on PlanPage {
           form: FrameForm.circle,
           pose: pose,
           size: Size.square(wide * _unit),
-          line: PlanPage._notFelt,
+          line: _pale,
           wide: 0.6,
           group: '${_mark}feel.$slot-',
           printed: true,
@@ -312,7 +312,7 @@ extension Wide on PlanPage {
       mood.name,
       plan.moodFace(mood),
       felt: true,
-      main: look.main,
+      main: _main,
       pose: pose,
       unit: _unit,
       wide: wide,
@@ -333,7 +333,7 @@ extension Wide on PlanPage {
       habit.id,
       from?.habitFace(habit) ?? plan.habitFace(habit),
       felt: null,
-      main: from?.color ?? look.main,
+      main: _colorOf(from),
       pose: Pose(at * _unit),
       unit: _unit,
       wide: wide,
@@ -368,7 +368,7 @@ extension Wide on PlanPage {
           y: y + 22,
           w: step,
           letters: 8,
-          ink: look.main,
+          ink: _main,
           align: TextAlign.center,
         ),
       );
@@ -385,7 +385,7 @@ extension Wide on PlanPage {
       for (final (number, day) in (its?.days ?? days).indexed) {
         final kept = _keptOn(day, habit);
         if (kept == null) continue;
-        final full = face.chosen ?? its?.color ?? look.main;
+        final full = face.chosen ?? _colorOf(its);
         final slot = _slotOf(number);
         final circle = Frame(
           id: its == null
@@ -398,7 +398,7 @@ extension Wide on PlanPage {
             scale: all?.scale ?? 1,
           ),
           size: Size.square(math.min(row - 2, step - 4) * _unit),
-          line: kept ? full : PlanPage._notFelt,
+          line: kept ? full : _pale,
           filled: kept ? full : null,
           wide: 0.6,
           printed: true,
@@ -436,7 +436,7 @@ extension Wide on PlanPage {
           y: from - 7,
           w: _cell,
           letters: 12,
-          ink: look.main,
+          ink: _main,
           align: TextAlign.center,
         ),
       );
@@ -445,7 +445,7 @@ extension Wide on PlanPage {
     final ruled = _ruleOf('grid');
     Stroke line(Offset from, Offset to) => Stroke(
       nib: ruled?.nib ?? Nib.rule,
-      color: ruled?.color ?? const Color(0xFFC9BDAE),
+      color: ruled?.color ?? _line,
       size: ruled?.size ?? 0.8,
       points: [from * _unit, to * _unit],
     );
@@ -476,7 +476,7 @@ extension Wide on PlanPage {
         w: 20,
         letters: 12.5,
         font: look.title,
-        ink: look.main,
+        ink: _main,
       ),
     );
     final moods = _moodsOf(day, others);
@@ -521,7 +521,7 @@ extension Wide on PlanPage {
         h: row * rows[at],
         letters: letters,
         least: 0.84,
-        ink: its?.color ?? (plan ? look.main : const Color(0xFF2B211B)),
+        ink: plan ? _colorOf(its) : _inkOf(its),
       );
       final said = words.changed(style: words.style.copyWith(strike: one.done));
       its == null
@@ -559,7 +559,7 @@ extension Wide on PlanPage {
           y: y + 13.5,
           w: 20,
           letters: 9,
-          ink: look.main,
+          ink: _main,
           align: TextAlign.center,
         ),
       );
@@ -586,7 +586,7 @@ extension Wide on PlanPage {
     final (:habit, from: its) = one;
     final sign = math.min(12.0, row - 0.6);
     _headOf(one, Offset(_left + sign / 2 + 0.5, middle), sign);
-    final full = (its?.habitFace(habit) ?? plan.habitFace(habit)).chosen ?? its?.color ?? look.main;
+    final full = (its?.habitFace(habit) ?? plan.habitFace(habit)).chosen ?? _colorOf(its);
     final all = switch (_pattern['${_mark}dots.*']) {
       final Ink one => one.pose,
       _ => null,
@@ -600,7 +600,7 @@ extension Wide on PlanPage {
           if (size != null)
             Stroke(
               nib: Nib.rule,
-              color: size > 0 ? full : PlanPage._notFelt,
+              color: size > 0 ? full : _pale,
               size: (size > 0 ? size : 2) * _unit / Nib.rule.size,
               points: [Offset(step * (number - (places - 1) / 2), 0) * _unit],
             ),
@@ -626,7 +626,7 @@ extension Wide on PlanPage {
       y: middle,
       w: _tallied - 2,
       letters: math.min(10.5, row * 0.95),
-      ink: its?.color ?? look.main,
+      ink: _colorOf(its),
       align: TextAlign.right,
     );
     its == null ? _put(words) : _putFrom(words, its, plan.day, habit: habit);
@@ -676,7 +676,7 @@ extension Wide on PlanPage {
     required double h,
     required double letters,
     double least = 0.68,
-    Color ink = const Color(0xFF2B211B),
+    Color? ink,
   }) {
     final words = _words(id, '', x: x, y: y + h / 2, w: w, letters: letters, ink: ink);
     final font = words.style.font;

@@ -3,7 +3,7 @@ part of 'shelf.dart';
 const _planMark = 'plan_';
 
 /// Counted up when pages are set out in another way: then those there are get it too.
-const _wayOfLaying = 5;
+const _wayOfLaying = 6;
 
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
@@ -131,6 +131,7 @@ extension Planning on Shelf {
     gathered: gatheredFor(plans.looks[book.id]!, day),
     pattern: pattern,
     lines: leaf?.paper.gone ?? const {},
+    ground: PlanPage.groundOf(leaf?.paper),
     also: {
       for (final thing in leaf?.things ?? const <Thing>[])
         if (isPlanned(thing.id) && !thing.printed) ?PlanPage.sectionOf(thing.id),
@@ -391,9 +392,16 @@ extension Planning on Shelf {
       if (_everywhereLike(book, key, value) case (final name, final data)) name: data,
   });
 
-  /// How they look on the page of [day] only; null for how they are everywhere. That page is set
-  /// out anew right away, also when it's the one that's open.
-  Future<Undo> showFacesOn(Book book, DateTime day, Map<Faced, Face?> faces) async {
+  /// How they look on the page of [day] only; null for how they are everywhere.
+  Future<Undo> showFacesOn(Book book, DateTime day, Map<Faced, Face?> faces) =>
+      changeOn(book, day, {
+        for (final MapEntry(:key, :value) in faces.entries)
+          if (Plans.faceChange(book.id, key, value, day) case (final name, final data)) name: data,
+      });
+
+  /// Puts [changes] in their place, as with [plan]. The page of [day] is set out anew right away,
+  /// also when it's the one that's open.
+  Future<Undo> changeOn(Book book, DateTime day, Map<String, Json?> changes) async {
     final page = pageOf(book.id, day);
     final leaf = await read(page);
     Future<Map<String, Json?>> put(Map<String, Json?> changes, [Leaf? back]) async {
@@ -406,10 +414,7 @@ extension Planning on Shelf {
       return before;
     }
 
-    final before = await put({
-      for (final MapEntry(:key, :value) in faces.entries)
-        if (Plans.faceChange(book.id, key, value, day) case (final name, final data)) name: data,
-    });
+    final before = await put(changes);
     return () => put(before, leaf).then((_) {});
   }
 
@@ -512,6 +517,11 @@ extension Planning on Shelf {
   /// Another look for all pages of [book]; that of [day] has it at once. With [boxes] also what
   /// was picked for those: see [Plans.boxesOf].
   Future<Undo> restyle(Book book, PlanLook look, [DateTime? day, Map<Faced, Face>? boxes]) async {
+    // How the pages are set out was made for the colours there were.
+    final name = '$patternMark${book.id}';
+    final pattern = await read(name);
+    final now = _outWith(book, DateTime.now(), pattern, null).patternNow;
+    if (pattern.things.isNotEmpty && pattern.text != now.text) await write(name, now);
     final undo = await plan({
       'planner ${book.id}': look.toJson(),
       if (boxes != null)
@@ -550,7 +560,13 @@ extension Planning on Shelf {
     final book = _bookOfPlan(id);
     if (book == null) return (leaf: leaf, other: false);
     final out = await setOut(book, day, leaf);
-    final (leaf: now, :said, :undone) = out.changedOn(leaf);
+    final (leaf: seen, :said, :undone) = out.changedOn(leaf);
+    // As it is for the colours that are there from now on.
+    Future<Leaf> anew() async => (await setOut(
+      book,
+      day,
+      Leaf(paper: PlanPage.madeFor(seen.paper), things: seen.things),
+    )).over(seen);
     final changes = <String, Json?>{};
     for (final MapEntry(key: name, value: text) in said.entries) {
       final spot = out.spots[name];
@@ -582,15 +598,17 @@ extension Planning on Shelf {
       changes['entry ${one.id}'] = one.but(done: false).toJson();
     }
     if (changes.isEmpty) {
+      // On another paper what's written can be read only in other colours.
+      if (out.isOtherOn(seen.paper)) return (leaf: await anew(), other: true);
       // Something long that has more room now, or less.
       List<String> shown(Leaf of) => [
         for (final one in of.things.whereType<Words>())
           if (isWritten(one.id)) one.text,
       ];
-      return (leaf: now, other: !listEquals(shown(now), shown(leaf)));
+      return (leaf: seen, other: !listEquals(shown(seen), shown(leaf)));
     }
     stale.addAll(_taken(changes).pages..remove(page));
-    return (leaf: (await setOut(book, day, now)).over(now), other: true);
+    return (leaf: await anew(), other: true);
   }
 
   // ------------------------------------------------------------- the same on all pages ----
@@ -615,10 +633,17 @@ extension Planning on Shelf {
     return () => put(before[name]!, {...before}..remove(name));
   }
 
+  /// The first task that one of [some] is the box of.
+  PlanEntry? _taskOf(Book book, DateTime day, Iterable<Thing> some) =>
+      [for (final one in some) ?PlanPage.taskAt(one.id, plans, book.id, day)].firstOrNull;
+
   /// How [faced] looks on the page of [day], for all pages. A box that was coloured by hand there
   /// says itself in which colour: what was picked for all of them doesn't count any more.
   Face _faceForAll(Book book, DateTime day, Faced faced, Iterable<Thing> some) {
-    final face = plans.ownFace(faced, book.id, day) ?? plans.faceOf(book.id, faced);
+    final face =
+        _taskOf(book, day, some)?.boxes[faced] ??
+        plans.ownFace(faced, book.id, day) ??
+        plans.faceOf(book.id, faced);
     final said = face.isPlain && some.any((one) => isOfBox(one.id) && roleOf(one.id) == faced);
     return said ? face.but(color: () => null, chosen: () => null) : face;
   }
@@ -639,10 +664,12 @@ extension Planning on Shelf {
             name: data,
     });
     stale.addAll(pages);
-    final pattern = await read('$patternMark${book.id}');
+    final page = pageOf(book.id, day);
+    final leaf = await read(page);
+    final pattern = (await setOut(book, day, leaf)).patternNow;
     final looks = {
       for (final one in some)
-        if (isPlanned(one.id)) everyOne(one.id): _lookOf(one, pattern, plans.boxesOf(book.id)),
+        if (isPlanned(one.id)) everyOne(one.id): _lookOf(one, pattern),
     };
     final fresh = Leaf(
       paper: pattern.paper,
@@ -653,9 +680,7 @@ extension Planning on Shelf {
           one.marked(id: id, locked: false, printed: true, flow: () => null, group: () => null),
       ],
     );
-    final page = pageOf(book.id, day);
     final roles = {for (final id in looks.keys) roleOf(id)};
-    final leaf = await read(page);
     final out = _outWith(book, day, fresh, leaf);
     // Set out anew right away: it's the open one, which isn't written over while someone's at it.
     final undo = await _setPattern(book, fresh, {page: out.over(out.alike(leaf, roles))});
@@ -667,11 +692,11 @@ extension Planning on Shelf {
 
   /// What [one] says about all of its kind. A picture that someone chose for a box only says how
   /// large and how turned: which one it is, is said for the whole planner.
-  static Thing _lookOf(Thing one, Leaf pattern, Map<Faced, Face> faces) {
+  static Thing _lookOf(Thing one, Leaf pattern) {
     if (one is! Boxed || !isOfBox(one.id)) return one;
     final isPicture = switch (one) {
       Sticker() => true,
-      Ink() => roleOf(one.id) == emptyBox || !(faces[tickedBox]?.isPlain ?? true),
+      Ink() => roleOf(one.id) == emptyBox || !PlanPage.isSign(one),
       _ => false,
     };
     if (!isPicture) return one;
@@ -691,7 +716,7 @@ extension Planning on Shelf {
     final fresh = (await setOut(book, day, leaf)).asPattern(leaf);
     final since = pattern.paper.since;
     final pages = {name: _outWith(book, day, fresh, leaf).eased(leaf)};
-    if (pattern.things.any((one) => one.id != everyOne(one.id)) || pattern.paper.gone.isNotEmpty) {
+    if (pattern.things.any((one) => one.id != everyOne(one.id)) || PlanPage.isLess(pattern.paper)) {
       for (final page in book.pages) {
         final at = planIn(page)?.$2;
         if (at == null || !at.isBefore(day) || (since != null && at.isBefore(since))) continue;

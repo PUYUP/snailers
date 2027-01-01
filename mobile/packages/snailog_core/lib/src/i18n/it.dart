@@ -142,6 +142,7 @@ const italian = <String, String>{
   'All of PRO': 'Tutto PRO',
   'All of {days} is private.': 'Tutto in {days} è privato.',
   'All of {year}': 'Tutto il {year}',
+  'All on this page': 'Tutte in questa pagina',
   'All pages': 'Tutte le pagine',
   'All photos ({count}) are on this phone too, in small.':
       'Anche tutte le foto ({count}) sono su questo telefono, in piccolo.',
@@ -181,6 +182,7 @@ const italian = <String, String>{
   'Another day': 'Un altro giorno',
   'Another frame': 'Altra cornice',
   'Another month': 'Un altro mese',
+  'Another name': 'Altro nome',
   'Another phone is listening already.': 'Un altro telefono sta già ascoltando.',
   'Another time': 'Un altro orario',
   'any day': 'ogni giorno',
@@ -1194,6 +1196,7 @@ const italian = <String, String>{
   'Only their followers can comment here.': 'Qui possono commentare solo i follower.',
   'Only this day': 'Solo questo giorno',
   'Only this page changes.': 'Cambia solo questa pagina.',
+  'Only this task': 'Solo questa attività',
   'Only to look at': 'Solo da guardare',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Qui si vede solo ciò che scegli. Per ogni cosa decidi se gli altri possono usarla.',
@@ -2164,6 +2167,7 @@ const italian = <String, String>{
   'Throw away the planner': 'Butta via il planner',
   'Thrown away. Undo brings it back.': 'Buttato via. Annulla lo riporta.',
   'Thursday': 'Giovedì',
+  'Tick box': 'Casella',
   'Tick boxes': 'Caselle',
   'Tick it off': 'Spunta',
   'Ticket': 'Biglietto',
@@ -2386,6 +2390,7 @@ const italian = <String, String>{
   'What is it, and how did it go?': 'Cos’è, e com’è andata?',
   'What people make and share, and when they go live, shows here.':
       'Ciò che le persone creano e condividono, e le loro live, appare qui.',
+  'What they’re called': 'Nomi delle sezioni',
   'What to do with this journal': 'Cosa fare con questo journal',
   'What to do with this page': 'Cosa fare con questa pagina',
   'What to do with this planner': 'Cosa fare con questo planner',

@@ -273,6 +273,23 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     kotak itu. Gambar yang sama untuk keduanya abu-abu sampai dicentang. Warna yang dipilih terakhir berlaku:
     "Semua begini" pada satu kotak menghapus warna yang dipilih untuk semua, dan sebaliknya. Himpunan memakai
     rupa planner asalnya; lembar harian dan kartu Beranda ikut (`_TaskBox`). Halaman sebulan tidak punya kotak.
+  - **Tanda satu tugas** (🛒, 💊, …): `PlanEntry.boxes` dan `Routine.boxes`, dengan bagian `box` dan `tick` yang sama.
+    Urutannya: milik tugasnya, lalu halaman itu, lalu planner, lalu bawaan gaya. Dipilih di lembar tugas (baris "Kotak
+    centang", tombol "Ikon" saat barisnya ditulisi) atau dari "Hias halaman" → ketuk kotaknya → "Ganti ikon" → "Hanya tugas
+    ini" / "Semua di halaman ini". Untuk yang berulang ditanya hari ini saja atau semua harinya. Ikut ke himpunan, lembar
+    harian, dan kartu Beranda. Gambar di bawah centang bawaan dipucatkan supaya centangnya terlihat. "Polos" pada satu
+    kotak membuangnya; "Polos" untuk sehalaman tidak, karena itu data tugasnya.
+  - **Warna bebas** ("Gaya planner" → "Warna"): warna utama dan kertas apa pun, dari deretan atau dicampur sendiri dengan
+    halaman contohnya tetap terlihat. Warna labelnya diturunkan (`softOf`), washi-nya yang warnanya terdekat (`rollFor`).
+    Tulisan, garis, dan warna planner menyesuaikan kertasnya (`inkOn`, `seenOn`) sampai terbaca; paduan bawaan tidak
+    berubah. Halaman yang kertasnya diganti sendiri juga begitu.
+    - Yang hanya digeser atau diputar ikut warna baru, yang diwarnai sendiri tetap. Untuk itu halaman dan halaman contoh yang
+      punya sesuatu milik sendiri menyimpan warna yang dipakainya: `plan.for.<kertas>.<utama>.<label>` di `Paper.gone`
+      (`PlanTones`, `_toned`).
+  - **Nama bagian** ("Gaya planner" → "Bagian" → "Nama bagian"): `PlanLook.names`, paling panjang 24 huruf, untuk semua
+    halaman planner itu. Hanya bagian yang punya judul di halamannya (`PlanPage.headedOn`). Judul yang digeser atau
+    diwarnai sendiri tetap ikut ganti nama (tanda `plan.told.<bagian>`); yang ditulisi sendiri di halamannya tetap.
+  - Kotak dan bulatan kecil di planner bisa diketuk di mana saja, tidak hanya di garis tepinya.
   - Baris yang hanya diberi warna, huruf, atau ukuran lain tetap mengikuti tempat barisnya saat jam ditambah atau
     dibuang; yang pernah digeser sendiri tetap di tempatnya. `Thing.flow` menyimpan apa yang ikut: `place`
     (letaknya) atau `all` (juga besarnya, seperti susunan di sana).

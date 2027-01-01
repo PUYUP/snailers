@@ -148,7 +148,7 @@ class _DaySheetState extends State<_DaySheet> {
                 icon: _TaskBox(
                   widget.editor.smalls,
                   done: one.done,
-                  faces: out.plan.faces,
+                  faces: one.boxesOver(out.plan.faces),
                   look: out.look,
                   size: 28,
                 ),

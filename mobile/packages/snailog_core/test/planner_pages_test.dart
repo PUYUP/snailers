@@ -805,6 +805,7 @@ void main() {
     await save(tester, 'px7');
     await tap(tester, find.text('Change the icon'));
     await until(tester, find.text('When it’s ticked'));
+    await tap(tester, find.text('All on this page'));
     await tap(tester, find.text('Shapes'));
     await tap(tester, find.bySemanticsLabel('Check mark'));
     Navigator.pop(tester.element(find.text('When it’s ticked')));
@@ -824,6 +825,259 @@ void main() {
     await shows((all) => all['plan.box.1'] is Sticker);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a task with a sign of its own, from its sheet', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    final page = planPage('b1', day);
+    Future<void> shows(bool Function(Map<String, Thing> all) what) async {
+      for (var i = 0; i < 200; i++) {
+        final leaf = await work(tester, () => shelf.read(page));
+        if (what({for (final one in leaf.things) one.id: one})) return;
+        await settle(tester, 1);
+      }
+      fail('not on the page');
+    }
+
+    Map<Faced, Face> boxes(int slot) => plan().tasks[slot]!.boxes;
+    // From the line that's being written on.
+    await press(tester, 'Task, water the plants');
+    await until(tester, field);
+    await save(tester, 'pb1');
+    await tap(tester, find.text('Icon'));
+    await until(tester, find.text('Tick box'));
+    await save(tester, 'pb2');
+    await tap(tester, find.bySemanticsLabel('🛒'));
+    await save(tester, 'pb3');
+    expect(boxes(1), isEmpty);
+    await tap(tester, find.text('Save'));
+    await becomes(tester, () => plan().tasks[1]!.boxes[emptyBox]?.sign, '🛒');
+    expect(boxes(0), isEmpty);
+    expect(shelf.plans.boxesOf('b1'), isEmpty);
+    await shows((all) => all['plan.box.1'] is Sticker && all['plan.box.0'] is Frame);
+    await settle(tester, 12);
+    await save(tester, 'pb4');
+    await press(tester, 'water the plants');
+    await becomes(tester, () => plan().tasks[1]!.done, true);
+    await shows((all) => (all['plan.box.1']! as Sticker).pale && all['plan.tick.1'] is Ink);
+    await settle(tester, 12);
+    await save(tester, 'pb5');
+
+    // Anything else there is, also for when it's done; on another one it's at hand now.
+    await quiet(tester);
+    await press(tester, 'Task, order a cake');
+    await until(tester, field);
+    await tap(tester, find.text('Icon'));
+    await until(tester, find.text('Tick box'));
+    expect(find.bySemanticsLabel('🛒'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Emoji, icon or sticker'));
+    await until(tester, find.text('When it’s ticked'));
+    expect(find.text('Only this task'), findsOneWidget);
+    await tap(tester, find.text('Emoji'));
+    await tap(tester, find.bySemanticsLabel('🌸').first);
+    await tap(tester, find.text('In place of the box'));
+    await save(tester, 'pb6');
+    Navigator.pop(tester.element(find.text('When it’s ticked')));
+    await until(tester, find.text('Save'));
+    await settle(tester);
+    await save(tester, 'pb7');
+    await tap(tester, find.text('Save'));
+    await becomes(tester, () => plan().tasks[0]!.boxes[tickedBox]?.sign, '🌸');
+    expect(boxes(0).keys, [tickedBox]);
+    await shows((all) => all['plan.box.0'] is Sticker && !all.containsKey('plan.tick.0'));
+    await settle(tester, 12);
+    await save(tester, 'pb8');
+
+    // As the planner again.
+    await quiet(tester);
+    await press(tester, 'Task, order a cake');
+    await until(tester, field);
+    await tap(tester, find.text('Icon'));
+    await tap(tester, find.bySemanticsLabel('As the planner'));
+    await tap(tester, find.text('Save'));
+    await becomes(tester, () => boxes(0).length, 0);
+    await shows((all) => all['plan.box.0'] is Frame);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a task with a sign of its own, from the page', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    final page = planPage('b1', day);
+    Future<Map<String, Thing>> now() async => {
+      for (final one in (await work(tester, () => shelf.read(page))).things) one.id: one,
+    };
+    await tap(tester, find.text('Decorate the page'));
+    await until(tester, find.byType(CanvasPage));
+    final canvas = find.byWidgetPredicate(
+      (one) => one is CustomPaint && one.painter is PagePainter,
+    );
+    final icon = find.bySemanticsLabel(RegExp('^Change the icon'));
+    await settle(tester, 12);
+    Future<void> choose(String id) async {
+      final painter = tester.widget<CustomPaint>(canvas).painter! as PagePainter;
+      final at = painter.editor.things.firstWhere((one) => one.id == id) as Boxed;
+      await tester.tapAt(tester.getTopLeft(canvas) + painter.editor.toScreen(at.pose.at));
+      await settle(tester, 12);
+      await until(tester, icon);
+    }
+
+    await choose('plan.box.1');
+    await tap(tester, icon);
+    await until(tester, find.text('Only this task'));
+    await save(tester, 'pb9');
+    await tap(tester, find.text('Emoji'));
+    await tap(tester, find.bySemanticsLabel('🥤'));
+    Navigator.pop(tester.element(find.text('Only this task')));
+    await becomes(tester, () => plan().tasks[1]!.boxes[emptyBox]?.sign, '🥤');
+    expect(shelf.plans.ownFace(emptyBox, 'b1', day), isNull);
+    expect(plan().tasks[0]!.boxes, isEmpty);
+    await settle(tester, 12);
+    await save(tester, 'pb10');
+    // Back and again.
+    await tap(tester, find.byTooltip('Undo'));
+    await becomes(tester, () => plan().tasks[1]!.boxes.length, 0);
+    await tap(tester, find.byTooltip('Redo'));
+    await becomes(tester, () => plan().tasks[1]!.boxes.length, 1);
+
+    // All on this page: the task keeps its own.
+    await choose('plan.box.0');
+    await tap(tester, icon);
+    await until(tester, find.text('Only this task'));
+    await tap(tester, find.text('All on this page'));
+    await tap(tester, find.bySemanticsLabel('As long as it isn’t ticked'));
+    await tap(tester, find.text('Shapes'));
+    await tap(tester, find.bySemanticsLabel('Round box'));
+    await save(tester, 'pb11');
+    Navigator.pop(tester.element(find.text('Only this task')));
+    await becomes(tester, () => shelf.plans.ownFace(emptyBox, 'b1', day)?.isRound, true);
+    expect(plan().tasks[1]!.boxes[emptyBox]?.sign, '🥤');
+
+    // Plain: that one is as the others.
+    await choose('plan.box.1');
+    await tap(tester, find.text('Plain'));
+    await becomes(tester, () => plan().tasks[1]!.boxes.length, 0);
+    await becomes(tester, () => shelf.plans.ownFace(emptyBox, 'b1', day), isNull);
+    await settle(tester, 12);
+    expect((await now())['plan.box.1'], isA<Frame>());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what comes back can have its sign every time or on one day', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    final tomorrow = dayAfter(day);
+    await press(tester, 'Task, water the plants');
+    await until(tester, field);
+    await tap(tester, find.text('Repeat'));
+    await until(tester, find.text('Tick box'));
+    await tap(tester, find.text('Every day'));
+    await tap(tester, find.bySemanticsLabel('💊'));
+    await tap(tester, find.text('Save'));
+    await becomes(tester, () => plan(tomorrow).tasks[1]?.boxes[emptyBox]?.sign, '💊');
+    expect(plan().tasks[1]!.boxes[emptyBox]?.sign, '💊');
+    // Another one today.
+    await quiet(tester);
+    await press(tester, 'Task, water the plants');
+    await until(tester, field);
+    await tap(tester, find.text('Icon'));
+    await tap(tester, find.bySemanticsLabel('🛒'));
+    await tap(tester, find.text('Save'));
+    await until(tester, find.text('Only this day'));
+    await tap(tester, find.text('Only this day'));
+    await becomes(tester, () => plan().tasks[1]!.boxes[emptyBox]?.sign, '🛒');
+    expect(plan(tomorrow).tasks[1]!.boxes[emptyBox]?.sign, '💊');
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final text in [1.0, 1.6]) {
+    testWidgets('a planner in any colour, its parts by other names: letters × $text', (
+      tester,
+    ) async {
+      await begin(tester, PlannerPage('b1', day: day), filled: true, text: text);
+      final large = text > 1 ? 'x' : '';
+      PlanLook look() => shelf.plans.looks['b1']!;
+      await tap(tester, find.byTooltip('What to do with this planner'));
+      await tap(tester, find.text('Planner style'));
+      await until(tester, find.text('Use this style'));
+      await tap(tester, find.text('Colour'));
+      await save(tester, 'pc1$large');
+      Finder mix(String key) => find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.bySemanticsLabel('Mix a colour'),
+      );
+      await tester.dragUntilVisible(
+        mix('planner-colour'),
+        find.byKey(const Key('planner-colour')),
+        const Offset(-80, 0),
+      );
+      await tap(tester, mix('planner-colour'));
+      await until(tester, find.byType(ColourMixer));
+      await save(tester, 'pc2$large');
+      await tester.enterText(
+        find.descendant(of: find.byType(ColourMixer), matching: find.byType(EditableText)),
+        '#7B1FA2',
+      );
+      await settle(tester);
+      // Back is as it was; and then once more, kept.
+      await tester.binding.handlePopRoute();
+      await becomes(tester, () => find.byType(ColourMixer).evaluate().length, 0);
+      expect(find.text('Use this style'), findsOneWidget);
+      await tap(tester, mix('planner-colour'));
+      await until(tester, find.byType(ColourMixer));
+      await tester.enterText(
+        find.descendant(of: find.byType(ColourMixer), matching: find.byType(EditableText)),
+        '#7B1FA2',
+      );
+      await settle(tester);
+      await save(tester, 'pc3$large');
+      await tap(tester, find.byTooltip('Use this colour'));
+      await becomes(tester, () => find.byType(ColourMixer).evaluate().length, 0);
+      final paper = find.byKey(const Key('planner-paper'));
+      await tester.ensureVisible(paper);
+      await tester.dragUntilVisible(mix('planner-paper'), paper, const Offset(-80, 0));
+      await tap(tester, mix('planner-paper'));
+      await until(tester, find.byType(ColourMixer));
+      await tester.enterText(
+        find.descendant(of: find.byType(ColourMixer), matching: find.byType(EditableText)),
+        '#23262B',
+      );
+      await settle(tester);
+      await save(tester, 'pc4$large');
+      await tap(tester, find.byTooltip('Use this colour'));
+      await becomes(tester, () => find.byType(ColourMixer).evaluate().length, 0);
+      await save(tester, 'pc5$large');
+
+      await tap(tester, find.text('Parts'));
+      await until(tester, find.text('What they’re called'));
+      await save(tester, 'pc6$large');
+      await tap(tester, find.bySemanticsLabel('Another name: Tasks'));
+      final name = find.byKey(const Key('part-name'));
+      await until(tester, name);
+      await save(tester, 'pc7$large');
+      await tester.enterText(name, 'To-do');
+      await tap(tester, find.text('Use'));
+      await until(tester, find.bySemanticsLabel('Another name: To-do'));
+      await save(tester, 'pc8$large');
+      expect(look().names, isEmpty);
+      await tap(tester, find.text('Use this style'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Use this style').last);
+      await becomes(tester, () => look().names, {PlanSection.task: 'To-do'});
+      expect(look().main, const Color(0xFF7B1FA2));
+      expect(look().paper, const Color(0xFF23262B));
+      await settle(tester, 12);
+      await save(tester, 'pc9$large');
+      // And what they're called to begin with.
+      await quiet(tester);
+      await tap(tester, find.byTooltip('What to do with this planner'));
+      await tap(tester, find.text('Planner style'));
+      await tap(tester, find.text('Parts'));
+      await tap(tester, find.bySemanticsLabel('Another name: To-do'));
+      await tap(tester, find.text('As it was to begin with'));
+      await until(tester, find.bySemanticsLabel('Another name: Tasks'));
+      await tap(tester, find.text('Use this style'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Use this style').last);
+      await becomes(tester, () => look().names, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a tick of one’s own in the style of a planner', (tester) async {
     await begin(tester, PlannerPage('b1', day: day), filled: true);

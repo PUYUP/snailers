@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 
 import '../../i18n/tr.dart';
 import 'shelf.dart' show Json, PageLabel, Ruling;
@@ -79,6 +79,15 @@ enum PlanEach {
 
 /// The parts of a page that can be left out.
 enum PlanSection { plan, task, habit, note, mood }
+
+/// What it's called until someone gives it another name.
+String sectionName(PlanSection section) => switch (section) {
+  PlanSection.plan => tr('Schedule'),
+  PlanSection.task => tr('Tasks'),
+  PlanSection.habit => tr('Habits'),
+  PlanSection.note => tr('Notes'),
+  PlanSection.mood => tr('Mood'),
+};
 
 /// What's put in a box when something is done.
 enum PlanTick { check, heart, star, cross, full, shell }
@@ -193,6 +202,14 @@ class Face {
       color == other.color &&
       chosen == other.chosen &&
       alone == other.alone;
+
+  Json toJson() => {
+    'picture': picture,
+    if (ratio != 1) 'ratio': ratio,
+    if (alone) 'alone': true,
+    'color': ?color?.toARGB32(),
+    'chosen': ?chosen?.toARGB32(),
+  };
 }
 
 /// A mood or a habit, by its name: `happy`, or the id of the habit, which is never like that; or
@@ -202,6 +219,19 @@ typedef Faced = String;
 /// The box before a task, and what's there once that's done.
 const Faced emptyBox = 'box', tickedBox = 'tick';
 const ofBoxes = {emptyBox, tickedBox};
+
+/// The box of one task, and its tick, where those are others than in the rest of its planner.
+Map<Faced, Face> _boxesIn(Json json) => switch (json['boxes']) {
+  final Json all => {
+    for (final part in ofBoxes)
+      if (all[part] case final Json its) part: Face._read(const PlanLook().usual(part), its),
+  },
+  _ => const {},
+};
+Json _boxesAsKept(Map<Faced, Face> boxes) => {
+  for (final part in ofBoxes)
+    if (boxes[part] case final face?) part: face.toJson(),
+};
 
 /// What kind of thing [faced] is, as it's kept.
 String faceKind(Faced faced) => ofBoxes.contains(faced)
@@ -247,11 +277,7 @@ class _Shown {
       'boxicon' => 'part',
       _ => 'habit',
     }: faced,
-    'picture': face.picture,
-    if (face.ratio != 1) 'ratio': face.ratio,
-    if (face.alone) 'alone': true,
-    'color': ?face.color?.toARGB32(),
-    'chosen': ?face.chosen?.toARGB32(),
+    ...face.toJson(),
     'planner': ?planner,
     if (day case final day?) 'day': PageLabel.dayKey(day),
   };
@@ -276,6 +302,7 @@ class PlanLook {
     this.sections = const {...PlanSection.values},
     this.hours = usualHours,
     this.gathers = const [],
+    this.names = const {},
   });
 
   factory PlanLook.fromJson(Json json) {
@@ -306,6 +333,14 @@ class PlanLook {
         _ => usualHours,
       },
       gathers: [...(json['gathers'] as List<Object?>? ?? const []).cast<String>()],
+      names: switch (json['names']) {
+        final Json all => {
+          for (final one in PlanSection.values)
+            if (all[one.name] case final String name when name.trim().isNotEmpty)
+              one: String.fromCharCodes(name.trim().runes.take(longestName)),
+        },
+        _ => const {},
+      },
     );
   }
 
@@ -332,6 +367,11 @@ class PlanLook {
   final List<String> gathers;
   static const mostGathered = 24;
 
+  /// What someone calls the parts of its pages. The others have the name they have anyway.
+  final Map<PlanSection, String> names;
+  static const longestName = 24;
+  String nameOf(PlanSection section) => names[section] ?? sectionName(section);
+
   /// What a box is, and what's put in it, as long as nobody picked something else.
   Face usual(Faced part) => part == emptyBox ? Face.box(round: round) : Face.ticked(tick);
 
@@ -348,6 +388,7 @@ class PlanLook {
     Set<PlanSection>? sections,
     List<int>? hours,
     List<String>? gathers,
+    Map<PlanSection, String>? names,
   }) => PlanLook(
     each: each ?? this.each,
     title: title ?? this.title,
@@ -361,6 +402,7 @@ class PlanLook {
     sections: sections ?? this.sections,
     hours: hours ?? this.hours,
     gathers: gathers ?? this.gathers,
+    names: names ?? this.names,
   );
 
   Json toJson() => {
@@ -379,6 +421,7 @@ class PlanLook {
     ],
     'hours': hours,
     if (gathers.isNotEmpty) 'gathers': gathers,
+    if (names.isNotEmpty) 'names': {for (final one in PlanSection.values) one.name: ?names[one]},
   };
 }
 
@@ -398,6 +441,7 @@ class PlanEntry {
     this.remind,
     this.routine,
     this.skipped = false,
+    this.boxes = const {},
   });
 
   factory PlanEntry.fromJson(String id, Json json) => PlanEntry(
@@ -413,6 +457,7 @@ class PlanEntry {
     remind: json['remind'] as int?,
     routine: json['routine'] as String?,
     skipped: json['skipped'] == true,
+    boxes: _boxesIn(json),
   );
 
   final String id;
@@ -436,6 +481,12 @@ class PlanEntry {
   final String? routine;
   final bool skipped;
 
+  /// How the box before this task looks, or its tick, where that's another than those of all.
+  final Map<Faced, Face> boxes;
+
+  /// [all] the boxes of its planner, or of its page, and its own instead of those.
+  Map<Faced, Face> boxesOver(Map<Faced, Face> all) => boxes.isEmpty ? all : {...all, ...boxes};
+
   /// When the phone rings for it.
   DateTime? get rings => remind == null || begins == null || skipped
       ? null
@@ -453,6 +504,7 @@ class PlanEntry {
     int? Function()? remind,
     String? Function()? routine,
     bool? skipped,
+    Map<Faced, Face>? boxes,
   }) => PlanEntry(
     id: id ?? this.id,
     planner: planner ?? this.planner,
@@ -466,6 +518,7 @@ class PlanEntry {
     remind: remind == null ? this.remind : remind(),
     routine: routine == null ? this.routine : routine(),
     skipped: skipped ?? this.skipped,
+    boxes: boxes ?? this.boxes,
   );
 
   Json toJson() => {
@@ -480,6 +533,7 @@ class PlanEntry {
     if (done) 'done': true,
     'routine': ?routine,
     if (skipped) 'skipped': true,
+    if (boxes.isNotEmpty) 'boxes': _boxesAsKept(boxes),
   };
 }
 
@@ -497,6 +551,7 @@ class Routine {
     this.remind,
     this.weekdays = const {},
     this.until,
+    this.boxes = const {},
   });
 
   factory Routine.fromJson(String id, Json json) => Routine(
@@ -511,6 +566,7 @@ class Routine {
     remind: json['remind'] as int?,
     weekdays: {...(json['weekdays'] as List<Object?>? ?? const []).cast<int>()},
     until: DateTime.tryParse(json['until'] as String? ?? ''),
+    boxes: _boxesIn(json),
   );
 
   final String id;
@@ -528,6 +584,9 @@ class Routine {
 
   /// The last day it can be on.
   final DateTime? until;
+
+  /// As those of a [PlanEntry].
+  final Map<Faced, Face> boxes;
 
   bool isOn(DateTime day) =>
       !day.isBefore(since) &&
@@ -548,6 +607,7 @@ class Routine {
     ends: ends,
     remind: remind,
     routine: id,
+    boxes: boxes,
   );
 
   Routine endingOn(DateTime day) => Routine(
@@ -562,6 +622,7 @@ class Routine {
     remind: remind,
     weekdays: weekdays,
     until: day,
+    boxes: boxes,
   );
 
   Json toJson() => {
@@ -575,6 +636,7 @@ class Routine {
     'remind': ?remind,
     if (weekdays.isNotEmpty) 'weekdays': [...weekdays]..sort(),
     if (until case final until?) 'until': PageLabel.dayKey(until),
+    if (boxes.isNotEmpty) 'boxes': _boxesAsKept(boxes),
   };
 }
 
@@ -902,7 +964,29 @@ class Plans {
   };
 
   /// The pictures that moods, habits and boxes are shown with, on any page.
-  Iterable<String> get facePictures => _faces.values.map((one) => one.face.picture);
+  Iterable<String> get facePictures => [
+    for (final one in _faces.values) one.face.picture,
+    for (final one in _entries.values)
+      for (final face in one.boxes.values) face.picture,
+    for (final one in routines.values)
+      for (final face in one.boxes.values) face.picture,
+  ];
+
+  /// What the boxes of single tasks in [planner] were made of, the last ones first, each once: to
+  /// have them at hand again.
+  List<Map<Faced, Face>> boxesBefore(String planner, {int most = 8}) {
+    final all = <(DateTime, String, Map<Faced, Face>)>[
+      for (final one in _entries.values)
+        if (one.boxes.isNotEmpty && one.planner == planner) (one.day, one.id, one.boxes),
+      for (final one in routines.values)
+        if (one.boxes.isNotEmpty && one.planner == planner) (one.since, one.id, one.boxes),
+    ]..sort((a, b) => a.$1 != b.$1 ? b.$1.compareTo(a.$1) : b.$2.compareTo(a.$2));
+    final seen = <String>{};
+    return [
+      for (final (_, _, boxes) in all)
+        if (seen.length < most && seen.add(jsonEncode(_boxesAsKept(boxes)))) boxes,
+    ];
+  }
 
   /// What to put in place, by `kind id`, for [faced] to look like [face]: on every page of
   /// [planner], or on that of [day]. With null it looks as it did to begin with, or as on the
@@ -1004,15 +1088,27 @@ class Plans {
     final inOrder = [
       for (final each in PlanEach.values) ...sources.where((one) => eachOf(one) == each),
     ];
-    final taken = {look.main};
+    final taken = [look.main];
+    // Any colour can be one's own: two that are nearly the same don't tell anything apart.
+    bool take(Color color) {
+      if (taken.any((one) => _apart(one, color) < 45)) return false;
+      taken.add(color);
+      return true;
+    }
+
     final colours = {
       for (final one in inOrder)
-        if (taken.add(looks[one]!.main)) one: looks[one]!.main,
+        if (take(looks[one]!.main)) one: looks[one]!.main,
     };
     for (final (index, one) in inOrder.indexed) {
-      colours[one] ??= _marks.where(taken.add).firstOrNull ?? _marks[index % _marks.length];
+      colours[one] ??= _marks.where(take).firstOrNull ?? _marks[index % _marks.length];
     }
     return [for (final one in sources) colours[one]!];
+  }
+
+  static double _apart(Color one, Color other) {
+    final (r, g, b) = (one.r - other.r, one.g - other.g, one.b - other.b);
+    return math.sqrt(r * r + g * g + b * b) * 255;
   }
 
   /// What's on the page of [day] in a planner that looks like [look], of the planners it
@@ -1532,5 +1628,6 @@ bool sameLook(PlanLook a, PlanLook b) =>
     a.round == b.round &&
     a.sections.length == b.sections.length &&
     a.sections.containsAll(b.sections) &&
+    mapEquals(a.names, b.names) &&
     listEquals(a.hours, b.hours) &&
     listEquals(a.gathers, b.gathers);

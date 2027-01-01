@@ -52,6 +52,7 @@ class _Planned {
       ends: now.ends,
       remind: now.remind,
       weekdays: weekdays,
+      boxes: now.boxes,
     );
     return {
       'routine ${one.id}': one.toJson(),
@@ -100,6 +101,7 @@ class _PlanSheet extends ConsumerStatefulWidget {
     this.routine,
     this.isLine = false,
     this.each = PlanEach.day,
+    this.editor,
     this.shelf,
   });
 
@@ -112,6 +114,9 @@ class _PlanSheet extends ConsumerStatefulWidget {
 
   /// What its page is for. An empty line can only be put on that of a day.
   final PlanEach each;
+
+  /// Of the page it's on.
+  final CanvasEditor? editor;
 
   /// It's written from elsewhere, not on a page: then it's asked in which planner on it.
   final Shelf? shelf;
@@ -127,10 +132,136 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
 
   bool get _plan => _now.kind == PlanKind.plan;
 
+  /// For the pictures that a box can be.
+  CanvasEditor? _made;
+  CanvasEditor get _editor =>
+      widget.editor ??
+      (_made ??= CanvasEditor(widget.shelf!, pro: ref.read(hasEverythingProvider)));
+
   @override
   void dispose() {
+    _made?.dispose();
     _text.dispose();
     super.dispose();
+  }
+
+  // ---- the box before a task
+
+  Plans get _plans => _editor.shelf.plans;
+  PlanLook get _look => _plans.looks[_now.planner] ?? const PlanLook();
+
+  /// As it is before all tasks on that page.
+  Face _usualFace(Faced part) =>
+      _plans.ownFace(part, _now.planner, _look.each.startOf(_now.day)) ??
+      _plans.faceOf(_now.planner, part);
+
+  void _boxed(Map<Faced, Face> boxes) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _now = _now.but(boxes: boxes));
+  }
+
+  Future<void> _moreBoxes() async {
+    FocusScope.of(context).unfocus();
+    final now = await _pickFaces(
+      context,
+      _editor,
+      _boxesAs(_usualFace, (part) => _now.boxes[part] ?? _usualFace(part)),
+      main: _look.main,
+      reach: _Reach.task,
+      start: _now.done ? tickedBox : emptyBox,
+    );
+    if (now.isEmpty || !mounted) return;
+    setState(() => _now = _now.but(boxes: _ownBoxes({..._now.boxes, ...now}, _usualFace)));
+  }
+
+  /// What's at hand: what the boxes of other tasks here are, and then what many things to do are
+  /// about.
+  late List<Map<Faced, Face>> _atHandBoxes = _boxesAtHand;
+  List<Map<Faced, Face>> get _boxesAtHand {
+    final seen = <String>{};
+    return [
+      for (final one in [
+        if (widget.entry.boxes.isNotEmpty) widget.entry.boxes,
+        ..._plans.boxesBefore(_now.planner),
+        for (final sign in _errands) {emptyBox: Face(Face.emoji(sign))},
+      ])
+        if (seen.add(_boxesText(one))) one,
+    ];
+  }
+
+  static final _errands = '🛒 💊 📞 💰 🧹 🎁 📚 💧 🌱 ✉️'.split(' ');
+  static String _boxesText(Map<Faced, Face> boxes) =>
+      [for (final part in ofBoxes) jsonEncode(boxes[part]?.toJson())].join();
+
+  Widget _pickBox(String label, Map<Faced, Face> boxes) {
+    final colors = Theme.of(context).colorScheme;
+    final on = _boxesText(boxes) == _boxesText(_now.boxes);
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => _boxed(boxes),
+      child: Material(
+        color: on ? colors.primaryContainer : Colors.transparent,
+        shape: CircleBorder(
+          side: on ? BorderSide(color: colors.primary, width: 2.4) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _boxed(boxes),
+          child: SizedBox.square(
+            dimension: 50,
+            child: Center(
+              child: _BoxPicture(
+                _editor.smalls,
+                {for (final part in ofBoxes) part: boxes[part] ?? _usualFace(part)},
+                main: _look.main,
+                // Another tick only is seen when it's there.
+                done: !boxes.containsKey(emptyBox) && boxes.containsKey(tickedBox),
+                side: 42,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The box of the planner, what's at hand, and all there is.
+  Widget get _boxRow {
+    final now = _boxesText(_now.boxes);
+    final all = [
+      if (_now.boxes.isNotEmpty && !_atHandBoxes.any((one) => _boxesText(one) == now)) _now.boxes,
+      ..._atHandBoxes,
+    ];
+    String named(Map<Faced, Face> boxes, int index) =>
+        (boxes[emptyBox] ?? boxes[tickedBox])?.sign ?? tr('Icon {number}', {'number': index + 1});
+    return SizedBox(
+      height: 50,
+      child: Row(
+        children: [
+          _pickBox(tr('As the planner'), const {}),
+          const SizedBox(width: 4),
+          Expanded(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: all.length,
+              // So that the last one is seen in part: there are more.
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
+              itemBuilder: (_, index) => _pickBox(named(all[index], index), all[index]),
+            ),
+          ),
+          const SizedBox(width: 6),
+          _Pill(
+            icon: Icons.more_horiz_rounded,
+            spoken: tr('Emoji, icon or sticker'),
+            field: true,
+            onTap: () => unawaited(_moreBoxes()),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<int?> _askTime(int start) async {
@@ -198,7 +329,10 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
     if (!here.any((one) => one.id == _now.planner)) {
       here[here.length - 1] = _planners.firstWhere((one) => one.id == _now.planner);
     }
-    void take(Book book) => setState(() => _now = _now.but(planner: book.id));
+    void take(Book book) => setState(() {
+      _now = _now.but(planner: book.id);
+      _atHandBoxes = _boxesAtHand;
+    });
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Wrap(
@@ -406,6 +540,7 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                       counterText: '',
                     ),
                   ),
+                  if (!_plan) ...[_caption(tr('Tick box')), _boxRow],
                   if (_plan) ...[
                     const SizedBox(height: 14),
                     Row(
@@ -694,7 +829,6 @@ class _HabitSheetState extends State<_HabitSheet> {
       widget.editor,
       _habitsAs(_all, (faced) => plans.faceOf(widget.book.id, faced)),
       main: _main,
-      everywhere: true,
       start: start.id,
     );
     if (now.isEmpty || !mounted) return;
@@ -920,7 +1054,6 @@ class _HabitDialogState extends State<_HabitDialog> {
       widget.editor,
       {_id: (name: name.isEmpty ? tr('New habit') : name, face: _face, usual: _usual)},
       main: widget.main,
-      everywhere: true,
       colours: colours,
       // It's only put to use with the button here.
       asks: false,

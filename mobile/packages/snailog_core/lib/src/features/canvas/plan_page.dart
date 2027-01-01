@@ -6,6 +6,8 @@ library;
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/painting.dart' show HSVColor;
+
 import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import 'plan_icons.dart';
@@ -150,6 +152,9 @@ List<PlanColour> get planColours => [
   ),
 ];
 
+/// The colours that a page is made for: of its paper, and of its planner.
+typedef PlanTones = ({Color paper, Color main, Color soft});
+
 /// Where something that's gathered is from.
 typedef Origin = ({String planner, DateTime day, PlanEntry? entry, Habit? habit});
 
@@ -162,6 +167,7 @@ class PlanPage {
     this.gathered = const [],
     this.pattern = const Leaf(),
     this.lines = const {},
+    this.ground,
     Set<PlanSection> also = const {},
     bool strict = false,
   }) : sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(days)} {
@@ -189,6 +195,10 @@ class PlanPage {
   /// The lines someone put on this page or took off it, as [lineMark]s among what's gone from its
   /// paper. The other lines move up or make room, so it isn't the same as a hole in the page.
   final Set<String> lines;
+
+  /// The colour of the paper of this page, where that's another than those of the others: see
+  /// [groundOf].
+  final Color? ground;
 
   /// A line that's on a page ([there]) or not, whatever the look says. [slot] is the end of the
   /// names of what's in it.
@@ -262,6 +272,21 @@ class PlanPage {
     ).spots[id]?.entry;
   }
 
+  /// The task that a box or its tick is for, by its name; null when nothing is written there.
+  static PlanEntry? taskAt(String id, Plans plans, String planner, DateTime day) {
+    final look = plans.looks[planner];
+    if (look == null || !isOfBox(id)) return null;
+    final slot = id.split('.').last;
+    if (look.each == PlanEach.day) {
+      return plans.on(planner, day, faces: false).tasks[int.tryParse(slot)];
+    }
+    return PlanPage(
+      size: BookSize.a5.page,
+      look: look,
+      days: plans.onPage(planner, day),
+    ).spots['${_mark}task.$slot']?.entry;
+  }
+
   /// The part of the page a thing is in, by its name.
   static PlanSection? sectionOf(String id) => switch (isGathered(id)
       ? roleOf(id).substring(_got.length)
@@ -295,10 +320,155 @@ class PlanPage {
         };
   }
 
+  // ------------------------------------------------------------------------- colours ----
+
+  static const _dark = Color(0xFF2B211B), _light = Color(0xFFFFF4E4);
+
+  /// What can be read on [paper]: dark letters, or light ones where it's dark itself.
+  static Color inkOn(Color paper) => paper.computeLuminance() < 0.2 ? _light : _dark;
+
+  /// How much [one] stands out from [other], from 1 for not at all to 21.
+  static double _contrast(Color one, Color other) {
+    final (a, b) = (one.computeLuminance(), other.computeLuminance());
+    return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+  }
+
+  /// [color], or only as much darker or lighter as it takes to be seen on [paper].
+  static Color seenOn(Color color, Color paper) {
+    // Thin lines and small figures need more of it on something dark.
+    final enough = inkOn(paper) == _light ? 4.0 : 2.5;
+    for (var more = 0.0; more < 1; more += 0.08) {
+      final now = Color.lerp(color, inkOn(paper), more)!;
+      if (_contrast(now, paper) >= enough) return Color(now.toARGB32());
+    }
+    return inkOn(paper);
+  }
+
+  /// Something pale on [paper]: [usual] on one that's nearly white.
+  static Color _paleOn(Color paper, Color usual, double strength) => paper.computeLuminance() > 0.8
+      ? usual
+      : Color(Color.lerp(paper, inkOn(paper), strength)!.toARGB32());
+
+  /// The light colour that goes along with [main]: what's behind the headings.
+  static Color softOf(Color main) => main.computeLuminance() > 0.6
+      ? main
+      : Color(Color.lerp(main, const Color(0xFFFFFFFF), 0.72)!.toARGB32());
+
+  /// The washi that suits [main]: that of the colour of the planner that's nearest.
+  static String rollFor(Color main) {
+    final now = HSVColor.fromColor(main);
+    if (now.saturation < 0.16 || now.value < 0.2) return planColours.last.roll;
+    double away(PlanColour one) {
+      final by = (HSVColor.fromColor(one.main).hue - now.hue).abs();
+      return math.min(by, 360 - by);
+    }
+
+    // The last one is a grey.
+    return planColours
+        .take(planColours.length - 1)
+        .reduce((a, b) => away(b) < away(a) ? b : a)
+        .roll;
+  }
+
+  late final Color _ground = ground ?? paper.look;
+
+  /// The colour of the planner and what's written, as they can be read on this paper; the lines
+  /// to write on, and what nobody chose.
+  late final Color _main = seenOn(look.main, _ground);
+  late final Color _ink = inkOn(_ground);
+  late final Color _line = _paleOn(_ground, const Color(0xFFC9BDAE), 0.3);
+  late final Color _pale = _paleOn(_ground, _notFelt, 0.42);
+
+  /// The colour of a planner that's gathered, or of this one.
+  Color _colorOf(GatheredPlanner? its) => its == null ? _main : seenOn(its.color, _ground);
+
+  /// What's written in a planner that's gathered is in its colour.
+  Color _inkOf(GatheredPlanner? its) => its == null ? _ink : _colorOf(its);
+
+  /// Whether what's written would be in other colours on [paper].
+  bool isOtherOn(Paper paper) {
+    final now = paper.look;
+    return inkOn(now) != _ink ||
+        seenOn(look.main, now) != _main ||
+        _paleOn(now, _notFelt, 0.42) != _pale ||
+        gathered.any((one) => seenOn(one.color, now) != _colorOf(one));
+  }
+
+  // ---- of another paper, or another colour
+
+  /// What this page is made for.
+  late final PlanTones _tones = (
+    paper: Color(_ground.toARGB32()),
+    main: Color(look.main.toARGB32()),
+    soft: Color(look.soft.toARGB32()),
+  );
+
+  /// Everything as the planner has it itself in the colours of [tones], by its name; and one of
+  /// each kind.
+  Map<String, Thing> _plainIn(PlanTones tones) {
+    final all = PlanPage(
+      size: size,
+      look: look.but(main: tones.main, soft: tones.soft),
+      days: days,
+      gathered: gathered,
+      lines: lines,
+      ground: tones.paper,
+      also: sections,
+    )._made;
+    return {for (final one in all.values) everyOne(one.id): one, ...all};
+  }
+
+  /// [things] of a page that was made for [from]. What was moved or turned there, but never
+  /// coloured, has the colours of this page now; what someone coloured stays as it is.
+  List<Thing> _toned(Iterable<Thing> things, PlanTones? from) {
+    final all = [...things];
+    if (from == null || from == _tones || !all.any((one) => isPlanned(one.id))) return all;
+    final (before, now) = (_plainIn(from), _plainIn(_tones));
+    return [
+      for (final one in all)
+        switch ((before[one.id], now[one.id])) {
+          (final had?, final has?) => _inTone(one, had, has),
+          _ => one,
+        },
+    ];
+  }
+
+  static Thing _inTone(Thing own, Thing had, Thing has) {
+    Color? tone(Color? own, Color? had, Color? has) =>
+        own != null && own.toARGB32() == had?.toARGB32() ? has : own;
+    switch ((own, had, has)) {
+      case (final Words own, Words(style: final had), Words(style: final has)):
+        return own.changed(
+          style: own.style.copyWith(
+            color: tone(own.style.color, had.color, has.color),
+            backColor: tone(own.style.backColor, had.backColor, has.backColor),
+          ),
+        );
+      case (final Frame own, final Frame had, final Frame has):
+        return own.coloured(
+          line: () => tone(own.line, had.line, has.line),
+          filled: () => tone(own.filled, had.filled, has.filled),
+        );
+      case (final Ink own, Ink(strokes: final had), Ink(strokes: final has)):
+        return own.keeping([
+          for (final one in own.strokes)
+            one.coloured(tone(one.color, had.first.color, has.first.color)!),
+        ]);
+      case (final Tape own, final Tape had, final Tape has):
+        return own.roll == had.roll ? own.from(has.roll) : own;
+      default:
+        return own;
+    }
+  }
+
+  /// The pattern in the colours of this page, and what it says so with.
+  late final List<Thing> _patterns = _toned(pattern.things, _tonesOf(pattern.paper));
+  Leaf get patternNow => Leaf(paper: _marked(pattern.paper, own: true), things: _patterns);
+
   // ------------------------------------------------------------------ how things look ----
 
   late final Map<String, Thing> _pattern = {
-    for (final one in pattern.things)
+    for (final one in _patterns)
       if (isPlanned(one.id)) one.id: one,
   };
   late final bool _set = !(pattern.paper.since?.isAfter(plan.day) ?? false);
@@ -339,7 +509,7 @@ class PlanPage {
     double? h,
     required double letters,
     String? font,
-    Color ink = const Color(0xFF2B211B),
+    Color? ink,
     TextAlign align = TextAlign.left,
     bool label = false,
   }) {
@@ -352,7 +522,7 @@ class PlanPage {
         WordStyle(
           font: font ?? look.text,
           size: letters * _factor(font ?? look.text) * _unit,
-          color: ink,
+          color: ink ?? (label ? inkOn(look.soft) : _ink),
           align: align,
           back: label ? Backing.label : Backing.none,
           backColor: look.soft,
@@ -591,7 +761,7 @@ class PlanPage {
         h: 46,
         letters: 42,
         font: look.title,
-        ink: look.main,
+        ink: _main,
       ),
     );
     if (below.isNotEmpty) {
@@ -608,7 +778,8 @@ class PlanPage {
         ),
       );
     }
-    final roll = planColours.where((one) => one.main == look.main).firstOrNull?.roll ?? '/3';
+    final roll =
+        planColours.where((one) => one.main == look.main).firstOrNull?.roll ?? rollFor(look.main);
     final chosen = switch (_pattern['${_mark}washi.*']) {
       final Tape one => one,
       _ => null,
@@ -629,11 +800,24 @@ class PlanPage {
   /// How wide the day and the date can be: what's right of them is for the moods.
   static const _dated = 154.0;
 
-  void _title(PlanSection section, String text, double x, double y, double most) =>
-      _heading('${_mark}title.${section.name}', text, x + 7, y + 13.5, most - 14, 18);
+  void _title(PlanSection section, double x, double y, double most) =>
+      _heading(section, x + 7, y + 13.5, most - 14, 18);
+
+  /// What a part is called, above it.
+  void _heading(PlanSection section, double x, double y, double most, double letters) =>
+      _label(titleOf(section), look.nameOf(section), x, y, most, letters);
+  static String titleOf(PlanSection section) => '${_mark}title.${section.name}';
+
+  /// The parts that have a heading at all on the pages of [each]: on those with many days, plans
+  /// and tasks are below the name of their day.
+  static List<PlanSection> headedOn(PlanEach each) => [
+    if (each == PlanEach.day) ...[PlanSection.plan, PlanSection.task],
+    PlanSection.habit,
+    PlanSection.note,
+  ];
 
   /// On a label, its middle at [y].
-  void _heading(String id, String text, double x, double y, double most, double letters) {
+  void _label(String id, String text, double x, double y, double most, double letters) {
     final wide = math.min(most, _wide(text, look.title) * letters * 1.16 + 2);
     _put(
       _words(
@@ -656,7 +840,7 @@ class PlanPage {
     Ink.drawn('$_mark$role.$slot', [
       Stroke(
         nib: _ruleOf(role)?.nib ?? Nib.rule,
-        color: _ruleOf(role)?.color ?? const Color(0xFFC9BDAE),
+        color: _ruleOf(role)?.color ?? _line,
         size: _ruleOf(role)?.size ?? 0.8,
         points: [Offset(from, y) * _unit, Offset(to, y) * _unit],
       ),
@@ -682,7 +866,7 @@ class PlanPage {
   static const mostRows = 30, _mostTasks = 16;
 
   void _plans(double left, double right, double top, double bottom) {
-    _title(PlanSection.plan, tr('Schedule'), left, top, right - left);
+    _title(PlanSection.plan, left, top, right - left);
     // The hours someone wants to see, and those that something is at. An hour with something in
     // it, whatever the minute, needn't be there empty too.
     final taken = {for (final one in plan.plans) (one.begins ?? 0) ~/ 60};
@@ -727,7 +911,7 @@ class PlanPage {
           y: y + high / 2,
           w: wide,
           letters: letters,
-          ink: look.main,
+          ink: _main,
         ),
       );
       final rings = entry?.remind != null;
@@ -750,7 +934,7 @@ class PlanPage {
             'bell',
             at: Offset(right - 7.5, y + high / 2),
             side: math.min(15, high * 0.7),
-            color: look.main,
+            color: _main,
           ),
         );
       }
@@ -758,7 +942,7 @@ class PlanPage {
   }
 
   void _tasks(double left, double right, double top, double bottom) {
-    _title(PlanSection.task, tr('Tasks'), left, top, right - left);
+    _title(PlanSection.task, left, top, right - left);
     final from = top + 27;
     final last = plan.tasks.keys.fold(-1, math.max);
     // Always one to write in, as long as there's room.
@@ -779,7 +963,7 @@ class PlanPage {
       final at = Offset(left + box / 2, y + high / 2);
       final group = '${_mark}task.$row';
       _rule('line', '$row', left, right, y + high);
-      _box('$row', at, box, group, done: entry?.done ?? false);
+      _box('$row', at, box, group, entry);
       _say(
         _words(
           group,
@@ -799,20 +983,22 @@ class PlanPage {
   /// large and how turned can be changed, as with moods.
   final Set<String> _pictured = {};
 
-  /// A box at [at], [box] large; [its]: it's one of a planner that's gathered, and looks as it
-  /// does there.
+  /// The box before [task], [box] large; [its]: it's one of a planner that's gathered, and looks
+  /// as it does there.
   void _box(
     String slot,
     Offset at,
     double box,
-    String group, {
-    required bool done,
+    String group,
+    PlanEntry? task, {
     double wide = 0.85,
     GatheredPlanner? its,
   }) {
-    Face faceOf(Faced part) => (its?.faces ?? plan.faces)[part] ?? look.usual(part);
+    final done = task?.done ?? false;
+    Face faceOf(Faced part) =>
+        task?.boxes[part] ?? (its?.faces ?? plan.faces)[part] ?? look.usual(part);
     final (empty, tick) = (faceOf(emptyBox), faceOf(tickedBox));
-    final (from, main) = (its == null ? '' : _got, its?.color ?? look.main);
+    final (from, main) = (its == null ? '' : _got, _colorOf(its));
     final id = '$_mark${from}box.$slot';
     // What takes the place of the box is called like it, and so it's wherever that was put.
     if (done && tick.replaces(empty)) {
@@ -832,16 +1018,17 @@ class PlanPage {
         ),
       );
     } else {
-      // The same for both is in grey until it's done, as a habit is.
-      final same = !done && empty.picture == tick.picture && empty.color == tick.chosen;
+      // The same for both is in grey until it's done, as a habit is. What the planner ticks with
+      // itself goes over the picture, which makes room for it.
+      final pale = done || empty.picture == tick.picture && empty.color == tick.chosen;
       _picture(
         id,
-        empty.but(chosen: () => same ? _notFelt : empty.color),
+        empty.but(chosen: () => pale ? _pale : empty.color),
         at,
         box * (empty.line == null ? 1.3 : 1.05),
         group,
         main,
-        pale: same,
+        pale: pale,
       );
     }
     if (!done) return;
@@ -954,7 +1141,7 @@ class PlanPage {
   }
 
   void _habits(double left, double top, int across) {
-    _title(PlanSection.habit, tr('Habits'), left, top, _right - left);
+    _title(PlanSection.habit, left, top, _right - left);
     for (final (index, (habit, done)) in plan.habits.indexed) {
       final at = Offset(left + 16.5 + index % across * 38, top + 34 + 16.5 + index ~/ across * 38);
       _face(habit.id, plan.habitFace(habit), at, felt: done ? true : null);
@@ -962,7 +1149,7 @@ class PlanPage {
   }
 
   void _notes(double left, double right, double top, double bottom) {
-    _title(PlanSection.note, tr('Notes'), left, top, right - left);
+    _title(PlanSection.note, left, top, right - left);
     _lined(left, right, top + 27, bottom, 27);
   }
 
@@ -1091,7 +1278,8 @@ class PlanPage {
       name,
       face,
       felt: felt,
-      main: look.main,
+      main: _main,
+      pale: _pale,
       pose: Pose(at * _unit, turn: all?.turn ?? 0, scale: all?.scale ?? 1),
       unit: _unit,
     ).forEach(_put);
@@ -1105,6 +1293,7 @@ class PlanPage {
     Face face, {
     required bool? felt,
     required Color main,
+    Color pale = _notFelt,
     Pose pose = const Pose(Offset.zero),
     double unit = 1,
     double? wide,
@@ -1116,7 +1305,7 @@ class PlanPage {
     final thin = wide == null ? 1.0 : math.max(0.4, wide / (isMood ? _feltWide : habitWide));
     final group = '$_mark${isMood ? 'feel' : 'daily'}.$name';
     final id = '$_mark${isMood ? 'face' : 'icon'}.$name';
-    final line = felt == false ? _notFelt : face.color ?? main;
+    final line = felt == false ? pale : face.color ?? main;
     final full = face.chosen ?? main;
     final drawn = face.line;
     return [
@@ -1466,17 +1655,52 @@ class PlanPage {
   }
 
   /// What someone changed on a page, by its name, where it is now that the page is set out like
-  /// this. What a thing lies in comes first.
-  Map<String, Thing> _nowOf(Map<String, Thing> own) {
+  /// this; [marks] are those of its paper. What a thing lies in comes first.
+  Map<String, Thing> _nowOf(Map<String, Thing> own, Set<String> marks) {
     final now = {...own};
     for (final id in made.keys) {
       if (own[id] case final one?) {
-        final (thing, expected) = (_broughtAlong(one), _expected(id, now));
+        final expected = _expected(id, now);
+        final thing = _called(_broughtAlong(one), expected, marks);
         final flow = thing.flow ?? _flowBefore(thing, expected) ?? _flowOf(thing, expected);
         now[id] = _flowed(thing.marked(flow: () => flow), expected);
       }
     }
     return now;
+  }
+
+  // ---- headings
+
+  /// Among what's gone, for a heading that someone moved or coloured: it says what the planner
+  /// calls that part. Without it they wrote something else there, and that stays.
+  static const _told = '${_mark}told.';
+  static String _toldMark(String title) => '$_told${title.split('.').last}';
+  static bool _isPlannedTitle(String id) => isPlanned(id) && roleOf(id) == 'title';
+
+  /// The marks for the headings among [things].
+  Set<String> _toldBy(Iterable<Thing> things) => {
+    for (final one in things)
+      if (one is Words && _isPlannedTitle(one.id))
+        if (_made[one.id] case Words(:final text) when text == one.text) _toldMark(one.id),
+  };
+
+  /// [own] with what that part is called now, unless they wrote something else there.
+  static Thing _called(Thing own, Thing fresh, Set<String> marks) {
+    if (own is! Words || fresh is! Words) return own;
+    if (!_isPlannedTitle(own.id) || own.text == fresh.text) return own;
+    if (!marks.contains(_toldMark(own.id))) return own;
+    final Words(:style, :size, :pose) = own;
+    final wide =
+        size.width * _wide(fresh.text, style.font) / math.max(0.1, _wide(own.text, style.font));
+    return own.changed(
+      text: fresh.text,
+      size: Size(wide, size.height),
+      pose: Pose(
+        pose.outside(Offset((wide - size.width) / 2, 0)),
+        turn: pose.turn,
+        scale: pose.scale,
+      ),
+    );
   }
 
   /// Drawings of habits had their own middle once, a little beside that of their circle.
@@ -1509,7 +1733,7 @@ class PlanPage {
             final holder? => _heldIn(holder, thing, _made, placed),
             _ => thing,
           };
-          placed[id] = _flowed(_broughtAlong(own), fresh);
+          placed[id] = _flowed(_called(_broughtAlong(own), fresh, pattern.paper.gone), fresh);
         }
       }
     }
@@ -1566,6 +1790,50 @@ class PlanPage {
   /// Among what's gone: the page has another paper than the others.
   static const _ownPaper = '${_mark}paper';
 
+  /// Among what's gone as well, where the paper or anything on it is someone's own: which colours
+  /// that was made for. So it's known what has to have others when the planner has, or the paper.
+  static const _madeFor = '${_mark}for.';
+  static PlanTones? _tonesOf(Paper? paper) {
+    final mark = paper?.gone.where((id) => id.startsWith(_madeFor)).firstOrNull;
+    if (mark == null) return null;
+    final all = [
+      for (final one in mark.substring(_madeFor.length).split('.'))
+        if (int.tryParse(one, radix: 16) case final value?) Color(value),
+    ];
+    return all.length == 3 ? (paper: all[0], main: all[1], soft: all[2]) : null;
+  }
+
+  static Set<String> _withMark(Set<String> gone, PlanTones? tones) => {
+    for (final id in gone)
+      if (!id.startsWith(_madeFor)) id,
+    if (tones case (:final paper, :final main, :final soft))
+      _madeFor +
+          [
+            for (final one in [paper, main, soft]) one.toARGB32().toRadixString(16),
+          ].join('.'),
+  };
+
+  /// The colour of a [paper] that's another than in the rest of the planner, as long as what's on
+  /// it was made for that.
+  static Color? groundOf(Paper? paper) =>
+      paper != null && paper.gone.contains(_ownPaper) ? _tonesOf(paper)?.paper ?? paper.look : null;
+
+  /// [paper], for everything on it to be made for it.
+  static Paper madeFor(Paper paper) => switch (_tonesOf(paper)) {
+    final tones? => paper.without(
+      _withMark(paper.gone, (paper: paper.look, main: tones.main, soft: tones.soft)),
+    ),
+    _ => paper,
+  };
+
+  /// [paper] with the mark of what it's made for now, if anything there is someone's [own].
+  Paper _marked(Paper paper, {required bool own}) =>
+      paper.without(_withMark(paper.gone, own || paper.gone.contains(_ownPaper) ? _tones : null));
+
+  /// Whether anything is gone from [paper], or is another there: not only what we note by it.
+  static bool isLess(Paper paper) =>
+      paper.gone.any((id) => !id.startsWith(_told) && !id.startsWith(_madeFor));
+
   Paper get paper => _set && pattern.paper.gone.contains(_ownPaper)
       ? pattern.paper
       : Paper(color: look.paper, ruling: look.ruling);
@@ -1578,7 +1846,9 @@ class PlanPage {
   /// stays as it is and where it is.
   Leaf over(Leaf? leaf) {
     final now = leaf ?? const Leaf();
-    final own = _nowOf(_ownOn(now));
+    final own = _nowOf({
+      for (final one in _toned(_ownOn(now).values, _tonesOf(now.paper))) one.id: one,
+    }, now.paper.gone);
     final gone = {...now.paper.gone, if (_set) ...pattern.paper.gone}..removeWhere(own.containsKey);
     final fresh = {
       for (final id in made.keys)
@@ -1597,7 +1867,11 @@ class PlanPage {
       final at = things.lastIndexWhere((one) => before.contains(one.id));
       things.insert(at + 1, thing);
     }
-    return Leaf(paper: _paperOf(now), things: things);
+    final laid = _paperOf(now);
+    return Leaf(
+      paper: _marked(laid.without({...laid.gone, ..._toldBy(own.values)}), own: own.isNotEmpty),
+      things: things,
+    );
   }
 
   /// What was done to the page by hand. [leaf] with those that were changed marked as someone's
@@ -1607,7 +1881,8 @@ class PlanPage {
     final here = {for (final one in leaf.things) one.id: one};
     final said = <String, String?>{};
     final undone = <String>[];
-    final gone = {...leaf.paper.gone}..removeWhere(here.containsKey);
+    final gone = {...leaf.paper.gone}
+      ..removeWhere((id) => here.containsKey(id) || id.startsWith(_told));
     if (leaf.paper.isLike(paper)) {
       gone.remove(_ownPaper);
     } else {
@@ -1662,8 +1937,11 @@ class PlanPage {
       final flow = _flowOf(thing, expected);
       things.add(same ? thing : thing.marked(printed: false, flow: () => flow));
     }
+    gone.addAll(_toldBy(things.where((one) => !one.printed)));
+    // What was made for other colours before says so until it's set out anew.
+    final tones = own.isEmpty && !gone.contains(_ownPaper) ? null : _tonesOf(leaf.paper) ?? _tones;
     return (
-      leaf: Leaf(paper: leaf.paper.without(gone), things: things),
+      leaf: Leaf(paper: leaf.paper.without(_withMark(gone, tones)), things: things),
       said: said,
       undone: undone,
     );
@@ -1672,17 +1950,26 @@ class PlanPage {
   /// [leaf] as the pages after it are to be set out: where everything of the planner is on it,
   /// and what isn't there. What someone put on it stays on that page alone.
   Leaf asPattern(Leaf leaf) {
-    final (leaf: now, said: _, undone: _) = changedOn(leaf);
+    final (leaf: changed, said: _, undone: _) = changedOn(leaf);
+    final now = Leaf(paper: changed.paper, things: _toned(changed.things, _tonesOf(changed.paper)));
     final here = {for (final one in now.things) one.id: one};
+    final told = {
+      for (final id in here.keys)
+        if (_isPlannedTitle(id)) _toldMark(id),
+    };
     return Leaf(
-      paper: now.paper.without(
-        _over(now.paper.gone, [
-          if (_set) ...pattern.paper.gone.where((id) => !here.containsKey(id)),
-        ]),
-        since: plan.day,
+      paper: _marked(
+        now.paper.without({
+          ..._over(now.paper.gone, [
+            if (_set)
+              ...pattern.paper.gone.where((id) => !here.containsKey(id) && !told.contains(id)),
+          ]),
+          ..._toldBy(now.things),
+        }, since: plan.day),
+        own: true,
       ),
       things: [
-        for (final one in pattern.things)
+        for (final one in _patterns)
           if (one.id == everyOne(one.id) ||
               _set && !here.containsKey(one.id) && !now.paper.gone.contains(one.id))
             one,
@@ -1697,10 +1984,22 @@ class PlanPage {
   Leaf asOwn(Leaf leaf) {
     final now = over(leaf);
     return Leaf(
-      paper: now.paper.without(
-        _over(now.paper.gone, [
-          if (_set) ...pattern.paper.gone.where((id) => !now.things.any((one) => one.id == id)),
-        ]),
+      paper: _marked(
+        now.paper.without({
+          ..._over(
+            now.paper.gone,
+            _set
+                ? pattern.paper.gone.where(
+                    (id) => !id.startsWith(_told) && !now.things.any((one) => one.id == id),
+                  )
+                : const [],
+          ),
+          // Those that are its own from now on.
+          ..._toldBy(
+            now.things.where((one) => !one.printed || _set && _pattern.containsKey(one.id)),
+          ),
+        }),
+        own: true,
       ),
       things: [
         for (final one in now.things)
@@ -1772,24 +2071,30 @@ class PlanPage {
   /// any more.
   Leaf eased(Leaf leaf) {
     final own = _ownOn(leaf);
+    final things = [
+      for (final one in leaf.things)
+        if (one.marked(printed: true) case final plain)
+          own.containsKey(one.id) && made.containsKey(one.id) && _alike(made[one.id]!, plain)
+              ? plain
+              : one,
+    ];
+    final mine = things.where((one) => isPlanned(one.id) && !one.printed);
     return Leaf(
-      paper: leaf.paper.without({
-        for (final id in leaf.paper.gone)
-          if (!pattern.paper.gone.contains(id)) id,
-      }),
-      things: [
-        for (final one in leaf.things)
-          if (one.marked(printed: true) case final plain)
-            own.containsKey(one.id) && made.containsKey(one.id) && _alike(made[one.id]!, plain)
-                ? plain
-                : one,
-      ],
+      paper: _marked(
+        leaf.paper.without({
+          for (final id in leaf.paper.gone)
+            if (!id.startsWith(_told) && !pattern.paper.gone.contains(id)) id,
+          ..._toldBy(mine),
+        }),
+        own: mine.isNotEmpty,
+      ),
+      things: things,
     );
   }
 
   /// Whether anything of the planner is another on [leaf] than on other pages.
   static bool isOwn(Iterable<Thing> things, Paper paper) =>
-      paper.gone.isNotEmpty || things.any((one) => isPlanned(one.id) && !one.printed);
+      isLess(paper) || things.any((one) => isPlanned(one.id) && !one.printed);
 }
 
 extension on Frame {

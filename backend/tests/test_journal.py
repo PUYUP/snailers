@@ -86,6 +86,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "sections": ["plan", "tasks"],
         "hours": [0, 480, 1410],
         "gathers": ["b2", "b3"],
+        "names": {"task": "To buy", "note": "Ide"},
     },
     "entry": {
         "planner": "b1",
@@ -99,6 +100,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "done": False,
         "routine": "routine_1",
         "skipped": False,
+        "boxes": {"box": {"picture": "emoji/🛒"}, "tick": {"picture": "s1", "alone": True}},
     },
     "routine": {
         "planner": "b1",
@@ -111,6 +113,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "ends": 1440,
         "remind": 10,
         "weekdays": [1, 3, 7],
+        "boxes": {"box": {"picture": "emoji/💊", "ratio": 1.2, "color": 0xFF84492A}},
     },
     "habit": {
         "planner": "b1",
@@ -667,6 +670,14 @@ def test_nonsense_on_a_page(me: APIClient, thing: dict[str, Any]) -> None:
         {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"begins": 1441}},
         {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"kind": "wish"}},
         {"kind": "routine", "key": "a", "data": ENTITIES["routine"] | {"weekdays": [0]}},
+        {"kind": "routine", "key": "a", "data": ENTITIES["routine"] | {"boxes": ["box"]}},
+        {"kind": "entry", "key": "a", "data": ENTITIES["entry"] | {"boxes": {"box": "🛒"}}},
+        {
+            "kind": "entry",
+            "key": "a",
+            "data": ENTITIES["entry"] | {"boxes": {"box": {"color": "red"}}},
+        },
+        {"kind": "planner", "key": "a", "data": ENTITIES["planner"] | {"names": {"task": 1}}},
         {"kind": "mood", "key": "a", "data": {"mood": "happy"}},
     ],
 )

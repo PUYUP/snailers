@@ -310,13 +310,26 @@ class _PlanStylePageState extends State<_PlanStylePage> {
   bool _titles = true;
   final Set<String> _fetching = {};
 
-  static const _papers = [
+  static const _usualPapers = [
     Color(0xFFFFFDF7),
     Color(0xFFFBF1DC),
     Color(0xFFFDEFF1),
     Color(0xFFEAF4F8),
     Color(0xFFF0F5E6),
   ];
+
+  /// A colour that's being mixed, with the page above it; and how the planner was before.
+  ({Color start, bool own, ValueChanged<Color> onColor, PlanLook before})? _mixer;
+
+  void _mix(Color start, {required bool own, required ValueChanged<Color> onColor}) =>
+      setState(() => _mixer = (start: start, own: own, onColor: onColor, before: _look));
+
+  /// Null when it's to be as it was.
+  void _mixed(Color? color) => setState(() {
+    final mixer = _mixer;
+    if (mixer != null && color == null) _look = mixer.before;
+    _mixer = null;
+  });
 
   bool get _isNew => widget.sample == null;
 
@@ -498,9 +511,8 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     final now = await _pickFaces(
       context,
       widget.editor,
-      _boxesAs(_look, _boxFace),
+      _boxesAs(_look.usual, _boxFace),
       main: _look.main,
-      everywhere: true,
       // That's asked when the whole style is used.
       asks: false,
       start: tickedBox,
@@ -605,6 +617,33 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     ]),
   ];
 
+  void _paint(Color main) => _set(_look.but(main: main, soft: PlanPage.softOf(main)));
+
+  /// Every other colour, beside those that go well together.
+  Widget _any({
+    required Key key,
+    required Color now,
+    required List<Color> usual,
+    required List<Color> colors,
+    required ValueChanged<Color> onColor,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: MixesHere(
+      mix: _mix,
+      child: ColourRow(
+        key: key,
+        inset: 0,
+        chosen: usual.contains(now) ? null : now,
+        from: now,
+        colors: [
+          for (final one in colors)
+            if (!usual.contains(one)) one,
+        ],
+        onColor: onColor,
+      ),
+    ),
+  );
+
   List<Widget> get _colouring => [
     _wrap([
       for (final one in planColours)
@@ -616,9 +655,16 @@ class _PlanStylePageState extends State<_PlanStylePage> {
           onTap: () => _set(_look.but(main: one.main, soft: one.soft)),
         ),
     ]),
+    _any(
+      key: const Key('planner-colour'),
+      now: _look.main,
+      usual: [for (final one in planColours) one.main],
+      colors: _colors,
+      onColor: _paint,
+    ),
     _caption(tr('Paper')),
     _wrap([
-      for (final (index, paper) in _papers.indexed)
+      for (final (index, paper) in _usualPapers.indexed)
         _circle(
           paper,
           on: paper == _look.paper,
@@ -626,6 +672,13 @@ class _PlanStylePageState extends State<_PlanStylePage> {
           onTap: () => _set(_look.but(paper: paper)),
         ),
     ]),
+    _any(
+      key: const Key('planner-paper'),
+      now: _look.paper,
+      usual: _usualPapers,
+      colors: _papers,
+      onColor: (color) => _set(_look.but(paper: color)),
+    ),
     const SizedBox(height: 12),
     _wrap([
       for (final (ruling, label) in [
@@ -669,7 +722,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
                   {..._boxes, emptyBox: _boxFace(emptyBox), tickedBox: tick},
                   main: _look.main,
                   done: true,
-                  onPaper: true,
+                  paper: _look.paper,
                 ),
               ),
             ),
@@ -721,18 +774,35 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     ]),
   ];
 
+  /// The parts that have their name above them on these pages.
+  List<PlanSection> get _named => [
+    for (final section in PlanPage.headedOn(_look.each))
+      if (_look.sections.contains(section)) section,
+  ];
+
+  Future<void> _rename(PlanSection section) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _PartName(section, now: _look.names[section]),
+    );
+    if (name == null || !mounted) return;
+    final names = {..._look.names}..remove(section);
+    if (name.isNotEmpty && name != sectionName(section)) names[section] = name;
+    _set(_look.but(names: names));
+  }
+
   List<Widget> get _parts => [
     _wrap([
-      for (final (section, label) in [
-        (PlanSection.plan, tr('Schedule')),
-        (PlanSection.task, tr('Tasks')),
-        (PlanSection.habit, tr('Habits')),
-        (PlanSection.note, tr('Notes')),
-        (PlanSection.mood, tr('Mood')),
+      for (final section in const [
+        PlanSection.plan,
+        PlanSection.task,
+        PlanSection.habit,
+        PlanSection.note,
+        PlanSection.mood,
       ])
         _Pill(
           icon: _look.sections.contains(section) ? Icons.check_rounded : Icons.add_rounded,
-          label: label,
+          label: _look.nameOf(section),
           field: true,
           on: _look.sections.contains(section),
           onTap: () {
@@ -743,6 +813,19 @@ class _PlanStylePageState extends State<_PlanStylePage> {
           },
         ),
     ]),
+    if (_named.isNotEmpty) ...[
+      _caption(tr('What they’re called')),
+      _wrap([
+        for (final section in _named)
+          _Pill(
+            icon: Icons.edit_outlined,
+            label: _look.nameOf(section),
+            spoken: '${tr('Another name')}: ${_look.nameOf(section)}',
+            field: true,
+            onTap: () => unawaited(_rename(section)),
+          ),
+      ]),
+    ],
     if (_look.each == PlanEach.day && _look.sections.contains(PlanSection.plan)) ...[
       _caption(tr('Hours with a line of their own')),
       _wrap([
@@ -780,72 +863,153 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     ],
   ];
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _table(context),
-    appBar: AppBar(backgroundColor: _table(context), title: Text(tr('Planner style'))),
-    body: LayoutBuilder(
-      builder: (context, box) {
-        final high = box.maxHeight * 0.47;
-        return Column(
-          children: [
+  Widget _page(double high) => Center(
+    child: LeafThumb(
+      leaf: _leaf,
+      size: BookSize.a5,
+      pictures: widget.editor.picture,
+      news: widget.editor,
+      height: high - 22,
+    ),
+  );
+
+  Widget _panel(Widget child) => Material(
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    clipBehavior: Clip.antiAlias,
+    child: SafeArea(top: false, child: child),
+  );
+
+  /// The page stays in sight while a colour is mixed for it.
+  Widget _mixing(({Color start, bool own, ValueChanged<Color> onColor, PlanLook before}) mixer) =>
+      Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (_, box) => box.maxHeight < 60 ? const SizedBox() : _page(box.maxHeight),
+            ),
+          ),
+          _panel(
             SizedBox(
-              height: high,
-              child: Center(
-                child: LeafThumb(
-                  leaf: _leaf,
-                  size: BookSize.a5,
-                  pictures: widget.editor.picture,
-                  news: widget.editor,
-                  height: high - 22,
-                ),
+              height: ColourMixer.height,
+              child: ColourMixer(
+                start: mixer.start,
+                own: mixer.own,
+                onChanged: mixer.onColor,
+                onDone: _mixed,
               ),
             ),
-            Expanded(
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                clipBehavior: Clip.antiAlias,
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        child: FilterTabs(
-                          labels: [tr('Fonts'), tr('Colour'), tr('Ticks'), tr('Parts')],
-                          selected: _tab,
-                          onSelected: (tab) => setState(() => _tab = tab),
+          ),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: _mixer == null,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _mixed(null);
+    },
+    child: Scaffold(
+      backgroundColor: _table(context),
+      appBar: AppBar(backgroundColor: _table(context), title: Text(tr('Planner style'))),
+      body: switch (_mixer) {
+        final mixer? => _mixing(mixer),
+        _ => LayoutBuilder(
+          builder: (context, box) {
+            final high = box.maxHeight * 0.47;
+            return Column(
+              children: [
+                SizedBox(height: high, child: _page(high)),
+                Expanded(
+                  child: _panel(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: FilterTabs(
+                            labels: [tr('Fonts'), tr('Colour'), tr('Ticks'), tr('Parts')],
+                            selected: _tab,
+                            onSelected: (tab) => setState(() => _tab = tab),
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: ListView(
-                          key: ValueKey(_tab),
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                          children: switch (_tab) {
-                            0 => _lettering,
-                            1 => _colouring,
-                            2 => _ticking,
-                            _ => _parts,
-                          },
+                        Expanded(
+                          child: ListView(
+                            key: PageStorageKey(_tab),
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                            children: switch (_tab) {
+                              0 => _lettering,
+                              1 => _colouring,
+                              2 => _ticking,
+                              _ => _parts,
+                            },
+                          ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                        child: FilledButton(
-                          onPressed: () => unawaited(_use()),
-                          child: Text(_isNew ? tr('Make the planner') : tr('Use this style')),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                          child: FilledButton(
+                            onPressed: () => unawaited(_use()),
+                            child: Text(_isNew ? tr('Make the planner') : tr('Use this style')),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
-        );
+              ],
+            );
+          },
+        ),
       },
     ),
+  );
+}
+
+/// Another name for a part of the pages. Gives it, or nothing for the one it has anyway.
+class _PartName extends StatefulWidget {
+  const _PartName(this.section, {this.now});
+
+  final PlanSection section;
+  final String? now;
+
+  @override
+  State<_PartName> createState() => _PartNameState();
+}
+
+class _PartNameState extends State<_PartName> {
+  late final _name = TextEditingController(text: widget.now ?? sectionName(widget.section));
+
+  @override
+  void initState() {
+    super.initState();
+    _name.selection = TextSelection(baseOffset: 0, extentOffset: _name.text.length);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _leave(String name) => Navigator.pop(context, name.trim());
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(tr('Another name')),
+    content: TextField(
+      key: const Key('part-name'),
+      controller: _name,
+      autofocus: true,
+      maxLength: PlanLook.longestName,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(hintText: sectionName(widget.section), counterText: ''),
+      onSubmitted: _leave,
+    ),
+    actions: [
+      if (widget.now != null)
+        TextButton(onPressed: () => _leave(''), child: Text(tr('As it was to begin with'))),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+      FilledButton(onPressed: () => _leave(_name.text), child: Text(tr('Use'))),
+    ],
   );
 }

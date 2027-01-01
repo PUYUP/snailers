@@ -87,10 +87,18 @@ class ColourRow extends StatelessWidget {
     required this.onColor,
     required this.colors,
     this.height = 50,
+    this.inset = 12,
+    this.from,
     super.key,
   });
 
   final double height;
+
+  /// What's free left of it.
+  final double inset;
+
+  /// What mixing one begins with when none of these is the chosen one.
+  final Color? from;
 
   final Color? chosen;
   final List<Color> colors;
@@ -118,9 +126,9 @@ class ColourRow extends StatelessWidget {
           button: true,
           label: tr('Mix a colour'),
           excludeSemantics: true,
-          onTap: () => _mix(context, chosen ?? all.first),
+          onTap: () => _mix(context, chosen ?? from ?? all.first),
           child: GestureDetector(
-            onTap: () => _mix(context, chosen ?? all.first),
+            onTap: () => _mix(context, chosen ?? from ?? all.first),
             child: Container(
               width: 44,
               height: 44,
@@ -183,7 +191,7 @@ class ColourRow extends StatelessWidget {
         child: Row(
           children: [
             // Mixing one is always at hand; the colours go along beside it.
-            const SizedBox(width: 12),
+            SizedBox(width: inset),
             row.first,
             const SizedBox(width: 6),
             Expanded(
@@ -461,8 +469,8 @@ class ColourMixer extends StatefulWidget {
     required this.own,
     required this.onChanged,
     required this.onDone,
-    required this.taking,
-    required this.onTake,
+    this.taking = false,
+    this.onTake,
     super.key,
   });
 
@@ -479,7 +487,9 @@ class ColourMixer extends StatefulWidget {
 
   /// A colour is taken from the page: see [ColourMixerState.take].
   final bool taking;
-  final VoidCallback onTake;
+
+  /// Null where there's no page to take one from.
+  final VoidCallback? onTake;
 
   @override
   State<ColourMixer> createState() => ColourMixerState();
@@ -567,19 +577,20 @@ class ColourMixerState extends State<ColourMixer> {
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => widget.onDone(null),
                 ),
-                IconButton(
-                  tooltip: tr('Take a colour from the page'),
-                  constraints: size,
-                  isSelected: widget.taking,
-                  style: widget.taking
-                      ? IconButton.styleFrom(
-                          backgroundColor: colors.primary,
-                          foregroundColor: colors.onPrimary,
-                        )
-                      : null,
-                  icon: const Icon(Icons.colorize_rounded),
-                  onPressed: widget.onTake,
-                ),
+                if (widget.onTake != null)
+                  IconButton(
+                    tooltip: tr('Take a colour from the page'),
+                    constraints: size,
+                    isSelected: widget.taking,
+                    style: widget.taking
+                        ? IconButton.styleFrom(
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                          )
+                        : null,
+                    icon: const Icon(Icons.colorize_rounded),
+                    onPressed: widget.onTake,
+                  ),
                 // The colour as it is now, with its code to read and to type.
                 Expanded(
                   child: SizedBox(

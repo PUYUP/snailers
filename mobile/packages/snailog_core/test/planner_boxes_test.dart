@@ -164,10 +164,11 @@ void main() {
     expect((all[first]! as Sticker).pale, isFalse);
     expect((all[second]! as Sticker).pale, isTrue);
 
-    // What the planner ticks with itself goes over a picture.
+    // What the planner ticks with itself goes over a picture, which makes room for it.
     await shelf.showFaces(book, {tickedBox: Face.ticked(PlanTick.heart, color: red)});
     all = await on(shelf);
-    expect((all[first]! as Sticker).pale, isFalse);
+    expect((all[first]! as Sticker).pale, isTrue);
+    expect((all[second]! as Sticker).pale, isFalse);
     expect((all[ticked]! as Frame).form, FrameForm.heart);
     expect((all[ticked]! as Frame).filled, red);
 
