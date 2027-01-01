@@ -104,8 +104,8 @@ class WhatsNewSheet extends StatelessWidget {
       (Icons.movie_outlined, tr('Watch a page being made again, and share it as a video.')),
       (Icons.tag_rounded, tr('Follow hashtags, and join the challenge of the week.')),
       (
-        Icons.calendar_month_outlined,
-        tr('The snail tells you when a month or a year is ready to look back on.'),
+        Icons.mic_none_rounded,
+        tr('Record the sound of your pen and paper, and play it back with the page.'),
       ),
     ];
     return SafeArea(

@@ -141,13 +141,16 @@ fmt: ## Auto-format everything
 check: lint test check-sync ## Everything CI runs
 
 # ---------------------------------------------------------- snailog.com --
-.PHONY: site site-preview site-deploy web-looks
+.PHONY: site site-preview site-soon site-deploy web-looks
 web-looks: ## Draw the app's washi, papers and stickers for the pages on the web
 	cd $(CORE) && flutter test tool/web_looks.dart
 site: ## Build snailog.com (site/) into site/public
 	cd $(BACKEND) && uv run python ../site/build.py
 site-preview: site ## snailog.com on http://localhost:4100
 	python3 -m http.server 4100 --directory site/public
+site-soon: ## The same with what isn't out yet, on http://localhost:4101 (VIDEO=1: the video too)
+	cd $(BACKEND) && DIGITAL=1 VIDEO=$(VIDEO) OUT=/tmp/snailog-soon uv run python ../site/build.py
+	python3 -m http.server 4101 --directory /tmp/snailog-soon
 site-deploy: site ## Put snailog.com on Cloudflare Workers (asks to sign in the first time)
 	cd site && npx wrangler@4 deploy
 	cd site/www && npx wrangler@4 deploy

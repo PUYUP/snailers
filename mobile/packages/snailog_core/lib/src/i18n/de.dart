@@ -1335,6 +1335,8 @@ const german = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Nimm ein Video auf, während du live bist, und es wird hier aufbewahrt.',
   'Record sound': 'Ton aufnehmen',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'Nimm den Klang von Stift und Papier auf und spiel ihn mit der Seite ab.',
   'Record the sound with': 'Ton aufnehmen mit',
   'Record your sound': 'Deinen Ton aufnehmen',
   'Recorded so far': 'Bisher aufgenommen',
@@ -1560,8 +1562,6 @@ const german = <String, String>{
       'Das zweite Handy ist nicht erreichbar. Es macht von selbst weiter.',
   'The second phone listens': 'Das zweite Handy hört zu',
   'The second phone listens · battery {percent}%': 'Das zweite Handy hört zu · Akku {percent} %',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'Die Schnecke sagt dir, wenn es einen Monat oder ein Jahr zum Zurückblicken gibt.',
   'The sound as it was': 'Der Ton, wie er war',
   'The sound is faster too': 'Der Ton ist auch schneller',
   'The sound is slower too': 'Der Ton ist auch langsamer',

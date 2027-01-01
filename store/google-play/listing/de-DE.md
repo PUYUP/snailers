@@ -11,13 +11,13 @@ snailog: Journal & Papeterie
 **Short description** (maks 80)
 
 ```
-Ein Journal für deine Seiten, auf Papier oder am Handy, mit Washi und Stickern.
+Papierjournal, digitales Journal und Planer, mit Washi, Stickern und Stiften.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog ist ein Journal für alle, die gern Seiten gestalten: Junk Journals, Bullet Journals, Scrapbooks, Karten und Briefe. Bewahre jede Seite auf, dazu alles, womit du sie gemacht hast, und schau anderen live beim Basteln zu.
+snailog ist ein Journal für alle, die gern Seiten gestalten: Junk Journals, Bullet Journals, Scrapbooks, Karten und Briefe. Auf Papier, mit dem Finger am Handy oder in deinem eigenen Planer. Bewahre jede Seite auf, dazu alles, womit du sie gemacht hast, und schau anderen live beim Basteln zu.
 
 BEWAHRE DEINE SEITEN AUF
 • Füge jedem Werk Fotos, ein paar Worte und Hashtags hinzu
@@ -32,6 +32,13 @@ GESTALTE OHNE PAPIER
 • Geht ohne Internet, und deine Journale ziehen mit aufs neue Handy
 • Zeig dein eigenes Washi und deine Sticker im Profil
 • Kostenlos nutzbar. Mit snailog PRO geht kein Washi aus, und ein Journal wird zum PDF
+
+PLANE DEINE TAGE
+• Eine Seite für jeden Tag, jede Woche oder jeden Monat: Zeitplan, Aufgaben, Gewohnheiten, Stimmung und Notizen
+• Erinnerungen klingeln auf deinem Handy, auch ohne Internet
+• Verschiebe, drehe und färbe jeden Teil, ändere seine Größe und klebe Washi und Sticker dazu
+• So viele Planer, wie du willst, jeder mit eigenem Look
+• Alles kostenlos
 
 WISSE, WAS NOCH DA IST
 • Materialien und Werkzeuge mit Fotos, Mengen, Preisen und Läden
@@ -49,6 +56,7 @@ MACH ES LIVE
 • Geh live, während du bastelst: Fotos und Notizen erscheinen auf einer Zeitleiste
 • Keine Kamera im Gesicht und kein Videostream, nur die Seite, die entsteht
 • Sprich eine Notiz, wenn deine Hände voller Kleber sind
+• Nimm den Klang von Stift und Papier auf und spiel ihn mit der Seite ab
 • Plane ein Live, und andere können sich erinnern lassen
 • Mach aus einem fertigen Live ein kurzes Video
 

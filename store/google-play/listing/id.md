@@ -11,13 +11,13 @@ snailog: Jurnal & Alat Tulis
 **Short description** (maks 80)
 
 ```
-Jurnal untuk halamanmu, di kertas atau di HP, lengkap dengan washi dan stiker.
+Jurnal fisik, jurnal digital, dan planner, lengkap dengan washi dan stiker.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog adalah jurnal untuk orang yang senang membuat halaman: junk journal, bullet journal, scrapbook, kartu, dan surat. Simpan setiap halaman yang kamu buat beserta semua bahannya, dan tonton orang lain berkarya secara live.
+snailog adalah jurnal untuk orang yang senang membuat halaman: junk journal, bullet journal, scrapbook, kartu, dan surat. Di kertas, dengan jari di HP, atau di planner-mu sendiri. Simpan setiap halaman yang kamu buat beserta semua bahannya, dan tonton orang lain berkarya secara live.
 
 SIMPAN HALAMANMU
 • Tambahkan foto, sedikit cerita, dan hashtag ke setiap karya
@@ -32,6 +32,13 @@ MENGHIAS TANPA KERTAS
 • Bisa tanpa internet, dan jurnalmu ikut pindah ke HP baru
 • Pamerkan washi dan stiker buatanmu di profil
 • Gratis dipakai. Dengan snailog PRO washi tidak pernah habis, dan jurnal bisa jadi PDF
+
+RENCANAKAN HARIMU
+• Satu halaman untuk tiap hari, minggu, atau bulan: jadwal, tugas, kebiasaan, suasana hati, dan catatan
+• Pengingat berbunyi dari HP-mu, juga tanpa internet
+• Geser, putar, ganti warna, dan ubah ukuran setiap bagian, lalu tempel washi dan stiker
+• Planner sebanyak yang kamu mau, masing-masing dengan gayanya sendiri
+• Semuanya gratis
 
 TAHU APA YANG MASIH TERSISA
 • Bahan dan alat lengkap dengan foto, jumlah, harga, dan toko
@@ -49,6 +56,7 @@ BERKARYA SECARA LIVE
 • Mulai live sambil berkarya: foto dan catatan muncul di linimasa
 • Wajahmu tidak disorot dan tidak ada siaran video, hanya halaman yang perlahan jadi
 • Ucapkan catatan saat tanganmu penuh lem
+• Rekam suara pulpen dan kertasmu, lalu putar lagi bersama halamannya
 • Jadwalkan live, dan orang bisa minta diingatkan
 • Ubah live yang selesai menjadi video pendek
 

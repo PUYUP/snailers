@@ -19,7 +19,9 @@
         <li><b>Your account:</b> your email address and a scrambled form of your password. If you continue with Google, it tells us your email address, and we keep that and the number Google knows you by instead of a password. Others never see your email.</li>
         <li><b>Your profile:</b> the name, @handle, picture and words about yourself that you fill in. Everyone on snailog can see these.</li>
         <li><b>What you add:</b> materials, tools, creations, photos, notes, purchases and prices, time spent, and your live sessions.</li>
-        {% if digital %}<li><b>Your digital journals:</b> the pages you decorate, the photos on them, the stickers, stamps, washi and paper you make, and how long you worked on a page. How you made a page is recorded with it, also what you took away again.</li>{% endif %}
+        {% if digital %}<li><b>Your digital journals:</b> the pages you decorate, the photos on them, the stickers, stamps, washi and paper you make, and how long you worked on a page. How you made a page is recorded with it, also what you took away again.</li>
+        <li><b>Your planner:</b> your plans, tasks, notes, habits and moods, so you find them on every phone you use. We use them for nothing else.</li>
+        <li><b>Your recordings:</b> the sound{% if video %} and video{% endif %} you record of your journaling stays on your phone. We only get what you share with others, and what you keep in the cloud with PRO + Recording. If you record with two phones, the sound passes through our server to your main phone. It's deleted from there when it arrives, or after 30 days.</li>{% endif %}
         <li><b>What you do with others' creations:</b> likes, collected creations, stickers, follows, blocks and reports.</li>{% if digital %}
         <li><b>Your country and your language:</b> the country follows from the time zone your phone is set to. We use both to show you first what's made near you and in your language. We never learn your exact place, and nobody else sees this.</li>{% endif %}
         <li><b>Technical records:</b> your phone's notification address{% if digital %}, its language and its time zone{% endif %} if you allow notifications, and short-lived server logs, including IP addresses, that keep the service safe and working. When the app or a server fails, we get a report of what went wrong, with the kind of phone and the version of the app, but not who you are.</li>
@@ -32,7 +34,7 @@
       <ul>
         <li><b>Private:</b> only you.</li>
         <li><b>Link only:</b> anyone who has the link.</li>
-        <li><b>Public:</b> everyone, in the feed, and materials and tools in your drawer. {% if digital %}A page of a digital journal is private unless you make it public; how you made it is seen only if you turn that on for the page. Stickers, stamps and washi you made are seen only if you put them on your profile. If you let others use one, a copy goes into their journals and stays there. {% endif %}While you are live, people can follow along.</li>
+        <li><b>Public:</b> everyone, in the feed, and materials and tools in your drawer. {% if digital %}A page of a digital journal is private unless you make it public; how you made it is seen only if you turn that on for the page. The same goes for a page of your planner: once it's public, everything on it can be seen, also your mood and habits. Stickers, stamps and washi you made are seen only if you put them on your profile. If you let others use one, a copy goes into their journals and stays there. {% endif %}While you are live, people can follow along{% if digital %}, but they never hear {% if video %}or see {% endif %}what you record. Afterwards, others hear a recording only if you share excerpts or the full session{% endif %}.</li>
         <li><b>Your page on the web:</b> off until you turn it on. Then anyone with its link sees your name, picture, words about yourself{% if digital %}, how many follow you, what you made yourself and show{% endif %} and what you made public, without an account.</li>
       </ul>
       <p>Private materials used in a public creation are only counted, never named. Others see how often you used a material or tool in your drawer. Prices and shops stay yours unless you choose to share them.</p>
@@ -40,7 +42,8 @@
 
     <section>
       <h2>Camera, photos and microphone</h2>
-      <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note; your phone or browser turns it into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound.</p>
+      <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note{% if digital %} or record your journaling{% endif %}; your phone or browser turns {% if digital %}a spoken note{% else %}it{% endif %} into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound{% if digital %} of it{% endif %}.</p>
+      {% if digital %}<p>A recording starts only when you tap the button for it. It goes on when your screen is off or you're in another app, and your phone shows a notification all that time. It picks up everything nearby, so tell the people around you before you record or share.</p>{% endif %}
       {% if digital %}<p>Cutting something out of a photo and making a video of a page happen on your phone. On Android, Google Play services downloads what's needed for cutting out once.</p>{% endif %}
     </section>
 
@@ -53,7 +56,7 @@
 
     <section id="delete">
       <h2>Deleting your account</h2>
-      <p>In the app: Home, Account, Delete account. Your profile, collection, photos, live sessions, likes and stickers are erased right away. Copies in our backups disappear as those are replaced.</p>
+      <p>In the app: Home, Account, Delete account. Your profile, collection, photos, {% if digital %}digital journals, planners, recordings, {% endif %}live sessions, likes and stickers are erased right away. Copies in our backups disappear as those are replaced.</p>
       {% if support_email %}<p>Can't sign in anymore? Write to us from the email address of your account and we'll do it for you.</p>{% endif %}
     </section>
 

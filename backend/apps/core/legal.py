@@ -14,6 +14,8 @@ UPDATED = dt.date(2026, 12, 26)
 # out: privacy, and on snailog.com the front page, help and guide then tell about it too. Set
 # `UPDATED` to that day.
 DIGITAL_OUT = False
+# Whether that version can record a video of a live session, too: known once it's been tried out.
+VIDEO_OUT = False
 
 
 def _page(request: HttpRequest, name: str) -> HttpResponse:
@@ -26,6 +28,7 @@ def _page(request: HttpRequest, name: str) -> HttpResponse:
             "support_email": settings.SUPPORT_EMAIL,
             "pro_on_sale": settings.PRO_ON_SALE,
             "digital": DIGITAL_OUT,
+            "video": DIGITAL_OUT and VIDEO_OUT,
         },
     )
 

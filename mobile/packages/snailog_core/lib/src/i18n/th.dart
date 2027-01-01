@@ -1295,6 +1295,8 @@ const thai = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'บันทึกวิดีโอขณะไลฟ์ แล้ววิดีโอจะเก็บไว้ที่นี่',
   'Record sound': 'บันทึกเสียง',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'อัดเสียงปากกาและกระดาษ แล้วเปิดฟังอีกครั้งพร้อมหน้ากระดาษ',
   'Record the sound with': 'อัดเสียงด้วย',
   'Record your sound': 'อัดเสียงของคุณ',
   'Recorded so far': 'อัดไว้แล้ว',
@@ -1521,8 +1523,6 @@ const thai = <String, String>{
       'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
   'The second phone listens': 'เครื่องที่สองกำลังอัด',
   'The second phone listens · battery {percent}%': 'เครื่องที่สองกำลังอัด · แบตเตอรี่ {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'หอยทากจะบอกคุณเมื่อมีเดือนหรือปีให้ย้อนดู',
   'The sound as it was': 'เสียงตามจริง',
   'The sound is faster too': 'เสียงเร็วขึ้นด้วย',
   'The sound is slower too': 'เสียงช้าลงด้วย',

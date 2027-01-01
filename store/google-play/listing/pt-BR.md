@@ -11,13 +11,13 @@ snailog: Journal e Papelaria
 **Short description** (maks 80)
 
 ```
-Um journal para suas páginas, no papel ou no celular, com washi e adesivos.
+Journal de papel, journal digital e planner, com washi, adesivos e canetas.
 ```
 
 **Full description** (maks 4000)
 
 ```
-O snailog é um journal para quem ama criar páginas: junk journals, bullet journals, scrapbooks, cartões e cartas. Guarde cada página com tudo o que você usou nela e veja outras pessoas criando ao vivo.
+O snailog é um journal para quem ama criar páginas: junk journals, bullet journals, scrapbooks, cartões e cartas. No papel, com o dedo no celular ou no seu próprio planner. Guarde cada página com tudo o que você usou nela e veja outras pessoas criando ao vivo.
 
 GUARDE SUAS PÁGINAS
 • Adicione fotos, algumas palavras e hashtags a cada criação
@@ -32,6 +32,13 @@ DECORE SEM PAPEL
 • Funciona sem internet, e seus journals vão com você para o celular novo
 • Mostre no perfil o washi e os adesivos que você fez
 • Grátis para usar. Com o snailog PRO o washi nunca acaba e um journal vira PDF
+
+PLANEJE SEUS DIAS
+• Uma página para cada dia, semana ou mês: horários, tarefas, hábitos, humor e notas
+• Os lembretes tocam no seu celular, mesmo sem internet
+• Mova, gire, mude a cor e o tamanho de cada parte e cole washi e adesivos
+• Quantos planners você quiser, cada um com seu próprio estilo
+• Tudo grátis
 
 SAIBA O QUE AINDA TEM
 • Materiais e ferramentas com fotos, quantidades, preços e lojas
@@ -49,6 +56,7 @@ FAÇA AO VIVO
 • Entre ao vivo enquanto cria: fotos e notas aparecem em uma linha do tempo
 • Sem câmera no rosto e sem transmitir vídeo, só a página tomando forma
 • Dite uma nota quando as mãos estiverem cheias de cola
+• Grave o som da caneta e do papel e ouça de novo com a página
 • Planeje uma live, e as pessoas podem pedir um lembrete
 • Transforme uma live terminada em um vídeo curto
 

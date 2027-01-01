@@ -11,13 +11,13 @@ snailog: Journal e cartoleria
 **Short description** (maks 80)
 
 ```
-Un journal per le tue pagine, su carta o sul telefono, con washi e sticker.
+Journal di carta, journal digitale e planner, con washi, sticker e penne.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog è un journal per chi ama creare pagine: junk journal, bullet journal, scrapbook, biglietti e lettere. Conserva ogni pagina con tutto ciò che hai usato e guarda gli altri creare in live.
+snailog è un journal per chi ama creare pagine: junk journal, bullet journal, scrapbook, biglietti e lettere. Su carta, con un dito sul telefono o nel tuo planner. Conserva ogni pagina con tutto ciò che hai usato e guarda gli altri creare in live.
 
 CONSERVA LE TUE PAGINE
 • Aggiungi foto, qualche parola e hashtag a ogni creazione
@@ -32,6 +32,13 @@ DECORA SENZA CARTA
 • Funziona senza internet, e i tuoi journal ti seguono su un telefono nuovo
 • Mostra sul profilo il washi e gli sticker che hai creato
 • Gratis da usare. Con snailog PRO il washi non finisce mai e un journal diventa un PDF
+
+PIANIFICA LE TUE GIORNATE
+• Una pagina per ogni giorno, settimana o mese: orario, attività, abitudini, umore e note
+• I promemoria suonano sul telefono, anche senza internet
+• Sposta, ruota, ricolora e ridimensiona ogni parte, poi aggiungi washi e sticker
+• Tutti i planner che vuoi, ognuno con il suo stile
+• Tutto gratis
 
 SAI COSA TI RESTA
 • Materiali e strumenti con foto, quantità, prezzi e negozi
@@ -49,6 +56,7 @@ CREA IN LIVE
 • Vai in live mentre crei: foto e note arrivano su una cronologia
 • Niente volto in camera e niente video in streaming, solo la pagina che prende forma
 • Detta una nota quando hai le mani piene di colla
+• Registra il suono di penna e carta e riascoltalo insieme alla pagina
 • Programma una live, e gli altri possono chiedere un promemoria
 • Trasforma una live finita in un breve video
 

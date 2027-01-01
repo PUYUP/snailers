@@ -11,13 +11,13 @@ snailog : Journal & Papeterie
 **Short description** (maks 80)
 
 ```
-Un journal pour tes pages, sur papier ou sur ton téléphone, washi et stickers.
+Journal papier, journal numérique et planner, avec washi, stickers et stylos.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog est un journal pour celles et ceux qui aiment créer des pages : junk journals, bullet journals, scrapbooks, cartes et lettres. Garde chaque page et tout ce qui a servi à la faire, et regarde les autres créer en direct.
+snailog est un journal pour celles et ceux qui aiment créer des pages : junk journals, bullet journals, scrapbooks, cartes et lettres. Sur papier, du bout du doigt sur ton téléphone ou dans ton propre planner. Garde chaque page et tout ce qui a servi à la faire, et regarde les autres créer en direct.
 
 GARDE TES PAGES
 • Ajoute des photos, quelques mots et des hashtags à chaque création
@@ -32,6 +32,13 @@ DÉCORE SANS PAPIER
 • Marche sans internet, et tes journaux te suivent sur un nouveau téléphone
 • Montre sur ton profil le washi et les stickers que tu as créés
 • Gratuit. Avec snailog PRO, le washi ne s’épuise jamais et un journal devient un PDF
+
+PLANIFIE TES JOURNÉES
+• Une page par jour, par semaine ou par mois : emploi du temps, tâches, habitudes, humeur et notes
+• Les rappels sonnent sur ton téléphone, même sans internet
+• Déplace, tourne, recolore et redimensionne chaque élément, puis ajoute washi et stickers
+• Autant de planners que tu veux, chacun avec son style
+• Entièrement gratuit
 
 SACHE CE QU’IL TE RESTE
 • Matériaux et outils avec photos, quantités, prix et boutiques
@@ -49,6 +56,7 @@ CRÉE EN DIRECT
 • Lance un live pendant que tu crées : photos et notes arrivent sur une frise
 • Pas de caméra sur ton visage ni de vidéo à diffuser, juste la page qui prend forme
 • Dicte une note quand tu as les mains pleines de colle
+• Enregistre le son du stylo et du papier, et réécoute-le avec la page
 • Programme un live, et les autres peuvent demander un rappel
 • Transforme un live terminé en courte vidéo
 

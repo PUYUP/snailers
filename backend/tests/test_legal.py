@@ -16,3 +16,17 @@ def test_anyone_can_read_the_legal_pages(path, words):
 
 def test_without_an_address_none_is_shown():
     assert "mailto:" not in Client().get("/privacy/").content.decode()
+
+
+def test_privacy_tells_of_recordings_and_the_planner_once_the_app_has_them(monkeypatch):
+    def page() -> str:
+        return Client().get("/privacy/").content.decode()
+
+    new = ("Your planner", "Your recordings", "never hear")
+    assert not any(words in page() for words in new)
+    monkeypatch.setattr("apps.core.legal.DIGITAL_OUT", True)
+    told = page()
+    assert all(words in told for words in new)
+    assert "video" not in told.split("Your recordings")[1].split("</li>")[0]
+    monkeypatch.setattr("apps.core.legal.VIDEO_OUT", True)
+    assert "and video" in page()

@@ -1331,6 +1331,8 @@ const malay = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Rakam video semasa anda live, dan ia disimpan di sini.',
   'Record sound': 'Rakam bunyi',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'Rakam bunyi pen dan kertas anda, dan mainkannya semula bersama halamannya.',
   'Record the sound with': 'Rakam bunyi dengan',
   'Record your sound': 'Rakam bunyi anda',
   'Recorded so far': 'Sudah dirakam',
@@ -1559,8 +1561,6 @@ const malay = <String, String>{
       'Telefon kedua tidak dapat dihubungi. Ia terus merakam sendiri.',
   'The second phone listens': 'Telefon kedua merakam',
   'The second phone listens · battery {percent}%': 'Telefon kedua merakam · bateri {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'Siput memberitahu anda apabila ada bulan atau tahun untuk dikenang.',
   'The sound as it was': 'Bunyi asal',
   'The sound is faster too': 'Bunyi turut lebih laju',
   'The sound is slower too': 'Bunyi turut lebih perlahan',

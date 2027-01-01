@@ -1255,6 +1255,8 @@ const korean = <String, String>{
   'Record a video': '동영상 촬영',
   'Record a video while you’re live, and it’s kept here.': '라이브 중에 동영상을 찍으면 여기에 보관돼요.',
   'Record sound': '소리 녹음',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      '펜과 종이 소리를 녹음하고 페이지와 함께 다시 들어 보세요.',
   'Record the sound with': '소리를 녹음할 휴대폰',
   'Record your sound': '내 소리 녹음하기',
   'Recorded so far': '지금까지 녹음된 소리',
@@ -1476,8 +1478,6 @@ const korean = <String, String>{
   'The second phone can’t be reached. It goes on by itself.': '두 번째 휴대폰에 연결할 수 없어요. 녹음은 계속돼요.',
   'The second phone listens': '두 번째 휴대폰이 듣고 있어요',
   'The second phone listens · battery {percent}%': '두 번째 휴대폰이 듣는 중 · 배터리 {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      '돌아볼 한 달이나 한 해가 준비되면 달팽이가 알려 줘요.',
   'The sound as it was': '원래 소리',
   'The sound is faster too': '소리도 빨라져요',
   'The sound is slower too': '소리도 느려져요',

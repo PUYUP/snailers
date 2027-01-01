@@ -1331,6 +1331,8 @@ const polish = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Nagraj film podczas transmisji, a będzie tu zachowany.',
   'Record sound': 'Nagraj dźwięk',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'Nagraj dźwięk pióra i papieru i odtwórz go razem ze stroną.',
   'Record the sound with': 'Nagrywaj dźwięk za pomocą',
   'Record your sound': 'Nagraj swój dźwięk',
   'Recorded so far': 'Nagrane do tej pory',
@@ -1559,8 +1561,6 @@ const polish = <String, String>{
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
   'The second phone listens': 'Drugi telefon słucha',
   'The second phone listens · battery {percent}%': 'Drugi telefon słucha · bateria {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'Ślimak da ci znać, gdy miesiąc lub rok jest gotowy do wspominania.',
   'The sound as it was': 'Oryginalny dźwięk',
   'The sound is faster too': 'Dźwięk też jest szybszy',
   'The sound is slower too': 'Dźwięk też jest wolniejszy',

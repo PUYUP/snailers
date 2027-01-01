@@ -14,13 +14,13 @@ snailog: Journal & Stationery
 **Short description** (maks 80)
 
 ```
-A journal for your pages, on paper or on your phone, with washi and stickers.
+Paper journal, digital journal and planner, with washi, stickers and pens.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog is a journal for people who love making pages: junk journals, bullet journals, scrapbooks, cards and letters. Keep every page you make, everything you made it with, and watch other makers at work, live.
+snailog is a journal for people who love making pages: junk journals, bullet journals, scrapbooks, cards and letters. Make them on paper, with a finger on your phone, or in a planner of your own. Keep every page you make, everything you made it with, and watch other makers at work, live.
 
 KEEP YOUR PAGES
 • Add photos, a few words and hashtags to every creation
@@ -35,6 +35,13 @@ DECORATE WITHOUT PAPER
 • Works without internet, and your journals follow you to a new phone
 • Show the washi and stickers you made on your profile
 • Free to use. With snailog PRO no washi runs out, and a journal becomes a PDF
+
+PLAN YOUR DAYS
+• A page for each day, week or month: schedule, tasks, habits, mood and notes
+• Reminders ring on your phone, also without internet
+• Move, turn, recolor and resize every part, then add washi and stickers
+• As many planners as you like, each with a look of its own
+• All of it free
 
 KNOW WHAT YOU HAVE LEFT
 • Materials and tools with photos, amounts, prices and shops
@@ -52,6 +59,7 @@ MAKE IT LIVE
 • Go live while you work: photos and notes land on a timeline as you go
 • No camera on your face and no video to stream, just the page coming together
 • Speak a note when your hands are full of glue
+• Record the sound of your pen and paper, and play it back with the page
 • Plan a live, and people can ask for a reminder
 • Turn a finished live into a short video
 
@@ -111,7 +119,7 @@ Inggris di atas berarti mengubah semuanya.
 | Contact | `hello@snailog.com`, `https://snailog.com` |
 
 **Release notes**: satu berkas per versi, semua bahasa sekaligus, tinggal ditempel. Yang berikutnya
-[rilis-1.3.0.txt](rilis-1.3.0.txt). Teks, gambar, dan catatan soal jurnal digital baru dipasang bersama 1.3.0.
+[rilis-1.3.0.txt](rilis-1.3.0.txt). Teks, gambar, dan catatan soal jurnal digital, planner, dan rekaman baru dipasang bersama 1.3.0.
 
 ## App content
 
@@ -122,7 +130,9 @@ Inggris di atas berarti mengubah semuanya.
 | App access | Sebagian terkunci: beri akun `demo@snailog.com` dan sandinya (jangan ditulis di repo ini) |
 | Target audience | 13–15, 16–17, 18+. Tidak menarik bagi anak di bawah 13 |
 | Advertising ID | No |
-| Government / financial / health / news | No |
+| Government / financial / news | No |
+| Health apps (wajib untuk semua app) | *My app doesn't provide any health features* ([alasannya](#health-apps)) |
+| Foreground service permissions (mulai 1.3.0) | Microphone ([jawabannya](#foreground-service-mikrofon)) |
 | Child safety standards | `https://snailog.com/child-safety/`, kontak `hello@snailog.com` |
 
 Petunjuk App access:
@@ -155,17 +165,61 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | User IDs (@handle) | Required | App functionality, Account management |
 | Purchase history (harga dan toko yang dicatat sendiri) | Optional | App functionality |
 | Photos | Optional | App functionality |
-| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat) | Optional | App functionality |
+| Voice or sound recordings (mulai 1.3.0: cuplikan yang dibagikan, dan rekaman utuh di cloud dengan PRO + Rekaman) | Optional | App functionality |
+| Videos (mulai 1.3.0, hanya kalau rekaman video ikut: disimpan di cloud dengan PRO + Rekaman) | Optional | App functionality |
+| Calendar events (mulai 1.3.0: jadwal di planner, diketik sendiri; kalender ponsel tidak dibaca) | Optional | App functionality |
+| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, dan suasana hati di planner) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
 | Approximate location (mulai 1.3.0: hanya negaranya, dari zona waktu ponsel, untuk urutan feed) | Required | App functionality, Personalization |
 | Crash logs, Diagnostics (Sentry) | Optional | Analytics |
 | Device or other IDs (token notifikasi Firebase) | Optional | App functionality |
 
-Tidak dicentang: lokasi persis, kontak, pesan, kalender, riwayat web, kesehatan, video. Suara
-diubah menjadi teks oleh layanan suara ponsel; server kita tidak pernah menerimanya.
+Tidak dicentang: lokasi persis, kontak, pesan, riwayat web, kesehatan. Catatan yang diucapkan diubah
+menjadi teks oleh layanan suara ponsel; server kita tidak pernah menerima suaranya. Sampai 1.2.1 suara,
+video, dan kalender juga tidak dicentang: ubah bersama 1.3.0, tidak sebelumnya.
 
 "Shared: No" berlaku karena Cloudflare, Resend, Firebase, RevenueCat dan Sentry bekerja untuk kita (service provider),
 dan karya publik dibagikan oleh pengguna sendiri.
+
+### Health apps
+
+Planner mencatat kebiasaan dan suasana hati, tetapi tidak memberi saran, ukuran, atau klaim kesehatan. Google menyebut contoh
+"fitness trackers, nutrition trackers, sleep trackers, and stress management apps"
+([aturannya](https://support.google.com/googleplay/android-developer/answer/13996367)); pencatat suasana hati tidak
+disebut. Karena itu: tanpa fitur kesehatan. Jangan menulis "kesehatan mental" atau sejenisnya di teks toko.
+
+### Foreground service: mikrofon
+
+Diminta begitu bundle dengan `FOREGROUND_SERVICE_MICROPHONE` diunggah
+([aturannya](https://support.google.com/googleplay/android-developer/answer/13392821)). Pilih **Background Audio Access**.
+
+```
+The user records the sound of their journaling: pen, paper, scissors. Recording starts only when the user taps the record button, and continues while the screen is off or another app is open, because their hands are busy with the page for an hour or more. A notification is shown the whole time, and the user can pause or stop at any moment. Nothing is recorded without that tap.
+```
+
+Kalau tugasnya ditunda atau dihentikan sistem:
+
+```
+The recording would have a gap or end early. The sound of that moment is lost for good, because it can't be recorded again.
+```
+
+Video contohnya (tautan YouTube, boleh *unlisted*, 30 sampai 60 detik, rekaman layar):
+
+1. Buka jurnal digital, halaman mana saja.
+2. Ketuk **Record sound**, izinkan mikrofon; cangkangnya berubah menjadi tombol berhenti.
+3. Turunkan panel notifikasi: pemberitahuan rekamannya terlihat.
+4. Ke layar utama ponsel, buka app lain sebentar, panel notifikasi lagi: masih merekam.
+5. Kembali ke snailog, ketuk cangkangnya, **Stop**, lalu putar hasilnya.
+
+Pakai app berbahasa Inggris dan akun demo, tanpa nama atau email sendiri di layar.
+
+### Alarm tepat waktu
+
+`SCHEDULE_EXACT_ALARM` untuk pengingat planner; pengguna mengizinkannya sendiri lewat pengaturan ponsel. Kalau ditanya:
+
+```
+The planner rings at the minute the user chose for an appointment or a task. Without this permission it still works, but can ring late.
+```
 
 ## Urutan di Play Console
 

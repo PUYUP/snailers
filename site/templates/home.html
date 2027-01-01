@@ -1,153 +1,103 @@
 {% extends "base.html" %}
-{% block title %}A journal for the things you make{% endblock %}
+{% block title %}Paper journal, digital journal and planner{% endblock %}
 {% block main %}
 <section class="hero">
   <div class="words">
-    <h1>A journal for the things you make</h1>
-    {% if digital %}<p>Make a page on paper, or on your phone with just a finger. snailog keeps your pages, stickers, washi and pens together, and how every page came to be.</p>{% else %}<p>Keep your pages, stickers, washi and pens together. See what you used, what's left, and how every page came to be.</p>{% endif %}
+    <h1>One home for all your pages</h1>
+    <p>The ones you glue on paper, the ones you decorate with a finger, and the ones you plan your week on.</p>
     {% include "get.html" %}
   </div>
-  <div class="fan">
-    <img class="phone" src="/img/materials.webp" width="786" height="1704" alt="The Materials screen: sticker sheets and rolls of washi with how much is left of each">
-    <img class="phone" src="/img/home.webp" width="786" height="1704" alt="The home screen: the feed, time spent, and boxes for materials and tools">
-    {% if digital %}<img class="phone" src="/img/canvas.webp" width="786" height="1704" alt="A page of a digital journal called Sunday, slowly, with washi, stickers and handwriting, and the tools below it">{% else %}<img class="phone" src="/img/year.webp" width="786" height="1704" alt="The first page of a year in review: My journal year 2026">{% endif %}
-  </div>
+  <nav class="fan ways" aria-label="Three kinds of pages">
+    <a href="#paper"><span class="tag">Paper journal</span><img class="phone" src="/img/paper.webp" width="786" height="1704" alt=""></a>
+    <a href="#digital"><span class="tag">Digital journal</span><img class="phone" src="/img/canvas.webp" width="786" height="1704" alt=""></a>
+    <a href="#planner"><span class="tag">Planner</span><img class="phone" src="/img/planner-day.webp" width="786" height="1704" alt=""></a>
+  </nav>
 </section>
 
 <div id="features">
-<section class="band lilac">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/result.webp" width="786" height="1704" alt="A finished live session: the page on top, a timeline of photos, materials and notes below"></figure>
+<section class="band way peach" id="paper">
   <div>
-    <p class="hand">set up your phone and start</p>
-    <h2>Go live while you make a page</h2>
-    <p>snailog takes a photo every so often while your hands are busy. Add a note by typing or speaking, and log each sticker as you use it.</p>
+    <p class="hand">glue on your fingers</p>
+    <h2>Your paper journal</h2>
+    <p>Photograph a page when it's done, or let snailog take a photo every so often while your hands are busy. Later you'll still know how it came to be.</p>
     <ul>
-      <li>People can follow along, see the page come together and put stickers on it.</li>
-      <li>Say when you'll be live, and whoever wants to be there gets a reminder.</li>
-      <li>Afterwards the whole process stays with the page, minute by minute.</li>
-      <li>One tap turns it into a short upright video to share: 2 a month, or 30 with PRO.</li>
-      <li>Lost the connection? Your photos wait on the phone and go out later.</li>
+      <li>Pick the washi, stickers and pens you used. Every sheet and roll counts down by itself.</li>
+      <li>Go live if you like: people watch the page come together and put stickers on it.</li>
+      <li>Record the sound of your pen and paper{% if video %}, or film all of it{% endif %}, and play it back with the photos.</li>
+      <li>One tap turns a live session into a short upright video to share.</li>
     </ul>
+  </div>
+  <div class="pile">
+    <img class="phone" loading="lazy" src="/img/paper.webp" width="786" height="1704" alt="A page on paper being made live, with a timeline of photos, materials and notes below it">
+    <img class="phone" loading="lazy" src="/img/material.webp" width="786" height="1704" alt="A sticker sheet in snailog: 40 of 60 left, counted per design">
   </div>
 </section>
 
-{% if digital %}<section class="band rose">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/canvas.webp" width="786" height="1704" alt="Decorating a page: washi with flowers, a coffee cup sticker, dabs of ink and handwriting, with washi, stickers, shapes, pens and text to choose from"></figure>
+<section class="band way sage" id="digital">
   <div>
-    <p class="hand">no desk? no problem</p>
-    <h2>Decorate a page with your finger</h2>
-    <p>Pull washi off the roll and tear it. Dab ink with a sponge, stamp the date, write in the font you like. Your digital journal sits right beside the one on paper.</p>
+    <p class="hand">no desk needed</p>
+    <h2>Your digital journal</h2>
+    <p>Pull washi off the roll and tear it. Dab ink with a sponge, stamp the date, write in the font you like. All you need is a finger.</p>
     <ul>
-      <li>Turn a photo into a sticker, a postage stamp, an ink stamp or paper. Your phone cuts it out by itself.</li>
-      <li>Make your own washi: checks, stripes, dots, or your own stickers in a row.</li>
+      <li>Turn a photo into a sticker, a postage stamp or paper, or cut out just the piece you like.</li>
       <li>Start from 15 layouts, from a week to a recipe, or from an empty page.</li>
-      <li>Save how you made it as a short video, and see how long it took.</li>
-      <li>Private until you show a page. Then others see it in the feed, with what you used.</li>
+      <li>Watch a page being made again, and save that as a short video.</li>
+      <li>As many journals and pages as you want, also without internet.</li>
     </ul>
+  </div>
+  <div class="pages">
+    <img loading="lazy" src="/img/page-night.webp" width="520" height="741" alt="A digital page called Good night, with starry washi and a big star">
+    <img loading="lazy" src="/img/page-spring.webp" width="520" height="741" alt="A digital page called spring, with cherry blossom stickers and washi">
+    <img loading="lazy" src="/img/page-sunday.webp" width="520" height="741" alt="A digital page called Sunday, slowly, with washi, a coffee cup, flowers and handwriting">
   </div>
 </section>
 
-{% endif %}<section class="band sage">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/material.webp" width="786" height="1704" alt="A sticker sheet in snailog: 40 of 60 left, counted per design, with a chart of when it was used"></figure>
+<section class="band way sky" id="planner">
   <div>
-    <p class="hand">so you never buy it twice</p>
-    <h2>Know what you have left</h2>
-    <p>Add a sheet, a roll or a pen once, with a photo and what you paid. Every page you make takes from it.</p>
+    <p class="hand">Tuesdays deserve washi too</p>
+    <h2>Your planner</h2>
+    <p>Your schedule, tasks, habits, mood and notes on one page. Fill it in with a tap, then make it look like yours.</p>
     <ul>
-      <li>Count down to the single sticker: 17 leaves, 23 flowers.</li>
-      <li>See what runs out soon and put it on your wishlist.</li>
-      <li>See how often you used each one, and open every page it ended up on.</li>
+      <li>Set a bell and your phone rings when it's time, also without internet.</li>
+      <li>Move, turn, recolor or resize every part, and stick washi and stickers on top.</li>
+      <li>Keep one for work and one for home, each with its own habits and its own look.</li>
+      <li>Today's tasks are on the first screen of the app, ready to tick off.</li>
     </ul>
   </div>
-</section>
-
-<section class="band sky">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/drawer.webp" width="786" height="1704" alt="A maker's page: four favorites in a cloth pocket, and below it the pens, washi and stickers they show"></figure>
-  <div>
-    <p class="hand">you know you want to</p>
-    <h2>Show off your pens</h2>
-    <p>Pick what goes in your drawer for others to see, and put four favorites in the pocket on top. What you paid stays with you.</p>
-    <ul>
-      <li>Open anything in someone's drawer to see the pages it was used on.</li>
-      <li>Want one too? It goes straight to your wishlist.</li>
-      <li>Share “What's in my drawer” as a picture.</li>
-      <li>Put one link in your bio, like snailog.com/journal/@you. It opens without the app, once you turn it on.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band peach">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/stats.webp" width="786" height="1704" alt="My stats: 6 hours 49 minutes spent, 45 creations, 46 active days"></figure>
-  <div>
-    <p class="hand">all you made, page by page</p>
-    <h2>Look back on your year</h2>
-    <p>Hours spent, pages finished, the washi you can't stop using. In December, snailog tells it as a story, each page ready to share as a picture.</p>
-    <ul>
-      <li>Pick any period, from the last month to all time.</li>
-      <li>Money stays out of a shared picture unless you put it in.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band rose">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/feed.webp" width="786" height="1704" alt="The feed: a handmade Christmas card with the stickers and tools it was made with"></figure>
-  <div>
-    <p class="hand">see what it's made with</p>
-    <h2>Find ideas in other people's pages</h2>
-    <p>Every page in the feed shows the materials and tools behind it. Collect the ones you like and follow the people who make them.</p>
-    <ul>
-{% if digital %}<li>Follow hashtags, and join a new challenge every week.</li>
-      <li>See the washi, stickers and stamps people made themselves, and use the ones they share.</li>
-      {% endif %}<li>Someone live is the first thing you see, and you can follow them while you watch.</li>
-      <li>Report, hide or block from the menu next to every page, and see what came of your reports.</li>
-      <li>Sensitive photos stay blurred until you choose to look.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band lilac">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/washi.webp" width="786" height="1704" alt="The Washi screen: a journal page dressed in one pack, and below it rolls of tape for holidays and cultures"></figure>
-  <div>
-    <p class="hand">28 packs of tape and paper</p>
-    <h2>Dress every page for its day</h2>
-    <p>Pick a washi pack when you finish a page or go live: Christmas, Eid, Lunar New Year, a birthday, Batik, Maya, Japan. The page keeps it, wherever people see it. Two packs are free, and a holiday's pack is too while it lasts.</p>
-    <ul>
-      <li>The app shows which days are coming up, from New Year to Diwali.</li>
-      <li>Share a page as a picture: washi, or as a polaroid, an old album or a night sky. <span class="pro">PRO</span></li>
-      <li>Give the app your own colors, by day and in the dark. <span class="pro">PRO</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band coral">
-  <figure class="taped"><img class="phone" loading="lazy" src="/img/book.webp" width="786" height="1704" alt="The Journal book screen: a sage green book called December with a handmade card on its cover"></figure>
-  <div>
-    <p class="hand">for the shelf, or for someone</p>
-    <h2>Turn a month into a book</h2>
-    <p>snailog lays out a month or a whole year as a small book: your pages with their stories, what you made them with, and how the live ones came together.</p>
-    <ul>
-      <li>Look through every page first, in the washi each one wears.</li>
-      <li>Save it as an A5 PDF, made on your phone and ready to print. <span class="pro">PRO</span></li>
-      <li>What you paid and where you shop never gets printed.</li>
-    </ul>
-  </div>
+  <ul class="spans">
+    <li><img class="phone" loading="lazy" src="/img/planner-day.webp" width="786" height="1704" alt="A day in the planner: a schedule with bells, tasks, notes, mood and habits"><span class="tag">a page a day</span></li>
+    <li><img class="phone" loading="lazy" src="/img/planner-week.webp" width="786" height="1704" alt="A week in the planner: seven days with plans and tasks, and the habits of the week"><span class="tag">a week</span></li>
+    <li><img class="phone" loading="lazy" src="/img/planner-month.webp" width="786" height="1704" alt="A month in the planner: a calendar with plans and moods, and habits for every day"><span class="tag">or a month</span></li>
+  </ul>
 </section>
 </div>
 
-<section class="plans" id="pro">
+<section class="around">
+  <h2>And everything around your pages</h2>
+  <ul>
+    <li><figure class="lilac"><img loading="lazy" src="/img/materials.webp" width="786" height="1704" style="object-position: 0 34%" alt="Sticker sheets and rolls of washi, with how often each was used"></figure><h3>Know what you have left</h3><p>Count down to the single sticker. See what runs out soon and put it on your wishlist.</p></li>
+    <li><figure class="rose"><img loading="lazy" src="/img/feed.webp" width="786" height="1704" style="object-position: 0 26%" alt="A handmade card in the feed, next to the stickers and tools it was made with"></figure><h3>See how others do it</h3><p>Every page in the feed shows what it was made with. Follow makers and hashtags, or join the challenge of the week.</p></li>
+    <li><figure class="coral"><img loading="lazy" src="/img/drawer.webp" width="786" height="1704" style="object-position: 0 50%" alt="Four favorites in a cloth pocket, with pens and washi below"></figure><h3>Show off your pens</h3><p>Put your favorites in a drawer for others to open, and its link in your bio. What you paid stays with you.</p></li>
+    <li><figure class="sky"><img loading="lazy" src="/img/washi.webp" width="786" height="1704" style="object-position: 0 12%" alt="A journal page dressed in washi for Ramadan"></figure><h3>Dress a page for its day</h3><p>28 washi packs, from Eid and Christmas to Batik and a rainy café. A holiday's pack is free while it lasts.</p></li>
+    <li><figure class="sage"><img loading="lazy" src="/img/year.webp" width="786" height="1704" style="object-position: 0 42%" alt="The first page of a year in review: My journal year 2026"></figure><h3>Look back on your year</h3><p>Hours spent, pages finished, the washi you can't stop using. In December, snailog tells it as a story.</p></li>
+    <li><figure class="peach"><img loading="lazy" src="/img/book.webp" width="786" height="1704" style="object-position: 0 13%" alt="A sage green book called December with a handmade card on its cover"></figure><h3>Turn a month into a book <span class="pro">PRO</span></h3><p>Your pages with their stories and what you made them with, as an A5 PDF to print.</p></li>
+  </ul>
+</section>
+
+<section class="plans three" id="pro">
   <h2>Free, and a bit more with PRO</h2>
   <div class="two">
     <div class="plan">
       <h3>Free</h3>
       <p>Everything you need to keep a journal, for as long as you like.</p>
       <ul>
-        <li>As many pages, photos, materials and tools as you want</li>
-        <li>As many live sessions as you want</li>
-        {% if digital %}<li>Digital journals with as many pages as you want, and videos of how you made them</li>{% endif %}
-        <li>2 videos of a live session a month</li>
-        <li>The feed, your drawer and your page on the web</li>
-        <li>Your stats and your year in review</li>{% if digital %}
-        <li>All of it to take along, in one file</li>{% endif %}
+        <li>Paper and digital journals with as many pages and photos as you want</li>
+        <li>The whole planner: day, week and month, bells, habits and moods</li>
+        <li>As many materials, tools and live sessions as you want</li>
+        <li>Recording the sound{% if video %} or a video{% endif %} of your journaling, kept on your phone</li>
+        <li>Videos of your digital pages, and 2 a month of a live session</li>
+        <li>The feed, your drawer, your page on the web, your stats and your year</li>
+        <li>All of it to take along, in one file</li>
         <li>In 13 languages, from Bahasa Indonesia to 日本語</li>
       </ul>
     </div>
@@ -155,17 +105,28 @@
       <h3>snailog PRO</h3>
       <p>For when you want to dress it all up. It keeps the snail going, too.</p>
       <ul>
-        <li>30 videos a month, without our logo</li>
+        <li>Washi that never runs out, and as many of your own washi, papers, stamps and layouts as you like</li>
         <li>All 28 washi packs and every look for a shared picture</li>
+        <li>Your journals as a PDF to print</li>
+        <li>30 videos of live sessions a month, without our logo</li>
+        <li>Excerpts of your recordings with as many pages as you like, instead of 2 a month</li>
         <li>More colors for the app, and your own mix</li>
-        <li>Your journal book as a PDF to print{% if digital %}, digital journals too{% endif %}</li>
-        {% if digital %}<li>Washi that never runs out, and as many of your own washi, papers, stamps and layouts as you like</li>{% endif %}
         <li>What each page cost, spending per shop, and any dates you pick</li>
       </ul>
-      <p class="price"><b>Rp19.000</b> a month or <b>Rp149.000</b> a year in Indonesia. Elsewhere, the app shows the price in your own currency.</p>
-      <p>The first 7 days of a year are free for new members. Stop whenever you like, and everything you made stays yours.</p>
+      <p class="price"><b>Rp19.000</b> a month or <b>Rp149.000</b> a year</p>
+    </div>
+    <div class="plan sound">
+      <h3>PRO + Recording</h3>
+      <p>All of PRO, and room in the cloud for {% if video %}everything you record{% else %}the whole sound of your journaling{% endif %}.</p>
+      <ul>
+        <li>Up to 500 hours of sound{% if video %} and 100 hours of video{% endif %}, safe when you lose or change your phone</li>
+        <li>Others can listen to a whole session, not just to excerpts</li>
+        <li>If you stop, you can still play and download what's there</li>
+      </ul>
+      <p class="price"><b>Rp28.000</b> a month or <b>Rp219.000</b> a year</p>
     </div>
   </div>
+  <p class="terms">These are the prices in Indonesia. Elsewhere, the app shows them in your own currency. A year starts with 7 free days if you're new to PRO. Stop whenever you like, and everything you made stays yours.</p>
 </section>
 
 <section class="yours">

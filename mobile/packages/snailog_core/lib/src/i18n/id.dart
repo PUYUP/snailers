@@ -1325,6 +1325,8 @@ const indonesian = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Rekam video saat kamu live, dan videonya tersimpan di sini.',
   'Record sound': 'Rekam suara',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'Rekam suara pulpen dan kertasmu, lalu putar lagi bersama halamannya.',
   'Record the sound with': 'Rekam suara dengan',
   'Record your sound': 'Rekam suaramu',
   'Recorded so far': 'Sudah terekam',
@@ -1555,8 +1557,6 @@ const indonesian = <String, String>{
       'HP kedua tidak bisa dihubungi. HP itu tetap merekam sendiri.',
   'The second phone listens': 'HP kedua merekam',
   'The second phone listens · battery {percent}%': 'HP kedua merekam · baterai {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'Siput memberi tahu saat ada bulan atau tahun yang siap kamu kenang.',
   'The sound as it was': 'Suara asli',
   'The sound is faster too': 'Suara ikut lebih cepat',
   'The sound is slower too': 'Suara ikut melambat',

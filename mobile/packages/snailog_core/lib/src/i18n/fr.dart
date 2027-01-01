@@ -1332,6 +1332,8 @@ const french = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Filme pendant ton live, et la vidéo est gardée ici.',
   'Record sound': 'Enregistrer le son',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'Enregistre le son du stylo et du papier, et réécoute-le avec la page.',
   'Record the sound with': 'Enregistrer le son avec',
   'Record your sound': 'Enregistrer ton son',
   'Recorded so far': 'Déjà enregistré',
@@ -1564,8 +1566,6 @@ const french = <String, String>{
   'The second phone listens': 'Le second téléphone écoute',
   'The second phone listens · battery {percent}%':
       'Le second téléphone écoute · batterie {percent} %',
-  'The snail tells you when a month or a year is ready to look back on.':
-      'L’escargot te prévient quand un mois ou une année est prêt à être revu.',
   'The sound as it was': 'Le son d’origine',
   'The sound is faster too': 'Le son accélère aussi',
   'The sound is slower too': 'Le son ralentit aussi',

@@ -44,6 +44,25 @@
       <details><summary>Can I print it?</summary><p>Yes, with PRO. Open the journal, tap the three dots at the top, then Download as PDF. Each page has the real size of your book. A page as a picture is free: tap the dots below it, then Share and Plain.</p></details>
       <details><summary>Can others use what I made?</summary><p>Only what you pick. On your profile, under Made by me, choose what to show and whether others may use it. What they took stays in their journals, also when you stop showing it.</p></details>
     </section>
+    <section id="planner">
+      <h2>Planner</h2>
+      <details><summary>What's in the planner?</summary><p>A page for each day, week or month, with your schedule, tasks, habits, mood and notes. Tap a part to fill it in. The Planner card on Home shows today's tasks, ready to tick off.</p></details>
+      <details><summary>How do I set a reminder?</summary><p>Tap the hour beside a plan and choose its time and reminder. Your phone rings by itself, also without internet. On Android, tap “Allow alarms” when the app asks for it, or it can ring some minutes late.</p></details>
+      <details><summary>How do I make a page look like mine?</summary><p>Tap “Decorate the page”. Every part can be moved, turned, resized, recolored or written in another font, and you can stick on washi, stickers and photos. “Use this arrangement” sets out the pages from that day on in the same way, and “Planner style” puts everything back.</p></details>
+      <details><summary>Does moving things change what I planned?</summary><p>No. Your plans are kept apart from how the page looks. Only when you throw away the words of a plan does the plan go too, and you can undo that.</p></details>
+      <details><summary>Can I have more than one planner?</summary><p>As many as you like, also several of the same kind: one for work, one for home. Each has its own plans, habits, moods and look. Habits can be copied from one to another.</p></details>
+      <details><summary>Can others see my planner?</summary><p>No, unless you make a page public yourself. Then everything on that page can be seen, also your mood and your habits.</p></details>
+      <details><summary>Is the planner free?</summary><p>Yes, all of it. Only the washi you stick on it yourself comes off the same rolls as in your journals.</p></details>
+    </section>
+    <section id="recording">
+      <h2>Recording your journaling</h2>
+      <details><summary>How do I record the sound of my pen and paper?</summary><p>Tap the shell: on the stage while you're live, or “Record sound” at the top of a page in your digital journal. Tap it again to pause or stop. It goes on when your screen turns off, and your phone shows that it's recording.</p></details>
+      <details><summary>Where do I put the phone?</summary><p>10 to 15 cm from the paper, with the microphone towards your hands. It hears everything around it, also what you say. With “Use 2 phones”, one takes the photos and the other lies close to the paper and listens. Sign in to the same account on both.</p></details>
+      <details><summary>Who can hear it?</summary><p>Only you. People who watch you live never hear it. Afterwards you can share excerpts of up to 15 seconds under “Who can hear it?”, or the full session with PRO + Recording. You can stop sharing at any time.</p></details>
+      {% if video %}<details><summary>Can I record a video?</summary><p>Yes, while you're live: choose Video instead of Photo. It has sound of its own, so a phone records either sound or a video. Nobody else can watch it: they see a picture of that moment. You can save it to your gallery.</p></details>
+      <details><summary>Why did the video pause by itself?</summary><p>Your phone got too hot, its storage is nearly full, or you went to another app. What was recorded is kept. Unplug the charger, keep the phone out of the sun, and go on once it has cooled down.</p></details>
+      {% endif %}<details><summary>Where is it kept?</summary><p>On the phone you recorded it with. If you remove the app, it's gone, so save the file first, or keep it in the cloud with PRO + Recording. Home, Account, “Sound recordings” has all of them.</p></details>
+    </section>
     <section>
       <h2>Hashtags and challenges</h2>
       <details><summary>How do I follow a hashtag?</summary><p>Tap it anywhere, then Follow. New pages with it show up among those of the people you follow.</p></details>
@@ -56,8 +75,8 @@
       <details><summary>Why are the days of Ramadan and Eid “around”?</summary><p>They begin when the new moon is seen, which can be a day sooner or later where you live. You can use the packs on any day.</p></details>
     </section>
     <section>
-      <h2>Journal book</h2>
-      <details><summary>How do I make one?</summary><p>On Home, tap “Journal book” under your stats. Pick a month or a year, the color of the cover and what goes in it, then “Look inside”. “Download PDF” makes the file, which you can save, print or send.</p></details>
+      <h2>{% if digital %}Your journal as a book{% else %}Journal book{% endif %}</h2>
+      <details><summary>How do I make one?</summary><p>On Home, tap “{% if digital %}Journal{% else %}Journal book{% endif %}” under your stats. Pick a month or a year, the color of the cover and what goes in it, then “Look inside”. “Download PDF” makes the file, which you can save, print or send.</p></details>
       <details><summary>Are my private creations in it?</summary><p>Yes, it's your own book. Turn off “Private creations” to leave them out, for example when it's a gift.</p></details>
       <details><summary>How do I print it?</summary><p>The pages are A5, half a sheet of A4. Any print shop can take the PDF. At home, choose “Booklet” if your printer has it, or two pages to a sheet.</p></details>
       <details><summary>Why aren't all moments of a live session in it?</summary><p>Up to 16 are printed, spread over the whole session, and the page says how many there were. All of them stay in the app.</p></details>
@@ -71,7 +90,8 @@
     </section>
     <section>
       <h2>snailog PRO</h2>
-      <details><summary>What do I get?</summary><p>30 videos of live sessions a month without our logo instead of 2 with it, all washi packs, every look for shared pictures, more colors for the app, your journal book as a PDF, and more detail in your stats. Pages, photos, materials, tools and live sessions are free, without a limit.</p></details>
+      <details><summary>What do I get?</summary><p>30 videos of live sessions a month without our logo instead of 2 with it, all washi packs, every look for shared pictures, more colors for the app, your journal book as a PDF, and more detail in your stats. {% if digital %}In your digital journals no washi runs out, you make as many washi, papers, stamps and layouts of your own as you like, and a journal becomes a PDF. You can share excerpts of your recordings with any number of pages, instead of 2 a month. The planner is free. {% endif %}Pages, photos, materials, tools and live sessions are free, without a limit.</p></details>{% if digital %}
+      <details><summary>What is PRO + Recording?</summary><p>All of PRO, and the full recordings of your journaling in the cloud: up to 500 hours of sound{% if video %} and 100 hours of video{% endif %}. You find them on all your phones, and you can let others hear a full session. If you stop, nothing new is added, but you can still play, download and delete what’s there. To change between the two, open the same page in the app: Google Play takes the time you already paid for into account.</p></details>{% endif %}
       <details><summary>How do I get it?</summary><p>Open Home, Account, snailog PRO, and choose a month or a year. You pay with Google Play, in your own currency. The year starts with 7 free days if you never had PRO before.</p></details>
       <details><summary>How do I stop it?</summary><p>In Google Play: your picture, Payments &amp; subscriptions, Subscriptions, snailog. PRO lasts until the end of the time you paid for. Deleting the app or your account doesn't stop it, so do this first.</p></details>
       <details><summary>What happens to my things when it ends?</summary><p>They all stay. Pages keep the washi they wear and videos stay as they are. {% if digital %}Your digital journals stay too, with every page, washi, sticker and layout you made, and you can go on decorating them. {% endif %}Only what PRO adds stops working until you take it again.</p></details>

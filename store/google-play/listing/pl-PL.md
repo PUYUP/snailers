@@ -11,13 +11,13 @@ snailog: Journal i papeteria
 **Short description** (maks 80)
 
 ```
-Journal na Twoje strony, na papierze lub w telefonie, z washi i naklejkami.
+Papierowy journal, cyfrowy journal i planer, z washi, naklejkami i piórami.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog to journal dla osób, które kochają tworzyć strony: junk journale, bullet journale, scrapbooki, kartki i listy. Zachowaj każdą stronę i wszystko, z czego powstała, i oglądaj, jak inni tworzą na żywo.
+snailog to journal dla osób, które kochają tworzyć strony: junk journale, bullet journale, scrapbooki, kartki i listy. Na papierze, palcem w telefonie albo we własnym planerze. Zachowaj każdą stronę i wszystko, z czego powstała, i oglądaj, jak inni tworzą na żywo.
 
 ZACHOWAJ SWOJE STRONY
 • Dodaj do każdej pracy zdjęcia, kilka słów i hashtagi
@@ -32,6 +32,13 @@ OZDABIAJ BEZ PAPIERU
 • Działa bez internetu, a Twoje journale przejdą z Tobą na nowy telefon
 • Pokaż na profilu własne washi i naklejki
 • Za darmo. Ze snailog PRO washi nigdy się nie kończy, a journal zmienisz w PDF
+
+PLANUJ SWOJE DNI
+• Strona na każdy dzień, tydzień lub miesiąc: plan dnia, zadania, nawyki, nastrój i notatki
+• Przypomnienia dzwonią w telefonie, także bez internetu
+• Przesuwaj, obracaj, koloruj i zmieniaj rozmiar każdej części, a potem dodaj washi i naklejki
+• Tyle planerów, ile chcesz, każdy we własnym stylu
+• Wszystko za darmo
 
 WIEDZ, CO CI ZOSTAŁO
 • Materiały i narzędzia ze zdjęciami, ilością, cenami i sklepami
@@ -49,6 +56,7 @@ TWÓRZ NA ŻYWO
 • Zacznij live podczas pracy: zdjęcia i notatki pojawiają się na osi czasu
 • Bez kamery na twarzy i bez transmisji wideo, tylko strona, która powstaje
 • Podyktuj notatkę, gdy masz ręce w kleju
+• Nagraj dźwięk pióra i papieru i odtwórz go razem ze stroną
 • Zaplanuj live, a inni mogą poprosić o przypomnienie
 • Zamień zakończone live w krótki film
 

@@ -1249,6 +1249,8 @@ const japanese = <String, String>{
   'Record a video': '動画を撮る',
   'Record a video while you’re live, and it’s kept here.': 'ライブ中に動画を撮ると、ここに保存されます。',
   'Record sound': '音を録音',
+  'Record the sound of your pen and paper, and play it back with the page.':
+      'ペンと紙の音を録音して、ページといっしょに聞き返せます。',
   'Record the sound with': '録音に使うスマホ',
   'Record your sound': '音を録音する',
   'Recorded so far': 'これまでの録音',
@@ -1468,8 +1470,6 @@ const japanese = <String, String>{
   'The second phone can’t be reached. It goes on by itself.': '2台目のスマホにつながりません。録音はそのまま続いています。',
   'The second phone listens': '2台目のスマホで録音中',
   'The second phone listens · battery {percent}%': '2台目のスマホで録音中・電池 {percent}%',
-  'The snail tells you when a month or a year is ready to look back on.':
-      '月や年のふりかえりができると、かたつむりがお知らせします。',
   'The sound as it was': 'そのままの音',
   'The sound is faster too': '音も速くなります',
   'The sound is slower too': '音もゆっくりになります',

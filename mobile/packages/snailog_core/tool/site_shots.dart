@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_api/api_v1.dart'
-    show Home, HomePart, NotificationsClient, StatsSummary, UnreadCount;
+    show Home, HomePart, LiveSessionDetail, NotificationsClient, StatsSummary, UnreadCount;
 import 'package:snailog_core/snailog_core.dart' show hobbyProvider;
 import 'package:snailog_core/src/features/canvas/journal_paper.dart' show journalPeekProvider;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
@@ -22,8 +22,14 @@ import 'package:snailog_core/src/features/home/home_order.dart' show hasDigitalP
 import 'package:snailog_core/src/features/home/home_providers.dart' show homeProvider;
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart'
     show notificationsApiProvider;
-import 'package:snailog_core/src/features/stats/year_page.dart' show todayProvider;
+import 'package:snailog_core/src/features/stats/recaps.dart' show todayProvider;
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'package:snailog_core/src/features/canvas/plan_rings.dart';
+import 'package:snailog_core/src/features/canvas/planner.dart';
+import 'package:snailog_core/src/features/live/application/live_socket.dart';
+import 'package:snailog_core/src/features/live/presentation/creation_viewer.dart';
+import 'package:snailog_core/src/ui/packs/pack.dart';
 
 import '../test/support/fake_feed.dart' show profile;
 import '../test/support/hobbies.dart' show journalApp;
@@ -59,6 +65,7 @@ void main() {
     Widget page, {
     List<Override> overrides = const [],
     List<Leaf> leaves = const [],
+    Future<void> Function(Shelf shelf)? also,
   }) async {
     final (:top, :bottom) = size == _phone ? (top: 30.0, bottom: 20.0) : (top: 24.0, bottom: 10.0);
     tester.view
@@ -73,10 +80,11 @@ void main() {
     final peek = <File>[];
     await tester.runAsync(() async {
       final shelf = await Shelf.open();
-      await shelf.write(shelf.page, leaves.first);
+      if (leaves.isNotEmpty) await shelf.write(shelf.page, leaves.first);
       for (final leaf in leaves.skip(1)) {
         await shelf.append(shelf.current, leaf);
       }
+      await also?.call(shelf);
       for (final page in shelf.current.pages.reversed) {
         if (await shelf.thumbs.of(page, shelf.current.size) case final small?) peek.add(small);
       }
@@ -136,6 +144,7 @@ void main() {
         size,
         const AppHomePage(),
         leaves: [_second, _third, _page],
+        also: (shelf) => _plan(shelf, PlanEach.day, dateOf(DateTime.now())),
         overrides: [
           hasDigitalProvider.overrideWithValue(true),
           // Not the weeks in which the year is looked back on.
@@ -168,7 +177,226 @@ void main() {
       await tester.runAsync(() => server.close(force: true));
     });
   }
+
+  for (final (name, leaf) in [('page-night', _second), ('page-spring', _third)]) {
+    testWidgets('another page: $name', (tester) async {
+      await shoot(tester, name, _phone, const CanvasPage(), leaves: [leaf]);
+    });
+  }
+
+  testWidgets('a page on paper, live', (tester) async {
+    HttpOverrides.global = null;
+    final server = (await tester.runAsync(() => HttpServer.bind('127.0.0.1', 0)))!;
+    server.listen((asked) async {
+      asked.response.add(File('$_photos${asked.uri.path}').readAsBytesSync());
+      await asked.response.close();
+    });
+    await shoot(
+      tester,
+      'paper',
+      _phone,
+      Scaffold(
+        body: Dressed(
+          pack: WashiPack.of('botanical'),
+          child: PackGround(
+            child: CreationViewer(
+              session: _live((name) => 'http://127.0.0.1:${server.port}/$name.jpg'),
+              watching: 12,
+            ),
+          ),
+        ),
+      ),
+      overrides: [liveSocketProvider('l1').overrideWith(() => _Watching('l1'))],
+    );
+    await tester.runAsync(() => server.close(force: true));
+  });
+
+  // A Thursday in spring, whatever day it's made.
+  final day = DateTime(2027, 4, 15);
+  for (final each in PlanEach.values) {
+    testWidgets('a planner with a ${each.name} on a page', (tester) async {
+      await shoot(
+        tester,
+        'planner-${each.name}',
+        _phone,
+        PlannerPage('plan', day: day),
+        overrides: [planBellProvider.overrideWithValue(_Quiet())],
+        also: (shelf) async {
+          await _plan(shelf, each, day);
+          final page = planPage('plan', each.startOf(day));
+          final leaf = await shelf.read(page);
+          await shelf.write(
+            page,
+            Leaf(things: [...leaf.things, if (each == PlanEach.day) ..._stuck], paper: leaf.paper),
+          );
+        },
+      );
+    });
+  }
 }
+
+/// On the planner by hand.
+final _stuck = [
+  _sticker('cafe/0', const Offset(42, 70), 15, -0.15),
+  _sticker('botanical/1', const Offset(128, 130), 27, 0.2),
+  _sticker('botanical/0', const Offset(112, 144), 19, 0.5),
+];
+
+class _Quiet extends PlanBell {
+  @override
+  Future<void> open(ValueChanged<String> onTap) async {}
+  @override
+  Future<void> set(List<PlanRing> rings, {bool signedOut = false}) async {}
+}
+
+class _Watching extends LiveSocket {
+  _Watching(super.sessionId);
+
+  @override
+  int build() => 12;
+}
+
+/// A session of a page on paper: [photo] gives the address of each of its photos.
+LiveSessionDetail _live(String Function(String name) photo) {
+  final now = DateTime.now();
+  var number = 0;
+  Map<String, Object?> moment(
+    int ago, {
+    String note = '',
+    String? image,
+    String? material,
+    String kind = 'consumable',
+    int? quantity,
+  }) => {
+    'id': 'm${number++}',
+    'kind': material == null ? 'update' : 'material',
+    'at': now.subtract(Duration(minutes: ago)).toIso8601String(),
+    'note': note,
+    'image': image == null ? null : photo(image),
+    'thumbnail': image == null ? null : photo(image),
+    'aspect_ratio': image == null ? null : 0.75,
+    'video_ms': null,
+    'video_heard': false,
+    'video_going': false,
+    'video_parts': <int>[],
+    'material_name': material,
+    'material_kind': material == null ? null : kind,
+    'part_name': null,
+    'quantity': quantity,
+  };
+  return LiveSessionDetail.fromJson({
+    'id': 'l1',
+    'author': {'handle': 'maya.makes', 'name': 'Maya', 'avatar': null},
+    'creation_id': 'c1',
+    'module': 'journaling',
+    'name': 'Kebun Raya Bogor',
+    'sensitive': false,
+    'status': 'sticking down the last leaves',
+    'started_at': now.subtract(const Duration(minutes: 24)).toIso8601String(),
+    'ended_at': null,
+    'finished': false,
+    'is_live': true,
+    'pack': 'botanical',
+    'watching': 12,
+    'mine': false,
+    'cover': null,
+    'photos': <String>[],
+    'material_photos': <String>[],
+    'materials_used': 3,
+    'timeline': [
+      moment(23, image: 'l0', note: 'First the paper'),
+      moment(20, material: 'Leaf paper', quantity: 1),
+      moment(17, image: 'l1', note: 'Washi on top'),
+      moment(13, material: 'Green washi', quantity: 1),
+      moment(9, note: 'Ink needs to dry'),
+      moment(5, material: 'Botanical stickers', quantity: 2),
+      moment(1, image: 'l2', note: 'One leaf, one flower'),
+    ],
+    'is_following': false,
+    'live_bell': false,
+    'visibility': 'public',
+  });
+}
+
+/// A planner with a day, a week or a month in it.
+Future<void> _plan(Shelf shelf, PlanEach each, DateTime day) async {
+  final book = Book(
+    id: 'plan',
+    name: 'My days',
+    size: BookSize.a5,
+    cover: const Cover(color: Color(0xFF84492A)),
+    pages: [planPage('plan', each.startOf(day))],
+  );
+  await shelf.addPlanner(book, const PlanLook().but(each: each), day);
+  var number = 0;
+  Future<void> on(
+    DateTime day,
+    PlanKind kind,
+    String text, {
+    int? at,
+    int? place,
+    bool done = false,
+    bool bell = false,
+  }) => shelf.putEntry(
+    PlanEntry(
+      id: 'e${number++}',
+      planner: 'plan',
+      day: day,
+      kind: kind,
+      text: text,
+      begins: at == null ? null : at * 60,
+      place: place,
+      done: done,
+      remind: bell ? 10 : null,
+    ),
+  );
+  if (each == PlanEach.day) {
+    await on(day, PlanKind.plan, 'morning walk', at: 6);
+    await on(day, PlanKind.plan, 'call the dentist', at: 9, bell: true);
+    await on(day, PlanKind.plan, 'lunch with Sari', at: 12);
+    await on(day, PlanKind.plan, 'pottery class', at: 16, bell: true);
+    await on(day, PlanKind.task, 'order a birthday cake', place: 0, done: true);
+    await on(day, PlanKind.task, 'water the plants', place: 1, done: true);
+    await on(day, PlanKind.task, 'post the letters', place: 2);
+    await on(day, PlanKind.task, 'new ink for the pen', place: 3);
+    await on(day, PlanKind.note, 'Gift idea for mum: watercolours and a walk.', place: 0);
+  } else {
+    final first = each.startOf(day);
+    final days = each == PlanEach.week ? 7 : DateTime(first.year, first.month + 1, 0).day;
+    for (var i = 0; i < days; i++) {
+      final one = DateTime(first.year, first.month, first.day + i);
+      final (at, text) = _plans[i % _plans.length];
+      await on(one, PlanKind.plan, text, at: at, bell: i % 3 == 1);
+      if (i.isEven) {
+        final (at, text) = _plans[(i + 3) % _plans.length];
+        await on(one, PlanKind.plan, text, at: at + 8);
+      }
+      await on(one, PlanKind.task, _tasks[i % _tasks.length], place: 0, done: one.isBefore(day));
+    }
+    await on(first, PlanKind.note, 'Slow down on Sunday: soup, a book, no screens.', place: 0);
+  }
+  final habits = [...shelf.plans.habitsOn('plan', day)];
+  for (var one = each.startOf(day); !one.isAfter(day); one = dayAfter(one)) {
+    final mood = const [DayMood.happy, DayMood.great, DayMood.fine, DayMood.happy, DayMood.low];
+    await shelf.feel(book, one, mood[one.day % 5]);
+    for (final (i, habit) in habits.indexed) {
+      if ((one.day * 3 + i * 2) % 5 < 3) await shelf.keepHabit(book, one, habit.id, kept: true);
+    }
+  }
+}
+
+const _plans = [
+  (8, 'market'),
+  (9, 'yoga'),
+  (7, 'run by the river'),
+  (10, 'work on the zine'),
+  (8, 'library'),
+  (9, 'film night'),
+  (11, 'brunch'),
+  (8, 'dentist'),
+  (10, 'tea with Lia'),
+];
+const _tasks = ['buy paper', 'post the letters', 'water plants', 'sort the washi', 'bake bread'];
 
 class _Notifications extends Mock implements NotificationsClient {}
 

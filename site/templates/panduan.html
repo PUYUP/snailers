@@ -68,17 +68,34 @@
       <p>Punya sedikit waktu? Foto dulu barang yang kamu suka lewat <b>Stiker</b> di Beranda. Nanti tinggal ditempel.</p>
     </section>
 
+    <section class="tape-c">
+      <h2>4. Isi planner-mu</h2>
+      <div class="shots">
+        <img class="phone" loading="lazy" src="/img/planner-day.webp" width="786" height="1704" alt="Planner harian: jadwal dengan pengingat, tugas, catatan, suasana hati dan kebiasaan">
+        <img class="phone" loading="lazy" src="/img/planner-week.webp" width="786" height="1704" alt="Planner mingguan: tujuh hari dengan jadwal dan tugasnya">
+      </div>
+      <ol>
+        <li>Di Beranda, ketuk kartu <b>Planner</b>, lalu pilih satu halaman untuk sehari, seminggu, atau sebulan.</li>
+        <li>Ketuk bagian yang mau diisi: jadwal, tugas, catatan, suasana hati, atau kebiasaan.</li>
+        <li>Mau diingatkan? Ketuk jamnya, lalu atur <b>Jam dan pengingat</b> (Time and reminder). HP-mu berbunyi sendiri, juga tanpa internet. Kalau app meminta <b>Izinkan alarm</b> (Allow alarms), izinkan supaya bunyinya tepat waktu.</li>
+        <li>Ketuk <b>Hias halaman</b> (Decorate the page) untuk menggeser, memutar, atau mewarnai setiap bagian, dan menempel washi atau stiker.</li>
+        <li>Suka hasilnya? Pilih <b>Pakai susunan ini</b> (Use this arrangement) supaya halaman berikutnya ikut begitu.</li>
+      </ol>
+      <p>Planner untuk kerja dan untuk rumah boleh dipisah. Kebiasaan, suasana hati, dan gayanya masing-masing, dan semuanya gratis.</p>
+    </section>
+
     {% endif %}<section class="tape-a">
       <h2>Isi Beranda, satu per satu</h2>
       <dl>
         <dt>Feed</dt><dd>Halaman buatan orang lain{% if digital %}, dari negaramu dan yang kamu ikuti lebih dulu{% endif %}. Beri stiker, simpan yang kamu suka, dan ikuti pembuatnya.</dd>
         <dt>Statistikku (My stats)</dt><dd>Berapa lama kamu berkarya, berapa yang kamu belanjakan, dan barang yang paling sering dipakai.</dd>
-        <dt>Buku jurnal (Journal book)</dt><dd>Halaman-halamanmu disusun menjadi buku. Ada di bawah Statistikku. Mengunduhnya sebagai PDF butuh PRO.</dd>
+        <dt>{% if digital %}Jurnal (Journal){% else %}Buku jurnal (Journal book){% endif %}</dt><dd>Halaman-halamanmu disusun menjadi buku. Ada di bawah Statistikku. Mengunduhnya sebagai PDF butuh PRO.</dd>
         <dt>Bahan (Materials)</dt><dd>Barang yang habis dipakai, sisanya, daftar keinginan, dan yang hampir habis.</dd>
         <dt>Alat (Tools)</dt><dd>Barang yang dipakai berulang, dan seberapa sering.</dd>
-        <dt>Live</dt><dd>Membuat jurnal sambil ditonton. snailog hanya mengambil foto berkala, tanpa video dan tanpa suara. Kamu juga bisa menonton orang lain.</dd>
+        <dt>Live</dt><dd>Membuat jurnal sambil ditonton. {% if digital %}Yang menonton melihat foto berkala dan catatanmu, bukan siaran video, dan tidak mendengar apa-apa.{% else %}snailog hanya mengambil foto berkala, tanpa video dan tanpa suara.{% endif %} Kamu juga bisa menonton orang lain.</dd>
         {% if digital %}<dt>Jurnal fisik (Paper journal)</dt><dd>Semua halaman yang kamu buat di kertas, termasuk draf.</dd>
-        <dt>Jurnal digital (Digital journal)</dt><dd>Buku di HP-mu yang dihias pakai jari.</dd>{% else %}<dt>Karya (Creations)</dt><dd>Semua halaman buatanmu, termasuk draf.</dd>{% endif %}
+        <dt>Jurnal digital (Digital journal)</dt><dd>Buku di HP-mu yang dihias pakai jari.</dd>
+        <dt>Planner</dt><dd>Jadwal, tugas, kebiasaan, dan suasana hati per hari, minggu, atau bulan. Tugas hari ini langsung terlihat di Beranda.</dd>{% else %}<dt>Karya (Creations)</dt><dd>Semua halaman buatanmu, termasuk draf.</dd>{% endif %}
         <dt>Notifikasi (Notifications)</dt><dd>Kabar untukmu: siapa yang memberi stiker, mengikutimu, atau sedang live.</dd>
         <dt>Akun (Account)</dt><dd>Profil, tampilan, bahasa, notifikasi, PRO, dan pengaturan lain.</dd>
       </dl>
@@ -86,11 +103,12 @@
 
     <section class="tape-b">
       <h2>Yang sering ditanyakan</h2>
-      <details open><summary>Apakah gratis?</summary><p>Ya. Halaman, foto, bahan, alat, dan live gratis tanpa batas. PRO hanya tambahan, seperti semua washi dan video tanpa logo.</p></details>
+      <details open><summary>Apakah gratis?</summary><p>Ya. Halaman, foto, bahan, alat, dan live gratis tanpa batas. {% if digital %}Planner juga gratis seluruhnya. {% endif %}PRO hanya tambahan, seperti semua washi dan video tanpa logo.</p></details>
       <details><summary>Kalau PRO tidak diperpanjang, apakah jurnalku hilang?</summary><p>Tidak. Semua yang kamu buat selama PRO tetap ada dan tetap bisa dibuka. Yang berhenti hanya fasilitas tambahannya, sampai kamu berlangganan lagi.</p></details>{% if digital %}
       <details><summary>Bisakah semua dataku diunduh?</summary><p>Bisa, gratis. Buka <b>Akun</b>, lalu ketuk <b>Unduh dataku</b> (Download my data). Kamu mendapat satu berkas ZIP berisi daftar barangmu, foto, dan halaman jurnal digital sebagai gambar.</p></details>{% endif %}
       <details><summary>Apakah orang lain melihat harga belanjaanku?</summary><p>Tidak, kecuali kamu sendiri yang memilih membagikannya di laci.</p></details>
-      <details><summary>Harus memperlihatkan wajah saat live?</summary><p>Tidak. Arahkan kamera ke mejamu saja. Suara tidak pernah disiarkan.</p></details>
+      <details><summary>Harus memperlihatkan wajah saat live?</summary><p>Tidak. Arahkan kamera ke mejamu saja. Suara tidak pernah disiarkan.</p></details>{% if digital %}
+      <details><summary>Bisakah suara saat menjurnal direkam?</summary><p>Bisa. Ketuk cangkang siput saat live, atau <b>Rekam suara</b> (Record sound) di atas halaman jurnal digital, lalu ketuk lagi untuk berhenti. Rekamannya ada di HP-mu dan hanya kamu yang bisa mendengarnya, sampai kamu memilih membagikan cuplikannya.</p></details>{% endif %}
     </section>
     <p class="after">{% include "get.html" %}</p>
 {% endblock %}

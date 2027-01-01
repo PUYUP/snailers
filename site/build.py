@@ -16,7 +16,7 @@ from django.urls import path
 
 HERE = Path(__file__).parent
 BACKEND = HERE.parent / "backend"
-OUT = HERE / "public"
+OUT = Path(os.environ.get("OUT") or HERE / "public")
 
 SITE = "https://snailog.com"
 EMAIL = "hello@snailog.com"
@@ -25,7 +25,7 @@ PLAY_URL = "https://play.google.com/store/apps/details?id=com.snailog.journal"
 
 # address: (template, what a search result says about it)
 PAGES = {
-    "": ("home.html", "Keep your journal pages, stickers, washi and tools in one place, and go live while you make something."),
+    "": ("home.html", "Your paper journal, digital journal and planner in one app, with the washi, stickers and pens you made them with."),
     "about": ("about.html", "What snailog is, and why there is a snail."),
     "help": ("help.html", "Answers to the questions people ask about snailog journal."),
     "panduan": ("panduan.html", "Panduan snailog journal: beda bahan dan alat, membuat halaman pertama, dan isi setiap menu."),
@@ -35,6 +35,10 @@ PAGES = {
     "delete-account": ("delete_account.html", "How to delete your snailog journal account and everything in it."),
     "child-safety": ("child_safety.html", "snailog's standards against child sexual abuse and exploitation."),
 }
+# The front page until the digital journal and the planner are out (DIGITAL_OUT); then it can go.
+BEFORE = ("home_before.html", "Keep your journal pages, stickers, washi and tools in one place, and go live while you make something.")
+# Their pictures stay home until then, too.
+SOON = ("canvas", "page-*", "paper", "planner-*")
 
 urlpatterns = [path("privacy/", lambda _: None, name="privacy"), path("terms/", lambda _: None, name="terms")]
 
@@ -59,7 +63,7 @@ def main() -> None:
     django.setup()
     from django.utils.formats import date_format
 
-    from apps.core.legal import DIGITAL_OUT, UPDATED
+    from apps.core.legal import DIGITAL_OUT, UPDATED, VIDEO_OUT
 
     base = {
         "site": SITE,
@@ -67,15 +71,20 @@ def main() -> None:
         "operator": OPERATOR,
         "play_url": PLAY_URL,
         "pro_on_sale": True,  # what the privacy page and the terms say about it
-        # `make site DIGITAL=1` to look at it before.
+        # `make site-soon` to look at it before.
         "digital": DIGITAL_OUT or os.environ.get("DIGITAL") == "1",
+        "video": (DIGITAL_OUT and VIDEO_OUT) or os.environ.get("VIDEO") == "1",
         "updated": date_format(UPDATED, "j F Y"),
         "year": UPDATED.year,
     }
+    pages = dict(PAGES)
+    if not base["digital"]:
+        pages[""] = BEFORE
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(HERE / "static", OUT)
+    soon = [] if base["digital"] else [f"{name}.webp" for name in SOON]
+    shutil.copytree(HERE / "static", OUT, ignore=shutil.ignore_patterns(*soon))
     render = engines["django"].get_template
-    for address, (template, description) in PAGES.items():
+    for address, (template, description) in pages.items():
         where = f"/{address}/" if address else "/"
         html = render(template).render({**base, "path": where, "description": description})
         file = OUT / address / "index.html"
@@ -83,11 +92,11 @@ def main() -> None:
         file.write_text(tidy(html))
     (OUT / "404.html").write_text(tidy(render("404.html").render({**base, "path": "", "description": ""})))
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    urls = "".join(f"<url><loc>{SITE}/{a}{'/' if a else ''}</loc></url>" for a in PAGES)
+    urls = "".join(f"<url><loc>{SITE}/{a}{'/' if a else ''}</loc></url>" for a in pages)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
     )
-    print(f"✓ {len(PAGES)} pages in {OUT}")
+    print(f"✓ {len(pages)} pages in {OUT}")
 
 
 if __name__ == "__main__":

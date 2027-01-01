@@ -11,13 +11,13 @@ snailog: Diario y papelería
 **Short description** (maks 80)
 
 ```
-Un diario para tus páginas, en papel o en el teléfono, con washi y stickers.
+Diario en papel, diario digital y agenda, con washi, stickers y plumas.
 ```
 
 **Full description** (maks 4000)
 
 ```
-snailog es un diario para quienes aman crear páginas: junk journals, bullet journals, scrapbooks, tarjetas y cartas. Guarda cada página que haces con todo lo que usaste, y mira a otras personas crear en vivo.
+snailog es un diario para quienes aman crear páginas: junk journals, bullet journals, scrapbooks, tarjetas y cartas. En papel, con un dedo en el teléfono o en tu propia agenda. Guarda cada página que haces con todo lo que usaste, y mira a otras personas crear en vivo.
 
 GUARDA TUS PÁGINAS
 • Agrega fotos, unas palabras y hashtags a cada creación
@@ -32,6 +32,13 @@ DECORA SIN PAPEL
 • Funciona sin internet, y tus diarios te siguen a un teléfono nuevo
 • Muestra en tu perfil el washi y los stickers que hiciste
 • Es gratis. Con snailog PRO el washi nunca se acaba y un diario se convierte en PDF
+
+PLANIFICA TUS DÍAS
+• Una página por día, semana o mes: horario, tareas, hábitos, ánimo y notas
+• Los recordatorios suenan en tu teléfono, también sin internet
+• Mueve, gira, cambia el color y el tamaño de cada parte, y añade washi y stickers
+• Tantas agendas como quieras, cada una con su propio estilo
+• Todo gratis
 
 SABE LO QUE TE QUEDA
 • Materiales y herramientas con fotos, cantidades, precios y tiendas
@@ -49,6 +56,7 @@ HAZLO EN VIVO
 • Empieza un live mientras creas: fotos y notas aparecen en una línea de tiempo
 • Sin cámara en tu cara y sin transmitir video, solo la página que toma forma
 • Dicta una nota cuando tengas las manos llenas de pegamento
+• Graba el sonido de la pluma y el papel, y escúchalo otra vez con la página
 • Programa un live y los demás pueden pedir un recordatorio
 • Convierte un live terminado en un video corto
 

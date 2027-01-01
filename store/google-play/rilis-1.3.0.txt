@@ -4,7 +4,7 @@ New: a journal without paper
 • A planner for the day, the week or the month, with every part where you want it.
 • Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.
 • Watch a page being made again, and share it as a video.
-• Follow hashtags, and join the challenge of the week.
+• Record the sound of your pen and paper, and play it back with the page.
 Your paper journal is still there, just as you left it.
 </en-US>
 <id>
@@ -13,7 +13,7 @@ Baru: jurnal tanpa kertas
 • Planner harian, mingguan, atau bulanan, dengan setiap bagiannya di tempat yang kamu mau.
 • Ubah fotomu jadi stiker, perangko, washi, dan kertas, atau gunting sebagiannya.
 • Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video.
-• Ikuti hashtag, dan ikut tantangan minggu ini.
+• Rekam suara pulpen dan kertasmu, lalu putar lagi bersama halamannya.
 Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.
 </id>
 <ms>
@@ -22,7 +22,7 @@ Baharu: jurnal tanpa kertas
 • Planner harian, mingguan atau bulanan, dengan setiap bahagiannya di tempat yang anda mahu.
 • Tukar foto anda menjadi pelekat, setem, washi dan kertas, atau gunting sebahagiannya.
 • Tonton semula cara halaman dibuat dan kongsikan sebagai video.
-• Ikut hashtag dan sertai cabaran minggu ini.
+• Rakam bunyi pen dan kertas anda, dan mainkannya semula bersama halamannya.
 Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 </ms>
 <ja-JP>
@@ -31,7 +31,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • デイリー、ウィークリー、マンスリーのプランナー。どのパーツも好きな場所に置けます。
 • 写真からシール、切手、マステ、紙が作れます。好きな形に切り抜くこともできます。
 • ページができるまでをもう一度再生して、動画でシェアできます。
-• ハッシュタグをフォローして、「今週のお題」に参加しましょう。
+• ペンと紙の音を録音して、ページといっしょに聞き返せます。
 • 月や年のふりかえりができると、かたつむりがお知らせします。
 紙のジャーナルも、これまでどおり残っています。
 </ja-JP>
@@ -41,7 +41,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 일간, 주간, 월간 플래너. 모든 요소를 원하는 자리에 놓을 수 있어요.
 • 내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들거나 원하는 부분만 오려 내요.
 • 페이지를 만든 과정을 다시 보고 영상으로 공유해요.
-• 해시태그를 팔로우하고 이번 주 챌린지에 참여해요.
+• 펜과 종이 소리를 녹음하고 페이지와 함께 다시 들어 보세요.
 • 돌아볼 한 달이나 한 해가 준비되면 달팽이가 알려 줘요.
 종이 저널은 그대로 남아 있어요.
 </ko-KR>
@@ -51,7 +51,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 日、週、月計畫本，每個部分都能放在你想要的位置。
 • 把照片變成貼紙、郵票、紙膠帶和紙張，或剪下其中一塊。
 • 重看一頁是怎麼完成的，並分享成影片。
-• 追蹤主題標籤，參加本週挑戰。
+• 錄下筆和紙的聲音，再和頁面一起重播。
 • 當有一個月或一年可以回顧時，蝸牛會告訴你。
 你的紙本手帳還在，和你離開時一樣。
 </zh-TW>
@@ -61,7 +61,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 日、週、月計畫本，每個部分都能放在你想要的位置。
 • 把照片變成貼紙、郵票、紙膠帶和紙張，或剪下其中一塊。
 • 重看一頁是怎麼完成的，並分享成影片。
-• 追蹤主題標籤，參加本週挑戰。
+• 錄下筆和紙的聲音，再和頁面一起重播。
 • 當有一個月或一年可以回顧時，蝸牛會告訴你。
 你的紙本手帳還在，和你離開時一樣。
 </zh-HK>
@@ -71,7 +71,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • แพลนเนอร์รายวัน รายสัปดาห์ หรือรายเดือน จัดวางทุกส่วนได้ตามใจคุณ
 • เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ หรือตัดเอาบางส่วน
 • ดูการทำหน้าเจอร์นัลย้อนหลัง แล้วแชร์เป็นวิดีโอ
-• ติดตามแฮชแท็ก และร่วมชาเลนจ์ประจำสัปดาห์
+• อัดเสียงปากกาและกระดาษ แล้วเปิดฟังอีกครั้งพร้อมหน้ากระดาษ
 • หอยทากจะบอกคุณเมื่อมีเดือนหรือปีให้ย้อนดู
 เจอร์นัลกระดาษของคุณยังอยู่เหมือนเดิม
 </th>
@@ -81,7 +81,7 @@ Neu: ein Journal ohne Papier
 • Ein Planer für den Tag, die Woche oder den Monat, jedes Teil da, wo du es haben willst.
 • Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier, oder schneide ein Stück heraus.
 • Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video.
-• Folge Hashtags und mach bei der Challenge der Woche mit.
+• Nimm den Klang von Stift und Papier auf und spiel ihn mit der Seite ab.
 Dein Papierjournal ist noch da, genau wie du es verlassen hast.
 </de-DE>
 <fr-FR>
@@ -90,7 +90,7 @@ Nouveau : un journal sans papier
 • Un planner pour le jour, la semaine ou le mois, avec chaque élément là où tu le veux.
 • Transforme tes photos en stickers, timbres-poste, washi et papier, ou découpes-en un morceau.
 • Revois une page se faire et partage-la en vidéo.
-• Suis des hashtags et participe au défi de la semaine.
+• Enregistre le son du stylo et du papier, et réécoute-le avec la page.
 Ton journal papier est toujours là, tel que tu l’as laissé.
 </fr-FR>
 <es-ES>
@@ -99,7 +99,7 @@ Nuevo: un journal sin papel
 • Una agenda para el día, la semana o el mes, con cada parte donde tú quieras.
 • Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
 • Vuelve a ver cómo se hizo una página y compártelo en vídeo.
-• Sigue hashtags y únete al reto de la semana.
+• Graba el sonido de tu pluma y escúchalo después.
 • El caracol te avisa cuando hay un mes o un año para recordar.
 Tu journal en papel sigue ahí, tal como lo dejaste.
 </es-ES>
@@ -109,7 +109,7 @@ Nuevo: un journal sin papel
 • Una agenda para el día, la semana o el mes, con cada parte donde tú quieras.
 • Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
 • Vuelve a ver cómo se hizo una página y compártelo en video.
-• Sigue hashtags y únete al reto de la semana.
+• Graba el sonido de tu pluma y escúchalo después.
 • El caracol te avisa cuando hay un mes o un año para recordar.
 Tu journal en papel sigue ahí, tal como lo dejaste.
 </es-419>
@@ -119,7 +119,7 @@ Novo: um journal sem papel
 • Um planner para o dia, a semana ou o mês, com cada parte onde você quiser.
 • Transforme suas fotos em adesivos, selos postais, washi e papel, ou recorte um pedaço.
 • Reveja como uma página foi feita e compartilhe em vídeo.
-• Siga hashtags e participe do desafio da semana.
+• Grave o som da caneta e ouça de novo depois.
 • O caracol avisa quando há um mês ou um ano para relembrar.
 Seu journal de papel continua lá, do jeito que você deixou.
 </pt-BR>
@@ -129,7 +129,7 @@ Novità: un journal senza carta
 • Un planner per il giorno, la settimana o il mese, con ogni parte dove vuoi tu.
 • Trasforma le tue foto in sticker, francobolli, washi e carta, o ritagliane un pezzo.
 • Rivedi come è nata una pagina e condividila come video.
-• Segui gli hashtag e partecipa alla sfida della settimana.
+• Registra il suono di penna e carta e riascoltalo insieme alla pagina.
 Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.
 </it-IT>
 <pl-PL>
@@ -138,6 +138,6 @@ Nowość: journal bez papieru
 • Planer na dzień, tydzień lub miesiąc, a każdy element tam, gdzie chcesz.
 • Zamień swoje zdjęcia w naklejki, znaczki, washi i papier albo wytnij kawałek.
 • Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film.
-• Obserwuj hashtagi i dołącz do wyzwania tygodnia.
+• Nagraj dźwięk pióra i papieru i odtwórz go razem ze stroną.
 Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.
 </pl-PL>
