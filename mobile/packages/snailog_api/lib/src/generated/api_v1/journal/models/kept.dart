@@ -2,7 +2,7 @@
 
 class Kept {
   const Kept({
-    /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, picture or page.
+    /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, picture or page.
     required this.kind,
 
     /// The id the app gave it.
@@ -33,7 +33,7 @@ class Kept {
     },
   );
 
-  /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, picture or page.
+  /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, picture or page.
   final String kind;
 
   /// The id the app gave it.

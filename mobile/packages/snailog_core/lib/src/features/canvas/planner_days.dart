@@ -131,7 +131,8 @@ class _DaySheetState extends State<_DaySheet> {
 
   Widget _entry(PlanEntry one) {
     final colors = Theme.of(context).colorScheme;
-    final year = widget.look().look.each == PlanEach.year;
+    final out = widget.look();
+    final year = out.look.each == PlanEach.year;
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 12, right: 20),
       horizontalTitleGap: 8,
@@ -144,8 +145,12 @@ class _DaySheetState extends State<_DaySheet> {
                 color: colors.primary,
                 iconSize: 28,
                 onPressed: () => unawaited(_after(widget.onDone(one))),
-                icon: Icon(
-                  one.done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                icon: _TaskBox(
+                  widget.editor.smalls,
+                  done: one.done,
+                  faces: out.plan.faces,
+                  look: out.look,
+                  size: 28,
                 ),
               )
             : FittedBox(

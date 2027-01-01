@@ -551,6 +551,7 @@ const indonesian = <String, String>{
   'Email': 'Email',
   'Emoji': 'Emoji',
   'Emoji and stickers keep their own colours.': 'Emoji dan stiker tetap dengan warnanya sendiri.',
+  'Emoji, icon or sticker': 'Emoji, ikon, atau stiker',
   'Empty': 'Kosong',
   'Empty the bin': 'Kosongkan tempat sampah',
   'Empty the bin?': 'Kosongkan tempat sampah?',
@@ -791,6 +792,7 @@ const indonesian = <String, String>{
   'I bought it': 'Sudah kubeli',
   'I made': 'Aku membuat',
   'I want one too': 'Aku mau juga',
+  'Icon': 'Ikon',
   'Icon {number}': 'Ikon {number}',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Kalau ada akun untuk {trim}, kodenya sudah kami kirim. Berlaku beberapa menit saja.',
@@ -798,8 +800,10 @@ const indonesian = <String, String>{
   'If you want to. At first only you can hear it.':
       'Kalau kamu mau. Awalnya hanya kamu yang bisa mendengar.',
   'Important': 'Penting',
+  'In place of the box': 'Menggantikan kotak',
   'In review': 'Sedang diperiksa',
   'In stock': 'Stok',
+  'In the box': 'Di dalam kotak',
   'In the cloud': 'Di cloud',
   'In the feed now: {count}. Others no longer see those.':
       'Yang sedang tampil di feed: {count}. Orang lain tidak melihatnya lagi.',
@@ -2150,6 +2154,7 @@ const indonesian = <String, String>{
   'Throw away the planner': 'Buang planner',
   'Thrown away. Undo brings it back.': 'Dibuang. Urungkan untuk mengembalikannya.',
   'Thursday': 'Kamis',
+  'Tick boxes': 'Kotak centang',
   'Tick it off': 'Centang',
   'Ticket': 'Tiket',
   'Ticks': 'Centang',

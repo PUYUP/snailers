@@ -350,6 +350,17 @@ void main() {
       await tap(tester, find.byKey(const ValueKey('tick-task 1')));
       await settle(tester, 40);
       await save(tester, 'hp11');
+      // The boxes look as they do on the page.
+      expect(find.byIcon(Icons.check_box_rounded), findsOneWidget);
+      await tester.runAsync(
+        () => shelf.showFaces(shelf.planners.first, {
+          emptyBox: Face.box(round: true),
+          tickedBox: const Face('emoji/🌸', alone: true),
+        }),
+      );
+      await becomes(tester, () => find.byIcon(Icons.check_box_rounded).evaluate().length, 0);
+      await settle(tester, 12);
+      await save(tester, 'hp12');
     });
 
     testWidgets('something new, in the planner that is chosen', (tester) async {

@@ -3,7 +3,7 @@ part of 'shelf.dart';
 const _planMark = 'plan_';
 
 /// Counted up when pages are set out in another way: then those there are get it too.
-const _wayOfLaying = 4;
+const _wayOfLaying = 5;
 
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
@@ -481,9 +481,18 @@ extension Planning on Shelf {
     return plan(changes);
   }
 
-  /// A new planner, open at [day].
-  Future<void> addPlanner(Book added, PlanLook look, DateTime day) async {
+  /// A new planner, open at [day], with [boxes] as someone picked them.
+  Future<void> addPlanner(
+    Book added,
+    PlanLook look,
+    DateTime day, [
+    Map<Faced, Face> boxes = const {},
+  ]) async {
     plans.take('planner', added.id, look.toJson());
+    for (final MapEntry(:key, :value) in boxes.entries) {
+      final (name, data) = Plans.faceChange(added.id, key, value);
+      plans.take(faceKind(key), name.substring(name.indexOf(' ') + 1), data);
+    }
     if (plans.looks.length == 1) {
       // To begin with: they can be changed and left out. In a second one they'd be in the way.
       for (final one in _usualHabits(added.id)) {
@@ -500,9 +509,21 @@ extension Planning on Shelf {
     await save();
   }
 
-  /// Another look for all pages of [book]; that of [day] has it at once.
-  Future<Undo> restyle(Book book, PlanLook look, [DateTime? day]) async {
-    final undo = await plan({'planner ${book.id}': look.toJson()});
+  /// Another look for all pages of [book]; that of [day] has it at once. With [boxes] also what
+  /// was picked for those: see [Plans.boxesOf].
+  Future<Undo> restyle(Book book, PlanLook look, [DateTime? day, Map<Faced, Face>? boxes]) async {
+    final undo = await plan({
+      'planner ${book.id}': look.toJson(),
+      if (boxes != null)
+        for (final part in ofBoxes)
+          if (Plans.faceChange(
+                book.id,
+                part,
+                boxes[part]?.isLike(look.usual(part)) ?? true ? null : boxes[part],
+              )
+              case (final name, final data))
+            name: data,
+    });
     if (day != null && book.pages.contains(pageOf(book.id, day))) {
       await renew(pageOf(book.id, day));
     }
@@ -594,12 +615,23 @@ extension Planning on Shelf {
     return () => put(before[name]!, {...before}..remove(name));
   }
 
+  /// How [faced] looks on the page of [day], for all pages. A box that was coloured by hand there
+  /// says itself in which colour: what was picked for all of them doesn't count any more.
+  Face _faceForAll(Book book, DateTime day, Faced faced, Iterable<Thing> some) {
+    final face = plans.ownFace(faced, book.id, day) ?? plans.faceOf(book.id, faced);
+    final said = face.isPlain && some.any((one) => isOfBox(one.id) && roleOf(one.id) == faced);
+    return said ? face.but(color: () => null, chosen: () => null) : face;
+  }
+
   /// All of the same kind look like [some], on every page; where they are stays. [some] are on
-  /// the page of [day]. Moods and habits that look otherwise on that page do so on all of them then.
+  /// the page of [day]. Moods, habits and boxes that look otherwise on that page do so on all of
+  /// them then.
   Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
     final (:before, :pages) = _taken({
-      for (final faced in {for (final one in some) ?facedIn(one)})
-        if (plans.ownFace(faced, book.id, day) case final face?)
+      for (final faced in {for (final one in some) ...facesOf(one)})
+        if (_faceForAll(book, day, faced, some) case final face
+            when plans.ownFace(faced, book.id, day) != null ||
+                !face.isLike(plans.faceOf(book.id, faced)))
           for (final (name, data) in [
             _everywhereLike(book, faced, face),
             Plans.faceChange(book.id, faced, null, day),
@@ -610,7 +642,7 @@ extension Planning on Shelf {
     final pattern = await read('$patternMark${book.id}');
     final looks = {
       for (final one in some)
-        if (isPlanned(one.id)) everyOne(one.id): one,
+        if (isPlanned(one.id)) everyOne(one.id): _lookOf(one, pattern, plans.boxesOf(book.id)),
     };
     final fresh = Leaf(
       paper: pattern.paper,
@@ -631,6 +663,23 @@ extension Planning on Shelf {
       stale.addAll(_taken(before).pages);
       await undo();
     };
+  }
+
+  /// What [one] says about all of its kind. A picture that someone chose for a box only says how
+  /// large and how turned: which one it is, is said for the whole planner.
+  static Thing _lookOf(Thing one, Leaf pattern, Map<Faced, Face> faces) {
+    if (one is! Boxed || !isOfBox(one.id)) return one;
+    final isPicture = switch (one) {
+      Sticker() => true,
+      Ink() => roleOf(one.id) == emptyBox || !(faces[tickedBox]?.isPlain ?? true),
+      _ => false,
+    };
+    if (!isPicture) return one;
+    final before = pattern.things.where((it) => it.id == everyOne(one.id)).firstOrNull;
+    if (before is Boxed) {
+      return before.posed(Pose(before.pose.at, turn: one.pose.turn, scale: one.pose.scale));
+    }
+    return Sticker(id: one.id, picture: Face.emoji('✅'), pose: one.pose, size: one.size);
   }
 
   /// The pages from that of [day] on are set out like it, where nobody changed them. Those

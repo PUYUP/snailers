@@ -291,10 +291,13 @@ List<Widget Function(BuildContext context)> _gatheredOn(
           child: one.kind == PlanKind.task
               ? Align(
                   alignment: Alignment.centerLeft,
-                  child: Icon(
-                    one.done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                  child: _TaskBox(
+                    editor.smalls,
+                    done: one.done,
+                    faces: from.faces,
+                    look: PlanLook(main: from.color),
                     size: 22,
-                    semanticLabel: one.done ? tr('Done') : null,
+                    label: one.done ? tr('Done') : null,
                   ),
                 )
               : FittedBox(

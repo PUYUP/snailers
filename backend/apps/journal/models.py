@@ -340,10 +340,10 @@ class Mood(Kept):
 
 
 class Icon(Kept):
-    """How a mood or a habit is shown: on every page of a planner, or, with a day, on that page
-    only."""
+    """How a mood, a habit or the box before a task is shown: on every page of a planner, or, with
+    a day, on that page only."""
 
-    # A sticker, one of the app's own (`line/happy`) or an emoji (`emoji/...`).
+    # A sticker, one of the app's own (`line/happy`, `tick/heart`) or an emoji (`emoji/...`).
     picture = models.CharField(max_length=KEY_LENGTH, blank=True)
     ratio = models.FloatField(null=True, blank=True)  # height / width of that sticker
     color = models.BigIntegerField(null=True, blank=True)  # none: that of the planner
@@ -361,6 +361,11 @@ class MoodIcon(Icon):
 
 class HabitIcon(Icon):
     habit = models.CharField(max_length=KEY_LENGTH)
+
+
+class BoxIcon(Icon):
+    part = models.CharField(max_length=20)  # the empty `box`, or the `tick` when it's done
+    alone = models.BooleanField(default=False)  # the tick is there in place of the box
 
 
 # ------------------------------------------------------------------ the collection ----

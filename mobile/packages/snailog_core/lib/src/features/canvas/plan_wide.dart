@@ -232,16 +232,7 @@ extension Wide on PlanPage {
       final box = math.min(15.0, row * 0.72);
       final at = Offset(x + box / 2 + 0.5, y + row / 2);
       _rule('${got}line', own, x, x + wide, y + row);
-      _box(
-        own,
-        at,
-        box,
-        '$_mark${got}task.$own',
-        done: entry?.done ?? false,
-        wide: 0.6,
-        from: got,
-        color: its?.color,
-      );
+      _box(own, at, box, '$_mark${got}task.$own', done: entry?.done ?? false, wide: 0.6, its: its);
       final words = _short(
         '$_mark${got}task.$own',
         entry?.text ?? '',

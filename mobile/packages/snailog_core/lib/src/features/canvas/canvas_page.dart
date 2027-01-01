@@ -1708,33 +1708,54 @@ class _Dock extends StatelessWidget {
                         height: 86,
                         child: editor.isOwn && editor.looking && editor.chosen.isEmpty
                             ? _Arranged(editor)
-                            : editor.faced.isNotEmpty && !editor.allLocked
+                            : editor.faced.isNotEmpty && !editor.boxed && !editor.allLocked
                             ? _FaceTray(editor)
                             : editor.selecting || editor.tool == Tool.hand
                             ? _Coloured(
                                 editor,
-                                _Explained(
-                                  editor.chosen.isNotEmpty && editor.allLocked
-                                      ? tr('Locked: it stays where it is. Tap Locked to free it.')
-                                      : editor.chosen.length > 1
-                                      ? tr(
-                                          '{count} things chosen. Move, turn or resize them together.',
-                                          {'count': editor.chosen.length},
-                                        )
-                                      : !editor.selecting
-                                      ? editor.chosen.isEmpty
+                                editor.boxed && !editor.allLocked
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: FittedBox(
+                                          child: _Pill(
+                                            icon: Icons.emoji_emotions_outlined,
+                                            label: tr('Change the icon'),
+                                            field: true,
+                                            onTap: () => unawaited(_pickHere(context, editor)),
+                                          ),
+                                        ),
+                                      )
+                                    : _Explained(
+                                        editor.chosen.isNotEmpty && editor.allLocked
                                             ? tr(
-                                                'Tap a thing to move or change it, or pick a tool below.',
+                                                'Locked: it stays where it is. Tap Locked to free it.',
                                               )
-                                            : tr(
-                                                'Drag the thing to move it. Tap beside it when done.',
+                                            : editor.chosen.length > 1
+                                            ? tr(
+                                                '{count} things chosen. Move, turn or resize them together.',
+                                                {'count': editor.chosen.length},
                                               )
-                                      : tr('Tap a few things, or drag a box around them.'),
-                                ),
+                                            : !editor.selecting
+                                            ? editor.chosen.isEmpty
+                                                  ? tr(
+                                                      'Tap a thing to move or change it, or pick a tool below.',
+                                                    )
+                                                  : tr(
+                                                      'Drag the thing to move it. Tap beside it when done.',
+                                                    )
+                                            : tr('Tap a few things, or drag a box around them.'),
+                                      ),
                               )
                             : Row(
                                 children: [
                                   const SizedBox(width: 10),
+                                  if (editor.boxed && !editor.allLocked)
+                                    _Pick(
+                                      label: tr('Icon'),
+                                      spoken: tr('Change the icon'),
+                                      onTap: () => unawaited(_pickHere(context, editor)),
+                                      child: const _Make(Icons.emoji_emotions_outlined),
+                                    ),
                                   _Lead(
                                     editor,
                                     onTap: editor.tool == Tool.stickers ? onPhoto : onSettings,

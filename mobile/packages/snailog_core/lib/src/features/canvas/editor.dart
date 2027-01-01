@@ -14,7 +14,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'plan_page.dart';
-import 'planner.dart' show Face, Faced, moodCalled;
+import 'planner.dart' show Face, Faced, emptyBox, faceKind, tickedBox;
 import 'shelf.dart';
 import 'small_pictures.dart';
 import 'skeletons.dart';
@@ -518,23 +518,47 @@ class CanvasEditor extends ChangeNotifier {
   /// It's set out otherwise than the other pages.
   bool get isOwn => day != null && (PlanPage.isOwn(things, paper) || _ownFaces(things).isNotEmpty);
 
-  /// The moods and habits among [some] that look otherwise on this page than on the others.
+  /// The moods, habits and boxes among [some] that look otherwise on this page than on the others.
   Set<Faced> _ownFaces(Iterable<Thing> some) => {
-    for (final one in some)
-      if (facedIn(one) case final faced?
-          when shelf.plans.ownFace(faced, shelf.current.id, day!) != null)
-        faced,
+    for (final faced in {for (final one in some) ...facesOf(one)})
+      if (shelf.plans.ownFace(faced, shelf.current.id, day!) != null) faced,
   };
 
-  /// The moods that are chosen, or the habits, when nothing else is.
+  /// The moods that are chosen, the habits or what boxes are made of, when nothing else is.
   Set<Faced> get faced {
-    final all = {for (final one in chosenThings) facedIn(one)};
-    if (day == null || all.contains(null)) return const {};
-    final moods = all.where((one) => moodCalled(one!) != null).length;
-    return moods == 0 || moods == all.length ? {...all.nonNulls} : const {};
+    if (day == null) return const {};
+    final all = [for (final one in chosenThings) facesOf(one)];
+    if (all.any((one) => one.isEmpty)) return const {};
+    final names = {for (final one in all) ...one};
+    return {for (final one in names) faceKind(one)}.length == 1 ? names : const {};
   }
 
-  /// How a mood or a habit looks on this page.
+  /// A picture that someone chose for a box: it has no colour or shape of its own here.
+  bool _isPicture(Thing one) =>
+      isOfBox(one.id) &&
+      switch (one) {
+        Sticker() => true,
+        Ink() => roleOf(one.id) == emptyBox || !faceOf(tickedBox).isPlain,
+        _ => false,
+      };
+
+  /// Boxes are chosen that can still be coloured one by one, and have a picture instead.
+  bool get boxed => faced.contains(emptyBox) && !chosenThings.every(_isPicture);
+
+  /// One of the boxes that are chosen is ticked off.
+  bool get onTicked {
+    final tick = faceOf(tickedBox);
+    return chosenThings.any(
+      (one) =>
+          isPlanned(one.id) && roleOf(one.id) == tickedBox ||
+          // It's there in place of the box.
+          _isPicture(one) &&
+              (faceOf(emptyBox).isPlain ||
+                  one is Sticker && one.picture == tick.picture && !one.pale),
+    );
+  }
+
+  /// How a mood, a habit or a box looks on this page.
   Face faceOf(Faced faced) =>
       shelf.plans.ownFace(faced, shelf.current.id, day!) ??
       shelf.plans.faceOf(shelf.current.id, faced);
@@ -593,6 +617,11 @@ class CanvasEditor extends ChangeNotifier {
     _kept = (things: things, paper: paper);
     _steps[things] = (undo: undo, redo: () => work().then((_) {}), wide: wide);
     _changed();
+    // A box can be something else now, or have its tick beside it again: what's at hand is for that.
+    if (!selecting && faced.contains(emptyBox)) {
+      choose(chosenThings);
+      _lend();
+    }
     if (said != null) _offer(said);
     notifyListeners();
   }
@@ -1613,7 +1642,11 @@ class CanvasEditor extends ChangeNotifier {
   Iterable<Thing> get _paintable =>
       // Moods and habits have colours of their own, that tell what was chosen or ticked.
       chosenThings.where(
-        (one) => !one.locked && !isFace(one.id) && (one is Frame || one is Ink || one is Words),
+        (one) =>
+            !one.locked &&
+            !isFace(one.id) &&
+            !_isPicture(one) &&
+            (one is Frame || one is Ink || one is Words),
       );
   bool get canPaint => _paintable.isNotEmpty;
   Color? get paintNow => switch (_paintable.firstOrNull) {

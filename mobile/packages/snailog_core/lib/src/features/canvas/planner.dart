@@ -96,9 +96,9 @@ String moodName(DayMood mood) => switch (mood) {
   DayMood.great => tr('Very happy'),
 };
 
-/// How a mood or a habit is shown.
+/// How a mood or a habit is shown, the box before a task, or what's put in that.
 class Face {
-  const Face(this.picture, {this.ratio = 1, this.color, this.chosen});
+  const Face(this.picture, {this.ratio = 1, this.color, this.chosen, this.alone = false});
 
   /// Moods as they are until someone picks others.
   factory Face.usual(DayMood mood) => Face(
@@ -112,6 +112,13 @@ class Face {
     },
   );
 
+  /// What a planner puts in a box itself, in [color] or in its own.
+  factory Face.ticked(PlanTick tick, {Color? color}) => Face('$_ticked${tick.name}', chosen: color);
+
+  /// An empty box, as a planner has it.
+  factory Face.box({required bool round, Color? color}) =>
+      Face(round ? _round : _square, color: color);
+
   factory Face._read(Face usual, Json json) => Face(
     json['picture'] as String? ?? usual.picture,
     ratio: (json['ratio'] as num? ?? 1).toDouble(),
@@ -123,14 +130,17 @@ class Face {
       final int value => Color(value),
       _ => usual.chosen,
     },
+    alone: json['alone'] == true,
   );
 
-  static const _drawn = 'line/', _typed = 'emoji/';
+  static const _drawn = 'line/', _typed = 'emoji/', _ticked = 'tick/';
+  static const _square = 'box/square', _round = 'box/round';
 
   static String drawnBy(String icon) => '$_drawn$icon';
   static String emoji(String sign) => '$_typed$sign';
 
-  /// Something drawn with lines (`line/happy`), an emoji (`emoji/😢`) or a sticker.
+  /// Something drawn with lines (`line/happy`), an emoji (`emoji/😢`) or a sticker. For boxes also
+  /// what planners have of their own: `box/round`, `tick/heart`.
   final String picture;
 
   /// Of a sticker: height / width.
@@ -143,27 +153,62 @@ class Face {
   /// planner.
   final Color? chosen;
 
+  /// Of what's put in a box: it's there in place of that.
+  final bool alone;
+
   /// One of `planIcons`, when it's drawn with lines.
   String? get line => picture.startsWith(_drawn) ? picture.substring(_drawn.length) : null;
   String? get sign => picture.startsWith(_typed) ? picture.substring(_typed.length) : null;
 
-  Face but({String? picture, double? ratio, Color? Function()? color, Color? Function()? chosen}) =>
-      Face(
-        picture ?? this.picture,
-        ratio: ratio ?? this.ratio,
-        color: color == null ? this.color : color(),
-        chosen: chosen == null ? this.chosen : chosen(),
-      );
+  /// What the planner puts in a box itself; null when it's something else.
+  PlanTick? get tick => picture.startsWith(_ticked)
+      ? PlanTick.values.asNameMap()[picture.substring(_ticked.length)] ?? PlanTick.check
+      : null;
+  bool get isRound => picture == _round;
+
+  /// A box or a tick of the planner's own, and no picture that someone chose for it.
+  bool get isPlain => isRound || picture == _square || picture.startsWith(_ticked);
+
+  /// Whether this takes the place of [box] once something is done. Two pictures on top of each
+  /// other are neither of them.
+  bool replaces(Face box) => !isPlain && (alone || !box.isPlain);
+
+  Face but({
+    String? picture,
+    double? ratio,
+    Color? Function()? color,
+    Color? Function()? chosen,
+    bool? alone,
+  }) => Face(
+    picture ?? this.picture,
+    ratio: ratio ?? this.ratio,
+    color: color == null ? this.color : color(),
+    chosen: chosen == null ? this.chosen : chosen(),
+    alone: alone ?? this.alone,
+  );
 
   bool isLike(Face other) =>
       picture == other.picture &&
       ratio == other.ratio &&
       color == other.color &&
-      chosen == other.chosen;
+      chosen == other.chosen &&
+      alone == other.alone;
 }
 
-/// A mood or a habit, by its name: `happy`, or the id of the habit, which is never like that.
+/// A mood or a habit, by its name: `happy`, or the id of the habit, which is never like that; or
+/// one of the two that boxes are made of.
 typedef Faced = String;
+
+/// The box before a task, and what's there once that's done.
+const Faced emptyBox = 'box', tickedBox = 'tick';
+const ofBoxes = {emptyBox, tickedBox};
+
+/// What kind of thing [faced] is, as it's kept.
+String faceKind(Faced faced) => ofBoxes.contains(faced)
+    ? 'boxicon'
+    : moodCalled(faced) == null
+    ? 'habiticon'
+    : 'moodicon';
 
 DayMood? moodCalled(Faced name) => DayMood.values.asNameMap()[name];
 
@@ -172,11 +217,16 @@ class _Shown {
   const _Shown(this.faced, this.face, {this.planner, this.day});
 
   factory _Shown.fromJson(String kind, Json json) {
-    final faced = kind == 'moodicon' ? Plans._moodIn(json).name : json['habit']! as String;
+    final faced = switch (kind) {
+      'moodicon' => Plans._moodIn(json).name,
+      'boxicon' => json['part'] == emptyBox ? emptyBox : tickedBox,
+      _ => json['habit']! as String,
+    };
     return _Shown(
       faced,
       Face._read(switch (moodCalled(faced)) {
         final mood? => Face.usual(mood),
+        _ when kind == 'boxicon' => const PlanLook().usual(faced),
         _ => Face(Face.drawnBy('star')),
       }, json),
       planner: json['planner'] as String?,
@@ -189,13 +239,17 @@ class _Shown {
   final String? planner;
   final DateTime? day;
 
-  String get kind => kindOf(faced);
-  static String kindOf(Faced faced) => moodCalled(faced) == null ? 'habiticon' : 'moodicon';
+  String get kind => faceKind(faced);
 
   Json toJson() => {
-    moodCalled(faced) == null ? 'habit' : 'mood': faced,
+    switch (kind) {
+      'moodicon' => 'mood',
+      'boxicon' => 'part',
+      _ => 'habit',
+    }: faced,
     'picture': face.picture,
     if (face.ratio != 1) 'ratio': face.ratio,
+    if (face.alone) 'alone': true,
     'color': ?face.color?.toARGB32(),
     'chosen': ?face.chosen?.toARGB32(),
     'planner': ?planner,
@@ -277,6 +331,9 @@ class PlanLook {
   /// chose them: see [Plans.sourcesOf].
   final List<String> gathers;
   static const mostGathered = 24;
+
+  /// What a box is, and what's put in it, as long as nobody picked something else.
+  Face usual(Faced part) => part == emptyBox ? Face.box(round: round) : Face.ticked(tick);
 
   PlanLook but({
     PlanEach? each,
@@ -631,6 +688,17 @@ class DayPlan {
   /// Those that look otherwise than usual.
   final Map<Faced, Face> faces;
 
+  /// The same, with [faces].
+  DayPlan showing(Map<Faced, Face> faces) => DayPlan(
+    day,
+    plans: plans,
+    tasks: tasks,
+    note: note,
+    habits: habits,
+    mood: mood,
+    faces: faces,
+  );
+
   Face moodFace(DayMood mood) => faces[mood.name] ?? Face.usual(mood);
   Face habitFace(Habit habit) => faces[habit.id] ?? habit.usual;
 
@@ -813,6 +881,7 @@ class Plans {
   /// How [faced] looks in [planner] as long as nobody picked anything.
   Face usualFace(String planner, Faced faced) => switch (moodCalled(faced)) {
     final mood? => Face.usual(mood),
+    _ when ofBoxes.contains(faced) => (looks[planner] ?? const PlanLook()).usual(faced),
     _ => habitsOf(planner)[faced]?.usual ?? Face(Face.drawnBy('star')),
   };
 
@@ -824,14 +893,22 @@ class Plans {
   Face? ownFace(Faced faced, String planner, DateTime day) =>
       _faces[faceId(planner, faced, day)]?.face;
 
-  /// The pictures that moods and habits are shown with, on any page.
+  /// What someone picked for the boxes on the pages of [planner], or on that of [day] only.
+  Map<Faced, Face> boxesOf(String planner, [DateTime? day]) => {
+    for (final part in ofBoxes)
+      part:
+          ?((day == null ? null : ownFace(part, planner, day)) ??
+          _faces[faceId(planner, part)]?.face),
+  };
+
+  /// The pictures that moods, habits and boxes are shown with, on any page.
   Iterable<String> get facePictures => _faces.values.map((one) => one.face.picture);
 
   /// What to put in place, by `kind id`, for [faced] to look like [face]: on every page of
   /// [planner], or on that of [day]. With null it looks as it did to begin with, or as on the
   /// others.
   static (String, Json?) faceChange(String planner, Faced faced, Face? face, [DateTime? day]) => (
-    '${_Shown.kindOf(faced)} ${faceId(planner, faced, day)}',
+    '${faceKind(faced)} ${faceId(planner, faced, day)}',
     face == null ? null : _Shown(faced, face, planner: planner, day: day).toJson(),
   );
 
@@ -1039,11 +1116,13 @@ class Plans {
     );
   }
 
-  /// How moods and [habits] look on all pages of [planner].
+  /// How moods, [habits] and boxes look on all pages of [planner].
   Map<Faced, Face> _facesIn(String planner, Iterable<String> habits) => {
     if (_faces.isNotEmpty)
       for (final faced in [for (final mood in DayMood.values) mood.name, ...habits])
         faced: faceOf(planner, faced),
+    // Also the usual ones: those of another planner can be others.
+    for (final part in ofBoxes) part: faceOf(planner, part),
   };
 
   // ------------------------------------------------------------------------- a page ----
@@ -1056,6 +1135,7 @@ class Plans {
         for (final habit in habits) habit.id,
       ])
         faced: ownFace(faced, planner, start) ?? faceOf(planner, faced),
+    ...boxesOf(planner, start),
   };
 
   PlanEach eachOf(String planner) => looks[planner]?.each ?? PlanEach.day;
@@ -1283,6 +1363,7 @@ class Plans {
     'mood',
     'moodicon',
     'habiticon',
+    'boxicon',
   };
 
   static final _texts = Expando<String>();
@@ -1328,7 +1409,9 @@ class Plans {
     'habit' => _habits[id] == null ? null : _text(_habits[id]!, _habits[id]!.toJson),
     'habitday' => _kept[id] == null ? null : jsonEncode(_keptData(_kept[id]!)),
     'mood' => _moods[id] == null ? null : jsonEncode(_moodData(id, _moods[id]!)),
-    'moodicon' || 'habiticon' => _faces[id] == null ? null : _text(_faces[id]!, _faces[id]!.toJson),
+    'moodicon' ||
+    'habiticon' ||
+    'boxicon' => _faces[id] == null ? null : _text(_faces[id]!, _faces[id]!.toJson),
     _ => null,
   };
 
@@ -1340,7 +1423,7 @@ class Plans {
     'habit' => Habit.fromJson(id, data).toJson(),
     'habitday' => {'planner': ?data['planner'], 'habit': data['habit'], 'day': data['day']},
     'mood' => {'planner': ?data['planner'], 'day': data['day'], 'mood': (_moodIn(data)).name},
-    'moodicon' || 'habiticon' => _Shown.fromJson(kind, data).toJson(),
+    'moodicon' || 'habiticon' || 'boxicon' => _Shown.fromJson(kind, data).toJson(),
     _ => const {},
   };
 
@@ -1401,7 +1484,7 @@ class Plans {
       case 'mood':
         data == null ? _moods.remove(id) : _moods[id] = _moodIn(data);
         return [(_plannerIn(id), _dayIn(id))];
-      case 'moodicon' || 'habiticon':
+      case 'moodicon' || 'habiticon' || 'boxicon':
         final before = _faces.remove(id);
         final now = data == null ? null : _Shown.fromJson(kind, data);
         if (now != null) _faces[id] = now;

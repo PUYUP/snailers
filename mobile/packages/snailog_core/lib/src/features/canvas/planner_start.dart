@@ -98,7 +98,7 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
     FocusScope.of(context).unfocus();
     final typed = _name.text.trim();
     final navigator = Navigator.of(context);
-    final look = await navigator.push<PlanLook>(
+    final style = await navigator.push<_PlanStyle>(
       MaterialPageRoute(
         builder: (_) => _PlanStylePage(
           widget.editor,
@@ -106,7 +106,8 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
         ),
       ),
     );
-    if (look == null || !mounted) return;
+    if (style == null || !mounted) return;
+    final (:look, :boxes) = style;
     setState(() => _busy = true);
     final id = freshId();
     final today = dateOf(DateTime.now());
@@ -119,7 +120,7 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
     );
     final made = await _stored(
       context,
-      () => widget.editor.shelf.addPlanner(book, look, today).then((_) => true),
+      () => widget.editor.shelf.addPlanner(book, look, today, boxes).then((_) => true),
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -262,12 +263,35 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
   );
 }
 
+/// How a planner looks, and its boxes where someone picked others than it has itself.
+typedef _PlanStyle = ({PlanLook look, Map<Faced, Face> boxes});
+
+bool _sameBoxes(Map<Faced, Face> one, Map<Faced, Face> other) =>
+    one.length == other.length &&
+    one.entries.every((its) => other[its.key]?.isLike(its.value) ?? false);
+
+List<(PlanTick, String)> get _tickNames => [
+  (PlanTick.check, tr('Check mark')),
+  (PlanTick.heart, tr('Heart')),
+  (PlanTick.star, tr('Star')),
+  (PlanTick.cross, tr('Cross')),
+  (PlanTick.shell, tr('Shell')),
+  (PlanTick.full, tr('Filled')),
+];
+
 /// How the pages of a planner look, with one of them to see it on. Gives the look.
 class _PlanStylePage extends StatefulWidget {
-  const _PlanStylePage(this.editor, {required this.look, this.book, this.sample});
+  const _PlanStylePage(
+    this.editor, {
+    required this.look,
+    this.boxes = const {},
+    this.book,
+    this.sample,
+  });
 
   final CanvasEditor editor;
   final PlanLook look;
+  final Map<Faced, Face> boxes;
 
   /// The planner it's for; null for a new one.
   final String? book;
@@ -281,6 +305,7 @@ class _PlanStylePage extends StatefulWidget {
 
 class _PlanStylePageState extends State<_PlanStylePage> {
   late PlanLook _look = widget.look;
+  late Map<Faced, Face> _boxes = widget.boxes;
   int _tab = 0;
   bool _titles = true;
   final Set<String> _fetching = {};
@@ -323,7 +348,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
 
   /// It's on all pages of a planner that's there: asked first, unless it's as it was.
   Future<void> _use() async {
-    if (!_isNew && !sameLook(_look, widget.look)) {
+    if (!_isNew && !(sameLook(_look, widget.look) && _sameBoxes(_boxes, widget.boxes))) {
       final sample = widget.sample!;
       final others = widget.editor.shelf.books
           .where((book) => book.id == widget.book)
@@ -351,7 +376,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       );
       if (!sure || !mounted) return;
     }
-    Navigator.pop(context, _look);
+    Navigator.pop<_PlanStyle>(context, (look: _look, boxes: _boxes));
   }
 
   /// The page of today as an example, with something on it.
@@ -434,10 +459,21 @@ class _PlanStylePageState extends State<_PlanStylePage> {
 
   Leaf get _leaf {
     final sample = widget.sample;
+    final [first, ...others] = sample?.out.days ?? _examples;
+    final plans = widget.editor.shelf.plans;
     final out = PlanPage(
       size: BookSize.a5.page,
       look: _look,
-      days: sample?.out.days ?? _examples,
+      days: [
+        first.showing({
+          ...{...first.faces}..removeWhere((faced, _) => ofBoxes.contains(faced)),
+          ..._boxes,
+          // What was picked for the boxes of that page only stays.
+          if (widget.book case final book?)
+            for (final part in ofBoxes) part: ?plans.ownFace(part, book, first.day),
+        }),
+        ...others,
+      ],
       gathered:
           sample?.out.gathered ?? widget.editor.shelf.gatheredFor(_look, dateOf(DateTime.now())),
       pattern: sample?.out.pattern ?? const Leaf(),
@@ -449,6 +485,34 @@ class _PlanStylePageState extends State<_PlanStylePage> {
   }
 
   void _set(PlanLook look) => setState(() => _look = look);
+
+  /// One that the planner has itself: what was picked instead of it goes.
+  void _setBox(Faced part, PlanLook look) => setState(() {
+    _look = look;
+    _boxes = {..._boxes}..remove(part);
+  });
+
+  Face _boxFace(Faced part) => _boxes[part] ?? _look.usual(part);
+
+  Future<void> _pickBoxes() async {
+    final now = await _pickFaces(
+      context,
+      widget.editor,
+      _boxesAs(_look, _boxFace),
+      main: _look.main,
+      everywhere: true,
+      // That's asked when the whole style is used.
+      asks: false,
+      start: tickedBox,
+    );
+    if (now.isEmpty || !mounted) return;
+    setState(
+      () => _boxes = {
+        for (final MapEntry(:key, :value) in {..._boxes, ...now}.entries)
+          if (!value.isLike(_look.usual(key))) key: value,
+      },
+    );
+  }
 
   Widget _caption(String text) => Padding(
     padding: const EdgeInsets.only(top: 14, bottom: 8),
@@ -579,54 +643,80 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     ]),
   ];
 
-  List<Widget> get _ticking => [
-    _wrap([
-      for (final (tick, name) in [
-        (PlanTick.check, tr('Check mark')),
-        (PlanTick.heart, tr('Heart')),
-        (PlanTick.star, tr('Star')),
-        (PlanTick.cross, tr('Cross')),
-        (PlanTick.shell, tr('Shell')),
-        (PlanTick.full, tr('Filled')),
-      ])
-        Semantics(
-          button: true,
-          selected: tick == _look.tick,
-          label: name,
-          excludeSemantics: true,
-          onTap: () => _set(_look.but(tick: tick)),
-          child: Material(
-            color: _look.paper,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: tick == _look.tick
-                  ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2.6)
-                  : BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _set(_look.but(tick: tick)),
-              child: SizedBox.square(
-                dimension: 58,
-                child: CustomPaint(painter: _TickPainter(_look.but(tick: tick))),
+  Widget _tile(String name, {required bool on, required VoidCallback onTap, required Face tick}) =>
+      Semantics(
+        button: true,
+        selected: on,
+        label: name,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Material(
+          color: _look.paper,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: on
+                ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2.6)
+                : BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: 58,
+              child: Center(
+                child: _BoxPicture(
+                  widget.editor.smalls,
+                  {..._boxes, emptyBox: _boxFace(emptyBox), tickedBox: tick},
+                  main: _look.main,
+                  done: true,
+                  onPaper: true,
+                ),
               ),
             ),
           ),
         ),
+      );
+
+  List<Widget> get _ticking => [
+    _wrap([
+      for (final (tick, name) in _tickNames)
+        _tile(
+          name,
+          on: _boxFace(tickedBox).tick == tick,
+          onTap: () => _setBox(tickedBox, _look.but(tick: tick)),
+          tick: Face.ticked(tick),
+        ),
+      // The one someone picked: to change it, or to see that it's this one.
+      if (!_boxFace(tickedBox).isPlain)
+        _tile(
+          tr('Your own'),
+          on: true,
+          onTap: () => unawaited(_pickBoxes()),
+          tick: _boxFace(tickedBox),
+        ),
+    ]),
+    const SizedBox(height: 12),
+    _wrap([
+      _Pill(
+        icon: Icons.emoji_emotions_outlined,
+        label: tr('Emoji, icon or sticker'),
+        field: true,
+        onTap: () => unawaited(_pickBoxes()),
+      ),
     ]),
     const SizedBox(height: 14),
     _wrap([
       _Pill(
         label: tr('Square box'),
-        on: !_look.round,
+        on: _boxFace(emptyBox).isPlain && !_boxFace(emptyBox).isRound,
         field: true,
-        onTap: () => _set(_look.but(round: false)),
+        onTap: () => _setBox(emptyBox, _look.but(round: false)),
       ),
       _Pill(
         label: tr('Round box'),
-        on: _look.round,
+        on: _boxFace(emptyBox).isRound,
         field: true,
-        onTap: () => _set(_look.but(round: true)),
+        onTap: () => _setBox(emptyBox, _look.but(round: true)),
       ),
     ]),
   ];
@@ -758,24 +848,4 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       },
     ),
   );
-}
-
-/// A box that's ticked off, the way it is on the page.
-class _TickPainter extends CustomPainter {
-  _TickPainter(this.look);
-
-  final PlanLook look;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas
-      ..translate(size.width / 2, size.height / 2)
-      ..scale(size.width / 17);
-    for (final one in PlanPage.ticked(look)) {
-      paintThing(canvas, one, (_) => null);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TickPainter old) => !sameLook(old.look, look);
 }

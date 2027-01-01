@@ -98,6 +98,12 @@ Faced? facedIn(Thing thing) {
   };
 }
 
+/// All whose looks are seen on [thing]: the box before a task and its tick go together.
+Iterable<Faced> facesOf(Thing thing) => isOfBox(thing.id) ? ofBoxes : [?facedIn(thing)];
+
+/// The box before a task, or its tick.
+bool isOfBox(String id) => isPlanned(id) && const {'box', 'tick'}.contains(roleOf(id));
+
 /// Where something is written: at an hour, or in a row.
 class PlanSpot {
   const PlanSpot(this.kind, {this.entry, this.begins, this.place, this.day});
@@ -393,6 +399,7 @@ class PlanPage {
     double corner = 1.6,
     double wide = 0.85,
     String? group,
+    Color? own,
   }) {
     final fresh = Frame(
       id: id,
@@ -406,13 +413,35 @@ class PlanPage {
       group: group,
       printed: true,
     );
-    return switch (_pattern[everyOne(id)]) {
+    final role = roleOf(id);
+    final shown = switch (_pattern[everyOne(id)]) {
+      // Made for another sign than there is now.
+      final Frame one when role == 'tick' && (one.form != form || one.corner != corner) =>
+        fresh
+                .coloured(line: () => one.line, filled: () => one.filled, wide: one.wide)
+                .posed(Pose(fresh.pose.at, turn: one.pose.turn, scale: one.pose.scale))
+            as Frame,
       final Frame one => (one.marked(id: id, printed: true, group: () => group) as Frame)._at(
         fresh.pose.at,
       ),
       _ => fresh,
     };
+    // Round or square as the planner has it now, unless someone rounded it otherwise.
+    final cornered = role == 'box' && const [_boxCorner, Frame.wholeCorner].contains(shown.corner)
+        ? shown.cornered(corner, shown.square)
+        : shown;
+    if (own == null) return cornered;
+    return cornered.coloured(
+      line: () => cornered.line == null ? null : own,
+      filled: () => cornered.filled == null
+          ? null
+          : cornered.line == null
+          ? own
+          : lighter(own),
+    );
   }
+
+  static const _boxCorner = 1.4;
 
   /// One of the small pictures, [side] large, around [at].
   Ink _icon(
@@ -423,6 +452,7 @@ class PlanPage {
     required Color color,
     double wide = 0.55,
     String? group,
+    Color? own,
   }) {
     final chosen = switch (_pattern[everyOne(id)]) {
       final Ink one => one,
@@ -433,7 +463,7 @@ class PlanPage {
       for (final line in planIcons[name] ?? planIcons['star']!)
         Stroke(
           nib: chosen?.strokes.first.nib ?? Nib.rule,
-          color: chosen?.strokes.first.color ?? color,
+          color: own ?? chosen?.strokes.first.color ?? color,
           size: chosen?.strokes.first.size ?? wide / Nib.rule.size,
           points: [
             for (var i = 0; i < line.length; i += 2)
@@ -765,6 +795,12 @@ class PlanPage {
     }
   }
 
+  /// The boxes and ticks that are a picture someone chose: on the page only where they are, how
+  /// large and how turned can be changed, as with moods.
+  final Set<String> _pictured = {};
+
+  /// A box at [at], [box] large; [its]: it's one of a planner that's gathered, and looks as it
+  /// does there.
   void _box(
     String slot,
     Offset at,
@@ -772,44 +808,121 @@ class PlanPage {
     String group, {
     required bool done,
     double wide = 0.85,
-    String from = '',
-    Color? color,
+    GatheredPlanner? its,
   }) {
-    _put(
-      _frame(
-        '$_mark${from}box.$slot',
-        at: at,
-        w: box,
-        line: color ?? look.main,
-        corner: look.round ? Frame.wholeCorner : 1.4,
-        wide: wide,
-        group: group,
-      ),
-    );
-    if (done) _tick('$_mark${from}tick.$slot', at, box, group, color ?? look.main);
+    Face faceOf(Faced part) => (its?.faces ?? plan.faces)[part] ?? look.usual(part);
+    final (empty, tick) = (faceOf(emptyBox), faceOf(tickedBox));
+    final (from, main) = (its == null ? '' : _got, its?.color ?? look.main);
+    final id = '$_mark${from}box.$slot';
+    // What takes the place of the box is called like it, and so it's wherever that was put.
+    if (done && tick.replaces(empty)) {
+      return _picture(id, tick, at, box * (tick.line == null ? 1.4 : 1.1), group, main);
+    }
+    if (empty.isPlain) {
+      _put(
+        _frame(
+          id,
+          at: at,
+          w: box,
+          line: main,
+          corner: empty.isRound ? Frame.wholeCorner : _boxCorner,
+          wide: wide,
+          group: group,
+          own: empty.color,
+        ),
+      );
+    } else {
+      // The same for both is in grey until it's done, as a habit is.
+      final same = !done && empty.picture == tick.picture && empty.color == tick.chosen;
+      _picture(
+        id,
+        empty.but(chosen: () => same ? _notFelt : empty.color),
+        at,
+        box * (empty.line == null ? 1.3 : 1.05),
+        group,
+        main,
+        pale: same,
+      );
+    }
+    if (!done) return;
+    final name = '$_mark${from}tick.$slot';
+    tick.isPlain
+        ? _tick(name, tick, at, box, group, main, round: empty.isRound)
+        : _picture(name, tick, at, box * (tick.line == null ? 1.08 : 0.86), group, main);
   }
 
-  /// A box that's ticked off, around zero: to choose from.
-  static List<Thing> ticked(PlanLook look) {
+  /// What someone chose for a box, [side] large or a little less; lines in [main] unless there's
+  /// a colour for them.
+  void _picture(
+    String id,
+    Face face,
+    Offset at,
+    double side,
+    String group,
+    Color main, {
+    bool pale = false,
+  }) {
+    _pictured.add(id);
+    final all = switch (_pattern[everyOne(id)]) {
+      final Boxed one => one.pose,
+      _ => null,
+    };
+    final pose = Pose(at * _unit, turn: all?.turn ?? 0, scale: all?.scale ?? 1);
+    final wide = side * _unit;
+    final name = face.line;
+    _put(
+      name != null
+          ? Ink(
+              id: id,
+              strokes: _linesOf(name, wide / 240, face.chosen ?? main, math.max(0.4, side / 24)),
+              pose: pose,
+              size: Size.square(wide),
+              group: group,
+              printed: true,
+            )
+          : Sticker(
+              id: id,
+              picture: face.picture,
+              pose: pose,
+              size: _sized(face, wide),
+              pale: pale,
+              group: group,
+              printed: true,
+            ),
+    );
+  }
+
+  /// A box that's ticked off or not yet, around zero: to choose from.
+  static List<Thing> boxed(PlanLook look, {Map<Faced, Face> faces = const {}, bool done = true}) {
     final page = PlanPage(
       size: BookSize.a5.page,
-      look: look.but(each: PlanEach.day),
+      look: look.but(each: PlanEach.day, sections: const {PlanSection.task}, gathers: const []),
       days: [
         DayPlan(
           DateTime(2027),
           tasks: {
-            0: PlanEntry(id: '', planner: '', day: DateTime(2027), kind: PlanKind.task, done: true),
+            0: PlanEntry(id: '', planner: '', day: DateTime(2027), kind: PlanKind.task, done: done),
           },
+          faces: faces,
         ),
       ],
     );
     final box = page.made['${_mark}box.0']! as Boxed;
     return [
-      for (final one in [box, page.made['${_mark}tick.0']!]) one.moved(box.pose.at, Offset.zero),
+      for (final one in [box, ?page.made['${_mark}tick.0']]) one.moved(box.pose.at, Offset.zero),
     ];
   }
 
-  void _tick(String id, Offset at, double box, String group, Color color) {
+  /// What the planner puts in a box itself.
+  void _tick(
+    String id,
+    Face face,
+    Offset at,
+    double box,
+    String group,
+    Color color, {
+    required bool round,
+  }) {
     Frame form(FrameForm form, double side) => _frame(
       id,
       at: at,
@@ -817,18 +930,21 @@ class PlanPage {
       form: form,
       fill: color,
       wide: 0.6,
-      corner: look.round ? Frame.wholeCorner : 0.8,
+      corner: round ? Frame.wholeCorner : 0.8,
       group: group,
+      own: face.chosen,
     );
-    final tick = switch (look.tick) {
+    final sign = face.tick ?? PlanTick.check;
+    final tick = switch (sign) {
       PlanTick.check || PlanTick.cross || PlanTick.shell => _icon(
         id,
-        look.tick.name,
+        sign.name,
         at: at,
-        side: box * (look.tick == PlanTick.shell ? 0.98 : 0.86),
+        side: box * (sign == PlanTick.shell ? 0.98 : 0.86),
         color: color,
         wide: 1,
         group: group,
+        own: face.chosen,
       ),
       PlanTick.heart => form(FrameForm.heart, 0.62),
       PlanTick.star => form(FrameForm.star, 0.7),
@@ -1068,24 +1184,48 @@ class PlanPage {
     final scale = wide * (isFace ? 1.08 : 0.6) / 240;
     return Ink(
       id: id,
-      strokes: [
-        for (final line in planIcons[name] ?? planIcons['star']!)
-          Stroke(
-            nib: Nib.rule,
-            color: color,
-            // In a small circle the lines are thinner as well.
-            size: (isFace ? 0.8 : 0.6) * thin / Nib.rule.size,
-            points: [
-              for (var i = 0; i < line.length; i += 2) Offset(line[i] * scale, line[i + 1] * scale),
-            ],
-          ),
-      ],
+      // In a small circle the lines are thinner as well.
+      strokes: _linesOf(name, scale, color, (isFace ? 0.8 : 0.6) * thin),
       pose: pose,
       size: Size.square(wide * 0.8),
       group: group,
       printed: true,
     );
   }
+
+  static List<Stroke> _linesOf(String name, double scale, Color color, double wide) => [
+    for (final line in planIcons[name] ?? planIcons['star']!)
+      Stroke(
+        nib: Nib.rule,
+        color: color,
+        size: wide / Nib.rule.size,
+        points: [
+          for (var i = 0; i < line.length; i += 2) Offset(line[i] * scale, line[i + 1] * scale),
+        ],
+      ),
+  ];
+
+  /// Whether what's on the page is, or was, a picture for a box: that looks as [fresh] says now.
+  bool _wasPicture(Boxed own, Boxed fresh) =>
+      _boxes.contains(roleOf(fresh.id)) &&
+      (_pictured.contains(fresh.id) ||
+          own is Sticker ||
+          own is Ink && (roleOf(own.id).endsWith('box') || !isSign(own)));
+  static const _boxes = {'box', 'tick', '${_got}box', '${_got}tick'};
+
+  /// Whether [ink] is one of the signs the planner puts in a box itself, whatever its colour.
+  static bool isSign(Ink ink) => const ['check', 'cross', 'shell'].any((name) {
+    final lines = planIcons[name]!;
+    return lines.length == ink.strokes.length &&
+        lines.indexed.every((one) => one.$2.length == ink.strokes[one.$1].points.length * 2);
+  });
+
+  /// [own] as it looks now, for what's in it or goes along with it.
+  Boxed _asNow(Boxed own, Boxed fresh) => isFace(fresh.id)
+      ? _felt(own, fresh) as Boxed
+      : _wasPicture(own, fresh)
+      ? _placed(own, fresh) as Boxed
+      : own;
 
   /// A mood or a habit where and how large someone wants it, and for the rest as it is now.
   Thing _felt(Boxed own, Boxed fresh) {
@@ -1109,16 +1249,19 @@ class PlanPage {
       ),
       _ => fresh,
     };
-    return now
-        .posed(own.pose)
-        .marked(
-          locked: own.locked,
-          printed: own.printed,
-          flow: () => own.flow,
-          // One that was taken out of its circle stays apart.
-          group: () => own.group?.startsWith(_mark) ?? false ? fresh.group : own.group,
-        );
+    return _placed(own, now);
   }
+
+  /// [now] where [own] is.
+  static Thing _placed(Boxed own, Boxed now) => now
+      .posed(own.pose)
+      .marked(
+        locked: own.locked,
+        printed: own.printed,
+        flow: () => own.flow,
+        // One that was taken out of its circle stays apart.
+        group: () => own.group?.startsWith(_mark) ?? false ? now.group : own.group,
+      );
 
   // --------------------------------------------------------------- pages from before ----
 
@@ -1174,7 +1317,10 @@ class PlanPage {
 
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
   Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
-    (final Boxed own, final Boxed fresh) when isFace(fresh.id) => _felt(own, fresh),
+    (final Boxed own, final Boxed fresh) when isFace(fresh.id) || _wasPicture(own, fresh) => _asNow(
+      own,
+      fresh,
+    ),
     (final Words own, final Words fresh) when fresh.id == noteId =>
       own.flow == Flow.all ? own : _noted(own, fresh),
     (final Words own, final Words fresh)
@@ -1229,11 +1375,7 @@ class PlanPage {
   /// [thing] where it belongs when what it lies in is one of [own].
   Thing _heldIn(String holder, Thing thing, Map<String, Thing> all, Map<String, Thing> own) =>
       switch ((all[holder], own[holder])) {
-        (final Boxed from, final Boxed to) => _along(
-          thing,
-          from,
-          isFace(holder) ? _felt(to, from) as Boxed : to,
-        ),
+        (final Boxed from, final Boxed to) => _along(thing, from, _asNow(to, from)),
         _ => thing,
       };
 

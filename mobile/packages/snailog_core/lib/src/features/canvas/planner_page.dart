@@ -800,21 +800,18 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
 
   Future<void> _style() async {
     final book = _book!;
-    final look = await Navigator.push<PlanLook>(
+    final (before, boxes) = (_shelf.plans.looks[book.id]!, _shelf.plans.boxesOf(book.id));
+    final now = await Navigator.push<_PlanStyle>(
       context,
       MaterialPageRoute(
-        builder: (_) => _PlanStylePage(
-          _editor!,
-          look: _shelf.plans.looks[book.id]!,
-          book: book.id,
-          sample: _seen,
-        ),
+        builder: (_) =>
+            _PlanStylePage(_editor!, look: before, boxes: boxes, book: book.id, sample: _seen),
       ),
     );
-    if (look == null || !mounted) return;
-    if (sameLook(look, _shelf.plans.looks[book.id]!)) return;
+    if (now == null || !mounted) return;
+    if (sameLook(now.look, before) && _sameBoxes(now.boxes, boxes)) return;
     final tell = _undoneFrom(context, _shelf);
-    final undo = await _stored(context, () => _shelf.restyle(book, look, _day));
+    final undo = await _stored(context, () => _shelf.restyle(book, now.look, _day, now.boxes));
     if (undo == null || !mounted) return;
     tell(tr('Every page has the new style.'), undo);
     await _look();
@@ -831,6 +828,27 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       main: plans.looks[widget.book]!.main,
       everywhere: true,
       start: plans.moodOf(book.id, _day)?.name,
+    );
+    if (now.isEmpty || !mounted) return;
+    final tell = _undoneFrom(context, _shelf);
+    final undo = await _stored(context, () => _shelf.showFaces(book, now));
+    if (undo == null || !mounted) return;
+    tell(tr('They all look like this now, on every page.'), undo);
+    await _look();
+  }
+
+  /// The same for the boxes before tasks, and their ticks.
+  Future<void> _boxes() async {
+    final (plans, book) = (_shelf.plans, _book);
+    if (book == null) return;
+    final look = plans.looks[book.id]!;
+    final now = await _pickFaces(
+      context,
+      _editor!,
+      _boxesAs(look, (faced) => plans.faceOf(book.id, faced)),
+      main: look.main,
+      everywhere: true,
+      start: tickedBox,
     );
     if (now.isEmpty || !mounted) return;
     final tell = _undoneFrom(context, _shelf);
@@ -869,6 +887,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         (Icons.format_paint_outlined, tr('Planner style'), () => unawaited(_style())),
         if (_seen?.out.sections.contains(PlanSection.mood) ?? false)
           (Icons.emoji_emotions_outlined, tr('Mood'), () => unawaited(_moods())),
+        if (_seen?.out.sections.contains(PlanSection.task) ?? false)
+          (Icons.check_box_outlined, tr('Tick boxes'), () => unawaited(_boxes())),
       ],
       onEdit: () => unawaited(() async {
         await _toCover(book);
@@ -888,7 +908,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       unawaited(_about(PlanSpot(one.kind, entry: one, begins: one.begins, place: one.place)));
     }
 
-    return _DayList(plan, onTap: open);
+    return _DayList(_editor!.smalls, plan, look: _seen!.out.look, onTap: open);
   });
 
   // --------------------------------------------------------------------- on the page ----
@@ -1864,9 +1884,11 @@ class _LeftOver extends StatelessWidget {
 
 /// All that's planned on a day, also what its page has no line for.
 class _DayList extends StatelessWidget {
-  const _DayList(this.plan, {required this.onTap});
+  const _DayList(this.pictures, this.plan, {required this.look, required this.onTap});
 
+  final SmallPictures pictures;
   final DayPlan plan;
+  final PlanLook look;
   final ValueChanged<PlanEntry> onTap;
 
   @override
@@ -1889,9 +1911,7 @@ class _DayList extends StatelessWidget {
               final one = all[index];
               return ListTile(
                 leading: one.begins == null
-                    ? Icon(
-                        one.done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                      )
+                    ? _TaskBox(pictures, done: one.done, faces: plan.faces, look: look)
                     : Text(
                         clockTime(one.begins!),
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),

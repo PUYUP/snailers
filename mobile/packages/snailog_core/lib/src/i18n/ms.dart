@@ -553,6 +553,7 @@ const malay = <String, String>{
   'Email': 'E-mel',
   'Emoji': 'Emoji',
   'Emoji and stickers keep their own colours.': 'Emoji dan pelekat kekal dengan warnanya sendiri.',
+  'Emoji, icon or sticker': 'Emoji, ikon atau pelekat',
   'Empty': 'Kosong',
   'Empty the bin': 'Kosongkan tong sampah',
   'Empty the bin?': 'Kosongkan tong sampah?',
@@ -795,6 +796,7 @@ const malay = <String, String>{
   'I bought it': 'Saya beli',
   'I made': 'Saya telah membuat',
   'I want one too': 'Saya pun mahu',
+  'Icon': 'Ikon',
   'Icon {number}': 'Ikon {number}',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jika akaun wujud untuk {trim}, kami telah menghantar kod. Kod tamat dalam beberapa minit.',
@@ -802,8 +804,10 @@ const malay = <String, String>{
   'If you want to. At first only you can hear it.':
       'Jika anda mahu. Pada mulanya hanya anda boleh mendengarnya.',
   'Important': 'Penting',
+  'In place of the box': 'Menggantikan kotak',
   'In review': 'Dalam semakan',
   'In stock': 'Stok',
+  'In the box': 'Di dalam kotak',
   'In the cloud': 'Di awan',
   'In the feed now: {count}. Others no longer see those.':
       'Yang ada di feed sekarang: {count}. Orang lain tidak nampak lagi.',
@@ -2162,6 +2166,7 @@ const malay = <String, String>{
   'Throw away the planner': 'Buang planner',
   'Thrown away. Undo brings it back.': 'Dibuang. Batalkan untuk mengembalikannya.',
   'Thursday': 'Khamis',
+  'Tick boxes': 'Kotak semak',
   'Tick it off': 'Tandakan',
   'Ticket': 'Tiket',
   'Ticks': 'Tanda',

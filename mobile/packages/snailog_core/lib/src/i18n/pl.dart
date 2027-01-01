@@ -554,6 +554,7 @@ const polish = <String, String>{
   'Email': 'E-mail',
   'Emoji': 'Emoji',
   'Emoji and stickers keep their own colours.': 'Emoji i naklejki zachowują własne kolory.',
+  'Emoji, icon or sticker': 'Emoji, ikona lub naklejka',
   'Empty': 'Pusta',
   'Empty the bin': 'Opróżnij kosz',
   'Empty the bin?': 'Opróżnić kosz?',
@@ -794,6 +795,7 @@ const polish = <String, String>{
   'I bought it': 'Zakup za mną',
   'I made': 'Zrobione przeze mnie:',
   'I want one too': 'Też taki chcę',
+  'Icon': 'Ikona',
   'Icon {number}': 'Ikona {number}',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jeśli istnieje konto dla {trim}, wysłaliśmy kod. Wygasa za kilka minut.',
@@ -801,8 +803,10 @@ const polish = <String, String>{
   'If you want to. At first only you can hear it.':
       'Jeśli chcesz. Na początku słyszysz ją tylko ty.',
   'Important': 'Ważne',
+  'In place of the box': 'Zamiast pola',
   'In review': 'Sprawdzane',
   'In stock': 'Zapas',
+  'In the box': 'W polu',
   'In the cloud': 'W chmurze',
   'In the feed now: {count}. Others no longer see those.':
       'Teraz w feedzie: {count}. Inni przestaną je widzieć.',
@@ -2156,6 +2160,7 @@ const polish = <String, String>{
   'Throw away the planner': 'Wyrzuć planer',
   'Thrown away. Undo brings it back.': 'Wyrzucone. Cofnij, aby przywrócić.',
   'Thursday': 'Czwartek',
+  'Tick boxes': 'Pola wyboru',
   'Tick it off': 'Odhacz',
   'Ticket': 'Bilet',
   'Ticks': 'Ptaszki',

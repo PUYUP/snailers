@@ -552,6 +552,7 @@ const french = <String, String>{
   'Emoji': 'Émojis',
   'Emoji and stickers keep their own colours.':
       'Les émojis et les stickers gardent leurs propres couleurs.',
+  'Emoji, icon or sticker': 'Emoji, icône ou autocollant',
   'Empty': 'Vide',
   'Empty the bin': 'Vider la corbeille',
   'Empty the bin?': 'Vider la corbeille ?',
@@ -797,14 +798,17 @@ const french = <String, String>{
   'I bought it': 'Je l’ai acheté',
   'I made': 'J’ai fait',
   'I want one too': 'J’en veux un aussi',
+  'Icon': 'Icône',
   'Icon {number}': 'Icône {number}',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.': 'S’il existe un compte pour {trim}, on lui a envoyé un code. Il expire dans quelques minutes.',
   'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Si tu arrêtes, tu peux toujours écouter et télécharger ce qui est dans le cloud. Enregistrer reste gratuit.',
   'If you want to. At first only you can hear it.':
       'Si tu veux. Au départ, il n’y a que toi qui l’entends.',
   'Important': 'Important',
+  'In place of the box': 'À la place de la case',
   'In review': 'En cours d’examen',
   'In stock': 'En stock',
+  'In the box': 'Dans la case',
   'In the cloud': 'Dans le cloud',
   'In the feed now: {count}. Others no longer see those.':
       'Dans le fil en ce moment : {count}. Les autres ne les voient plus.',
@@ -2167,6 +2171,7 @@ const french = <String, String>{
   'Throw away the planner': 'Jeter le planner',
   'Thrown away. Undo brings it back.': 'Jeté. Annuler le fait revenir.',
   'Thursday': 'Jeudi',
+  'Tick boxes': 'Cases à cocher',
   'Tick it off': 'Cocher',
   'Ticket': 'Ticket',
   'Ticks': 'Coches',

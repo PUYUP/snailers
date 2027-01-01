@@ -171,7 +171,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
 - **Planner** (`planner*.dart`, `plan_page.dart`, `plan_wide.dart`, `shelf_plans.dart`): buku berjenis planner,
   satu halaman per hari, minggu, bulan, atau tahun yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
-  kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server.
+  kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), suasana hati (`Mood`, `MoodIcon`), dan rupa kotak centang
+  (`BoxIcon`) masing-masing satu baris di server.
   Di HP: `plans.json`.
   - **Setiap planner berdiri sendiri**: kebiasaan, centangnya, suasana hati, dan rupanya milik satu planner (`planner`
     di barisnya; kuncinya `<buku>_<id>`, di halaman cukup id-nya). Planner pertama dimulai dengan empat contoh
@@ -263,6 +264,15 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     dan terisi penuh warna itu saat dicentang. Emoji dan stiker abu-abu sampai dicentang, lalu berwarna di atas
     lingkaran muda. Untuk semua halaman lewat "Kebiasaan" di bawah halaman (ketuk ikonnya, atau namanya);
     "Warna ini untuk semua kebiasaan" ada di bagian warnanya.
+  - Kotak di depan tugas juga (`BoxIcon`, `Face`): bagian `box` (kosong) dan `tick` (sudah dicentang), untuk semua
+    halaman (titik tiga → "Kotak centang", atau "Gaya planner" → "Centang") atau satu halaman ("Hias halaman" →
+    ketuk kotaknya → "Ganti ikon"). Bawaan planner ditulis `box/square`, `box/round`, `tick/heart`, …: itu tetap
+    bingkai dan garis yang bisa diwarnai satu-satu di halaman. Yang lain (ikon, emoji, stiker) gambar seperti
+    suasana hati: di halaman hanya letak, putaran, dan besarnya. `alone`: tandanya menggantikan kotak; dua gambar
+    selalu saling menggantikan (`Face.replaces`), dan penggantinya memakai nama kotaknya supaya tetap di tempat
+    kotak itu. Gambar yang sama untuk keduanya abu-abu sampai dicentang. Warna yang dipilih terakhir berlaku:
+    "Semua begini" pada satu kotak menghapus warna yang dipilih untuk semua, dan sebaliknya. Himpunan memakai
+    rupa planner asalnya; lembar harian dan kartu Beranda ikut (`_TaskBox`). Halaman sebulan tidak punya kotak.
   - Baris yang hanya diberi warna, huruf, atau ukuran lain tetap mengikuti tempat barisnya saat jam ditambah atau
     dibuang; yang pernah digeser sendiri tetap di tempatnya. `Thing.flow` menyimpan apa yang ikut: `place`
     (letaknya) atau `all` (juga besarnya, seperti susunan di sana).

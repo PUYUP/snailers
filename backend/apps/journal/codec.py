@@ -17,6 +17,7 @@ from rest_framework.exceptions import ValidationError
 from apps.journal.models import (
     KEY_LENGTH,
     Book,
+    BoxIcon,
     Habit,
     HabitDay,
     HabitIcon,
@@ -625,6 +626,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     ),
     "moodicon": (MoodIcon, Shape({"mood": ("mood", word)}, _ICON)),
     "habiticon": (HabitIcon, Shape({"habit": ("habit", key)}, _ICON)),
+    "boxicon": (BoxIcon, Shape({"part": ("part", word)}, {**_ICON, "alone": ("alone", yes)})),
 }
 PICTURE = Shape(
     {

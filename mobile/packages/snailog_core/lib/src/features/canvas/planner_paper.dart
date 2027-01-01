@@ -101,6 +101,21 @@ class _PlannerPaperState extends ConsumerState<PlannerPaper> {
   List<String>? _order;
   DateTime? _orderOf;
 
+  /// For boxes that someone chose a picture for.
+  SmallPictures? _pictures;
+
+  SmallPictures _picturesOf(Shelf shelf) => _pictures ??= SmallPictures(
+    (id) async => shelf.has(id) ? shelf.stickerFile(id).readAsBytes() : null,
+    drawn: motifPicture,
+    most: 24,
+  );
+
+  @override
+  void dispose() {
+    _pictures?.dispose();
+    super.dispose();
+  }
+
   /// The planner that something new was written in last.
   String? _lastUsed;
 
@@ -351,7 +366,12 @@ class _PlannerPaperState extends ConsumerState<PlannerPaper> {
         _TaskLine(
           one,
           key: ValueKey(one.id),
-          color: today.shelf.plans.looks[one.planner]?.main ?? AppTheme.ink,
+          look: today.shelf.plans.looks[one.planner] ?? const PlanLook(main: AppTheme.ink),
+          boxes: today.shelf.plans.boxesOf(
+            one.planner,
+            today.shelf.plans.eachOf(one.planner).startOf(today.day),
+          ),
+          pictures: _picturesOf(today.shelf),
           planner: several ? names[one.planner] : null,
           onTick: () => unawaited(_tick(today, one)),
           onOpen: () => unawaited(_toDay(one)),
@@ -477,7 +497,9 @@ class _Progress extends StatelessWidget {
 class _TaskLine extends StatelessWidget {
   const _TaskLine(
     this.one, {
-    required this.color,
+    required this.look,
+    required this.boxes,
+    required this.pictures,
     required this.onTick,
     required this.onOpen,
     this.planner,
@@ -486,8 +508,10 @@ class _TaskLine extends StatelessWidget {
 
   final PlanEntry one;
 
-  /// That of its planner.
-  final Color color;
+  /// That of its planner, and what was picked for the boxes there.
+  final PlanLook look;
+  final Map<Faced, Face> boxes;
+  final SmallPictures pictures;
 
   /// Its name, when there are more.
   final String? planner;
@@ -509,10 +533,16 @@ class _TaskLine extends StatelessWidget {
           onTap: onTick,
           child: SizedBox.square(
             dimension: 44,
-            child: Icon(
-              one.done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-              size: 28,
-              color: color,
+            child: Center(
+              child: _TaskBox(
+                pictures,
+                done: one.done,
+                faces: boxes,
+                look: look,
+                size: 28,
+                color: look.main,
+                onPaper: true,
+              ),
             ),
           ),
         ),

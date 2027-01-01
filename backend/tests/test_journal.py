@@ -18,6 +18,7 @@ from apps.collection.models import Item
 from apps.journal import recordings
 from apps.journal.models import (
     Book,
+    BoxIcon,
     Habit,
     HabitDay,
     HabitIcon,
@@ -43,7 +44,16 @@ from tests.test_feed import call, client_for, creation
 pytestmark = pytest.mark.django_db
 
 JOURNAL = "/api/v1/journal"
-OF_A_PLANNER = ("entry", "routine", "habit", "habitday", "mood", "moodicon", "habiticon")
+OF_A_PLANNER = (
+    "entry",
+    "routine",
+    "habit",
+    "habitday",
+    "mood",
+    "moodicon",
+    "habiticon",
+    "boxicon",
+)
 PLANNED = ("planner", *OF_A_PLANNER)
 
 ENTITIES: dict[str, dict[str, Any]] = {
@@ -118,6 +128,16 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "ratio": 1.4,
         "color": 0xFF84492A,
         "chosen": 0xFF4E9F5B,
+        "planner": "b1",
+        "day": "2027-01-06",
+    },
+    "boxicon": {
+        "part": "tick",
+        "picture": "emoji/🌸",
+        "ratio": 1.0,
+        "color": 0xFF84492A,
+        "chosen": 0xFF4E9F5B,
+        "alone": True,
         "planner": "b1",
         "day": "2027-01-06",
     },
@@ -773,7 +793,7 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
         erase_owner_journal(me.user)  # type: ignore[attr-defined]
         me.user.delete()  # type: ignore[attr-defined]
     assert not default_storage.exists(file)
-    planned = (PlanEntry, HabitDay, HabitIcon, Mood, MoodIcon)
+    planned = (PlanEntry, HabitDay, HabitIcon, Mood, MoodIcon, BoxIcon)
     for model in (Shelf, Book, Page, Thing, Stroke, Picture, *planned):
         assert not model.objects.exists()
 
