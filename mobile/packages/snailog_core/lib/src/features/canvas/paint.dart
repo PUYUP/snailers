@@ -8,6 +8,7 @@ import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../../ui/packs/motif.dart';
 import 'fonts.dart';
+import 'hand.dart';
 import 'photo_cuts.dart';
 import 'rolls.dart';
 import 'things.dart';
@@ -50,7 +51,9 @@ void paintThing(Canvas canvas, Thing thing, Pictures pictures, {bool once = fals
 int weightOf(Thing thing) => switch (thing) {
   Tape() => _tapeWeight(thing),
   Ink(:final strokes) => strokes.fold(0, (sum, one) => sum + _strokeWeight(one)),
-  Words(:final style) => style.opacity < 1 || style.shadow != Shade.none ? 4 : 2,
+  Words(:final style, :final hand) =>
+    (style.opacity < 1 || style.shadow != Shade.none ? 4 : 2) +
+        (hand?.strokes.fold(0, (sum, one) => sum! + _strokeWeight(one)) ?? 0),
   Photo(:final holes, :final piece) => 8 + holes.length * 2 + (piece == null ? 0 : 4),
   Sticker() || Frame() => 2,
 };
@@ -182,7 +185,8 @@ ui.Picture _goOn(
 
 /// Whether it can look otherwise later on: when its picture has been read, its font fetched.
 bool _waits(Thing thing) => switch (thing) {
-  Sticker() || Photo() || Words() => true,
+  Sticker() || Photo() => true,
+  Words(:final hand) => hand == null,
   Tape(:final roll) => washiOf(roll) != null,
   Ink(:final strokes) => strokes.any((one) => one.ownPrint != null),
   _ => false,
@@ -278,6 +282,8 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
             ..strokeWidth = boxed.wide / boxed.pose.scale,
         );
       }
+    case Words(hand: final hand?):
+      _paintHand(canvas, hand, boxed.style, box);
     case Words():
       _paintWords(canvas, boxed.text, boxed.style, box);
   }
@@ -1846,6 +1852,145 @@ void _paintWords(Canvas canvas, String text, WordStyle style, Rect box) {
   top.paint(canvas, Offset.zero);
   if (style.opacity < 1) canvas.restore();
   canvas.restore();
+}
+
+/// One line of handwriting, in [color] when it has none of its own or [solid].
+void paintHandStroke(
+  Canvas canvas,
+  Stroke stroke,
+  Color color, {
+  bool solid = false,
+  double wider = 1,
+  double more = 0,
+}) {
+  final full = Hand.full(stroke);
+  final marks = stroke.nib == Nib.marker;
+  paintStroke(
+    canvas,
+    Stroke(
+      nib: full.nib,
+      color: stroke.color == Hand.ink || solid && !marks ? color : stroke.color,
+      size: marks ? full.size : full.size * wider + more * 2 / full.nib.size,
+      points: full.points,
+      pressures: full.pressures,
+    ),
+  );
+}
+
+/// What [hand] has in [box], with all that words in [style] can have.
+void _paintHand(Canvas canvas, Hand hand, WordStyle style, Rect box) {
+  final letters = style.size;
+  final whole = box.inflate(letters * 1.4);
+  if (style.opacity < 1) {
+    canvas.saveLayer(
+      whole,
+      Paint()..color = const Color(0xFF000000).withValues(alpha: style.opacity),
+    );
+  }
+  final backing = Paint()..color = style.backColor;
+  if (style.back == Backing.label) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          box.left - letters * 0.35,
+          box.top - letters * 0.12,
+          box.right + letters * 0.35,
+          box.bottom + letters * 0.12,
+        ),
+        Radius.circular(letters * 0.3),
+      ),
+      backing,
+    );
+  }
+  for (final (index, row) in hand.rows.indexed) {
+    if (row.isEmpty) continue;
+    final wide = hand.widths[index];
+    final (:at, :scale) = handRow(style, box.size, index, wide: wide);
+    canvas
+      ..save()
+      ..translate(box.center.dx + at.dx, box.center.dy + at.dy)
+      ..scale(scale);
+    final from = row.fold(wide, (least, one) => math.min(least, one.bounds.left));
+    if (style.back == Backing.marker) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(from - 1, Hand.foot - 4.6, wide + 1, Hand.foot + 1.4),
+          const Radius.circular(0.7),
+        ),
+        backing,
+      );
+    }
+    if (style.italic) {
+      canvas
+        ..translate(0.2 * Hand.foot, 0)
+        ..skew(-0.2, 0);
+    }
+    final wider = style.bold ? 1.5 : 1.0;
+    void all({Color? color, double more = 0}) {
+      // What's marked lies under what's written.
+      for (final marks in color == null ? const [true, false] : const [false]) {
+        for (final one in row) {
+          if ((one.nib == Nib.marker) != marks) continue;
+          paintHandStroke(
+            canvas,
+            one,
+            color ?? style.color,
+            solid: color != null || style.solid,
+            wider: wider,
+            more: more,
+          );
+        }
+      }
+    }
+
+    void shade(Offset by, Color color, double blur, double more) {
+      canvas
+        ..save()
+        ..translate(by.dx, by.dy);
+      if (blur > 0) {
+        canvas.saveLayer(
+          Rect.fromLTRB(-3, -3, wide + 3, Hand.high + 3),
+          Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        );
+      }
+      all(color: color, more: more);
+      if (blur > 0) canvas.restore();
+      canvas.restore();
+    }
+
+    final edge = style.edge * 6;
+    switch (style.shadow) {
+      case Shade.none:
+        break;
+      case Shade.soft:
+        shade(const Offset(0.25, 0.45), style.shadowColor.withValues(alpha: 0.6), 0.35, edge);
+      case Shade.hard:
+        shade(const Offset(0.45, 0.45), style.shadowColor, 0, edge);
+      case Shade.glow:
+        shade(Offset.zero, style.shadowColor, 0.7, edge + 0.2);
+    }
+    if (edge > 0) all(color: style.edgeColor, more: edge);
+    all();
+    for (final (on, y) in [(style.underline, Hand.foot + 1.5), (style.strike, Hand.foot - 2.3)]) {
+      if (!on) continue;
+      paintHandStroke(
+        canvas,
+        Stroke(
+          nib: Nib.pen,
+          color: style.color,
+          size: 0.8,
+          points: [
+            Offset(from - 0.8, y + 0.3),
+            Offset((from + wide) / 2, y - 0.3),
+            Offset(wide + 0.8, y),
+          ],
+        ),
+        style.color,
+      );
+    }
+    canvas.restore();
+  }
+  if (style.opacity < 1) canvas.restore();
 }
 
 /// How large the box of [text] is: as wide as it, but no wider than [room], or [width].

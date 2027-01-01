@@ -2484,6 +2484,7 @@ const malay = <String, String>{
   'Write…': 'Tulis…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Menulis, menghias dan membuat pelekat atau setem juga boleh tanpa internet.',
+  'Written by hand': 'Tulisan tangan',
   'Wrong one': 'Tersalah barang',
   'Year': 'Tahun',
   'Year after': 'Setahun kemudian',

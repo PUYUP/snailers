@@ -32,6 +32,7 @@ extension Planning on Shelf {
       plans.read(json);
       stale.addAll((json['stale'] as List<Object?>? ?? const []).cast());
       _laidBefore = json['laid'] != _wayOfLaying;
+      unawaited(Hands.clear(_folder, [..._hands], plans.hands.toSet()));
     } on Object {
       // The server has it too.
       await plansFile.copy('${plansFile.path}.${DateTime.now().millisecondsSinceEpoch}');
@@ -46,8 +47,10 @@ extension Planning on Shelf {
     planned.value++;
     final text =
         '{"laid":$_wayOfLaying,"stale":${jsonEncode([...stale])},${plans.text.substring(1)}';
+    final hands = plans.hands.toSet();
     final written = _next(() async {
       try {
+        await Hands.keep(_folder, hands);
         await Shelf._keepText(plansFile, text);
       } on Object {
         plans.touched = true;
@@ -131,6 +134,7 @@ extension Planning on Shelf {
     gathered: gatheredFor(plans.looks[book.id]!, day),
     pattern: pattern,
     lines: leaf?.paper.gone ?? const {},
+    pens: plans.pens,
     ground: PlanPage.groundOf(leaf?.paper),
     also: {
       for (final thing in leaf?.things ?? const <Thing>[])
@@ -568,6 +572,10 @@ extension Planning on Shelf {
       Leaf(paper: PlanPage.madeFor(seen.paper), things: seen.things),
     )).over(seen);
     final changes = <String, Json?>{};
+    final inHand = {
+      for (final one in leaf.things)
+        if (one is Words) one.id: ?one.hand,
+    };
     for (final MapEntry(key: name, value: text) in said.entries) {
       final spot = out.spots[name];
       if (spot == null) continue;
@@ -590,7 +598,17 @@ extension Planning on Shelf {
             begins: spot.begins,
             place: spot.place,
           );
-      changes.addAll(_entry(null, entry.but(text: text, skipped: false)));
+      changes.addAll(
+        _entry(
+          null,
+          entry.but(
+            text: text,
+            skipped: false,
+            // None any more when someone typed over it.
+            hand: () => inHand[name] == null ? null : entry.hand ?? inHand[name],
+          ),
+        ),
+      );
     }
     for (final slot in undone) {
       final one = out.spots['plan.task.$slot']?.entry;

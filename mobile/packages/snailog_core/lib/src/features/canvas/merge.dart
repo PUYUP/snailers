@@ -84,6 +84,9 @@ Json? mergeData(String kind, {required Json? base, required Json? mine, required
           _number(mine[name]),
           _number(theirs[name]) + _number(mine[name]) - _number(had[name]),
         ),
+        // What was written by hand, and what was read in it: never of two different ones.
+        ('entry' || 'routine', 'text') when !same(mine['hand'], had['hand']) => mine[name],
+        ('entry' || 'routine', 'text') when !same(theirs['hand'], had['hand']) => theirs[name],
         _ when same(mine[name], had[name]) => theirs[name],
         _ => mine[name],
       },

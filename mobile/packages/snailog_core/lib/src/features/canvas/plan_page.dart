@@ -10,6 +10,7 @@ import 'package:flutter/painting.dart' show HSVColor;
 
 import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
+import 'hand.dart';
 import 'plan_icons.dart';
 import 'planner.dart';
 import 'shelf.dart';
@@ -168,9 +169,11 @@ class PlanPage {
     this.pattern = const Leaf(),
     this.lines = const {},
     this.ground,
+    Map<String, Hand> pens = const {},
     Set<PlanSection> also = const {},
     bool strict = false,
-  }) : sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(days)} {
+  }) : pens = look.penned ? pens : const {},
+       sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(days)} {
     _build();
   }
 
@@ -199,6 +202,9 @@ class PlanPage {
   /// The colour of the paper of this page, where that's another than those of the others: see
   /// [groundOf].
   final Color? ground;
+
+  /// What was written once, by [Penned.keyOf]: days, months, headings and figures.
+  final Map<String, Hand> pens;
 
   /// A line that's on a page ([there]) or not, whatever the look says. [slot] is the end of the
   /// names of what's in it.
@@ -412,6 +418,7 @@ class PlanPage {
       days: days,
       gathered: gathered,
       lines: lines,
+      pens: pens,
       ground: tones.paper,
       also: sections,
     )._made;
@@ -512,11 +519,29 @@ class PlanPage {
     Color? ink,
     TextAlign align = TextAlign.left,
     bool label = false,
+    Hand? hand,
+    double? row,
   }) {
     final chosen = switch (_pattern[everyOne(id)]) {
       final Words one => one,
       _ => null,
     };
+    final pen = hand ?? _penned(id, text);
+    if (pen != null || row != null) {
+      return _inkWords(
+        id,
+        text,
+        pen,
+        chosen,
+        x: x,
+        y: y,
+        w: w,
+        row: row ?? math.min(letters * Hand.tall, (h ?? double.infinity) * 1.3),
+        ink: ink ?? (label ? inkOn(look.soft) : _ink),
+        align: align,
+        label: label,
+      );
+    }
     var style =
         chosen?.style ??
         WordStyle(
@@ -555,6 +580,135 @@ class PlanPage {
       printed: true,
     );
   }
+
+  /// What's written by hand on a line that's [row] high, its middle at [y]; or with no [hand] the
+  /// line that can be written on. [chosen] is how all of its kind look.
+  Words _inkWords(
+    String id,
+    String text,
+    Hand? hand,
+    Words? chosen, {
+    required double x,
+    required double y,
+    required double w,
+    required double row,
+    required Color ink,
+    TextAlign align = TextAlign.left,
+    bool label = false,
+  }) {
+    final style =
+        chosen?.style ??
+        WordStyle(
+          font: label ? look.title : look.text,
+          color: ink,
+          align: align,
+          back: label ? Backing.label : Backing.none,
+          backColor: look.soft,
+        );
+    final fits = row / Hand.tall * _unit;
+    // As large as someone wants all of them, if there's room for that.
+    final wanted = switch (chosen) {
+      final Words one => math.min(_inkSize(one), fits * 1.25),
+      _ => fits,
+    };
+    final room = w / (chosen?.pose.scale ?? 1) * _unit;
+    final (hand: shown, :scale) = hand == null || label || id == noteId
+        ? (hand: hand, scale: 1.0)
+        : hand.folded(room / (wanted * Hand.tall / Hand.high));
+    final now = style.copyWith(
+      size: _round(wanted * scale),
+      rows: label ? 1.2 : _round(Hand.tall / scale / (shown?.rows.length ?? 1)),
+    );
+    return Words(
+      id: id,
+      text: text,
+      style: now,
+      hand: shown == null ? null : _seen(shown),
+      fitted: false,
+      pose: Pose(
+        Offset((x + w / 2) * _unit, y * _unit),
+        turn: chosen?.pose.turn ?? 0,
+        scale: chosen?.pose.scale ?? 1,
+      ),
+      size: Size(room, now.size * now.rows * (id == noteId ? 1 : shown?.rows.length ?? 1)),
+      printed: true,
+    );
+  }
+
+  /// The letters of [one] if they're written by hand: each font has its own idea of how large that
+  /// is.
+  static double _inkSize(Words one) =>
+      one.hand == null ? one.style.size / _factor(one.style.font) : one.style.size;
+
+  /// What says the day, the hour or the name of a part, in the words someone wrote once: all of
+  /// it, or null.
+  Hand? _penned(String id, String text) =>
+      pens.isEmpty || text.isEmpty || !_isPenned.contains(roleOf(id)) ? null : asPenned(text, pens);
+  static const _isPenned = {'day', 'date', 'hour', 'title', 'when', 'num', 'weekday'};
+
+  /// The signs between words that nobody has to write.
+  static const _signs = {
+    '.': [0.1, 9.9, 0.2, 10.1],
+    ',': [0.3, 9.6, 0.3, 10.2, -0.2, 11.3],
+    ':': null,
+    '·': [0.1, 7.2, 0.2, 7.3],
+    '-': [0.0, 7.4, 1.9, 7.2],
+    '–': [0.0, 7.4, 2.8, 7.1],
+    '/': [0.0, 10.8, 2.2, 3.6],
+  };
+
+  /// What [text] is made of: words and single figures. Without what's drawn anyway.
+  static List<String> piecesOf(String text) => [
+    for (final found in RegExp(r'[0-9]|[^0-9\s.,:·–/-]+').allMatches(text)) found[0]!,
+  ];
+
+  /// [text] out of [pens]; null when something of it isn't there.
+  static Hand? asPenned(String text, Map<String, Hand> pens) {
+    final row = <Stroke>[];
+    var at = 0.0;
+    var (first, spaced) = (true, false);
+    void put(Iterable<Stroke> strokes, double before) {
+      if (!first) at += spaced ? 3.4 : before;
+      final all = [for (final one in strokes) one.shifted(Offset(at, 0))];
+      row.addAll(all);
+      at = Hand.widthOf(all);
+      (first, spaced) = (false, false);
+    }
+
+    for (final found in RegExp(r'\s+|[0-9]|[.,:·–/-]|[^0-9\s.,:·–/-]+').allMatches(text)) {
+      final piece = found[0]!;
+      if (piece.trim().isEmpty) {
+        spaced = true;
+      } else if (_signs.containsKey(piece)) {
+        final like = row.lastOrNull;
+        final points = _signs[piece];
+        put([
+          for (final line
+              in points == null
+                  ? [
+                      _signs['.']!,
+                      const [0.1, 6.0, 0.2, 6.2],
+                    ]
+                  : [points])
+            Stroke(
+              nib: like?.nib ?? Nib.pen,
+              color: like?.color ?? Hand.ink,
+              size: like?.size ?? 1,
+              points: [for (var i = 0; i < line.length; i += 2) Offset(line[i], line[i + 1])],
+            ),
+        ], 0.9);
+      } else if (pens[Penned.keyOf(piece)] case final hand?) {
+        put(hand.strokes, 1);
+      } else {
+        return null;
+      }
+    }
+    return row.isEmpty ? null : Hand([row]);
+  }
+
+  /// Ink that can't be seen on dark paper is as much lighter as it takes.
+  Hand _seen(Hand hand) =>
+      inkOn(_ground) == _light ? hand.toned((color) => seenOn(color, _ground)) : hand;
 
   static double _round(double value) => (value * 100).roundToDouble() / 100;
 
@@ -651,7 +805,8 @@ class PlanPage {
 
   void _put(Thing thing) => _made[thing.id] = thing;
 
-  void _say(Words words, PlanSpot spot) {
+  /// [words] as they are on the page, on a line that's [row] high.
+  void _say(Words words, PlanSpot spot, double row) {
     // One can be set out otherwise: where nothing's written yet, that's known as well.
     final placed = switch (_set ? _pattern[words.id] : null) {
       final Words one => _content(_flowed(one, words), words) as Words,
@@ -659,7 +814,43 @@ class PlanPage {
     };
     spots[words.id] = spot;
     written[words.id] = placed;
-    if (words.text.isNotEmpty) _put(words);
+    _highs[words.id] = row * _unit / words.pose.scale;
+    if (words.text.isNotEmpty || words.hand != null) _put(words);
+  }
+
+  /// How high the lines are that can be written on; in a month there's no room for that.
+  final Map<String, double> _highs = {};
+
+  /// The line called [slot] for someone to write on by hand, if there is one: where [now] is, the
+  /// words that are there on this page, or else where they would be.
+  /// With [rows] for a note, closer together when that's more than it has lines.
+  Words? lineAt(String slot, {Words? now, int rows = 1}) {
+    final (high, own) = (_highs[slot], now ?? written[slot]);
+    if (high == null || own == null || high <= 0) return null;
+    // Larger or smaller than the others: so is its line.
+    final times = _inkSize(own) / _inkSize(written[slot]!);
+    final all = slot == noteId ? math.max(rows, noteRows) : 1;
+    final row = high * times * (slot == noteId ? math.min(1, noteRows / all) : 1);
+    return _asHigh(
+      own.changed(hand: () => null),
+      own.style.copyWith(size: row / Hand.tall, rows: Hand.tall),
+      rows: all,
+    );
+  }
+
+  /// How many lines a note has on this page.
+  int noteRows = 1;
+
+  /// [own] in [style]: what's above its left corner stays there, or beside its middle where
+  /// there's one line.
+  static Words _asHigh(Words own, WordStyle style, {required int rows}) {
+    final size = Size(own.size.width, style.size * style.rows * rows);
+    final down = own.id == noteId ? (size.height - own.size.height) / 2 : 0.0;
+    return own.changed(
+      style: style,
+      size: size,
+      pose: Pose(own.pose.outside(Offset(0, down)), turn: own.pose.turn, scale: own.pose.scale),
+    );
   }
 
   static const _left = 18.0, _right = 328.0;
@@ -818,7 +1009,13 @@ class PlanPage {
 
   /// On a label, its middle at [y].
   void _label(String id, String text, double x, double y, double most, double letters) {
-    final wide = math.min(most, _wide(text, look.title) * letters * 1.16 + 2);
+    final pen = _penned(id, text);
+    final wide = math.min(
+      most,
+      pen == null
+          ? _wide(text, look.title) * letters * 1.16 + 2
+          : pen.width * letters * Hand.tall / Hand.high + 4,
+    );
     _put(
       _words(
         id,
@@ -924,8 +1121,11 @@ class PlanPage {
           w: right - left - wide - 5 - (rings ? 18 : 0),
           h: high - 1,
           letters: letters,
+          hand: entry?.hand,
+          row: entry?.hand == null ? null : high,
         ),
         PlanSpot(PlanKind.plan, entry: entry, begins: begins),
+        high,
       );
       if (rings) {
         _put(
@@ -973,8 +1173,11 @@ class PlanPage {
           w: right - left - box - 7,
           h: high - 1,
           letters: _lettersIn(high),
+          hand: entry?.hand,
+          row: entry?.hand == null ? null : high,
         ),
         PlanSpot(PlanKind.task, entry: entry, place: row),
+        high,
       );
     }
   }
@@ -1159,10 +1362,33 @@ class PlanPage {
     for (var line = 0; line < lines; line++) {
       _rule('under', '$line', left, right, from + gap * (line + 1));
     }
+    noteRows = lines;
+    final hand = plan.note?.hand;
     _say(
-      _onLines(plan.note?.text ?? '', left, right - left, from, lines, gap),
+      hand == null
+          ? _onLines(plan.note?.text ?? '', left, right - left, from, lines, gap)
+          : _inkLines(hand, left, right - left, from, lines, gap),
       PlanSpot(PlanKind.note, entry: plan.note, place: 0),
+      gap,
     );
+  }
+
+  /// A note in someone's own hand. With more rows than there are lines they're closer together.
+  Words _inkLines(Hand hand, double x, double w, double top, int lines, double gap) {
+    final row = gap * math.min(1, lines / hand.rows.length);
+    final words = _words(
+      noteId,
+      plan.note?.text ?? '',
+      x: x,
+      y: top + row / 2,
+      w: w,
+      letters: 1,
+      hand: hand,
+      row: row,
+    );
+    // They stay on the lines, however large someone writes.
+    final style = words.style.copyWith(rows: _round(row * _unit / words.style.size));
+    return _asHigh(words, style, rows: hand.rows.length);
   }
 
   /// Written on the lines, which are [gap] apart, or closer together when it's more than fits on
@@ -1236,6 +1462,7 @@ class PlanPage {
 
   /// [own] is where someone wants the note: as much of it as there's paper below.
   Words _noted(Words own, Words fresh) {
+    if (own.hand != null || fresh.hand != null) return _handed(own, fresh);
     final text = plan.note?.text;
     if (text == null) return _retold(own, fresh.text);
     final Words(:style, :size, :pose) = own;
@@ -1504,8 +1731,46 @@ class PlanPage {
 
   // ------------------------------------------------- what someone made of it, over that ----
 
+  /// [own] with what's written now: by hand where it was typed before, or the other way round,
+  /// it's about as large as it was, and in the same place.
+  static Words _handed(Words own, Words fresh) {
+    final hand = fresh.hand;
+    if (hand == null) {
+      final typed = own.style.copyWith(
+        size: _round(own.style.size * _factor(own.style.font)),
+        rows: fresh.style.rows,
+      );
+      return _retold(
+        _asHigh(own.changed(text: '', hand: () => null, style: typed), typed, rows: 1),
+        fresh.text,
+      );
+    }
+    final now = own.changed(text: fresh.text, hand: () => hand);
+    if (own.hand != null && own.hand!.rows.length == hand.rows.length) return now;
+    // As much larger or smaller than the others as it was.
+    final high = own.hand == null ? 1 : own.hand!.rows.length * own.style.rows / Hand.tall;
+    final line = _inkSize(own) * high * Hand.tall;
+    final rows = fresh.size.height / fresh.style.size / fresh.style.rows;
+    final style = own.style.copyWith(
+      size: _round(line / fresh.style.rows / rows),
+      rows: fresh.style.rows,
+    );
+    return _asHigh(now, style, rows: hand.rows.length);
+  }
+
+  /// Days and headings someone wrote once look everywhere as they wrote them; but not what they
+  /// put in the place of those.
+  Thing _content(Thing own, Thing fresh) => switch ((_contentOf(own, fresh), fresh)) {
+    (final Words now, final Words fresh)
+        when (now.hand != null || fresh.hand != null) &&
+            now.text == fresh.text &&
+            !Hand.same(now.hand, fresh.hand) =>
+      _handed(now, fresh),
+    (final now, _) => now,
+  };
+
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
-  Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
+  Thing _contentOf(Thing own, Thing fresh) => switch ((own, fresh)) {
     (final Boxed own, final Boxed fresh) when isFace(fresh.id) || _wasPicture(own, fresh) => _asNow(
       own,
       fresh,
@@ -1525,6 +1790,7 @@ class PlanPage {
   /// [own] with other words in it, as wide as it was and from the same corner on.
   static Words _retold(Words own, String text) {
     if (text == own.text) return own;
+    if (own.hand != null) return own.changed(text: text);
     final Words(:style, :size, :pose) = own;
     final letter = style.size / _factor(style.font) + style.spacing * style.size;
     final wide = own.fitted
@@ -1637,8 +1903,18 @@ class PlanPage {
   /// hour or a heading that someone wrote over stays that.
   static Words _asLargeAs(Words own, Words fresh) {
     final says = _written.contains(roleOf(fresh.id)) || isDated(fresh.id);
+    if (fresh.hand != null && (says || own.text == fresh.text)) {
+      return own.changed(
+        text: fresh.text,
+        hand: () => fresh.hand,
+        style: own.style.copyWith(size: fresh.style.size, rows: fresh.style.rows),
+        size: fresh.size,
+        pose: fresh.pose,
+      );
+    }
     var size = fresh.style.size;
-    if (own.style.font != fresh.style.font || own.style.bold != fresh.style.bold) {
+    if (fresh.hand == null &&
+        (own.style.font != fresh.style.font || own.style.bold != fresh.style.bold)) {
       // Another font can be wider: it has to go in as many rows.
       final rows = math.max(1, (fresh.size.height / (fresh.style.size * fresh.style.rows)).round());
       final letter = size / _factor(own.style.font) + own.style.spacing * size;
@@ -1647,6 +1923,7 @@ class PlanPage {
     }
     final now = own.changed(
       text: fresh.text,
+      hand: () => null,
       style: own.style.copyWith(size: size, rows: fresh.style.rows),
       size: fresh.size,
       pose: fresh.pose,
@@ -1916,7 +2193,15 @@ class PlanPage {
         final long = thing.id == noteId || look.each != PlanEach.day
             ? spots[thing.id]?.entry?.text
             : null;
-        if (long == null ? text != (before?.text ?? '') : !_isOf(text, long)) said[thing.id] = text;
+        final there = spots[thing.id]?.entry;
+        final other = there != null && (thing.hand == null) != (there.hand == null);
+        if (long == null || thing.hand != null
+            ? text != (before?.text ?? '')
+            : !_isOf(text, long)) {
+          said[thing.id] = text;
+        } else if (other && text.isNotEmpty && look.each != PlanEach.month) {
+          said[thing.id] = text;
+        }
         // Only other words in it: it's still where all of them are.
         if (before != null && thing.printed && _isSet(thing, before)) {
           thing = before;

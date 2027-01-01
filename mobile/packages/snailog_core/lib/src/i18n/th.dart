@@ -2440,6 +2440,7 @@ const thai = <String, String>{
   'Write…': 'เขียน…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'เขียน ตกแต่ง และทำสติกเกอร์หรือแสตมป์ก็ทำได้โดยไม่มีอินเทอร์เน็ต',
+  'Written by hand': 'ลายมือเขียน',
   'Wrong one': 'ผิดชิ้น',
   'Year': 'ปี',
   'Year after': 'ปีถัดไป',

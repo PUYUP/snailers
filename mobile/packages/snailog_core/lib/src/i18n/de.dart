@@ -2487,6 +2487,7 @@ const german = <String, String>{
   'Write…': 'Schreib …',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Schreiben, verzieren und Sticker oder Briefmarken machen geht auch ohne Internet.',
+  'Written by hand': 'Handschriftlich',
   'Wrong one': 'Falsches',
   'Year': 'Jahr',
   'Year after': 'Jahr danach',

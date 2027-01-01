@@ -2373,6 +2373,7 @@ const korean = <String, String>{
   'Write…': '쓰기…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       '쓰고, 꾸미고, 스티커나 우표를 만드는 것도 인터넷 없이 할 수 있어요.',
+  'Written by hand': '손글씨',
   'Wrong one': '잘못 고름',
   'Year': '연도',
   'Year after': '다음 해',

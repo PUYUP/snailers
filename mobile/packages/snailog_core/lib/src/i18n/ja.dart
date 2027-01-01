@@ -2358,6 +2358,7 @@ const japanese = <String, String>{
   'Write…': '書く…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       '書いたり、飾ったり、シールや切手を作ったりするのも、インターネットなしでできます。',
+  'Written by hand': '手書き',
   'Wrong one': '違うもの',
   'Year': '年',
   'Year after': '次の年',

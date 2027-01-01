@@ -6,9 +6,11 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
+import 'package:crypto/crypto.dart' show sha1;
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 
 import '../../i18n/tr.dart';
+import 'hand.dart';
 import 'shelf.dart' show Json, PageLabel, Ruling;
 
 DateTime dateOf(DateTime at) => DateTime(at.year, at.month, at.day);
@@ -303,6 +305,7 @@ class PlanLook {
     this.hours = usualHours,
     this.gathers = const [],
     this.names = const {},
+    this.penned = true,
   });
 
   factory PlanLook.fromJson(Json json) {
@@ -341,6 +344,7 @@ class PlanLook {
         },
         _ => const {},
       },
+      penned: json['penned'] != false,
     );
   }
 
@@ -372,6 +376,9 @@ class PlanLook {
   static const longestName = 24;
   String nameOf(PlanSection section) => names[section] ?? sectionName(section);
 
+  /// Days, figures and headings are on its pages the way someone wrote them: see [Penned].
+  final bool penned;
+
   /// What a box is, and what's put in it, as long as nobody picked something else.
   Face usual(Faced part) => part == emptyBox ? Face.box(round: round) : Face.ticked(tick);
 
@@ -389,6 +396,7 @@ class PlanLook {
     List<int>? hours,
     List<String>? gathers,
     Map<PlanSection, String>? names,
+    bool? penned,
   }) => PlanLook(
     each: each ?? this.each,
     title: title ?? this.title,
@@ -403,6 +411,7 @@ class PlanLook {
     hours: hours ?? this.hours,
     gathers: gathers ?? this.gathers,
     names: names ?? this.names,
+    penned: penned ?? this.penned,
   );
 
   Json toJson() => {
@@ -422,6 +431,7 @@ class PlanLook {
     'hours': hours,
     if (gathers.isNotEmpty) 'gathers': gathers,
     if (names.isNotEmpty) 'names': {for (final one in PlanSection.values) one.name: ?names[one]},
+    if (!penned) 'penned': false,
   };
 }
 
@@ -442,6 +452,7 @@ class PlanEntry {
     this.routine,
     this.skipped = false,
     this.boxes = const {},
+    this.hand,
   });
 
   factory PlanEntry.fromJson(String id, Json json) => PlanEntry(
@@ -458,6 +469,7 @@ class PlanEntry {
     routine: json['routine'] as String?,
     skipped: json['skipped'] == true,
     boxes: _boxesIn(json),
+    hand: Hand.read(json['hand']),
   );
 
   final String id;
@@ -484,6 +496,18 @@ class PlanEntry {
   /// How the box before this task looks, or its tick, where that's another than those of all.
   final Map<Faced, Face> boxes;
 
+  /// How it was written by hand, if it was: [text] is what was read in it then, as far as it was
+  /// read yet.
+  final Hand? hand;
+
+  bool get isBlank => text.isEmpty && hand == null;
+
+  /// Written by hand, and nobody knows yet what it says.
+  bool get isUnread => text.isEmpty && hand != null;
+
+  /// What it says, in letters.
+  String get said => isUnread ? tr('Written by hand') : text;
+
   /// [all] the boxes of its planner, or of its page, and its own instead of those.
   Map<Faced, Face> boxesOver(Map<Faced, Face> all) => boxes.isEmpty ? all : {...all, ...boxes};
 
@@ -505,6 +529,7 @@ class PlanEntry {
     String? Function()? routine,
     bool? skipped,
     Map<Faced, Face>? boxes,
+    Hand? Function()? hand,
   }) => PlanEntry(
     id: id ?? this.id,
     planner: planner ?? this.planner,
@@ -519,6 +544,7 @@ class PlanEntry {
     routine: routine == null ? this.routine : routine(),
     skipped: skipped ?? this.skipped,
     boxes: boxes ?? this.boxes,
+    hand: hand == null ? this.hand : hand(),
   );
 
   Json toJson() => {
@@ -534,6 +560,7 @@ class PlanEntry {
     'routine': ?routine,
     if (skipped) 'skipped': true,
     if (boxes.isNotEmpty) 'boxes': _boxesAsKept(boxes),
+    'hand': ?hand?.mark,
   };
 }
 
@@ -552,6 +579,7 @@ class Routine {
     this.weekdays = const {},
     this.until,
     this.boxes = const {},
+    this.hand,
   });
 
   factory Routine.fromJson(String id, Json json) => Routine(
@@ -567,6 +595,7 @@ class Routine {
     weekdays: {...(json['weekdays'] as List<Object?>? ?? const []).cast<int>()},
     until: DateTime.tryParse(json['until'] as String? ?? ''),
     boxes: _boxesIn(json),
+    hand: Hand.read(json['hand']),
   );
 
   final String id;
@@ -587,6 +616,7 @@ class Routine {
 
   /// As those of a [PlanEntry].
   final Map<Faced, Face> boxes;
+  final Hand? hand;
 
   bool isOn(DateTime day) =>
       !day.isBefore(since) &&
@@ -608,6 +638,7 @@ class Routine {
     remind: remind,
     routine: id,
     boxes: boxes,
+    hand: hand,
   );
 
   Routine endingOn(DateTime day) => Routine(
@@ -623,6 +654,7 @@ class Routine {
     weekdays: weekdays,
     until: day,
     boxes: boxes,
+    hand: hand,
   );
 
   Json toJson() => {
@@ -637,6 +669,7 @@ class Routine {
     if (weekdays.isNotEmpty) 'weekdays': [...weekdays]..sort(),
     if (until case final until?) 'until': PageLabel.dayKey(until),
     if (boxes.isNotEmpty) 'boxes': _boxesAsKept(boxes),
+    'hand': ?hand?.mark,
   };
 }
 
@@ -722,6 +755,30 @@ class Habit {
     if (since case final since?) 'since': PageLabel.dayKey(since),
     if (until case final until?) 'until': PageLabel.dayKey(until),
   };
+}
+
+/// A word someone wrote by hand once, for wherever it is on the pages of their planners: a day, a
+/// month, a heading, or a figure.
+class Penned {
+  const Penned(this.word, this.hand);
+
+  /// Null when there's nothing of it that can be read.
+  static Penned? fromJson(Json json) => switch ((json['word'], Hand.read(json['hand']))) {
+    (final String word, final hand?) => Penned(word, hand),
+    _ => null,
+  };
+
+  final String word;
+  final Hand hand;
+
+  /// "Maret" is the same one as "maret".
+  static String keyOf(String word) => word.toLowerCase();
+
+  /// What it's kept as: two phones call it the same.
+  static String idOf(String word) =>
+      'word_${sha1.convert(utf8.encode(keyOf(word))).toString().substring(0, 20)}';
+
+  Json toJson() => {'word': word, 'hand': hand.mark};
 }
 
 /// All there is of one day in a planner; or of one month, where a page has a whole year.
@@ -902,6 +959,12 @@ class Plans {
   /// How moods and habits look, by [faceId].
   final Map<String, _Shown> _faces = {};
 
+  /// Words that were written once, by [Penned.idOf]; and by [Penned.keyOf].
+  final Map<String, Penned> penned = {};
+  Map<String, Hand> get pens =>
+      _pens ??= {for (final one in penned.values) Penned.keyOf(one.word): one.hand};
+  Map<String, Hand>? _pens;
+
   /// Habits, moods and how they look from before each planner had its own, by `kind id`. They're
   /// kept as they are until all planners are here to get them: see [share].
   final Map<String, Json> _common = {};
@@ -962,6 +1025,13 @@ class Plans {
           ?((day == null ? null : ownFace(part, planner, day)) ??
           _faces[faceId(planner, part)]?.face),
   };
+
+  /// What was written by hand, by its [Hand.mark].
+  Iterable<String> get hands => [
+    for (final one in _entries.values) ?one.hand?.mark,
+    for (final one in routines.values) ?one.hand?.mark,
+    for (final one in penned.values) one.hand.mark,
+  ];
 
   /// The pictures that moods, habits and boxes are shown with, on any page.
   Iterable<String> get facePictures => [
@@ -1460,6 +1530,7 @@ class Plans {
     'moodicon',
     'habiticon',
     'boxicon',
+    'penned',
   };
 
   static final _texts = Expando<String>();
@@ -1494,6 +1565,7 @@ class Plans {
       'mood $key': jsonEncode(_moodData(key, value)),
     for (final MapEntry(:key, :value) in _faces.entries)
       '${value.kind} $key': _text(value, value.toJson),
+    for (final MapEntry(:key, :value) in penned.entries) 'penned $key': _text(value, value.toJson),
     for (final MapEntry(:key, :value) in _common.entries) key: jsonEncode(value),
   };
 
@@ -1508,6 +1580,7 @@ class Plans {
     'moodicon' ||
     'habiticon' ||
     'boxicon' => _faces[id] == null ? null : _text(_faces[id]!, _faces[id]!.toJson),
+    'penned' => penned[id] == null ? null : _text(penned[id]!, penned[id]!.toJson),
     _ => null,
   };
 
@@ -1520,6 +1593,7 @@ class Plans {
     'habitday' => {'planner': ?data['planner'], 'habit': data['habit'], 'day': data['day']},
     'mood' => {'planner': ?data['planner'], 'day': data['day'], 'mood': (_moodIn(data)).name},
     'moodicon' || 'habiticon' || 'boxicon' => _Shown.fromJson(kind, data).toJson(),
+    'penned' => Penned.fromJson(data)!.toJson(),
     _ => const {},
   };
 
@@ -1587,6 +1661,11 @@ class Plans {
         return [
           for (final one in {?before, ?now}) (one.planner, one.day),
         ];
+      case 'penned':
+        final now = data == null ? null : Penned.fromJson(data);
+        now == null ? penned.remove(id) : penned[id] = now;
+        _pens = null;
+        return const [(null, null)];
     }
     return const [];
   }
@@ -1626,6 +1705,7 @@ bool sameLook(PlanLook a, PlanLook b) =>
     a.ruling == b.ruling &&
     a.tick == b.tick &&
     a.round == b.round &&
+    a.penned == b.penned &&
     a.sections.length == b.sections.length &&
     a.sections.containsAll(b.sections) &&
     mapEquals(a.names, b.names) &&

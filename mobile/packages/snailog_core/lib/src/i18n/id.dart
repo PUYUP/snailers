@@ -2474,6 +2474,7 @@ const indonesian = <String, String>{
   'Write…': 'Tulis…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Menulis, menghias, dan membuat stiker atau perangko juga bisa tanpa internet.',
+  'Written by hand': 'Tulisan tangan',
   'Wrong one': 'Salah pilih',
   'Year': 'Tahun',
   'Year after': 'Tahun berikutnya',

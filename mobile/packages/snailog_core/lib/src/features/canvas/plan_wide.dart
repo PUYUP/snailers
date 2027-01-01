@@ -194,9 +194,15 @@ extension Wide on PlanPage {
         h: row - 1,
         letters: letters,
         ink: _inkOf(its),
+        hand: one.hand,
+        solid: its != null,
       );
       if (its == null) {
-        _say(words, PlanSpot(PlanKind.plan, entry: one, begins: one.begins ?? 0, day: one.day));
+        _say(
+          words,
+          PlanSpot(PlanKind.plan, entry: one, begins: one.begins ?? 0, day: one.day),
+          row,
+        );
       } else {
         _put(words);
         for (final role in ['rule', 'hour', 'say']) {
@@ -242,11 +248,14 @@ extension Wide on PlanPage {
         h: row - 1,
         letters: letters,
         ink: _inkOf(its),
+        hand: entry?.hand,
+        solid: its != null,
       );
       if (its == null) {
         _say(
           words,
           PlanSpot(PlanKind.task, entry: entry, place: place, day: entry?.day ?? day.day),
+          row,
         );
       } else {
         _put(words);
@@ -522,12 +531,16 @@ extension Wide on PlanPage {
         letters: letters,
         least: 0.84,
         ink: plan ? _colorOf(its) : _inkOf(its),
+        // There's only room for what was read in it.
+        hand: one.isUnread ? one.hand : null,
+        solid: its != null,
       );
       final said = words.changed(style: words.style.copyWith(strike: one.done));
       its == null
           ? _say(
               said,
               PlanSpot(one.kind, entry: one, begins: one.begins, place: one.place, day: day.day),
+              0,
             )
           : _putFrom(said, its, day.day, entry: one);
       line += rows[at];
@@ -677,7 +690,24 @@ extension Wide on PlanPage {
     required double letters,
     double least = 0.68,
     Color? ink,
+    Hand? hand,
+    bool solid = false,
   }) {
+    if (hand != null) {
+      final words = _words(
+        id,
+        text,
+        x: x,
+        y: y + h / 2,
+        w: w,
+        letters: letters,
+        ink: ink,
+        hand: hand,
+        row: h + 1,
+      );
+      // What's from another planner is in its colour, whatever pen it was.
+      return solid ? words.changed(style: words.style.copyWith(solid: true)) : words;
+    }
     final words = _words(id, '', x: x, y: y + h / 2, w: w, letters: letters, ink: ink);
     final font = words.style.font;
     final own = words.style.size / PlanPage._factor(font) / _unit;
@@ -713,6 +743,10 @@ extension Wide on PlanPage {
   /// [own] is how someone wants what's written there: as much of it as goes in the box they gave
   /// it.
   Words _shortened(Words own, Words fresh) {
+    if (own.hand != null || fresh.hand != null) {
+      final now = PlanPage._handed(own, fresh);
+      return now.changed(style: now.style.copyWith(strike: fresh.style.strike));
+    }
     final text = (spots[fresh.id]?.entry ?? origins[fresh.id]?.entry)?.text ?? fresh.text;
     final Words(:style, :size) = own;
     final letter = style.size / PlanPage._factor(style.font) + style.spacing * style.size;

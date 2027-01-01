@@ -2482,6 +2482,7 @@ const polish = <String, String>{
   'Write…': 'Pisz…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Pisać, ozdabiać i robić naklejki albo znaczki można też bez internetu.',
+  'Written by hand': 'Pismo odręczne',
   'Wrong one': 'Nie ta rzecz',
   'Year': 'Rok',
   'Year after': 'Rok później',

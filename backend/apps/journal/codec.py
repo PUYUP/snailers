@@ -29,6 +29,7 @@ from apps.journal.models import (
     Page,
     Palette,
     Paper,
+    Penned,
     Picture,
     PlanEntry,
     Planner,
@@ -49,6 +50,7 @@ type Check = Callable[[Any], Any]
 MAX_THINGS, MAX_STROKES, MAX_NUMBERS = 5_000, 5_000, 40_000
 MAX_TEXT, MAX_EXTRA = 20_000, 20_000
 MAX_CUTS, MAX_LOOPS, MAX_LOOP = 1_000, 100, 2_000  # in a photo; in one of them; its numbers
+MAX_ROWS, MAX_LINES = 40, 1_500  # of handwriting; drawn in all of them
 
 
 class Wrong(ValueError):  # noqa: N818
@@ -247,6 +249,37 @@ class Shape:
         return [column for column, _ in (self.must | self.may).values()]
 
 
+# A line of handwriting: each point is how far it is from the one before.
+_INK = Shape(
+    {"points": ("points", many(whole))},
+    {
+        "nib": ("nib", word),
+        "size": ("size", number),
+        "color": ("color", color),
+        "press": ("press", text(MAX_NUMBERS)),
+    },
+)
+
+
+def hand(value: Any) -> Json:
+    """What was written by hand, in rows: kept the way it's told."""
+    if not isinstance(value, dict):
+        raise Wrong("an object")
+    rows = many(objects(MAX_LINES), most=MAX_ROWS)(value.get("rows"))
+    lines = [one for row in rows for one in row]
+    if not lines or len(lines) > MAX_LINES:
+        raise Wrong(f"1 to {MAX_LINES} lines")
+    numbers = 0
+    for one in lines:
+        points = _INK.take(one)["points"]
+        if len(points) % 2 or not points:
+            raise Wrong("points")
+        numbers += len(points)
+    if numbers > MAX_NUMBERS:
+        raise Wrong("less")
+    return {"rows": rows}
+
+
 # ------------------------------------------------------------------------- a thing ----
 
 _MARKS = {
@@ -291,7 +324,10 @@ THINGS: dict[str, Shape] = {
             **_MARKS,
         },
     ),
-    "words": Shape({"text": ("text", text(MAX_TEXT))}, {"fitted": ("fitted", yes), **_MARKS}),
+    "words": Shape(
+        {"text": ("text", text(MAX_TEXT))},
+        {"fitted": ("fitted", yes), "hand": ("hand", hand), **_MARKS},
+    ),
 }
 # A kind of a newer app: its marks, and the rest as it came.
 _OTHER = Shape({}, _MARKS)
@@ -316,6 +352,7 @@ LETTERING = Shape(
         "shadowColor": ("shadow_color", color),
         "back": ("back", word),
         "backColor": ("back_color", color),
+        "solid": ("solid", yes),
     },
 )
 STROKE = Shape(
@@ -504,6 +541,7 @@ _PLANNED: dict[str, tuple[str, Check]] = {
     "ends": ("ends", minutes),
     "remind": ("remind", place),
     "boxes": ("boxes", by_word(box)),
+    "hand": ("hand", hand),
 }
 
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
@@ -601,6 +639,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "hours": ("hours", many(minutes, most=48)),
                 "gathers": ("gathers", many(key, most=50)),
                 "names": ("names", by_word(text(100))),
+                "penned": ("penned", yes),
             },
         ),
     ),
@@ -647,6 +686,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     "moodicon": (MoodIcon, Shape({"mood": ("mood", word)}, _ICON)),
     "habiticon": (HabitIcon, Shape({"habit": ("habit", key)}, _ICON)),
     "boxicon": (BoxIcon, Shape({"part": ("part", word)}, {**_ICON, "alone": ("alone", yes)})),
+    "penned": (Penned, Shape({"word": ("word", text(100)), "hand": ("hand", hand)})),
 }
 PICTURE = Shape(
     {

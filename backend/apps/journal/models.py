@@ -172,6 +172,7 @@ class Thing(models.Model):
     # Words; how they look is in `Lettering`.
     text = models.TextField(blank=True)
     fitted = models.BooleanField(null=True)
+    hand = models.JSONField(null=True, blank=True)  # words by hand: as that of a `PlanEntry`
     extra = models.JSONField(default=dict, blank=True)
 
     class Meta:
@@ -205,6 +206,7 @@ class Lettering(models.Model):
     shadow_color = models.BigIntegerField(null=True)
     back = models.CharField(max_length=20, blank=True)
     back_color = models.BigIntegerField(null=True)
+    solid = models.BooleanField(null=True)  # handwriting in `color`, whatever pen it was
     extra = models.JSONField(default=dict, blank=True)
 
     def __str__(self) -> str:
@@ -265,6 +267,8 @@ class Planner(Kept):
     # What someone calls the parts of a page: {"task": "To buy"}. Those that aren't in it have the
     # name the app gives them.
     names = models.JSONField(null=True, blank=True)
+    # Days, figures and headings are there as they were written once: see `Penned`.
+    penned = models.BooleanField(null=True)
 
 
 class PlanEntry(Kept):
@@ -293,6 +297,11 @@ class PlanEntry(Kept):
     # How the box before this task looks, where that's another than those of its planner:
     # {"box": {"picture": "emoji/🛒"}, "tick": {...}}, each like a `BoxIcon`.
     boxes = models.JSONField(null=True, blank=True)
+    # As it was written by hand; `text` is what the phone read in it, empty until it did. On a
+    # line 13.5 mm high, from left to right and down in steps of 1/20 mm, each point as how far
+    # it is from the one before: {"rows": [[{"nib": "pen", "color": 4280762507,
+    # "points": [30, 120, 4, -9, ...], "press": "4566"}]]}. Without a colour it has that of text.
+    hand = models.JSONField(null=True, blank=True)
 
     class Meta(Kept.Meta):
         indexes = [
@@ -316,6 +325,7 @@ class Routine(Kept):
     since = models.DateField()
     until = models.DateField(null=True, blank=True)  # the last day
     boxes = models.JSONField(null=True, blank=True)  # as those of a `PlanEntry`
+    hand = models.JSONField(null=True, blank=True)  # the same
 
 
 class Habit(Kept):
@@ -373,6 +383,14 @@ class HabitIcon(Icon):
 class BoxIcon(Icon):
     part = models.CharField(max_length=20)  # the empty `box`, or the `tick` when it's done
     alone = models.BooleanField(default=False)  # the tick is there in place of the box
+
+
+class Penned(Kept):
+    """A word someone wrote by hand once, for wherever it is on the pages of their planners: a day,
+    a month, a heading, or one of the ten figures."""
+
+    word = models.CharField(max_length=100)
+    hand = models.JSONField()  # as that of a `PlanEntry`
 
 
 # ------------------------------------------------------------------ the collection ----

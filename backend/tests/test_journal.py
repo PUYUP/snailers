@@ -27,6 +27,7 @@ from apps.journal.models import (
     Mood,
     MoodIcon,
     Page,
+    Penned,
     Picture,
     PlanEntry,
     Post,
@@ -55,6 +56,22 @@ OF_A_PLANNER = (
     "boxicon",
 )
 PLANNED = ("planner", *OF_A_PLANNER)
+
+HAND = {
+    "rows": [
+        [
+            {"nib": "pen", "color": 0xFF27408B, "points": [30, 120, 4, -9, 12, 0], "press": "456"},
+            {"nib": "marker", "size": 0.7, "points": [200, 140]},
+        ],
+        [],
+        [{"nib": "pencil", "points": [0, 100, -3, 8]}],
+    ]
+}
+
+
+def _line(*points: float) -> dict[str, Any]:
+    return {"nib": "pen", "points": points or (1, 2)}
+
 
 ENTITIES: dict[str, dict[str, Any]] = {
     "sticker": {"ratio": 1.25},
@@ -87,6 +104,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "hours": [0, 480, 1410],
         "gathers": ["b2", "b3"],
         "names": {"task": "To buy", "note": "Ide"},
+        "penned": False,
     },
     "entry": {
         "planner": "b1",
@@ -101,6 +119,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "routine": "routine_1",
         "skipped": False,
         "boxes": {"box": {"picture": "emoji/🛒"}, "tick": {"picture": "s1", "alone": True}},
+        "hand": HAND,
     },
     "routine": {
         "planner": "b1",
@@ -114,6 +133,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "remind": 10,
         "weekdays": [1, 3, 7],
         "boxes": {"box": {"picture": "emoji/💊", "ratio": 1.2, "color": 0xFF84492A}},
+        "hand": HAND,
     },
     "habit": {
         "planner": "b1",
@@ -123,6 +143,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "since": "2027-01-01",
         "until": "2027-02-01",
     },
+    "penned": {"word": "Rabu", "hand": HAND},
     "habitday": {"planner": "b1", "habit": "habit_1", "day": "2027-01-06"},
     "mood": {"planner": "b1", "day": "2027-01-06", "mood": "happy"},
     "habiticon": {
@@ -222,6 +243,7 @@ THINGS: list[dict[str, Any]] = [
         "kind": "words",
         "text": "Halo\n🐌",
         "fitted": False,
+        "hand": HAND,
         "style": {
             "font": "Caveat",
             "letters": 6.0,
@@ -233,6 +255,7 @@ THINGS: list[dict[str, Any]] = [
             "edgeColor": 0xFFFFFFFF,
             "shadow": "soft",
             "glow": 2,
+            "solid": True,
         },
         **BOX,
     },
@@ -643,6 +666,11 @@ def test_in_parts(me: APIClient, monkeypatch: pytest.MonkeyPatch) -> None:
         {"id": "a", "kind": "tape", "roll": "x", "width": 3, "line": [1, 2, 3]},
         {"id": "a", "kind": "sticker", "picture": "x"},
         {"id": "a", "kind": "words", "text": "a\x00b", **BOX},
+        {"id": "a", "kind": "words", "text": "a", "hand": {"rows": []}, **BOX},
+        {"id": "a", "kind": "words", "text": "a", "hand": {"rows": [[_line()]] * 41}, **BOX},
+        {"id": "a", "kind": "words", "text": "a", "hand": {"rows": [[_line()] * 1_501]}, **BOX},
+        {"id": "a", "kind": "words", "text": "a", "hand": {"rows": [[_line(1, 2, 3)]]}, **BOX},
+        {"id": "a", "kind": "words", "text": "a", "hand": {"rows": [[_line(1, 0.5)]]}, **BOX},
         {"id": "a", "kind": "ink", "strokes": [3], **BOX},
         {"id": "a", "kind": "photo", "picture": "x", "holes": [[[0.1, 0.2, 0.3]]], **BOX},
         {"id": "a", "kind": "photo", "picture": "x", "piece": [[0.5] * 2_002], **BOX},
@@ -804,7 +832,7 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
         erase_owner_journal(me.user)  # type: ignore[attr-defined]
         me.user.delete()  # type: ignore[attr-defined]
     assert not default_storage.exists(file)
-    planned = (PlanEntry, HabitDay, HabitIcon, Mood, MoodIcon, BoxIcon)
+    planned = (PlanEntry, HabitDay, HabitIcon, Mood, MoodIcon, BoxIcon, Penned)
     for model in (Shelf, Book, Page, Thing, Stroke, Picture, *planned):
         assert not model.objects.exists()
 

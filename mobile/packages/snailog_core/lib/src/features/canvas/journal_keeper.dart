@@ -23,6 +23,7 @@ import 'package:snailog_api/api_v1.dart'
         RecordingWriteRequest;
 
 import '../../core/network/photo_upload.dart';
+import 'hand.dart';
 import 'merge.dart';
 import 'planner.dart' show Plans;
 import 'recording.dart';
@@ -619,7 +620,7 @@ class JournalKeeper {
     }
     final changes = <(KeepRequest, String?)>[
       for (final MapEntry(:key, :value) in now.entries)
-        if (_kept[key]?.$2 != value && _refused[key] != value)
+        if (_kept[key]?.$2 != value && _refused[key] != value && Hands.whole(_data(value)!) != null)
           (_change(key, _kept[key]?.$1 ?? 0, value), value),
       for (final MapEntry(:key, value: (revision, data)) in _kept.entries)
         if (data != null && !now.containsKey(key)) (_change(key, revision, null), null),
@@ -645,7 +646,7 @@ class JournalKeeper {
       key: name.substring(space + 1),
       base2: base,
       removed: data == null,
-      data: _data(data) ?? const {},
+      data: data == null ? const {} : Hands.whole(_data(data)!)!,
     );
   }
 

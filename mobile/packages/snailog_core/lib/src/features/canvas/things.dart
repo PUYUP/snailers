@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'hand.dart';
+
 /// How a thing goes along when its page is set out otherwise: to its [place], or as large as it
 /// is to be there too.
 enum Flow { place, all }
@@ -1081,6 +1083,7 @@ class WordStyle {
     this.shadowColor = const Color(0xFF84492A),
     this.back = Backing.none,
     this.backColor = const Color(0xFFFFE5A6),
+    this.solid = false,
   });
 
   factory WordStyle.fromJson(Map<String, Object?> json) => WordStyle(
@@ -1101,6 +1104,7 @@ class WordStyle {
     shadowColor: Color(json['shadowColor'] as int? ?? 0xFF84492A),
     back: Backing.values.asNameMap()[json['back']] ?? Backing.none,
     backColor: Color(json['backColor'] as int? ?? 0xFFFFE5A6),
+    solid: json['solid'] == true,
   );
 
   final String font;
@@ -1129,6 +1133,9 @@ class WordStyle {
   final Backing back;
   final Color backColor;
 
+  /// Handwriting is in this [color], whatever it was written in.
+  final bool solid;
+
   WordStyle copyWith({
     String? font,
     double? size,
@@ -1147,6 +1154,7 @@ class WordStyle {
     Color? shadowColor,
     Backing? back,
     Color? backColor,
+    bool? solid,
   }) => WordStyle(
     font: font ?? this.font,
     size: size ?? this.size,
@@ -1165,6 +1173,7 @@ class WordStyle {
     shadowColor: shadowColor ?? this.shadowColor,
     back: back ?? this.back,
     backColor: backColor ?? this.backColor,
+    solid: solid ?? this.solid,
   );
 
   Map<String, Object?> toJson() => {
@@ -1182,6 +1191,7 @@ class WordStyle {
     if (edge > 0) ...{'edge': edge, 'edgeColor': edgeColor.toARGB32()},
     if (shadow != Shade.none) ...{'shadow': shadow.name, 'shadowColor': shadowColor.toARGB32()},
     if (back != Backing.none) ...{'back': back.name, 'backColor': backColor.toARGB32()},
+    if (solid) 'solid': true,
   };
 }
 
@@ -1200,6 +1210,7 @@ class Words extends Boxed {
     required super.pose,
     required super.size,
     this.fitted = true,
+    this.hand,
     super.locked,
     super.printed,
     super.flow,
@@ -1215,6 +1226,7 @@ class Words extends Boxed {
       pose: box.pose,
       size: box.size,
       fitted: json['fitted'] != false,
+      hand: Hand.read(json['hand']),
       locked: box.locked,
       printed: box.printed,
       flow: box.flow,
@@ -1228,13 +1240,24 @@ class Words extends Boxed {
   /// The box is as wide as the words; not any more once someone made it another width.
   final bool fitted;
 
-  Words changed({String? text, WordStyle? style, Size? size, Pose? pose, bool? fitted}) => Words(
+  /// How they were written by hand: that's what is seen then, and [text] is what was read in it.
+  final Hand? hand;
+
+  Words changed({
+    String? text,
+    WordStyle? style,
+    Size? size,
+    Pose? pose,
+    bool? fitted,
+    Hand? Function()? hand,
+  }) => Words(
     id: id,
     text: text ?? this.text,
     style: style ?? this.style,
     pose: pose ?? this.pose,
     size: size ?? this.size,
     fitted: fitted ?? this.fitted,
+    hand: hand == null ? this.hand : hand(),
     locked: locked,
     printed: printed,
     flow: flow,
@@ -1256,6 +1279,7 @@ class Words extends Boxed {
     pose: pose ?? this.pose,
     size: size,
     fitted: fitted,
+    hand: hand,
     locked: locked ?? this.locked,
     printed: printed ?? this.printed,
     flow: flow == null ? this.flow : flow(),
@@ -1269,6 +1293,7 @@ class Words extends Boxed {
     'text': text,
     'style': style.toJson(),
     if (!fitted) 'fitted': false,
+    'hand': ?hand?.json,
   };
 }
 

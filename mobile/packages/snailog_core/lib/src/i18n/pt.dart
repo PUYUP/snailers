@@ -2475,6 +2475,7 @@ const portuguese = <String, String>{
   'Write…': 'Escreva…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Escrever, decorar e criar adesivos ou selos postais também funciona sem internet.',
+  'Written by hand': 'Escrito à mão',
   'Wrong one': 'Errei o item',
   'Year': 'Ano',
   'Year after': 'Ano seguinte',

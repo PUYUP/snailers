@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
+import 'hand.dart';
 import 'plan_page.dart';
 import 'planner.dart';
 import 'recording.dart';
@@ -887,13 +888,18 @@ class Shelf {
       final name = one.uri.pathSegments.last;
       if (name.startsWith('thumb_')) thumbs.found(name);
       if (pieceNamed(name) case final piece?) pieces.add(piece);
+      if (Hands.isOne(name)) _hands.add(name);
       if (name.startsWith('sticker_') && name.endsWith('.png')) {
         _pictures.add(name.substring('sticker_'.length, name.length - '.png'.length));
       }
     }
   }
 
+  /// The files with handwriting there were when it was opened.
+  final List<String> _hands = [];
+
   Future<void> _read() async {
+    Hands.folder = _folder;
     await _look();
     await _readPlans();
     try {

@@ -2321,6 +2321,7 @@ const chinese = <String, String>{
   'Write…': '寫下…',
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       '寫字、裝飾、製作貼紙或郵票，沒有網路也可以。',
+  'Written by hand': '手寫',
   'Wrong one': '選錯了',
   'Year': '年',
   'Year after': '下一年',

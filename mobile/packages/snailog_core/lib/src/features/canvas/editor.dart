@@ -9,6 +9,7 @@ import 'package:flutter/painting.dart';
 
 import '../../i18n/tr.dart';
 import 'fonts.dart';
+import 'hand.dart';
 import 'photo_cuts.dart';
 import 'paint.dart';
 import 'recording.dart';
@@ -1844,20 +1845,35 @@ class CanvasEditor extends ChangeNotifier {
       return;
     }
     _act(() {
-      _replace({for (final one in words) one.id: _set(one, style: change(one.style))});
+      _replace({for (final one in words) one.id: _set(one, style: _styled(one, change))});
     });
   }
+
+  /// What was written by hand has its own colours, until someone gives it another one here.
+  static WordStyle _styled(Words words, WordStyle Function(WordStyle style) change) {
+    final now = change(words.style);
+    return words.hand != null && now.color != words.style.color ? now.copyWith(solid: true) : now;
+  }
+
+  static Size _sizeOf(Words words, {double? width}) => switch (words.hand) {
+    final hand? => handSize(hand, words.style, width: width),
+    _ => wordsSize(words.text, words.style, width: width),
+  };
 
   /// [words] with its box made to fit, its top left corner staying where it is.
   /// Its box is never lower than the words are.
   Words _set(Words words, {String? text, WordStyle? style, double? width, double? height}) {
     final fitted = width == null && height == null && words.fitted;
-    var size = wordsSize(
-      text ?? words.text,
-      style ?? words.style,
-      width: fitted ? null : width ?? words.size.width,
-      room: book.width - 16,
-    );
+    // Typed over, it isn't handwriting any more.
+    final hand = text == null || text == words.text ? words.hand : null;
+    var size = hand != null
+        ? handSize(hand, style ?? words.style, width: fitted ? null : width ?? words.size.width)
+        : wordsSize(
+            text ?? words.text,
+            style ?? words.style,
+            width: fitted ? null : width ?? words.size.width,
+            room: book.width - 16,
+          );
     // Made higher than its words, it stays that as long as they fit.
     if (!fitted) {
       size = Size(
@@ -1868,6 +1884,7 @@ class CanvasEditor extends ChangeNotifier {
     final corner = Offset(words.size.width - size.width, words.size.height - size.height) / 2;
     return words.changed(
       text: text,
+      hand: () => hand,
       style: style,
       size: size,
       fitted: fitted,
@@ -1876,8 +1893,7 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   static bool _isHigher(Words words) =>
-      !words.fitted &&
-      words.size.height - wordsSize(words.text, words.style, width: words.size.width).height > 0.5;
+      !words.fitted && words.size.height - _sizeOf(words, width: words.size.width).height > 0.5;
 
   /// [words] with one of its [sides] moved from where it was taken to [point]; the one across
   /// from it stays.
@@ -1886,7 +1902,10 @@ class CanvasEditor extends ChangeNotifier {
     final Size(:width, :height) = words.size;
     final most = book.page.longestSide * 1.5 / words.pose.scale;
     // One long word can be broken already; it doesn't have to be made wider for that.
-    final least = math.min(width, narrowest(words.text, words.style));
+    final least = math.min(
+      width,
+      words.hand == null ? narrowest(words.text, words.style) : words.style.size * 2,
+    );
     final next = switch (side) {
       0 => _set(words, height: math.min(height - by.dy, most)),
       1 => _set(words, width: (width + by.dx).clamp(least, math.max(least, most))),
@@ -1970,7 +1989,7 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   void endWords() {
-    if (single case final Words words when words.text.trim().isEmpty) {
+    if (single case final Words words when words.text.trim().isEmpty && words.hand == null) {
       things = [...things.where((one) => one.id != words.id)];
     }
     if (_undo.lastOrNull case final before? when listEquals(before.things, things)) {
