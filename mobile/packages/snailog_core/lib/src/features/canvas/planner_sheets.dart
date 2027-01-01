@@ -53,6 +53,7 @@ class _Planned {
       remind: now.remind,
       weekdays: weekdays,
       boxes: now.boxes,
+      hand: now.hand,
     );
     return {
       'routine ${one.id}': one.toJson(),
@@ -442,7 +443,7 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
   }
 
   /// Nothing is written: then it can only be a line, on this day or on all of them.
-  bool get _bare => _text.text.trim().isEmpty;
+  bool get _bare => _text.text.trim().isEmpty && _now.hand == null;
   bool get _canBare =>
       widget.shelf == null &&
       widget.each == PlanEach.day &&
@@ -525,6 +526,22 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                   ],
                   if (widget.shelf case final shelf? when _planners.length > 1)
                     _whichPlanner(shelf),
+                  if (_now.hand case final hand?) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: InkPicture(hand, high: 42),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        tr('Read as'),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
                   TextField(
                     key: const Key('plan-what'),
                     controller: _text,
@@ -536,7 +553,11 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                     textInputAction: TextInputAction.done,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: _plan ? tr('What’s planned?') : tr('What’s to be done?'),
+                      hintText: _now.hand != null
+                          ? tr('Not read yet')
+                          : _plan
+                          ? tr('What’s planned?')
+                          : tr('What’s to be done?'),
                       counterText: '',
                     ),
                   ),

@@ -524,7 +524,7 @@ class _TaskLine extends StatelessWidget {
       Semantics(
         button: true,
         checked: one.done,
-        label: one.text,
+        label: one.said,
         excludeSemantics: true,
         onTap: onTick,
         child: InkResponse(
@@ -548,7 +548,7 @@ class _TaskLine extends StatelessWidget {
         ),
       ),
       Expanded(
-        child: _SaidLine(one.text, planner: planner, done: one.done, onTap: onOpen),
+        child: _SaidLine(one, planner: planner, done: one.done, onTap: onOpen),
       ),
     ],
   );
@@ -572,7 +572,7 @@ class _NextLine extends StatelessWidget {
       ),
       Expanded(
         child: _SaidLine(
-          one.text,
+          one,
           before: [?day, clockTime(one.begins!)].join(' '),
           planner: planner,
           rings: one.remind != null,
@@ -585,7 +585,7 @@ class _NextLine extends StatelessWidget {
 
 class _SaidLine extends StatelessWidget {
   const _SaidLine(
-    this.text, {
+    this.one, {
     required this.onTap,
     this.before,
     this.planner,
@@ -593,12 +593,19 @@ class _SaidLine extends StatelessWidget {
     this.rings = false,
   });
 
-  final String text;
+  final PlanEntry one;
   final String? before;
   final String? planner;
   final bool done;
   final bool rings;
   final VoidCallback onTap;
+
+  static const _hour = TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    package: 'snailog_core',
+    fontSize: 15,
+    fontWeight: FontWeight.w800,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -620,32 +627,33 @@ class _SaidLine extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text.rich(
-                        TextSpan(
+                      if (one.hand != null)
+                        Row(
+                          spacing: 8,
                           children: [
-                            if (before case final before?)
-                              TextSpan(
-                                text: '$before  ',
-                                style: const TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
-                                  package: 'snailog_core',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            TextSpan(
-                              text: text,
-                              style: AppTheme.handwritten(
-                                fontSize: 22,
-                                height: 1.1,
-                                color: done ? soft : AppTheme.ink,
-                              ).copyWith(decoration: done ? TextDecoration.lineThrough : null),
-                            ),
+                            if (before case final before?) Text(before, style: _hour),
+                            Expanded(child: _Written(one, color: AppTheme.ink)),
                           ],
+                        )
+                      else
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              if (before case final before?)
+                                TextSpan(text: '$before  ', style: _hour),
+                              TextSpan(
+                                text: one.text,
+                                style: AppTheme.handwritten(
+                                  fontSize: 22,
+                                  height: 1.1,
+                                  color: done ? soft : AppTheme.ink,
+                                ).copyWith(decoration: done ? TextDecoration.lineThrough : null),
+                              ),
+                            ],
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
                       if (planner case final planner?)
                         Text(
                           planner,

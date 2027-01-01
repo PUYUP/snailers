@@ -343,6 +343,7 @@ const polish = <String, String>{
   'Circle': 'Koło',
   'Clear': 'Wyczyść',
   'Clear search': 'Wyczyść wyszukiwanie',
+  'Clear this row': 'Wyczyść ten wiersz',
   'Close': 'Zamknij',
   'Close letters': 'Ciasne litery',
   'Close rows': 'Ciasne wiersze',
@@ -494,6 +495,7 @@ const polish = <String, String>{
   'done': 'gotowe',
   'Done': 'Gotowe',
   'Done! How wide a white edge?': 'Gotowe! Jak szeroki biały brzeg?',
+  'Done, next line': 'Gotowe, następny wiersz',
   'Don’t forget': 'Nie zapomnij',
   'Don’t wait for it': 'Nie czekaj na to',
   'Dots': 'Kropki',
@@ -637,6 +639,8 @@ const polish = <String, String>{
   'Films to watch': 'Filmy do obejrzenia',
   'Find a page': 'Znajdź stronę',
   'Find it for me': 'Znajdź za mnie',
+  'Finger moves the page': 'Palec przesuwa stronę',
+  'Finger writes': 'Palec pisze',
   'Finish': 'Zakończ',
   'Finish & publish': 'Zakończ i opublikuj',
   'Finish the session?': 'Zakończyć sesję?',
@@ -836,6 +840,7 @@ const polish = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Wróci jako prywatne. Potem możesz znów pokazać to w feedzie.',
   'It comes back. Which ones?': 'To się powtarza. Które?',
+  'It didn’t come. Try again in a while.': 'Nie udało się. Spróbuj ponownie później.',
   'It goes back into stock.': 'Wraca do zapasu.',
   'It isn’t on your profile.': 'Nie widać tego na twoim profilu.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -884,6 +889,7 @@ const polish = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'Jest tylko na tym telefonie, więc zniknie na zawsze. To, co stworzono, zostaje bez zmian.',
   'It’s published once you’re online again.': 'Zostanie opublikowane, gdy znów będziesz online.',
+  'It’s read as soon as you pause': 'Odczytam, gdy zrobisz przerwę',
   'It’s ready for the main phone': 'Czeka na główny telefon',
   'It’s ready!': 'Gotowe!',
   'It’s sent once there’s internet': 'Zostanie wysłane, gdy będzie internet',
@@ -1107,12 +1113,14 @@ const polish = <String, String>{
   'Normal': 'Normalnie',
   'Normal speed': 'Zwykłe tempo',
   'Not done yet:': 'Jeszcze niezrobione:',
+  'Not done yet: {count}. Take to today': 'Jeszcze niezrobione: {count}. Przenieś na dziś',
   'Not enough washi for a copy': 'Za mało washi na kopię',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Nie wszystko udało się pobrać: {count}. Czego brakuje, jest w README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Nie wszystko z tych stron jest już na tym telefonie: {pages}. Sprawdź połączenie i spróbuj ponownie.',
   'Not on a day I already wrote': 'Pomiń dni, w których coś już jest napisane',
   'Not posted.': 'Nie opublikowano.',
+  'Not read yet': 'Jeszcze nieodczytane',
   'Not sent yet': 'Jeszcze niewysłane',
   'Not sent yet: {count}': 'Jeszcze niewysłane: {count}',
   'Not shared with anyone.': 'Nikomu nieudostępnione.',
@@ -1133,6 +1141,7 @@ const polish = <String, String>{
   'Nothing is planned on this day yet.': 'Na ten dzień nic jeszcze nie zaplanowano.',
   'Nothing of it stays on this phone or on our server.':
       'Nic z tego nie zostaje na tym telefonie ani na naszym serwerze.',
+  'Nothing on this line yet': 'W tym wierszu nic jeszcze nie ma',
   'Nothing was heard': 'Nic nie było słychać',
   'Nothing was recorded here': 'Tu nic nie nagrano',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1336,6 +1345,8 @@ const polish = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Na razie cicho. Dodaj hashtag do tego, co udostępniasz, a może się tu pojawić.',
   'Read': 'Czytać',
+  'Read as': 'Odczytano jako',
+  'Read as “{text}”': 'Odczytano: „{text}”',
   'Read the whole note': 'Przeczytaj całą notatkę',
   'Ready for the main phone': 'Gotowe dla głównego telefonu',
   'Real': 'Prawdziwy',
@@ -1532,6 +1543,7 @@ const polish = <String, String>{
       'Stuknij kropki, aby zobaczyć wszystkie opcje. Przytrzymaj stronę, aby ją przenieść.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Dotknij muszli podczas transmisji na żywo lub w cyfrowym dzienniku, a dźwięk piór i papieru zostanie tutaj.',
+  'Tap to say what it reads': 'Dotknij, by wpisać, co tu jest',
   'Tap what should come along': 'Dotknij tego, co ma być wycięte',
   'Tap ▶ when you’re back.': 'Dotknij ▶, gdy wrócisz.',
   'Tape': 'Taśma',
@@ -2144,6 +2156,8 @@ const polish = <String, String>{
   'This photo can’t be opened.': 'Nie można otworzyć tego zdjęcia.',
   'This session': 'Ta sesja',
   'This sound can’t be played now': 'Tego dźwięku nie da się teraz odtworzyć',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Ten tekst służy do przypomnień i wyszukiwania. Twoje pismo zostaje bez zmian.',
   'This usage was already undone.': 'To użycie zostało już cofnięte.',
   'This verification has expired. Please sign in again.':
       'Ta weryfikacja wygasła. Zaloguj się ponownie.',
@@ -2185,6 +2199,7 @@ const polish = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Aby samodzielnie rozmieścić naklejki, wybierz Po mojemu.',
   'to read': 'do przeczytania',
+  'To read it: download {count} MB once': 'Aby odczytać: pobierz raz {count} MB',
   'To sticker': 'Na naklejkę',
   'To take part, put #{tag} on what you share this week.':
       'Aby wziąć udział, dodaj #{tag} do tego, co udostępnisz w tym tygodniu.',
@@ -2238,7 +2253,9 @@ const polish = <String, String>{
       'Dwanaście miesięcy z miejscem na to, co chcesz zrobić, i jak minął każdy z nich.',
   'Two days left in {month}': '{month}: zostały dwa dni',
   'Two days left in {year}': '{year}: zostały dwa dni',
+  'Type': 'Pisz',
   'Type your email address': 'Wpisz swój e-mail',
+  'Typed in place of your handwriting.': 'Wpisany tekst zastąpił twoje pismo.',
   'Unblock': 'Odblokuj',
   'Underline': 'Podkreślenie',
   'Undo': 'Cofnij',
@@ -2410,6 +2427,7 @@ const polish = <String, String>{
       'Wydatki w każdym sklepie, koszt każdej pracy, dowolne dni.',
   'What you used of it is in your stock again.': 'To, co zużyto, wraca do twoich zapasów.',
   'What you write': 'To, co piszesz',
+  'What you write comes in place of “{text}”': 'To, co napiszesz, zastąpi „{text}”',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Wszystko, co robisz lub tworzysz, zostaje na tym telefonie i wysyła się samo, gdy znów jesteś online.',
   'What’s from other planners stays out of it.': 'To, co z innych planerów, nie jest dołączane.',
   'What’s in my drawer': 'Co jest w mojej szufladzie',
@@ -2476,6 +2494,7 @@ const polish = <String, String>{
   'Word on the tab': 'Słowo na zakładce',
   'Words, a name, a date or a #tag': 'Słowa, nazwa, data lub #hashtag',
   'Write': 'Pisz',
+  'Write by hand': 'Napisz odręcznie',
   'Write here': 'Pisz tutaj',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Pisz i rysuj, gdzie chcesz. Przytrzymaj na końcu linii, a będzie prosta.',
@@ -2551,6 +2570,7 @@ const polish = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Obserwujący to widzą i mogą poprosić o przypomnienie.',
   'Your full recordings are kept in the cloud.': 'Twoje całe nagrania są przechowywane w chmurze.',
+  'Your handwriting is there in place of “{text}”.': 'Twoje pismo zastąpiło „{text}”.',
   'Your journal, printed': 'Twój journal w druku',
   'Your own': 'Twoje własne',
   'Your own colors': 'Twoje własne kolory',
@@ -2560,6 +2580,7 @@ const polish = <String, String>{
       'Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Płatność jest w drodze. snailog PRO włączy się, gdy dotrze.',
+  'Your phone is learning to read it…': 'Telefon uczy się to czytać…',
   'Your phone rings at {time}, also without internet.':
       'Telefon zadzwoni o {time}, także bez internetu.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Twoje zdjęcia są w „photos”, strony cyfrowych journali w „journals”, a własne naklejki, pieczątki i papiery w „made”.',

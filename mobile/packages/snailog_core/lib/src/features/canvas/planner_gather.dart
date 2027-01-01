@@ -309,10 +309,9 @@ List<Widget Function(BuildContext context)> _gatheredOn(
                   ),
                 ),
         ),
-        title: Text(
-          one.text,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
+        title: _Written(
+          one,
+          rows: 3,
           style: TextStyle(fontSize: 16, decoration: one.done ? TextDecoration.lineThrough : null),
         ),
         onTap: () => onOpen((planner: from.planner, day: one.day)),

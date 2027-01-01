@@ -707,8 +707,7 @@ class PlanPage {
   }
 
   /// Ink that can't be seen on dark paper is as much lighter as it takes.
-  Hand _seen(Hand hand) =>
-      inkOn(_ground) == _light ? hand.toned((color) => seenOn(color, _ground)) : hand;
+  Hand _seen(Hand hand) => isDark ? hand.toned(inkSeen) : hand;
 
   static double _round(double value) => (value * 100).roundToDouble() / 100;
 
@@ -837,6 +836,42 @@ class PlanPage {
       rows: all,
     );
   }
+
+  /// That line with [hand] on it, as it will be on the page.
+  Words? inkAt(String slot, Hand hand, {Words? now}) {
+    final line = lineAt(slot, now: now, rows: hand.rows.length);
+    if (line == null) return null;
+    final style = line.style;
+    final (hand: shown, :scale) = slot == noteId
+        ? (hand: hand, scale: 1.0)
+        : hand.folded(line.size.width / (style.size * Hand.tall / Hand.high));
+    return line.changed(
+      hand: () => _seen(shown),
+      style: style.copyWith(
+        size: style.size * scale,
+        rows: slot == noteId ? null : style.rows / scale / shown.rows.length,
+      ),
+    );
+  }
+
+  /// The line for letters, where [now] is: as large as they are on the page.
+  Words? typedAt(String slot, Words now) {
+    final own = written[slot];
+    if (now.hand == null || own == null) return now;
+    final font = now.style.copyWith(
+      size: _inkSize(now) * (now.hand!.rows.length > 1 ? 1.4 : 1) * _factor(now.style.font),
+      rows: 1.2,
+    );
+    return now.changed(
+      hand: () => null,
+      style: font,
+      size: Size(now.size.width, font.size * font.rows),
+    );
+  }
+
+  /// [color] as it can be seen on this paper, for ink.
+  Color inkSeen(Color color) => inkOn(_ground) == _light ? seenOn(color, _ground) : color;
+  bool get isDark => inkOn(_ground) == _light;
 
   /// How many lines a note has on this page.
   int noteRows = 1;

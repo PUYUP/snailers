@@ -338,6 +338,7 @@ const thai = <String, String>{
   'Circle': 'วงกลม',
   'Clear': 'ล้าง',
   'Clear search': 'ล้างการค้นหา',
+  'Clear this row': 'ล้างบรรทัดนี้',
   'Close': 'ปิด',
   'Close letters': 'ตัวอักษรชิด',
   'Close rows': 'บรรทัดชิด',
@@ -485,6 +486,7 @@ const thai = <String, String>{
   'done': 'เสร็จ',
   'Done': 'เสร็จ',
   'Done! How wide a white edge?': 'เสร็จแล้ว! ขอบขาวกว้างแค่ไหนดี',
+  'Done, next line': 'เสร็จ บรรทัดถัดไป',
   'Don’t forget': 'อย่าลืม',
   'Don’t wait for it': 'ไม่ต้องรอ',
   'Dots': 'จุด',
@@ -620,6 +622,8 @@ const thai = <String, String>{
   'Films to watch': 'หนังที่อยากดู',
   'Find a page': 'ค้นหาหน้า',
   'Find it for me': 'หาให้หน่อย',
+  'Finger moves the page': 'นิ้วเลื่อนหน้า',
+  'Finger writes': 'นิ้วเขียน',
   'Finish': 'เสร็จสิ้น',
   'Finish & publish': 'เสร็จและเผยแพร่',
   'Finish the session?': 'จบเซสชัน?',
@@ -813,6 +817,7 @@ const thai = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'จะกลับมาเป็นส่วนตัว หลังจากนั้นแสดงในฟีดได้อีก',
   'It comes back. Which ones?': 'รายการนี้ทำซ้ำ จะเลือกอันไหน',
+  'It didn’t come. Try again in a while.': 'ยังไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง',
   'It goes back into stock.': 'กลับเข้าสต็อก',
   'It isn’t on your profile.': 'ไม่แสดงในโปรไฟล์ของคุณ',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -859,6 +864,7 @@ const thai = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'มีอยู่ในโทรศัพท์เครื่องนี้เท่านั้น จึงจะหายไปถาวร ผลงานของคุณยังอยู่เหมือนเดิม',
   'It’s published once you’re online again.': 'จะเผยแพร่เมื่อคุณกลับมาออนไลน์',
+  'It’s read as soon as you pause': 'อ่านให้อัตโนมัติเมื่อหยุดเขียน',
   'It’s ready for the main phone': 'พร้อมให้เครื่องหลักรับแล้ว',
   'It’s ready!': 'เสร็จแล้ว!',
   'It’s sent once there’s internet': 'จะส่งเมื่อมีเน็ต',
@@ -1078,12 +1084,14 @@ const thai = <String, String>{
   'Normal': 'ปกติ',
   'Normal speed': 'ความเร็วปกติ',
   'Not done yet:': 'ยังไม่เสร็จ:',
+  'Not done yet: {count}. Take to today': 'ยังไม่เสร็จ {count} รายการ ย้ายมาวันนี้',
   'Not enough washi for a copy': 'วาชิไม่พอสำหรับทำสำเนา',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'ดึงมาไม่ได้ทั้งหมด: {count} รายการ สิ่งที่ขาดอยู่ใน README.txt',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'บางอย่างในหน้าเหล่านี้ยังไม่อยู่ในโทรศัพท์เครื่องนี้: {pages} ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   'Not on a day I already wrote': 'ไม่ต้องเตือนในวันที่ฉันเขียนแล้ว',
   'Not posted.': 'ยังไม่ได้โพสต์',
+  'Not read yet': 'ยังไม่ได้อ่าน',
   'Not sent yet': 'ยังไม่ได้ส่ง',
   'Not sent yet: {count}': 'ยังไม่ได้ส่ง: {count}',
   'Not shared with anyone.': 'ไม่แชร์กับใคร',
@@ -1101,6 +1109,7 @@ const thai = <String, String>{
   'Nothing is planned on this day yet.': 'วันนี้ยังไม่มีแผน',
   'Nothing of it stays on this phone or on our server.':
       'ไม่มีอะไรเหลืออยู่ในเครื่องนี้หรือเซิร์ฟเวอร์ของเรา',
+  'Nothing on this line yet': 'บรรทัดนี้ยังว่างอยู่',
   'Nothing was heard': 'ไม่มีเสียงที่อัดได้',
   'Nothing was recorded here': 'ช่วงนี้ไม่ได้อัดเสียง',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1300,6 +1309,8 @@ const thai = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
   'Read': 'อ่านหนังสือ',
+  'Read as': 'อ่านได้ว่า',
+  'Read as “{text}”': 'อ่านได้ว่า “{text}”',
   'Read the whole note': 'อ่านโน้ตทั้งหมด',
   'Ready for the main phone': 'พร้อมให้เครื่องหลักรับ',
   'Real': 'เหมือนจริง',
@@ -1496,6 +1507,7 @@ const thai = <String, String>{
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'แตะเปลือกหอยทากขณะไลฟ์หรือในสมุดดิจิทัล แล้วเสียงปากกากับกระดาษจะเก็บไว้ที่นี่',
+  'Tap to say what it reads': 'แตะเพื่อพิมพ์ว่าเขียนว่าอะไร',
   'Tap what should come along': 'แตะสิ่งที่อยากตัดไปด้วย',
   'Tap ▶ when you’re back.': 'แตะ ▶ เมื่อกลับมา',
   'Tape': 'เทป',
@@ -2100,6 +2112,8 @@ const thai = <String, String>{
   'This photo can’t be opened.': 'เปิดรูปนี้ไม่ได้',
   'This session': 'เซสชันนี้',
   'This sound can’t be played now': 'ตอนนี้เล่นเสียงนี้ไม่ได้',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'ข้อความนี้ใช้สำหรับการเตือนและการค้นหา ลายมือของคุณยังเหมือนเดิม',
   'This usage was already undone.': 'การใช้นี้ถูกยกเลิกไปแล้ว',
   'This verification has expired. Please sign in again.':
       'การยืนยันนี้หมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้ง',
@@ -2142,6 +2156,7 @@ const thai = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'ถ้าอยากวางสติกเกอร์ทีละชิ้นเอง เลือก ตามใจฉัน',
   'to read': 'ต้องอ่าน',
+  'To read it: download {count} MB once': 'ให้อ่านได้: ดาวน์โหลด {count} MB ครั้งเดียว',
   'To sticker': 'ทำเป็นสติกเกอร์',
   'To take part, put #{tag} on what you share this week.':
       'ถ้าอยากเข้าร่วม ใส่ #{tag} ในสิ่งที่คุณแชร์สัปดาห์นี้',
@@ -2195,7 +2210,9 @@ const thai = <String, String>{
       'สิบสองเดือน มีที่ให้เขียนสิ่งที่อยากทำ และดูว่าแต่ละเดือนเป็นอย่างไร',
   'Two days left in {month}': '{month}เหลืออีก 2 วัน',
   'Two days left in {year}': 'ปี {year} เหลืออีก 2 วัน',
+  'Type': 'พิมพ์',
   'Type your email address': 'พิมพ์อีเมลของคุณ',
+  'Typed in place of your handwriting.': 'พิมพ์แทนลายมือแล้ว',
   'Unblock': 'เลิกบล็อก',
   'Underline': 'ขีดเส้นใต้',
   'Undo': 'เลิกทำ',
@@ -2367,6 +2384,7 @@ const thai = <String, String>{
       'ยอดใช้จ่ายแต่ละร้าน ต้นทุนแต่ละผลงาน วันไหนก็ได้',
   'What you used of it is in your stock again.': 'จำนวนที่ใช้ไปจะกลับเข้าสต็อกของคุณ',
   'What you write': 'สิ่งที่คุณเขียน',
+  'What you write comes in place of “{text}”': 'สิ่งที่เขียนจะมาแทน “{text}”',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
   'What’s from other planners stays out of it.': 'สิ่งที่มาจากแพลนเนอร์อื่นจะไม่รวมไปด้วย',
@@ -2434,6 +2452,7 @@ const thai = <String, String>{
   'Word on the tab': 'คำบนแท็บ',
   'Words, a name, a date or a #tag': 'ข้อความ ชื่อ วันที่ หรือ #แฮชแท็ก',
   'Write': 'เขียน',
+  'Write by hand': 'เขียนด้วยมือ',
   'Write here': 'เขียนตรงนี้',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'เขียนหรือวาดตรงไหนก็ได้ ค้างนิ้วไว้ที่ปลายเส้นเพื่อให้เส้นตรง',
@@ -2507,6 +2526,7 @@ const thai = <String, String>{
   'Your followers hear of it once you’re online again.': 'ผู้ติดตามจะรู้เมื่อคุณกลับมาออนไลน์',
   'Your followers see this, and can ask for a reminder.': 'ผู้ติดตามจะเห็นสิ่งนี้และขอให้เตือนได้',
   'Your full recordings are kept in the cloud.': 'เสียงบันทึกเต็มของคุณเก็บไว้ในคลาวด์',
+  'Your handwriting is there in place of “{text}”.': 'ลายมือของคุณมาแทน “{text}” แล้ว',
   'Your journal, printed': 'เจอร์นัลของคุณแบบพิมพ์',
   'Your own': 'ของคุณเอง',
   'Your own colors': 'สีของคุณเอง',
@@ -2516,6 +2536,7 @@ const thai = <String, String>{
       'เจอร์นัลกระดาษของคุณยังอยู่เหมือนเดิม',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'การชำระเงินกำลังดำเนินการ snailog PRO จะเริ่มเมื่อได้รับแล้ว',
+  'Your phone is learning to read it…': 'มือถือกำลังเรียนรู้ที่จะอ่าน…',
   'Your phone rings at {time}, also without internet.':
       'โทรศัพท์จะดังเวลา {time} แม้ไม่มีอินเทอร์เน็ต',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'รูปอยู่ใน “photos” หน้าเจอร์นัลดิจิทัลอยู่ใน “journals” ส่วนสติกเกอร์ ตราประทับ และกระดาษที่คุณทำเองอยู่ใน “made”',

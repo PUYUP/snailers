@@ -343,6 +343,7 @@ const french = <String, String>{
   'Circle': 'Cercle',
   'Clear': 'Effacer',
   'Clear search': 'Effacer la recherche',
+  'Clear this row': 'Vider cette ligne',
   'Close': 'Fermer',
   'Close letters': 'Lettres serrées',
   'Close rows': 'Lignes serrées',
@@ -493,6 +494,7 @@ const french = <String, String>{
   'done': 'fait',
   'Done': 'Terminé',
   'Done! How wide a white edge?': 'Fait ! Quelle largeur pour le bord blanc ?',
+  'Done, next line': 'Terminé, ligne suivante',
   'Don’t forget': 'À ne pas oublier',
   'Don’t wait for it': 'Ne pas l’attendre',
   'Dots': 'Points',
@@ -635,6 +637,8 @@ const french = <String, String>{
   'Films to watch': 'Films à voir',
   'Find a page': 'Trouver une page',
   'Find it for me': 'Trouve-le pour moi',
+  'Finger moves the page': 'Le doigt déplace la page',
+  'Finger writes': 'Le doigt écrit',
   'Finish': 'Terminer',
   'Finish & publish': 'Terminer et publier',
   'Finish the session?': 'Terminer la session ?',
@@ -838,6 +842,7 @@ const french = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Le contenu revient en privé. Tu pourras ensuite le remontrer dans le fil.',
   'It comes back. Which ones?': 'Ça se répète. Lesquels ?',
+  'It didn’t come. Try again in a while.': 'Ça n’a pas marché. Réessaie plus tard.',
   'It goes back into stock.': 'Il retourne en stock.',
   'It isn’t on your profile.': 'Il n’apparaît pas sur ton profil.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -886,6 +891,7 @@ const french = <String, String>{
       'Elle n’existe que sur ce téléphone et ne pourra pas être récupérée.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Il n’existe que sur ce téléphone : il sera perdu pour toujours. Ce que tu as créé reste tel quel.',
   'It’s published once you’re online again.': 'Publié dès que tu es de nouveau en ligne.',
+  'It’s read as soon as you pause': 'Lu dès que tu fais une pause',
   'It’s ready for the main phone': 'C’est prêt pour le téléphone principal',
   'It’s ready!': 'C’est prêt !',
   'It’s sent once there’s internet': 'Envoi dès qu’il y a Internet',
@@ -1108,12 +1114,14 @@ const french = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Vitesse normale',
   'Not done yet:': 'Pas encore fait :',
+  'Not done yet: {count}. Take to today': 'Pas encore fait : {count}. Passer à aujourd’hui',
   'Not enough washi for a copy': 'Pas assez de washi pour une copie',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Tout n’a pas pu être récupéré : {count}. Ce qui manque est indiqué dans README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Tout ce qui est sur ces pages n’est pas encore sur ce téléphone : {pages}. Vérifie ta connexion et réessaie.',
   'Not on a day I already wrote': 'Pas les jours où j’ai déjà écrit',
   'Not posted.': 'Pas publié.',
+  'Not read yet': 'Pas encore lu',
   'Not sent yet': 'Pas encore envoyé',
   'Not sent yet: {count}': 'Pas encore envoyés : {count}',
   'Not shared with anyone.': 'Partagé avec personne.',
@@ -1133,6 +1141,7 @@ const french = <String, String>{
   'Nothing is planned on this day yet.': 'Rien n’est encore prévu ce jour-là.',
   'Nothing of it stays on this phone or on our server.':
       'Il n’en reste rien sur ce téléphone ni sur notre serveur.',
+  'Nothing on this line yet': 'Rien sur cette ligne pour l’instant',
   'Nothing was heard': 'Rien n’a été entendu',
   'Nothing was recorded here': 'Rien n’a été enregistré ici',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1337,6 +1346,8 @@ const french = <String, String>{
   'Put “{name}” in the bin?': 'Mettre « {name} » à la corbeille ?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoute un hashtag à ce que tu partages : il pourra apparaître ici.',
   'Read': 'Lire',
+  'Read as': 'Lu comme',
+  'Read as “{text}”': 'Lu : « {text} »',
   'Read the whole note': 'Lire toute la note',
   'Ready for the main phone': 'Prêt pour le téléphone principal',
   'Real': 'Réel',
@@ -1535,6 +1546,7 @@ const french = <String, String>{
       'Touche les points pour tout voir. Appuie longuement sur une page pour la déplacer.',
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Touche la coquille quand tu es en direct ou dans un journal numérique : le son de tes stylos et de ton papier est gardé ici.',
+  'Tap to say what it reads': 'Touche pour dire ce qui est écrit',
   'Tap what should come along': 'Touche ce qui doit venir avec',
   'Tap ▶ when you’re back.': 'Touche ▶ à ton retour.',
   'Tape': 'Ruban',
@@ -2155,6 +2167,8 @@ const french = <String, String>{
   'This photo can’t be opened.': 'Impossible d’ouvrir cette photo.',
   'This session': 'Cette session',
   'This sound can’t be played now': 'Ce son ne peut pas être lu maintenant',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Ce texte sert aux rappels et à la recherche. Ton écriture ne change pas.',
   'This usage was already undone.': 'Cette utilisation a déjà été annulée.',
   'This verification has expired. Please sign in again.':
       'Cette vérification a expiré. Connecte-toi à nouveau.',
@@ -2196,6 +2210,7 @@ const french = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Pour placer chaque sticker toi-même, choisis À ma façon.',
   'to read': 'à lire',
+  'To read it: download {count} MB once': 'Pour lire : télécharger {count} Mo une fois',
   'To sticker': 'En autocollant',
   'To take part, put #{tag} on what you share this week.':
       'Pour participer, ajoute #{tag} à ce que tu partages cette semaine.',
@@ -2248,7 +2263,9 @@ const french = <String, String>{
       'Douze mois avec de la place pour tes envies, et un aperçu de chacun.',
   'Two days left in {month}': 'Plus que deux jours en {month}',
   'Two days left in {year}': 'Plus que deux jours en {year}',
+  'Type': 'Clavier',
   'Type your email address': 'Saisis ton adresse e-mail',
+  'Typed in place of your handwriting.': 'Le texte tapé remplace ton écriture.',
   'Unblock': 'Débloquer',
   'Underline': 'Souligné',
   'Undo': 'Annuler',
@@ -2421,6 +2438,7 @@ const french = <String, String>{
       'Tes dépenses par boutique, le coût de chaque création, les jours de ton choix.',
   'What you used of it is in your stock again.': 'Ce que tu en as utilisé revient dans ton stock.',
   'What you write': 'Ce que tu écris',
+  'What you write comes in place of “{text}”': 'Ce que tu écris remplacera « {text} »',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tout ce que tu fais ou crées est gardé sur ce téléphone, et envoyé tout seul dès que tu es de nouveau en ligne.',
   'What’s from other planners stays out of it.': 'Ce qui vient d’autres planners n’y figure pas.',
   'What’s in my drawer': 'Dans mon tiroir',
@@ -2486,6 +2504,7 @@ const french = <String, String>{
   'Word on the tab': 'Mot sur l’onglet',
   'Words, a name, a date or a #tag': 'Des mots, un nom, une date ou un #hashtag',
   'Write': 'Écrire',
+  'Write by hand': 'Écrire à la main',
   'Write here': 'Écris ici',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Écris ou dessine où tu veux. Reste au bout d’un trait pour le rendre droit.',
@@ -2565,6 +2584,7 @@ const french = <String, String>{
       'Tes abonnés le voient et peuvent demander un rappel.',
   'Your full recordings are kept in the cloud.':
       'Tes enregistrements complets sont gardés dans le cloud.',
+  'Your handwriting is there in place of “{text}”.': 'Ton écriture remplace « {text} ».',
   'Your journal, printed': 'Ton journal, imprimé',
   'Your own': 'Les tiens',
   'Your own colors': 'Tes propres couleurs',
@@ -2574,6 +2594,7 @@ const french = <String, String>{
       'Ton journal papier est toujours là, tel que tu l’as laissé.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Ton paiement est en route. snailog PRO démarre dès son arrivée.',
+  'Your phone is learning to read it…': 'Ton téléphone apprend à lire…',
   'Your phone rings at {time}, also without internet.':
       'Ton téléphone sonne à {time}, même sans internet.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Tes photos sont dans « photos », les pages de tes journaux numériques dans « journals », et tes stickers, tampons et papiers dans « made ».',

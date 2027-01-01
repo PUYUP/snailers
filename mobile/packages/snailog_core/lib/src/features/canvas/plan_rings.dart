@@ -85,10 +85,10 @@ List<PlanRing> ringsOf(Shelf shelf, DateTime now, {int most = 60}) {
       PlanRing(
         _numberOf(one.id, used),
         at,
-        one.text.isEmpty ? names[one.planner]! : one.text,
+        one.isBlank ? names[one.planner]! : one.said,
         [
           clockTime(one.begins!),
-          if (one.text.isNotEmpty && names[one.planner]!.isNotEmpty) names[one.planner]!,
+          if (!one.isBlank && names[one.planner]!.isNotEmpty) names[one.planner]!,
         ].join(' · '),
         shelf.pageOf(one.planner, one.day),
       ),

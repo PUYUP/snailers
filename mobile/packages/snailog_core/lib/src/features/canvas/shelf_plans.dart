@@ -311,6 +311,71 @@ extension Planning on Shelf {
     };
   }
 
+  /// Puts ink on the page of [day] that's about nothing planned, as beside the lines on paper: by
+  /// its id, null takes it off.
+  Future<Undo> putLoose(Book book, DateTime day, Map<String, Ink?> ink) async {
+    final page = pageOf(book.id, day);
+    await plan(const {}, on: book, day: day);
+    Future<Map<String, Ink?>> put(Map<String, Ink?> ink) async {
+      final leaf = await read(page);
+      final before = {for (final id in ink.keys) id: null as Ink?};
+      final things = <Thing>[];
+      for (final one in leaf.things) {
+        if (!ink.containsKey(one.id)) {
+          things.add(one);
+        } else {
+          before[one.id] = one as Ink;
+          if (ink[one.id] case final now?) things.add(now);
+        }
+      }
+      for (final MapEntry(:key, :value) in ink.entries) {
+        if (before[key] == null && value != null) things.add(value);
+      }
+      await write(page, Leaf(paper: leaf.paper, things: things));
+      await save();
+      return before;
+    }
+
+    final before = await put(ink);
+    return () async => put(before);
+  }
+
+  /// What's written by hand and not read yet, read now: no more than [most] of it. [tried] is
+  /// what can't be read. How much there was.
+  Future<int> readInk(
+    Future<String?> Function(Hand hand) reader, {
+    required Set<String> tried,
+    int most = 30,
+  }) async {
+    final all = [
+      for (final MapEntry(:key, :value) in plans.entries.entries)
+        if (value.isUnread && !value.skipped) (key, value.hand!, value.day),
+      for (final MapEntry(:key, :value) in plans.routines.entries)
+        if (value.text.isEmpty && value.hand != null) (key, value.hand!, value.since),
+    ]..sort((a, b) => b.$3.compareTo(a.$3));
+    final found = <String, Json?>{};
+    var count = 0;
+    for (final (id, hand, _) in all) {
+      if (count >= most) break;
+      if (tried.contains(hand.mark) || hand.rows.isEmpty) continue;
+      count++;
+      final text = await reader(hand);
+      if (text == null || text.isEmpty) {
+        tried.add(hand.mark);
+        continue;
+      }
+      // Somebody can have written on it in the meantime.
+      if (plans.entries[id] case final now? when now.isUnread && Hand.same(now.hand, hand)) {
+        found['entry $id'] = now.but(text: text).toJson();
+      } else if (plans.routines[id] case final now?
+          when now.text.isEmpty && Hand.same(now.hand, hand)) {
+        found['routine $id'] = {...now.toJson(), 'text': text};
+      }
+    }
+    if (found.isNotEmpty) await plan(found);
+    return found.length;
+  }
+
   /// One hour more with a line on every page, or one less; and so it is on that of [day] as well.
   Future<Undo> setHours(Book book, DateTime day, {int? off, int? on}) async {
     final look = plans.looks[book.id]!;

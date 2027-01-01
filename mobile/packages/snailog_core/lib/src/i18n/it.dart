@@ -342,6 +342,7 @@ const italian = <String, String>{
   'Circle': 'Cerchio',
   'Clear': 'Cancella',
   'Clear search': 'Cancella ricerca',
+  'Clear this row': 'Svuota questa riga',
   'Close': 'Chiudi',
   'Close letters': 'Lettere strette',
   'Close rows': 'Righe strette',
@@ -492,6 +493,7 @@ const italian = <String, String>{
   'done': 'fatto',
   'Done': 'Fatto',
   'Done! How wide a white edge?': 'Fatto! Quanto largo il bordo bianco?',
+  'Done, next line': 'Fatto, riga successiva',
   'Don’t forget': 'Da non dimenticare',
   'Don’t wait for it': 'Non aspettarla',
   'Dots': 'Puntini',
@@ -634,6 +636,8 @@ const italian = <String, String>{
   'Films to watch': 'Film da vedere',
   'Find a page': 'Trova una pagina',
   'Find it for me': 'Trovalo tu',
+  'Finger moves the page': 'Il dito sposta la pagina',
+  'Finger writes': 'Il dito scrive',
   'Finish': 'Termina',
   'Finish & publish': 'Termina e pubblica',
   'Finish the session?': 'Terminare la sessione?',
@@ -834,6 +838,7 @@ const italian = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Torna come privato. Poi puoi mostrarlo di nuovo nel feed.',
   'It comes back. Which ones?': 'Si ripete. Quali?',
+  'It didn’t come. Try again in a while.': 'Non è riuscito. Riprova più tardi.',
   'It goes back into stock.': 'Torna tra le scorte.',
   'It isn’t on your profile.': 'Non è sul tuo profilo.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -883,6 +888,7 @@ const italian = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'È solo su questo telefono, quindi andrà persa per sempre. Ciò che hai creato resta com’è.',
   'It’s published once you’re online again.': 'Viene pubblicato appena sei di nuovo online.',
+  'It’s read as soon as you pause': 'Viene letto appena fai una pausa',
   'It’s ready for the main phone': 'È pronta per il telefono principale',
   'It’s ready!': 'È pronto!',
   'It’s sent once there’s internet': 'Sarà inviata appena c’è internet',
@@ -1105,12 +1111,14 @@ const italian = <String, String>{
   'Normal': 'Normale',
   'Normal speed': 'Velocità normale',
   'Not done yet:': 'Ancora da fare:',
+  'Not done yet: {count}. Take to today': 'Non ancora fatto: {count}. Porta a oggi',
   'Not enough washi for a copy': 'Non c’è abbastanza washi per una copia',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Non è stato possibile recuperare tutto: {count}. Ciò che manca è elencato in README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Non tutto quello che c’è su queste pagine è già su questo telefono: {pages}. Controlla la connessione e riprova.',
   'Not on a day I already wrote': 'Non nei giorni in cui ho già scritto',
   'Not posted.': 'Non pubblicato.',
+  'Not read yet': 'Non ancora letto',
   'Not sent yet': 'Non ancora inviato',
   'Not sent yet: {count}': 'Non ancora inviati: {count}',
   'Not shared with anyone.': 'Non condiviso con nessuno.',
@@ -1130,6 +1138,7 @@ const italian = <String, String>{
   'Nothing is planned on this day yet.': 'Per questo giorno non c’è ancora nulla in programma.',
   'Nothing of it stays on this phone or on our server.':
       'Non ne resta nulla su questo telefono né sul nostro server.',
+  'Nothing on this line yet': 'Ancora niente su questa riga',
   'Nothing was heard': 'Non si è sentito nulla',
   'Nothing was recorded here': 'Qui non è stato registrato nulla',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1334,6 +1343,8 @@ const italian = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Per ora è tutto tranquillo. Metti un hashtag a ciò che condividi e potrà comparire qui.',
   'Read': 'Leggere',
+  'Read as': 'Letto come',
+  'Read as “{text}”': 'Letto: “{text}”',
   'Read the whole note': 'Leggi tutta la nota',
   'Ready for the main phone': 'Pronta per il telefono principale',
   'Real': 'Reale',
@@ -1532,6 +1543,7 @@ const italian = <String, String>{
       'Tocca i puntini per tutto quello che puoi fare. Tieni premuta una pagina per spostarla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tocca il guscio mentre sei in diretta o in un diario digitale: il suono delle penne e della carta resta qui.',
+  'Tap to say what it reads': 'Tocca per dire cosa c’è scritto',
   'Tap what should come along': 'Tocca ciò che vuoi portare con te',
   'Tap ▶ when you’re back.': 'Tocca ▶ quando torni.',
   'Tape': 'Nastro',
@@ -2148,6 +2160,8 @@ const italian = <String, String>{
   'This photo can’t be opened.': 'Impossibile aprire questa foto.',
   'This session': 'Questa sessione',
   'This sound can’t be played now': 'Questo suono ora non si può riprodurre',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Questo testo serve per i promemoria e la ricerca. La tua scrittura resta com’è.',
   'This usage was already undone.': 'Questo uso è già stato annullato.',
   'This verification has expired. Please sign in again.':
       'Questa verifica è scaduta. Accedi di nuovo.',
@@ -2189,6 +2203,7 @@ const italian = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Per mettere ogni sticker dove vuoi, scegli A modo mio.',
   'to read': 'da leggere',
+  'To read it: download {count} MB once': 'Per leggerlo: scarica {count} MB una volta',
   'To sticker': 'In adesivo',
   'To take part, put #{tag} on what you share this week.':
       'Per partecipare, metti #{tag} su ciò che condividi questa settimana.',
@@ -2242,7 +2257,9 @@ const italian = <String, String>{
       'Dodici mesi con spazio per ciò che vuoi fare, e com’è andato ognuno.',
   'Two days left in {month}': 'Ancora due giorni di {month}',
   'Two days left in {year}': 'Ancora due giorni di {year}',
+  'Type': 'Tastiera',
   'Type your email address': 'Scrivi la tua email',
+  'Typed in place of your handwriting.': 'Il testo digitato sostituisce la tua scrittura.',
   'Unblock': 'Sblocca',
   'Underline': 'Sottolineato',
   'Undo': 'Annulla',
@@ -2415,6 +2432,7 @@ const italian = <String, String>{
       'Quanto hai speso per negozio, il costo di ogni creazione, i giorni che vuoi.',
   'What you used of it is in your stock again.': 'Quello che ne hai usato torna nella tua scorta.',
   'What you write': 'Ciò che scrivi',
+  'What you write comes in place of “{text}”': 'Quello che scrivi sostituirà “{text}”',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tutto quello che fai o crei resta su questo telefono e parte da solo appena sei di nuovo online.',
   'What’s from other planners stays out of it.': 'Ciò che viene da altri planner resta fuori.',
   'What’s in my drawer': 'Cosa c’è nel mio cassetto',
@@ -2481,6 +2499,7 @@ const italian = <String, String>{
   'Word on the tab': 'Parola sulla linguetta',
   'Words, a name, a date or a #tag': 'Parole, un nome, una data o un #hashtag',
   'Write': 'Scrivi',
+  'Write by hand': 'Scrivi a mano',
   'Write here': 'Scrivi qui',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Scrivi o disegna dove vuoi. Tieni premuto alla fine di una linea per raddrizzarla.',
@@ -2559,6 +2578,7 @@ const italian = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Chi ti segue lo vede e può chiedere un promemoria.',
   'Your full recordings are kept in the cloud.': 'Le tue registrazioni complete restano nel cloud.',
+  'Your handwriting is there in place of “{text}”.': 'La tua scrittura è al posto di “{text}”.',
   'Your journal, printed': 'Il tuo journal, stampato',
   'Your own': 'I tuoi',
   'Your own colors': 'I tuoi colori',
@@ -2568,6 +2588,7 @@ const italian = <String, String>{
       'Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Il pagamento è in arrivo. snailog PRO parte appena arriva.',
+  'Your phone is learning to read it…': 'Il telefono sta imparando a leggerlo…',
   'Your phone rings at {time}, also without internet.':
       'Il tuo telefono suona alle {time}, anche senza internet.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Le tue foto sono in “photos”, le pagine dei tuoi journal digitali in “journals”, e i tuoi sticker, timbri e carte in “made”.',

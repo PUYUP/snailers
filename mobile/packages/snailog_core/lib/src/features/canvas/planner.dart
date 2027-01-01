@@ -1027,6 +1027,11 @@ class Plans {
   };
 
   /// What was written by hand, by its [Hand.mark].
+  /// Something is written by hand that wasn't read yet.
+  bool get hasUnread =>
+      entries.values.any((one) => one.isUnread) ||
+      routines.values.any((one) => one.text.isEmpty && one.hand != null);
+
   Iterable<String> get hands => [
     for (final one in _entries.values) ?one.hand?.mark,
     for (final one in routines.values) ?one.hand?.mark,

@@ -344,6 +344,7 @@ const indonesian = <String, String>{
   'Circle': 'Bulat',
   'Clear': 'Kosongkan',
   'Clear search': 'Hapus pencarian',
+  'Clear this row': 'Kosongkan baris ini',
   'Close': 'Tutup',
   'Close letters': 'Huruf rapat',
   'Close rows': 'Baris rapat',
@@ -492,6 +493,7 @@ const indonesian = <String, String>{
   'done': 'selesai',
   'Done': 'Selesai',
   'Done! How wide a white edge?': 'Jadi! Mau setebal apa tepi putihnya?',
+  'Done, next line': 'Selesai, baris berikutnya',
   'Don’t forget': 'Jangan lupa',
   'Don’t wait for it': 'Tidak usah ditunggu',
   'Dots': 'Titik',
@@ -632,6 +634,8 @@ const indonesian = <String, String>{
   'Films to watch': 'Film yang mau ditonton',
   'Find a page': 'Cari halaman',
   'Find it for me': 'Carikan bendanya',
+  'Finger moves the page': 'Jari menggeser',
+  'Finger writes': 'Jari menulis',
   'Finish': 'Selesai',
   'Finish & publish': 'Selesai & terbitkan',
   'Finish the session?': 'Selesaikan sesi ini?',
@@ -833,6 +837,7 @@ const indonesian = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Kembalinya sebagai privat. Setelah itu kamu bisa menampilkannya lagi di feed.',
   'It comes back. Which ones?': 'Ini berulang. Yang mana?',
+  'It didn’t come. Try again in a while.': 'Belum berhasil. Coba lagi nanti.',
   'It goes back into stock.': 'Kembali ke stok.',
   'It isn’t on your profile.': 'Tidak tampil di profilmu.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -882,6 +887,7 @@ const indonesian = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'Rekaman ini hanya ada di HP ini, jadi hilang selamanya. Karyamu tetap seperti semula.',
   'It’s published once you’re online again.': 'Terbit begitu kamu online lagi.',
+  'It’s read as soon as you pause': 'Dibaca otomatis begitu kamu berhenti',
   'It’s ready for the main phone': 'Siap diterima HP utama',
   'It’s ready!': 'Sudah jadi!',
   'It’s sent once there’s internet': 'Dikirim begitu ada internet',
@@ -1103,6 +1109,7 @@ const indonesian = <String, String>{
   'Normal': 'Biasa',
   'Normal speed': 'Kecepatan normal',
   'Not done yet:': 'Belum selesai:',
+  'Not done yet: {count}. Take to today': 'Belum selesai: {count}. Ambil ke hari ini',
   'Not enough washi for a copy': 'Washi tidak cukup untuk salinan',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Tidak semuanya bisa diambil: {count}. Yang kurang tercatat di README.txt.',
@@ -1110,6 +1117,7 @@ const indonesian = <String, String>{
       'Belum semua isi halaman ini ada di HP: {pages}. Periksa internetmu, lalu coba lagi.',
   'Not on a day I already wrote': 'Lewati kalau hari itu aku sudah menulis',
   'Not posted.': 'Belum terkirim.',
+  'Not read yet': 'Belum terbaca',
   'Not sent yet': 'Belum terkirim',
   'Not sent yet: {count}': 'Belum terkirim: {count}',
   'Not shared with anyone.': 'Tidak dibagikan ke siapa pun.',
@@ -1128,6 +1136,7 @@ const indonesian = <String, String>{
   'Nothing is planned on this day yet.': 'Belum ada rencana di hari ini.',
   'Nothing of it stays on this phone or on our server.':
       'Tidak ada yang tersisa di HP ini maupun di server kami.',
+  'Nothing on this line yet': 'Belum ada tulisan di baris ini',
   'Nothing was heard': 'Tidak ada suara yang terekam',
   'Nothing was recorded here': 'Bagian ini tidak direkam',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1330,6 +1339,8 @@ const indonesian = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sepi. Beri hashtag pada yang kamu bagikan, nanti bisa muncul di sini.',
   'Read': 'Membaca',
+  'Read as': 'Terbaca sebagai',
+  'Read as “{text}”': 'Terbaca “{text}”',
   'Read the whole note': 'Baca catatan lengkap',
   'Ready for the main phone': 'Siap diterima HP utama',
   'Real': 'Asli',
@@ -1528,6 +1539,7 @@ const indonesian = <String, String>{
       'Ketuk titik-titik untuk semua pilihan. Tahan halaman untuk memindahkannya.',
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Ketuk cangkangnya saat kamu live atau di jurnal digital, dan suara pena serta kertasmu tersimpan di sini.',
+  'Tap to say what it reads': 'Ketuk untuk menuliskan isinya',
   'Tap what should come along': 'Ketuk yang mau ikut digunting',
   'Tap ▶ when you’re back.': 'Ketuk ▶ kalau kamu sudah kembali.',
   'Tape': 'Pita',
@@ -2137,6 +2149,8 @@ const indonesian = <String, String>{
   'This photo can’t be opened.': 'Foto ini tidak bisa dibuka.',
   'This session': 'Sesi ini',
   'This sound can’t be played now': 'Suara ini belum bisa diputar',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Teks ini dipakai untuk pengingat dan pencarian. Tulisan tanganmu tidak berubah.',
   'This usage was already undone.': 'Pemakaian ini sudah dibatalkan.',
   'This verification has expired. Please sign in again.':
       'Verifikasi ini sudah kedaluwarsa. Silakan masuk lagi.',
@@ -2179,6 +2193,7 @@ const indonesian = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Mau menaruh stiker satu per satu? Pilih Caraku sendiri.',
   'to read': 'belum dibaca',
+  'To read it: download {count} MB once': 'Supaya terbaca: unduh {count} MB sekali saja',
   'To sticker': 'Jadi stiker',
   'To take part, put #{tag} on what you share this week.':
       'Untuk ikut, beri #{tag} pada yang kamu bagikan minggu ini.',
@@ -2231,7 +2246,9 @@ const indonesian = <String, String>{
   'Twelve months with room for what you want to do, and how each one went.': 'Dua belas bulan dengan ruang untuk yang ingin kamu lakukan, dan bagaimana tiap bulannya berjalan.',
   'Two days left in {month}': '{month} tinggal 2 hari',
   'Two days left in {year}': '{year} tinggal 2 hari',
+  'Type': 'Ketik',
   'Type your email address': 'Ketik alamat emailmu',
+  'Typed in place of your handwriting.': 'Ketikanmu menggantikan tulisan tangan.',
   'Unblock': 'Buka blokir',
   'Underline': 'Garis bawah',
   'Undo': 'Batalkan',
@@ -2403,6 +2420,7 @@ const indonesian = <String, String>{
       'Belanjamu per toko, biaya tiap karya, untuk rentang hari mana pun.',
   'What you used of it is in your stock again.': 'Yang tadi terpakai kembali ke stokmu.',
   'What you write': 'Tulisanmu',
+  'What you write comes in place of “{text}”': 'Tulisanmu nanti menggantikan “{text}”',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang kamu kerjakan atau buat tersimpan di HP ini, dan terkirim sendiri begitu kamu online lagi.',
   'What’s from other planners stays out of it.': 'Yang dihimpun dari planner lain tidak ikut.',
   'What’s in my drawer': 'Isi laciku',
@@ -2468,6 +2486,7 @@ const indonesian = <String, String>{
   'Word on the tab': 'Tulisan di penanda',
   'Words, a name, a date or a #tag': 'Tulisan, nama, tanggal, atau #tagar',
   'Write': 'Tulis',
+  'Write by hand': 'Tulis tangan',
   'Write here': 'Tulis di sini',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Tulis atau gambar di mana saja. Tahan di ujung garis supaya jadi lurus.',
@@ -2545,6 +2564,7 @@ const indonesian = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Pengikutmu melihat ini, dan bisa minta diingatkan.',
   'Your full recordings are kept in the cloud.': 'Rekaman penuhmu tersimpan di cloud.',
+  'Your handwriting is there in place of “{text}”.': 'Tulisan tanganmu menggantikan “{text}”.',
   'Your journal, printed': 'Jurnalmu, dicetak',
   'Your own': 'Buatanmu',
   'Your own colors': 'Warnamu sendiri',
@@ -2554,6 +2574,7 @@ const indonesian = <String, String>{
       'Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Pembayaranmu sedang diproses. snailog PRO aktif begitu pembayarannya masuk.',
+  'Your phone is learning to read it…': 'HP-mu sedang belajar membacanya…',
   'Your phone rings at {time}, also without internet.':
       'HP kamu berbunyi pukul {time}, juga tanpa internet.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Fotomu ada di “photos”, halaman jurnal digitalmu di “journals”, dan stiker, stempel, serta kertas buatanmu di “made”.',

@@ -329,6 +329,7 @@ const japanese = <String, String>{
   'Circle': '丸',
   'Clear': 'クリア',
   'Clear search': '検索をクリア',
+  'Clear this row': 'この行を消す',
   'Close': '閉じる',
   'Close letters': '文字を詰める',
   'Close rows': '行を詰める',
@@ -474,6 +475,7 @@ const japanese = <String, String>{
   'done': '完了',
   'Done': '完了',
   'Done! How wide a white edge?': 'できました！白いふちの太さは？',
+  'Done, next line': '完了、次の行へ',
   'Don’t forget': '忘れずに',
   'Don’t wait for it': '待たない',
   'Dots': 'ドット',
@@ -604,6 +606,8 @@ const japanese = <String, String>{
   'Films to watch': '観たい映画',
   'Find a page': 'ページを探す',
   'Find it for me': '自動で見つける',
+  'Finger moves the page': '指でページを動かす',
+  'Finger writes': '指で書く',
   'Finish': '完了',
   'Finish & publish': '完了して公開',
   'Finish the session?': 'セッションを終了しますか？',
@@ -789,6 +793,7 @@ const japanese = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       '非公開として戻ります。その後、またフィードに出せます。',
   'It comes back. Which ones?': 'くり返しの予定です。どれを？',
+  'It didn’t come. Try again in a while.': '取得できませんでした。しばらくしてからもう一度お試しください。',
   'It goes back into stock.': '在庫に戻ります。',
   'It isn’t on your profile.': 'プロフィールには出ません。',
   'It isn’t posted yet, so what you wrote is only here.': 'まだ投稿されていないので、書いた内容はここにしかありません。',
@@ -830,6 +835,7 @@ const japanese = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'このスマホにしかないので、完全に消えます。作ったものはそのまま残ります。',
   'It’s published once you’re online again.': 'オンラインに戻ると公開されます。',
+  'It’s read as soon as you pause': '書き終えると自動で読み取ります',
   'It’s ready for the main phone': 'メインのスマホで受け取れます',
   'It’s ready!': 'できました！',
   'It’s sent once there’s internet': 'ネットにつながると送信します',
@@ -1044,6 +1050,7 @@ const japanese = <String, String>{
   'Normal': '標準',
   'Normal speed': '標準の速さ',
   'Not done yet:': 'まだ終わっていないこと：',
+  'Not done yet: {count}. Take to today': '未完了 {count} 件を今日へ',
   'Not enough washi for a copy': 'コピーに使うマスキングテープが足りません',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       '取得できなかったものがあります：{count}件。README.txtに書いてあります。',
@@ -1051,6 +1058,7 @@ const japanese = <String, String>{
       'このページの一部がまだスマホに届いていません：{pages}。接続を確認して、もう一度お試しください。',
   'Not on a day I already wrote': 'その日もう書いていたら鳴らさない',
   'Not posted.': '投稿できませんでした。',
+  'Not read yet': 'まだ読み取っていません',
   'Not sent yet': '未送信',
   'Not sent yet: {count}': '未送信：{count}',
   'Not shared with anyone.': 'だれとも共有しません。',
@@ -1066,6 +1074,7 @@ const japanese = <String, String>{
   'Nothing is planned in this month yet.': 'この月の予定はまだありません。',
   'Nothing is planned on this day yet.': 'この日の予定はまだありません。',
   'Nothing of it stays on this phone or on our server.': 'このスマホにもサーバーにも何も残りません。',
+  'Nothing on this line yet': 'この行はまだ空です',
   'Nothing was heard': '音は録音されませんでした',
   'Nothing was recorded here': 'ここは録音されていません',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1255,6 +1264,8 @@ const japanese = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'まだ静かです。シェアするものにハッシュタグをつけると、ここに出るかもしれません。',
   'Read': '読書する',
+  'Read as': '読み取り結果',
+  'Read as “{text}”': '「{text}」と読み取りました',
   'Read the whole note': 'メモをすべて読む',
   'Ready for the main phone': 'メインのスマホで受け取れます',
   'Real': 'そのまま',
@@ -1445,6 +1456,7 @@ const japanese = <String, String>{
   'Tap the page to write.': 'ページをタップして書きます。',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'ライブ中やデジタル手帳で殻をタップすると、ペンや紙の音がここに残ります。',
+  'Tap to say what it reads': 'タップして内容を入力',
   'Tap what should come along': '切り抜くものをタップ',
   'Tap ▶ when you’re back.': '戻ったら ▶ をタップしてください。',
   'Tape': 'テープ',
@@ -2031,6 +2043,8 @@ const japanese = <String, String>{
   'This photo can’t be opened.': 'この写真を開けません。',
   'This session': 'このセッション',
   'This sound can’t be played now': 'この音は今再生できません',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'この文字はリマインダーと検索に使います。手書きはそのままです。',
   'This usage was already undone.': 'この使用はすでに取り消されています。',
   'This verification has expired. Please sign in again.': '確認の期限が切れました。もう一度サインインしてください。',
   'This video can’t be played.': 'この動画は再生できません。',
@@ -2071,6 +2085,7 @@ const japanese = <String, String>{
   'To finish': 'あとで仕上げる',
   'To put each sticker where you want it, choose My own way.': 'シールを好きな場所に置くには「自分流」を選んでください。',
   'to read': '未読',
+  'To read it: download {count} MB once': '読み取るには：{count} MB を一度だけダウンロード',
   'To sticker': 'シールにする',
   'To take part, put #{tag} on what you share this week.': '参加するには、今週シェアするものに #{tag} をつけてください。',
   'To the back': '背面へ',
@@ -2122,7 +2137,9 @@ const japanese = <String, String>{
       '12か月分の、やりたいことを書く場所と、それぞれの月のふりかえり。',
   'Two days left in {month}': '{month}はあと2日',
   'Two days left in {year}': '{year}年はあと2日',
+  'Type': 'キーボード',
   'Type your email address': 'メールアドレスを入力してください',
+  'Typed in place of your handwriting.': '手書きを入力した文字に置き換えました。',
   'Unblock': 'ブロック解除',
   'Underline': '下線',
   'Undo': '元に戻す',
@@ -2287,6 +2304,7 @@ const japanese = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.': 'お店ごとの支出、作品ごとの費用、好きな期間。',
   'What you used of it is in your stock again.': '使った分は在庫に戻ります。',
   'What you write': '書く文字',
+  'What you write comes in place of “{text}”': '書くと「{text}」と置き換わります',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'したことや作ったものはすべてこのスマホに保存され、オンラインに戻ると自動で送信されます。',
   'What’s from other planners stays out of it.': 'ほかのプランナーの内容は含まれません。',
@@ -2352,6 +2370,7 @@ const japanese = <String, String>{
   'Word on the tab': '目印の文字',
   'Words, a name, a date or a #tag': '言葉、名前、日付、#タグ',
   'Write': '書く',
+  'Write by hand': '手書きする',
   'Write here': 'ここに書く',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'どこにでも書いたり描いたりできます。線の終わりで指を止めると、まっすぐになります。',
@@ -2423,6 +2442,7 @@ const japanese = <String, String>{
   'Your followers hear of it once you’re online again.': 'フォロワーには、オンラインに戻ったときに伝わります。',
   'Your followers see this, and can ask for a reminder.': 'フォロワーに表示され、お知らせを頼めます。',
   'Your full recordings are kept in the cloud.': '録音全体がクラウドに残ります。',
+  'Your handwriting is there in place of “{text}”.': '「{text}」を手書きに置き換えました。',
   'Your journal, printed': 'あなたのジャーナルを印刷',
   'Your own': '自分で作ったもの',
   'Your own colors': '自分だけの色',
@@ -2431,6 +2451,7 @@ const japanese = <String, String>{
   'Your paper journal is still there, just as you left it.': '紙のジャーナルも、これまでどおり残っています。',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'お支払いを処理中です。届きしだいsnailog PROが始まります。',
+  'Your phone is learning to read it…': '読み取りの準備中…',
   'Your phone rings at {time}, also without internet.': '{time}にスマホが鳴ります。ネットがなくても大丈夫。',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.':
       '写真は「photos」、デジタルジャーナルのページは「journals」、自分で作ったシール・スタンプ・紙は「made」にあります。',

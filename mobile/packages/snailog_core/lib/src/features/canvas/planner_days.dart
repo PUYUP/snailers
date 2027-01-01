@@ -161,10 +161,9 @@ class _DaySheetState extends State<_DaySheet> {
                 ),
               ),
       ),
-      title: Text(
-        one.text,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
+      title: _Written(
+        one,
+        rows: 3,
         style: one.done
             ? TextStyle(decoration: TextDecoration.lineThrough, color: colors.onSurfaceVariant)
             : null,

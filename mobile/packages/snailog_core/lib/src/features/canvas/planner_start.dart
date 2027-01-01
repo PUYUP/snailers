@@ -490,6 +490,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       gathered:
           sample?.out.gathered ?? widget.editor.shelf.gatheredFor(_look, dateOf(DateTime.now())),
       pattern: sample?.out.pattern ?? const Leaf(),
+      pens: plans.pens,
       // On a page that's filled in a part stays that was left out: here it's to be seen that
       // it goes.
       strict: true,

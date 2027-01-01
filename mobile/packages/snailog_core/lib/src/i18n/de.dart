@@ -342,6 +342,7 @@ const german = <String, String>{
   'Circle': 'Kreis',
   'Clear': 'Leeren',
   'Clear search': 'Suche leeren',
+  'Clear this row': 'Diese Zeile leeren',
   'Close': 'Schließen',
   'Close letters': 'Enge Buchstaben',
   'Close rows': 'Enge Zeilen',
@@ -497,6 +498,7 @@ const german = <String, String>{
   'done': 'fertig',
   'Done': 'Fertig',
   'Done! How wide a white edge?': 'Fertig! Wie breit soll der weiße Rand sein?',
+  'Done, next line': 'Fertig, nächste Zeile',
   'Don’t forget': 'Nicht vergessen',
   'Don’t wait for it': 'Nicht darauf warten',
   'Dots': 'Punkte',
@@ -640,6 +642,8 @@ const german = <String, String>{
   'Films to watch': 'Filme zum Anschauen',
   'Find a page': 'Seite finden',
   'Find it for me': 'Für mich finden',
+  'Finger moves the page': 'Finger bewegt die Seite',
+  'Finger writes': 'Finger schreibt',
   'Finish': 'Abschließen',
   'Finish & publish': 'Abschließen & veröffentlichen',
   'Finish the session?': 'Session beenden?',
@@ -839,6 +843,7 @@ const german = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Beim Zurücklegen ist es privat. Danach kannst du es wieder im Feed zeigen.',
   'It comes back. Which ones?': 'Das wiederholt sich. Welche?',
+  'It didn’t come. Try again in a while.': 'Hat nicht geklappt. Versuch es später noch einmal.',
   'It goes back into stock.': 'Es kommt zurück in den Bestand.',
   'It isn’t on your profile.': 'Es ist nicht in deinem Profil zu sehen.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -888,6 +893,7 @@ const german = <String, String>{
       'Sie ist nur auf diesem Handy und lässt sich nicht zurückholen.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Sie ist nur auf diesem Handy und danach für immer weg. Was du gemacht hast, bleibt, wie es ist.',
   'It’s published once you’re online again.': 'Wird veröffentlicht, sobald du wieder online bist.',
+  'It’s read as soon as you pause': 'Wird gelesen, sobald du pausierst',
   'It’s ready for the main phone': 'Sie ist bereit für das Haupthandy',
   'It’s ready!': 'Es ist fertig!',
   'It’s sent once there’s internet': 'Sie wird gesendet, sobald es Internet gibt',
@@ -1110,12 +1116,14 @@ const german = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Normal',
   'Not done yet:': 'Noch nicht erledigt:',
+  'Not done yet: {count}. Take to today': 'Noch offen: {count}. Auf heute holen',
   'Not enough washi for a copy': 'Nicht genug Washi für eine Kopie',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Nicht alles konnte geholt werden: {count}. Was fehlt, steht in README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Noch nicht alles auf diesen Seiten ist auf dem Handy: {pages}. Prüfe deine Verbindung und versuche es noch einmal.',
   'Not on a day I already wrote': 'Nicht, wenn ich an dem Tag schon geschrieben habe',
   'Not posted.': 'Nicht gepostet.',
+  'Not read yet': 'Noch nicht gelesen',
   'Not sent yet': 'Noch nicht gesendet',
   'Not sent yet: {count}': 'Noch nicht gesendet: {count}',
   'Not shared with anyone.': 'Mit niemandem geteilt.',
@@ -1135,6 +1143,7 @@ const german = <String, String>{
   'Nothing is planned on this day yet.': 'An diesem Tag ist noch nichts geplant.',
   'Nothing of it stays on this phone or on our server.':
       'Nichts davon bleibt auf diesem Handy oder auf unserem Server.',
+  'Nothing on this line yet': 'Noch nichts in dieser Zeile',
   'Nothing was heard': 'Es war nichts zu hören',
   'Nothing was recorded here': 'Hier wurde nichts aufgenommen',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1340,6 +1349,8 @@ const german = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Noch ist es ruhig. Gib dem, was du teilst, einen Hashtag, dann kann er hier stehen.',
   'Read': 'Lesen',
+  'Read as': 'Gelesen als',
+  'Read as “{text}”': 'Gelesen als „{text}“',
   'Read the whole note': 'Ganze Notiz lesen',
   'Ready for the main phone': 'Bereit für das Haupthandy',
   'Real': 'Echt',
@@ -1534,6 +1545,7 @@ const german = <String, String>{
       'Tipp auf die Punkte für alles, was geht. Halte eine Seite, um sie zu verschieben.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tippe auf das Schneckenhaus, während du live bist oder in einem digitalen Journal, und der Klang deiner Stifte und deines Papiers bleibt hier.',
+  'Tap to say what it reads': 'Tippen und eingeben, was da steht',
   'Tap what should come along': 'Tippe an, was mit soll',
   'Tap ▶ when you’re back.': 'Tippe auf ▶, wenn du zurück bist.',
   'Tape': 'Band',
@@ -2149,6 +2161,8 @@ const german = <String, String>{
   'This photo can’t be opened.': 'Dieses Foto lässt sich nicht öffnen.',
   'This session': 'Diese Session',
   'This sound can’t be played now': 'Dieser Ton lässt sich gerade nicht abspielen',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Dieser Text ist für Erinnerungen und die Suche. Deine Handschrift bleibt, wie sie ist.',
   'This usage was already undone.': 'Diese Benutzung wurde schon zurückgenommen.',
   'This verification has expired. Please sign in again.':
       'Die Bestätigung ist abgelaufen. Bitte melde dich noch einmal an.',
@@ -2190,6 +2204,7 @@ const german = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Willst du jeden Sticker selbst platzieren, wähle Auf meine Art.',
   'to read': 'zu lesen',
+  'To read it: download {count} MB once': 'Zum Lesen: einmal {count} MB laden',
   'To sticker': 'Als Sticker',
   'To take part, put #{tag} on what you share this week.':
       'Mach mit: Setz #{tag} auf das, was du diese Woche teilst.',
@@ -2242,7 +2257,9 @@ const german = <String, String>{
       'Zwölf Monate mit Platz für das, was du vorhast, und wie jeder verlaufen ist.',
   'Two days left in {month}': 'Noch zwei Tage im {month}',
   'Two days left in {year}': 'Noch zwei Tage in {year}',
+  'Type': 'Tippen',
   'Type your email address': 'Gib deine E-Mail-Adresse ein',
+  'Typed in place of your handwriting.': 'Getippter Text steht jetzt statt deiner Handschrift da.',
   'Unblock': 'Nicht mehr blockieren',
   'Underline': 'Unterstrichen',
   'Undo': 'Rückgängig',
@@ -2416,6 +2433,7 @@ const german = <String, String>{
   'What you used of it is in your stock again.':
       'Was du davon verbraucht hast, ist wieder in deinem Vorrat.',
   'What you write': 'Was du schreibst',
+  'What you write comes in place of “{text}”': 'Was du schreibst, ersetzt „{text}“',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Alles, was du tust oder machst, bleibt auf diesem Handy und wird von selbst gesendet, sobald du wieder online bist.',
   'What’s from other planners stays out of it.': 'Was aus anderen Planern kommt, bleibt draußen.',
   'What’s in my drawer': 'Was in meiner Schublade ist',
@@ -2481,6 +2499,7 @@ const german = <String, String>{
   'Word on the tab': 'Wort auf der Markierung',
   'Words, a name, a date or a #tag': 'Wörter, Name, Datum oder #Hashtag',
   'Write': 'Schreiben',
+  'Write by hand': 'Von Hand schreiben',
   'Write here': 'Hier schreiben',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Schreib oder zeichne überall. Halte am Ende einer Linie an, dann wird sie gerade.',
@@ -2558,6 +2577,8 @@ const german = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Deine Follower sehen das und können sich erinnern lassen.',
   'Your full recordings are kept in the cloud.': 'Deine ganzen Aufnahmen bleiben in der Cloud.',
+  'Your handwriting is there in place of “{text}”.':
+      'Deine Handschrift steht jetzt statt „{text}“ da.',
   'Your journal, printed': 'Dein Journal, gedruckt',
   'Your own': 'Deine eigenen',
   'Your own colors': 'Deine eigenen Farben',
@@ -2567,6 +2588,7 @@ const german = <String, String>{
       'Dein Papierjournal ist noch da, genau wie du es verlassen hast.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Deine Zahlung ist unterwegs. snailog PRO startet, sobald sie da ist.',
+  'Your phone is learning to read it…': 'Dein Handy lernt gerade, es zu lesen…',
   'Your phone rings at {time}, also without internet.':
       'Dein Handy klingelt um {time}, auch ohne Internet.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Deine Fotos sind in „photos“, die Seiten deiner digitalen Journale in „journals“, und deine eigenen Sticker, Stempel und Papiere in „made“.',

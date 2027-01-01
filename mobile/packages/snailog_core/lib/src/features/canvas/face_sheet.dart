@@ -887,7 +887,7 @@ class _FaceTray extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             _boxes
-                ? (editor.boxedTasks.length == 1 ? editor.boxedTasks.single.text : tr('Tick boxes'))
+                ? (editor.boxedTasks.length == 1 ? editor.boxedTasks.single.said : tr('Tick boxes'))
                 : chosen.map((one) => all[one]!.name).join(', '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

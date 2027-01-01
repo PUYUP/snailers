@@ -331,6 +331,7 @@ const korean = <String, String>{
   'Circle': '동그라미',
   'Clear': '지우기',
   'Clear search': '검색 지우기',
+  'Clear this row': '이 줄 지우기',
   'Close': '닫기',
   'Close letters': '글자 좁게',
   'Close rows': '줄 좁게',
@@ -476,6 +477,7 @@ const korean = <String, String>{
   'done': '완료',
   'Done': '완료',
   'Done! How wide a white edge?': '완성! 흰 테두리는 얼마나 넓게 할까요?',
+  'Done, next line': '완료, 다음 줄',
   'Don’t forget': '잊지 말기',
   'Don’t wait for it': '기다리지 않기',
   'Dots': '점',
@@ -606,6 +608,8 @@ const korean = <String, String>{
   'Films to watch': '보고 싶은 영화',
   'Find a page': '페이지 찾기',
   'Find it for me': '대신 찾아 줘',
+  'Finger moves the page': '손가락으로 페이지 이동',
+  'Finger writes': '손가락으로 쓰기',
   'Finish': '완료',
   'Finish & publish': '완료하고 공개',
   'Finish the session?': '세션을 끝낼까요?',
@@ -793,6 +797,7 @@ const korean = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       '비공개로 돌아와요. 그다음 다시 피드에 보여줄 수 있어요.',
   'It comes back. Which ones?': '반복되는 항목이에요. 어느 것을요?',
+  'It didn’t come. Try again in a while.': '받지 못했어요. 잠시 후 다시 시도해 주세요.',
   'It goes back into stock.': '재고로 돌아가요.',
   'It isn’t on your profile.': '프로필에 나오지 않아요.',
   'It isn’t posted yet, so what you wrote is only here.': '아직 올라가지 않아서 쓴 내용은 여기에만 있어요.',
@@ -834,6 +839,7 @@ const korean = <String, String>{
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       '이 휴대폰에만 있어서 완전히 사라져요. 만든 작품은 그대로 남아요.',
   'It’s published once you’re online again.': '다시 온라인이 되면 게시돼요.',
+  'It’s read as soon as you pause': '쓰기를 멈추면 자동으로 읽어요',
   'It’s ready for the main phone': '주 휴대폰이 받을 준비가 됐어요',
   'It’s ready!': '준비됐어요!',
   'It’s sent once there’s internet': '인터넷이 되면 보내요',
@@ -1050,6 +1056,7 @@ const korean = <String, String>{
   'Normal': '보통',
   'Normal speed': '보통 속도',
   'Not done yet:': '아직 안 한 일:',
+  'Not done yet: {count}. Take to today': '아직 안 한 일 {count}개, 오늘로 가져오기',
   'Not enough washi for a copy': '사본을 만들 마스킹 테이프가 부족해요',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       '모두 가져오지는 못했어요: {count}개. 빠진 것은 README.txt에 적혀 있어요.',
@@ -1057,6 +1064,7 @@ const korean = <String, String>{
       '이 페이지에 있는 것 중 일부가 아직 휴대폰에 없어요: {pages}. 연결을 확인하고 다시 시도해 주세요.',
   'Not on a day I already wrote': '이미 쓴 날은 알리지 않기',
   'Not posted.': '게시하지 못했어요.',
+  'Not read yet': '아직 읽지 못했어요',
   'Not sent yet': '아직 보내지 않음',
   'Not sent yet: {count}': '아직 보내지 않음: {count}',
   'Not shared with anyone.': '아무와도 공유하지 않아요.',
@@ -1073,6 +1081,7 @@ const korean = <String, String>{
   'Nothing is planned in this month yet.': '이 달에는 아직 계획이 없어요.',
   'Nothing is planned on this day yet.': '이 날에는 아직 계획이 없어요.',
   'Nothing of it stays on this phone or on our server.': '이 휴대폰이나 저희 서버에는 아무것도 남지 않아요.',
+  'Nothing on this line yet': '이 줄은 아직 비어 있어요',
   'Nothing was heard': '녹음된 소리가 없어요',
   'Nothing was recorded here': '여기는 녹음되지 않았어요',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1262,6 +1271,8 @@ const korean = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       '아직 조용해요. 공유할 때 해시태그를 달면 여기에 나올 수 있어요.',
   'Read': '책 읽기',
+  'Read as': '읽은 내용',
+  'Read as “{text}”': '“{text}”(으)로 읽었어요',
   'Read the whole note': '메모 전체 읽기',
   'Ready for the main phone': '주 휴대폰이 받을 준비 완료',
   'Real': '그대로',
@@ -1454,6 +1465,7 @@ const korean = <String, String>{
   'Tap the page to write.': '페이지를 탭해 글을 쓰세요.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       '라이브 중이나 디지털 저널에서 껍데기를 누르면 펜과 종이 소리가 여기에 남아요.',
+  'Tap to say what it reads': '눌러서 내용을 입력하세요',
   'Tap what should come along': '함께 오릴 것을 탭하세요',
   'Tap ▶ when you’re back.': '돌아오면 ▶ 를 누르세요.',
   'Tape': '테이프',
@@ -2043,6 +2055,8 @@ const korean = <String, String>{
   'This photo can’t be opened.': '이 사진을 열 수 없어요.',
   'This session': '이 세션',
   'This sound can’t be played now': '지금은 이 소리를 재생할 수 없어요',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      '이 글자는 알림과 검색에 쓰여요. 손글씨는 그대로예요.',
   'This usage was already undone.': '이 사용은 이미 취소됐어요.',
   'This verification has expired. Please sign in again.': '확인 시간이 지났어요. 다시 로그인해 주세요.',
   'This video can’t be played.': '이 동영상은 재생할 수 없어요.',
@@ -2084,6 +2098,7 @@ const korean = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       '스티커를 원하는 곳에 하나씩 놓으려면 ‘내 마음대로’를 고르세요.',
   'to read': '안 읽음',
+  'To read it: download {count} MB once': '읽으려면: {count}MB를 한 번만 내려받기',
   'To sticker': '스티커로',
   'To take part, put #{tag} on what you share this week.': '참여하려면 이번 주에 공유할 때 #{tag} 를 달아 주세요.',
   'To the back': '맨 뒤로',
@@ -2135,7 +2150,9 @@ const korean = <String, String>{
       '하고 싶은 일을 적을 자리가 있는 열두 달, 그리고 달마다 어땠는지.',
   'Two days left in {month}': '{month} 이틀 남았어요',
   'Two days left in {year}': '{year}년 이틀 남았어요',
+  'Type': '키보드',
   'Type your email address': '이메일 주소를 입력하세요',
+  'Typed in place of your handwriting.': '손글씨를 입력한 글자로 바꿨어요.',
   'Unblock': '차단 해제',
   'Underline': '밑줄',
   'Undo': '실행 취소',
@@ -2302,6 +2319,7 @@ const korean = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.': '가게별 지출, 작품별 비용, 원하는 기간.',
   'What you used of it is in your stock again.': '사용한 만큼 재고로 돌아가요.',
   'What you write': '쓰는 글',
+  'What you write comes in place of “{text}”': '쓰면 “{text}” 대신 들어가요',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       '무엇을 하든 만들든 이 휴대폰에 저장되고, 다시 온라인이 되면 저절로 전송돼요.',
   'What’s from other planners stays out of it.': '다른 플래너에서 온 것은 빠져요.',
@@ -2367,6 +2385,7 @@ const korean = <String, String>{
   'Word on the tab': '탭에 쓸 말',
   'Words, a name, a date or a #tag': '단어, 이름, 날짜, #해시태그',
   'Write': '쓰기',
+  'Write by hand': '손으로 쓰기',
   'Write here': '여기에 쓰세요',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       '어디든 쓰거나 그려 보세요. 선 끝에서 잠시 멈추면 반듯해져요.',
@@ -2438,6 +2457,7 @@ const korean = <String, String>{
   'Your followers hear of it once you’re online again.': '팔로워에게는 다시 온라인이 되면 알려져요.',
   'Your followers see this, and can ask for a reminder.': '팔로워에게 보이고, 알림을 요청할 수 있어요.',
   'Your full recordings are kept in the cloud.': '전체 녹음이 클라우드에 보관돼요.',
+  'Your handwriting is there in place of “{text}”.': '“{text}” 대신 손글씨가 들어갔어요.',
   'Your journal, printed': '내 저널을 인쇄해요',
   'Your own': '내가 만든 것',
   'Your own colors': '나만의 색',
@@ -2446,6 +2466,7 @@ const korean = <String, String>{
   'Your paper journal is still there, just as you left it.': '종이 저널은 그대로 남아 있어요.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       '결제가 진행 중이에요. 도착하는 대로 snailog PRO가 시작돼요.',
+  'Your phone is learning to read it…': '읽는 법을 배우는 중이에요…',
   'Your phone rings at {time}, also without internet.': '{time}에 휴대폰이 울려요. 인터넷이 없어도요.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.':
       '사진은 “photos”에, 디지털 저널의 페이지는 “journals”에, 직접 만든 스티커와 스탬프, 종이는 “made”에 있어요.',

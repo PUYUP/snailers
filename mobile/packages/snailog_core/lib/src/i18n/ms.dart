@@ -344,6 +344,7 @@ const malay = <String, String>{
   'Circle': 'Bulatan',
   'Clear': 'Kosongkan',
   'Clear search': 'Kosongkan carian',
+  'Clear this row': 'Kosongkan baris ini',
   'Close': 'Tutup',
   'Close letters': 'Huruf rapat',
   'Close rows': 'Baris rapat',
@@ -493,6 +494,7 @@ const malay = <String, String>{
   'done': 'siap',
   'Done': 'Selesai',
   'Done! How wide a white edge?': 'Siap! Selebar mana tepi putihnya?',
+  'Done, next line': 'Selesai, baris seterusnya',
   'Don’t forget': 'Jangan lupa',
   'Don’t wait for it': 'Tidak perlu tunggu',
   'Dots': 'Titik',
@@ -635,6 +637,8 @@ const malay = <String, String>{
   'Films to watch': 'Filem untuk ditonton',
   'Find a page': 'Cari halaman',
   'Find it for me': 'Carikan bendanya',
+  'Finger moves the page': 'Jari menggerakkan halaman',
+  'Finger writes': 'Jari menulis',
   'Finish': 'Siap',
   'Finish & publish': 'Siap dan siarkan',
   'Finish the session?': 'Tamatkan sesi?',
@@ -838,6 +842,7 @@ const malay = <String, String>{
   'It comes back as private. You can show it in the feed again after that.':
       'Ia kembali sebagai peribadi. Selepas itu anda boleh paparkannya semula di feed.',
   'It comes back. Which ones?': 'Ini berulang. Yang mana?',
+  'It didn’t come. Try again in a while.': 'Belum berjaya. Cuba lagi nanti.',
   'It goes back into stock.': 'Ia kembali ke stok.',
   'It isn’t on your profile.': 'Tidak dipaparkan pada profil anda.',
   'It isn’t posted yet, so what you wrote is only here.':
@@ -886,6 +891,7 @@ const malay = <String, String>{
       'Perubahan ini hanya ada dalam telefon ini, jadi tidak boleh dipulihkan.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Rakaman ini hanya ada pada telefon ini, jadi ia hilang selamanya. Karya anda kekal seperti sedia ada.',
   'It’s published once you’re online again.': 'Diterbitkan sebaik sahaja anda dalam talian semula.',
+  'It’s read as soon as you pause': 'Dibaca automatik sebaik kamu berhenti',
   'It’s ready for the main phone': 'Sedia untuk telefon utama',
   'It’s ready!': 'Sudah siap!',
   'It’s sent once there’s internet': 'Dihantar apabila ada internet',
@@ -1107,6 +1113,7 @@ const malay = <String, String>{
   'Normal': 'Biasa',
   'Normal speed': 'Kelajuan biasa',
   'Not done yet:': 'Belum siap:',
+  'Not done yet: {count}. Take to today': 'Belum selesai: {count}. Bawa ke hari ini',
   'Not enough washi for a copy': 'Washi tidak cukup untuk salinan',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Tidak semuanya dapat diambil: {count}. Yang tiada disenaraikan dalam README.txt.',
@@ -1114,6 +1121,7 @@ const malay = <String, String>{
       'Belum semua isi halaman ini ada pada telefon: {pages}. Semak sambungan anda dan cuba lagi.',
   'Not on a day I already wrote': 'Bukan pada hari saya sudah menulis',
   'Not posted.': 'Belum dihantar.',
+  'Not read yet': 'Belum dibaca',
   'Not sent yet': 'Belum dihantar',
   'Not sent yet: {count}': 'Belum dihantar: {count}',
   'Not shared with anyone.': 'Tidak dikongsi dengan sesiapa.',
@@ -1133,6 +1141,7 @@ const malay = <String, String>{
   'Nothing is planned on this day yet.': 'Belum ada rancangan pada hari ini.',
   'Nothing of it stays on this phone or on our server.':
       'Tiada yang tinggal pada telefon ini atau pelayan kami.',
+  'Nothing on this line yet': 'Belum ada tulisan di baris ini',
   'Nothing was heard': 'Tiada bunyi yang dirakam',
   'Nothing was recorded here': 'Bahagian ini tidak dirakam',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -1336,6 +1345,8 @@ const malay = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sunyi. Letak hashtag pada apa yang anda kongsi, dan ia boleh muncul di sini.',
   'Read': 'Membaca',
+  'Read as': 'Dibaca sebagai',
+  'Read as “{text}”': 'Dibaca “{text}”',
   'Read the whole note': 'Baca nota penuh',
   'Ready for the main phone': 'Sedia untuk telefon utama',
   'Real': 'Asli',
@@ -1533,6 +1544,7 @@ const malay = <String, String>{
       'Ketik titik-titik untuk semua pilihan. Tahan halaman untuk memindahkannya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Ketik cangkerangnya semasa anda live atau dalam jurnal digital, dan bunyi pen serta kertas anda disimpan di sini.',
+  'Tap to say what it reads': 'Ketuk untuk beritahu isinya',
   'Tap what should come along': 'Ketik yang mahu turut digunting',
   'Tap ▶ when you’re back.': 'Ketik ▶ apabila anda kembali.',
   'Tape': 'Pita',
@@ -2149,6 +2161,8 @@ const malay = <String, String>{
   'This photo can’t be opened.': 'Foto ini tidak dapat dibuka.',
   'This session': 'Sesi ini',
   'This sound can’t be played now': 'Bunyi ini tidak dapat dimainkan sekarang',
+  'This text is for reminders and for searching. Your handwriting stays as it is.':
+      'Teks ini digunakan untuk peringatan dan carian. Tulisan tangan kamu tidak berubah.',
   'This usage was already undone.': 'Penggunaan ini sudah dibatalkan.',
   'This verification has expired. Please sign in again.':
       'Pengesahan ini telah tamat. Sila log masuk semula.',
@@ -2191,6 +2205,8 @@ const malay = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Mahu letak pelekat satu demi satu? Pilih Cara saya sendiri.',
   'to read': 'untuk dibaca',
+  'To read it: download {count} MB once':
+      'Supaya boleh dibaca: muat turun {count} MB sekali sahaja',
   'To sticker': 'Jadi pelekat',
   'To take part, put #{tag} on what you share this week.':
       'Untuk menyertai, letak #{tag} pada apa yang anda kongsi minggu ini.',
@@ -2242,7 +2258,9 @@ const malay = <String, String>{
   'Twelve months with room for what you want to do, and how each one went.': 'Dua belas bulan dengan ruang untuk apa yang anda mahu lakukan, dan bagaimana setiap bulan berlalu.',
   'Two days left in {month}': '{month} tinggal 2 hari',
   'Two days left in {year}': '{year} tinggal 2 hari',
+  'Type': 'Taip',
   'Type your email address': 'Taip e-mel anda',
+  'Typed in place of your handwriting.': 'Taipan kamu menggantikan tulisan tangan.',
   'Unblock': 'Nyahsekat',
   'Underline': 'Garis bawah',
   'Undo': 'Buat asal',
@@ -2414,6 +2432,7 @@ const malay = <String, String>{
       'Perbelanjaan setiap kedai, kos setiap karya, hari pilihan anda.',
   'What you used of it is in your stock again.': 'Yang sudah digunakan kembali ke stok anda.',
   'What you write': 'Tulisan anda',
+  'What you write comes in place of “{text}”': 'Tulisan kamu nanti menggantikan “{text}”',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang anda lakukan atau buat disimpan di telefon ini, dan dihantar sendiri sebaik sahaja anda dalam talian semula.',
   'What’s from other planners stays out of it.':
       'Yang dihimpun daripada planner lain tidak disertakan.',
@@ -2478,6 +2497,7 @@ const malay = <String, String>{
   'Word on the tab': 'Tulisan pada penanda',
   'Words, a name, a date or a #tag': 'Tulisan, nama, tarikh atau #hashtag',
   'Write': 'Tulis',
+  'Write by hand': 'Tulis tangan',
   'Write here': 'Tulis di sini',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Tulis atau lukis di mana sahaja. Tahan di hujung garisan supaya ia lurus.',
@@ -2554,6 +2574,7 @@ const malay = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Pengikut anda melihat ini dan boleh meminta peringatan.',
   'Your full recordings are kept in the cloud.': 'Rakaman penuh anda disimpan di awan.',
+  'Your handwriting is there in place of “{text}”.': 'Tulisan tangan kamu menggantikan “{text}”.',
   'Your journal, printed': 'Jurnal anda, dicetak',
   'Your own': 'Buatan anda',
   'Your own colors': 'Warna anda sendiri',
@@ -2563,6 +2584,7 @@ const malay = <String, String>{
       'Jurnal fizikal anda masih ada, sama seperti kali terakhir.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Bayaran anda sedang diproses. snailog PRO bermula sebaik sahaja ia sampai.',
+  'Your phone is learning to read it…': 'Telefon kamu sedang belajar membacanya…',
   'Your phone rings at {time}, also without internet.':
       'Telefon anda berbunyi pada {time}, juga tanpa internet.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Foto anda ada dalam “photos”, halaman jurnal digital anda dalam “journals”, dan pelekat, cap serta kertas buatan anda dalam “made”.',
