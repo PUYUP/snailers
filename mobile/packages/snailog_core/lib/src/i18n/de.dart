@@ -1540,6 +1540,7 @@ const german = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'Der letzte Teil des Videos konnte nicht gespeichert werden. Alles davor bleibt.',
   'The line is off the page.': 'Die Zeile ist weg.',
+  'The live ended without being shared, was made private, or you hid it.': 'Der Live endete, ohne geteilt zu werden, wurde privat gestellt oder du hast ihn ausgeblendet.',
   'The microphone can’t be used now. Another app may be using it.':
       'Das Mikrofon ist gerade nicht verfügbar. Vielleicht nutzt es eine andere App.',
   'The microphone stopped. Tap Resume to go on.':

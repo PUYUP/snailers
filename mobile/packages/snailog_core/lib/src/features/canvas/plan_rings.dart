@@ -34,6 +34,12 @@ class PlanRing {
 
   static String pageOf(String payload) => payload.split(' ').first;
 
+  /// When the one with this [payload] is to ring; null when it doesn't say.
+  static DateTime? timeOf(String? payload) {
+    final minute = int.tryParse((payload ?? '').split(' ').elementAtOrNull(1) ?? '');
+    return minute == null ? null : DateTime.fromMillisecondsSinceEpoch(minute * 60000);
+  }
+
   @override
   bool operator ==(Object other) =>
       other is PlanRing &&
@@ -104,8 +110,14 @@ int _numberOf(String id, Set<int> used) {
 
 /// The bell of this phone.
 class PlanBell {
+  PlanBell([this._phone = const Phone()]);
+
+  final Phone _phone;
   final _bell = FlutterLocalNotificationsPlugin();
   bool _ready = false;
+
+  /// Since the app was started, Android was told once more of those it should know.
+  bool _toldAgain = false;
 
   /// As many as an iPhone keeps is 64; Android writes them all down again at each new one.
   int get most => defaultTargetPlatform == TargetPlatform.iOS ? 60 : 120;
@@ -143,20 +155,43 @@ class PlanBell {
     }
   }
 
-  /// The phone rings at these from now on, and at no others.
-  Future<void> set(List<PlanRing> rings) async {
+  /// The phone rings at these from now on, and at no others. One whose time has come but that
+  /// didn't ring yet still does: only when [signedOut] it doesn't.
+  Future<void> set(List<PlanRing> rings, {bool signedOut = false}) async {
+    final exact = await isExact();
+    // Part of what's given along: allowed to ring on the minute, they're all set again.
+    String payloadOf(PlanRing one) => '${one.payload} ${exact ? 'clock' : 'about'}';
+    final now = DateTime.now();
+    bool isLate(PendingNotificationRequest had) {
+      final at = PlanRing.timeOf(had.payload);
+      return at != null && !at.isAfter(now) && now.difference(at) < const Duration(days: 1);
+    }
+
     final wanted = {for (final one in rings) one.id: one};
+    var left = false;
     for (final had in await _bell.pendingNotificationRequests()) {
       final one = wanted[had.id];
-      final same =
-          one != null &&
-          one.title == had.title &&
-          one.body == had.body &&
-          one.payload == had.payload;
-      same ? wanted.remove(had.id) : await _bell.cancel(id: had.id);
+      final stays = one == null
+          ? !signedOut && isLate(had)
+          : one.title == had.title && one.body == had.body && payloadOf(one) == had.payload;
+      if (stays) {
+        wanted.remove(had.id);
+        left = true;
+      } else {
+        await _bell.cancel(id: had.id);
+      }
     }
-    if (wanted.isEmpty) return;
-    final exact = await _android?.canScheduleExactNotifications() ?? true;
+    if (wanted.isNotEmpty) await _add(wanted.values, payloadOf, exact: exact);
+    // A phone that closes apps by force forgets what it was to ring at, and doesn't say so.
+    if (left && !_toldAgain) await _phone.bells();
+    _toldAgain = true;
+  }
+
+  Future<void> _add(
+    Iterable<PlanRing> rings,
+    String Function(PlanRing one) payloadOf, {
+    required bool exact,
+  }) async {
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'moments',
@@ -168,18 +203,23 @@ class PlanBell {
       ),
       iOS: const DarwinNotificationDetails(),
     );
-    for (final one in wanted.values) {
-      await _bell.zonedSchedule(
-        id: one.id,
-        scheduledDate: TZDateTime.from(one.at, UTC),
-        notificationDetails: details,
-        androidScheduleMode: exact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-        title: one.title,
-        body: one.body,
-        payload: one.payload,
-      );
+    for (final one in rings) {
+      try {
+        await _bell.zonedSchedule(
+          id: one.id,
+          scheduledDate: TZDateTime.from(one.at, UTC),
+          notificationDetails: details,
+          // Like the alarm of a clock. Of anything less, some phones (OPPO) make "about then".
+          androidScheduleMode: exact
+              ? AndroidScheduleMode.alarmClock
+              : AndroidScheduleMode.inexactAllowWhileIdle,
+          title: one.title,
+          body: one.body,
+          payload: payloadOf(one),
+        );
+      } on Object catch (error) {
+        debugPrint('The phone doesn’t ring for one of them: $error'); // the others still do
+      }
     }
   }
 
@@ -196,7 +236,7 @@ class PlanBell {
   Future<void> askExact() async => _android?.requestExactAlarmsPermission();
 }
 
-final planBellProvider = Provider<PlanBell>((_) => PlanBell());
+final planBellProvider = Provider<PlanBell>((ref) => PlanBell(ref.watch(phoneProvider)));
 
 /// Keeps what the phone rings at in step with what's planned.
 class PlanRings {
@@ -226,7 +266,7 @@ class PlanRings {
             : ringsOf(_shelf!, DateTime.now(), most: bell.most);
         if (listEquals(now, _set)) continue;
         await bell.open(_open);
-        await bell.set(now);
+        await bell.set(now, signedOut: _shelf == null);
         _set = now;
       } while (_again);
     } on Object catch (error) {
@@ -252,7 +292,7 @@ class PlanRings {
       return;
     }
     try {
-      await _ref.read(planBellProvider).set(const []);
+      await _ref.read(planBellProvider).set(const [], signedOut: true);
     } on Object catch (error) {
       debugPrint('The bells of the planner are still set: $error');
     }

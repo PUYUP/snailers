@@ -163,7 +163,8 @@ Tanpa video: status + progres.
 - **Finish**: sesi berakhir, creation terbit (masuk feed bila public) dengan **semua**
   foto timeline: yang terakhir (hasil) dulu, lalu urut dari awal, sesudah foto creation itu sendiri.
   Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **End without publishing**: creation tetap draft
-  (Me → Drafts), dan sesinya tidak terlihat lagi oleh orang lain, juga tidak di aktivitas pembuatnya.
+  (Me → Drafts), dan sejak saat itu sesinya hanya terlihat oleh pembuatnya: tidak di daftar, aktivitas,
+  notifikasi, atau lewat tautannya. Yang sedang menonton mendapat halaman "Sudah tidak ada" (`_Shut` di `live_session_page.dart`).
 - Daftar: `GET /api/v1/live/?state=now|recent` (public saja; recent = 24 jam), `live/mine/`,
   `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
   Untuk penonton satu sesi disusun **sekali per perubahan** (`live/shown.py`, cache 10 detik), lalu dipakai bersama;

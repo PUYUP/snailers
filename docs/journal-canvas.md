@@ -214,7 +214,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)
     didaftarkan setiap kali ada yang berubah atau aplikasi dibuka, dan lagi setelah HP dinyalakan ulang. Tugas
     yang sudah dicentang tetap berbunyi. Tepat di menitnya perlu izin alarm Android (`SCHEDULE_EXACT_ALARM`);
-    tanpa itu bisa terlambat beberapa menit.
+    tanpa itu bisa terlambat, paling lama satu jam. Dengan izin itu dipasang sebagai alarm jam (`alarmClock`, ada ikon
+    alarm di bilah status): ColorOS (OPPO) melonggarkan `exactAllowWhileIdle` (1 Januari 2027: 08.45 berbunyi 08.47).
+    Yang waktunya sudah lewat tapi belum berbunyi tidak dibuang saat aplikasi dibuka. Karena HP yang menutup paksa
+    aplikasi melupakan alarmnya, setiap aplikasi dimulai semuanya dipasang lagi sekali (`Phone.bells`).
   - Saat mengisi, halaman bisa diperbesar sampai 5× dengan dua jari dan digeser dengan satu. Menulis di baris
     yang hurufnya di bawah 14 dp membesarkan halaman ke baris itu sendiri, lalu kembali setelah selesai.
   - Baris jadwal dan tugas ditambah dengan "Tambah jadwal" dan "Tambah tugas" di bawah halaman (jadwal boleh

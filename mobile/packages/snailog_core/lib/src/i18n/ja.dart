@@ -1450,6 +1450,8 @@ const japanese = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       '動画の最後の部分を保存できませんでした。その前の分は残ります。',
   'The line is off the page.': '行を外しました。',
+  'The live ended without being shared, was made private, or you hid it.':
+      'ライブは公開されずに終わったか、非公開になったか、あなたが非表示にしました。',
   'The microphone can’t be used now. Another app may be using it.':
       '今はマイクを使えません。ほかのアプリが使っているかもしれません。',
   'The microphone stopped. Tap Resume to go on.': 'マイクが止まりました。「再開」をタップすると続けられます。',

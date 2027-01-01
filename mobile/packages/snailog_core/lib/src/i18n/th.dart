@@ -1501,6 +1501,8 @@ const thai = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'เก็บส่วนสุดท้ายของวิดีโอไม่ได้ ส่วนก่อนหน้ายังอยู่',
   'The line is off the page.': 'เอาบรรทัดออกแล้ว',
+  'The live ended without being shared, was made private, or you hid it.':
+      'ไลฟ์จบลงโดยไม่ได้แชร์ ถูกตั้งเป็นส่วนตัว หรือคุณซ่อนไว้',
   'The microphone can’t be used now. Another app may be using it.':
       'ตอนนี้ใช้ไมโครโฟนไม่ได้ อาจมีแอปอื่นใช้อยู่',
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',

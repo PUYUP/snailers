@@ -1533,6 +1533,8 @@ const indonesian = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'Bagian terakhir video tidak bisa disimpan. Yang sebelumnya tetap tersimpan.',
   'The line is off the page.': 'Barisnya sudah dibuang.',
+  'The live ended without being shared, was made private, or you hid it.':
+      'Live-nya berakhir tanpa dibagikan, dijadikan privat, atau kamu menyembunyikannya.',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon belum bisa dipakai. Mungkin sedang dipakai aplikasi lain.',
   'The microphone stopped. Tap Resume to go on.':

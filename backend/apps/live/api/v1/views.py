@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any, cast
 
-from django.db.models import F, Q, QuerySet
+from django.db.models import F, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -93,10 +93,7 @@ class LiveViewSet(
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
         if self.action == "list":
-            public = queries.visible(me).filter(
-                Q(ended_at__isnull=True) | Q(creation__published_at__isnull=False),
-                creation__visibility=Item.Visibility.PUBLIC,
-            )
+            public = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
             listed = self._in_state(by_module(public, self.request, "creation__module"))
             return queries.for_cards(listed)
         # By id: public or unlisted, or my own (even private).

@@ -11,8 +11,9 @@ import '../../../ui/say.dart';
 import '../../../ui/stickers.dart';
 import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
-import '../../feed/application/feed_providers.dart' show feedItemProvider;
+import '../../feed/application/feed_providers.dart' show activityProvider, feedItemProvider;
 import '../../kept/kept_collection.dart';
+import '../../notifications/application/notifications_providers.dart';
 import '../../sound/record_button.dart';
 import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
@@ -66,7 +67,19 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
   DateTime? _hidden;
   late final _seen = AppLifecycleListener(onHide: () => _hidden = DateTime.now(), onShow: _back);
 
-  bool get _live => ref.read(liveSessionProvider(widget.sessionId)).value?.isLive ?? false;
+  bool get _live {
+    final session = ref.read(liveSessionProvider(widget.sessionId));
+    return !_shut(session) && (session.value?.isLive ?? false);
+  }
+
+  /// Not for who's watching any more: it was called off, or became private. What they saw last
+  /// goes with it. Whoever makes it keeps their page, whatever the server says.
+  static bool _shut(AsyncValue<LiveSessionDetail> session) =>
+      !(session.value?.mine ?? false) &&
+      switch (session.error) {
+        final error? => isGone(error),
+        null => false,
+      };
 
   @override
   void initState() {
@@ -145,6 +158,15 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(liveSessionProvider(widget.sessionId));
+    // The lists and notices it was in know nothing of that yet.
+    ref.listen(liveSessionProvider(widget.sessionId), (before, now) {
+      if (!_shut(now) || (before != null && _shut(before))) return;
+      ref
+        ..invalidate(liveListProvider)
+        ..invalidate(activityProvider);
+      ref.read(notificationsActionsProvider).refresh();
+    });
+    if (_shut(session)) return const _Shut();
     final live = session.value?.isLive ?? false;
     // Open the socket only while it's live; the count comes from it, or the last load.
     final watching = live ? ref.watch(liveSocketProvider(widget.sessionId)) : null;
@@ -179,6 +201,21 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     // The stage is the photos'; the pack is what's around it.
     return Dressed(pack: WashiPack.of(session.value?.pack ?? ''), child: page);
   }
+}
+
+class _Shut extends StatelessWidget {
+  const _Shut();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: Center(
+      child: QuietMessage(
+        title: tr('Not here anymore'),
+        body: tr('The live ended without being shared, was made private, or you hid it.'),
+      ),
+    ),
+  );
 }
 
 // -------------------------------------------------------------------------- making ----

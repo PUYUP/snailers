@@ -44,6 +44,12 @@ class Phone {
   /// Opens the phone's own page about the notifications of this app.
   Future<void> notificationSettings() => _ask<void>('notifications');
 
+  /// Android sets the reminders it was given once more, as after it was turned off. What it
+  /// should have rung for meanwhile rings now.
+  Future<void> bells() async {
+    if (defaultTargetPlatform == TargetPlatform.android) await _ask<void>('bells');
+  }
+
   /// The kinds of news that have a switch of their own there; only Android has them.
   Future<void> newsKinds(List<NewsKind> kinds) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;

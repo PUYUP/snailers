@@ -21,6 +21,7 @@ from tests.test_auth_flow import PASSWORD
 from tests.test_feed import COLLECTION, FEED, call, client_for, feed_names
 
 LIVE = "/api/v1/live"
+ACTIVITY = "/api/v1/activity"
 
 
 def photo() -> SimpleUploadedFile:
@@ -508,16 +509,31 @@ def test_another_picture_of_a_video_becomes_the_cover(
 
 @pytest.mark.django_db
 def test_what_was_called_off_is_only_its_makers(ana, budi):
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
     session = start(ana)
-    url = f"{LIVE}/{session['id']}/"
+    url, page = f"{LIVE}/{session['id']}/", f"{FEED}/{session['creation_id']}/"
+    told = "/api/v1/notifications/"
+
+    def heard() -> tuple[list[str], int]:
+        rows = call(budi, "get", told)["results"]
+        unread = call(budi, "get", f"{told}unread-count/")["count"]
+        return [row["item_name"] for row in rows], unread
+
+    call(budi, "get", url)
+    assert heard() == (["Tuesday page"], 1)
     call(ana, "post", f"{url}cancel/")
-    assert names(budi, "recent") == []
-    assert call(budi, "get", url)["is_live"] is False  # who was watching sees that it's over
-    LiveSession.objects.update(ended_at=timezone.now() - dt.timedelta(minutes=11))
+    # From that moment on, also for who was watching, and for who was told of it.
+    for state in ("now", "recent"):
+        assert names(budi, state) == []
     call(budi, "get", url, status=404)
+    call(budi, "get", page, status=404)
+    call(budi, "post", f"{url}stickers/", {"sticker": "so_neat"}, 404)
+    assert call(budi, "get", f"{ACTIVITY}/?author=ana")["results"] == []
+    assert heard() == ([], 0)
     assert call(ana, "get", url)["finished"] is False
     Item.objects.filter(pk=session["creation_id"]).update(published_at=timezone.now())
     call(budi, "get", url)
+    assert heard() == (["Tuesday page"], 1)
 
 
 @pytest.mark.django_db

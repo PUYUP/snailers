@@ -26,7 +26,7 @@ class _Bell extends PlanBell {
   @override
   Future<void> open(ValueChanged<String> onTap) async {}
   @override
-  Future<void> set(List<PlanRing> rings) async {}
+  Future<void> set(List<PlanRing> rings, {bool signedOut = false}) async {}
   @override
   Future<bool> ask() async => ++asked > 0;
   @override

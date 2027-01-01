@@ -33,7 +33,7 @@ class _Bell extends PlanBell {
   @override
   Future<void> open(ValueChanged<String> onTap) async => this.onTap = onTap;
   @override
-  Future<void> set(List<PlanRing> rings) async => this.rings = rings;
+  Future<void> set(List<PlanRing> rings, {bool signedOut = false}) async => this.rings = rings;
   @override
   Future<bool> ask() async => ++asked > 0;
   @override

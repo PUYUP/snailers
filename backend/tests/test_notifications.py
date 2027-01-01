@@ -328,6 +328,23 @@ def test_pushes_go_to_the_app_of_their_hobby(ana, budi, fcm, django_capture_on_c
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    "gone", [{"visibility": Item.Visibility.PRIVATE}, {"taken_down_at": timezone.now()}]
+)
+def test_what_others_no_longer_see_isnt_told_of_either(ana, budi, gone):
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
+    page = creation(ana, "Autumn spread")
+    call(budi, "post", f"{FEED}/{page['id']}/like/")
+    published = "Ana shared “Autumn spread”"
+    assert inbox(budi) == [published]
+    Item.objects.update(**gone)
+    assert (inbox(budi), unread(budi)["count"]) == ([], 0)
+    assert len(inbox(ana)) == 2  # who made it still reads what others did with it
+    Item.objects.update(visibility=Item.Visibility.PUBLIC, taken_down_at=None)
+    assert (inbox(budi), unread(budi)["count"]) == ([published], 1)
+
+
+@pytest.mark.django_db
 def test_a_notice_shows_what_it_is_about(ana, budi):
     page = Item.objects.create(
         owner=User.objects.get(email="ana@example.com"),

@@ -103,8 +103,8 @@ ini yang difilter ke modulnya.
 - **`Activity`**: `actor`, `module`, `type`, `item` (selalu ada: karya, pohon, tangkapan…),
   `live_session` (opsional), `payload`, `occurred_at`.
 - **Jenis sekarang**: `published` (karya terbit), `went_live` (mulai live), `finished_live`
-  (live selesai **dan** karyanya terbit: satu aktivitas, bukan dua). Live yang dibatalkan hanya
-  menyisakan `went_live`.
+  (live selesai **dan** karyanya terbit: satu aktivitas, bukan dua). Live yang dibatalkan
+  tidak terlihat lagi oleh orang lain; `went_live`-nya hanya tampil selama live berjalan atau sesudah karyanya terbit.
 - **Ditulis oleh service modul** lewat `activity.record(...)`, dalam transaksi perubahannya:
   `collection.create_item` / `collection.publish` (`announce=False` bila pemanggil mencatat
   aktivitasnya sendiri) dan `live.start` / `live.finish`. Modul baru menambah jenisnya di
@@ -152,6 +152,8 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 - Ditulis service dalam transaksi perubahannya (`notifications.notify` / `notify_followers`,
   dipanggil dari `feed.services`, `activity.record`, `collection.take_down`). Tidak ada notifikasi
   untuk aksi ke milik sendiri. Unlike/uncollect/unfollow menarik kembali notifikasi yang **belum dibaca**.
+- Notifikasi tentang milik orang lain yang kini privat, diturunkan, atau dari live yang dibatalkan tidak tampil dan
+  tidak dihitung (`services._told`, dibaca saat kotak masuk dibuka); terbit lagi = tampil lagi.
 - Teksnya dibuat server (`texts.py`), sama untuk kotak masuk dan push.
 
 | | |

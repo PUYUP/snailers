@@ -1424,6 +1424,8 @@ const chinese = <String, String>{
   'The full session is on its way': '完整過程傳送中',
   'The last part of the video couldn’t be kept. What was before it is.': '影片的最後一段無法儲存。之前的都有保留。',
   'The line is off the page.': '已移除這一行。',
+  'The live ended without being shared, was made private, or you hid it.':
+      '這場直播結束後沒有分享、被設為不公開，或是被你隱藏了。',
   'The microphone can’t be used now. Another app may be using it.': '現在無法使用麥克風，可能有其他應用程式正在使用。',
   'The microphone stopped. Tap Resume to go on.': '麥克風停止了。點「繼續錄音」即可接著錄。',
   'The others come by themselves on Wi-Fi.': '其餘的會在連上 Wi-Fi 時自動下載。',

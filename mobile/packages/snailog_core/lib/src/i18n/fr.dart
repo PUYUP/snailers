@@ -1542,6 +1542,8 @@ const french = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'La dernière partie de la vidéo n’a pas pu être gardée. Ce qui la précède l’est.',
   'The line is off the page.': 'La ligne est retirée.',
+  'The live ended without being shared, was made private, or you hid it.':
+      'Le direct s’est terminé sans être partagé, est devenu privé, ou tu l’as masqué.',
   'The microphone can’t be used now. Another app may be using it.':
       'Le micro n’est pas disponible. Une autre application l’utilise peut-être.',
   'The microphone stopped. Tap Resume to go on.':

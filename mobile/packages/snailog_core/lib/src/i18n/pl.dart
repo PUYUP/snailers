@@ -1538,6 +1538,8 @@ const polish = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'Nie udało się zapisać ostatniej części wideo. To, co było wcześniej, zostaje.',
   'The line is off the page.': 'Linia usunięta.',
+  'The live ended without being shared, was made private, or you hid it.':
+      'Live zakończył się bez udostępnienia, jest teraz prywatny albo przez Ciebie ukryty.',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon jest teraz niedostępny. Może używa go inna aplikacja.',
   'The microphone stopped. Tap Resume to go on.':

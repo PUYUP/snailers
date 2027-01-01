@@ -16,16 +16,11 @@ from apps.feed.models import Block, Hide, Like, Sticker
 from apps.live.models import LiveReminder, LiveSession, LiveUpdate, PlannedLive
 from apps.users.models import User
 
-# Who was watching when it was called off still sees that it ended.
-STILL_THERE = dt.timedelta(minutes=10)
-
 
 def _seen_by(viewer: User) -> Q:
     return (
         Q(
-            Q(ended_at__isnull=True)
-            | Q(creation__published_at__isnull=False)
-            | Q(ended_at__gte=timezone.now() - STILL_THERE),
+            Q(ended_at__isnull=True) | Q(creation__published_at__isnull=False),
             creation__archived_at__isnull=True,
             creation__taken_down_at__isnull=True,
             owner__is_active=True,
@@ -38,7 +33,8 @@ def _seen_by(viewer: User) -> Q:
 
 def visible(viewer: User) -> QuerySet[LiveSession]:
     """Sessions of shared, live-able creations, minus people blocked either way and what
-    they hid or reported. One that was called off is a draft again: only its maker's."""
+    they hid or reported. One that was called off is a draft again, and its maker's alone
+    from that moment on."""
     return LiveSession.objects.filter(_seen_by(viewer))
 
 

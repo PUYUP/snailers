@@ -1538,6 +1538,8 @@ const italian = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       'L’ultima parte del video non è stata salvata. Quello che c’era prima resta.',
   'The line is off the page.': 'La riga è stata tolta.',
+  'The live ended without being shared, was made private, or you hid it.':
+      'La live è finita senza essere condivisa, è diventata privata oppure l’hai nascosta.',
   'The microphone can’t be used now. Another app may be using it.':
       'Il microfono ora non è disponibile. Forse lo sta usando un’altra app.',
   'The microphone stopped. Tap Resume to go on.':

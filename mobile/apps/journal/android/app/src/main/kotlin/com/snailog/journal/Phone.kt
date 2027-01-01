@@ -12,9 +12,11 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.StatFs
 import android.provider.Settings
+import com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
+import kotlin.concurrent.thread
 
 /**
  * What only the phone knows: in which time zone it is, whether its connection costs something; and
@@ -39,6 +41,7 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                     kinds(call.arguments())
                     result.success(null)
                 }
+                "bells" -> bells(result)
                 else -> result.notImplemented()
             }
         }
@@ -83,6 +86,22 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                 ).apply { enableVibration(loud) }
             },
         )
+    }
+
+    /**
+     * The reminders are set again, as they are when the phone was off: an app that was closed by
+     * force has lost them, and only the list of them is left.
+     */
+    private fun bells(result: MethodChannel.Result) {
+        thread {
+            val done = runCatching {
+                ScheduledNotificationBootReceiver()
+                    .onReceive(activity.applicationContext, Intent(Intent.ACTION_BOOT_COMPLETED))
+            }
+            activity.runOnUiThread {
+                done.fold({ result.success(null) }, { result.error("failed", it.message, null) })
+            }
+        }
     }
 
     private fun notifications(): Intent =

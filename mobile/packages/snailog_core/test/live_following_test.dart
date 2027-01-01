@@ -1,10 +1,13 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/application/live_socket.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_viewer.dart';
+import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
 class _Quiet extends LiveSocket {
@@ -14,7 +17,7 @@ class _Quiet extends LiveSocket {
   int build() => 0;
 }
 
-LiveSessionDetail session(int moments) => LiveSessionDetail.fromJson({
+LiveSessionDetail session(int moments, {bool mine = false}) => LiveSessionDetail.fromJson({
   'id': 'l1',
   'author': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
   'creation_id': 'c1',
@@ -28,7 +31,7 @@ LiveSessionDetail session(int moments) => LiveSessionDetail.fromJson({
   'is_live': true,
   'pack': '',
   'watching': 3,
-  'mine': false,
+  'mine': mine,
   'cover': null,
   'photos': <String>[],
   'material_photos': <String>[],
@@ -86,4 +89,93 @@ void main() {
     expect(find.text('moment number 3'), findsWidgets);
     expect(find.text('moment number 2'), findsNothing);
   });
+
+  group('called off while somebody watches', () {
+    Future<void> watch(
+      WidgetTester tester,
+      Future<LiveSessionDetail> Function() answer,
+      Future<void> Function(ProviderContainer look) then,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(360, 800);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: <Override>[
+            liveSocketProvider('l1').overrideWith(() => _Quiet('l1')),
+            liveSessionProvider('l1').overrideWith((_) => answer()),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const LiveSessionPage(sessionId: 'l1'),
+          ),
+        ),
+      );
+      await _while(tester);
+      await then(ProviderScope.containerOf(tester.element(find.byType(LiveSessionPage))));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Never refuse(int? status) {
+      final options = RequestOptions();
+      throw DioException(
+        requestOptions: options,
+        type: status == null ? DioExceptionType.connectionError : DioExceptionType.badResponse,
+        response: status == null ? null : Response(requestOptions: options, statusCode: status),
+      );
+    }
+
+    testWidgets('nothing of it stays on their screen, and it isn’t asked for again', (
+      tester,
+    ) async {
+      var (asked, off) = (0, false);
+      await watch(
+        tester,
+        () async {
+          asked++;
+          return off ? refuse(404) : session(2);
+        },
+        (look) async {
+          expect(find.text('moment number 2'), findsWidgets);
+          off = true;
+          look.invalidate(liveSessionProvider('l1'));
+          await _while(tester);
+          expect(find.textContaining('moment number'), findsNothing);
+          expect(find.text('Tuesday page'), findsNothing);
+          expect(find.text('LIVE'), findsNothing);
+          expect(find.text('Not here anymore'), findsOneWidget);
+          final before = asked;
+          await tester.pump(const Duration(minutes: 5));
+          expect(asked, before);
+        },
+      );
+    });
+
+    testWidgets('without a connection what they saw stays', (tester) async {
+      var gone = false;
+      await watch(tester, () async => gone ? refuse(null) : session(2), (look) async {
+        gone = true;
+        look.invalidate(liveSessionProvider('l1'));
+        await _while(tester);
+        expect(find.text('moment number 2'), findsWidgets);
+        expect(find.text('Not here anymore'), findsNothing);
+      });
+    });
+
+    testWidgets('who opens it from a notice reads why it isn’t there', (tester) async {
+      await watch(tester, () async => refuse(404), (_) async {
+        expect(find.text('Not here anymore'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+  });
+}
+
+Future<void> _while(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
+  }
 }

@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Count, QuerySet
+from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from django.utils.translation import get_language
 
@@ -178,12 +178,27 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
 # ------------------------------------------------------------------------- reading ----
 
 
+def _told(user: User) -> QuerySet[Notification]:
+    """All they're told, but not about what's somebody else's alone by now: it became private,
+    was taken down, or a live that was called off. It's there again once that is."""
+    still_shown = Q(item__taken_down_at__isnull=True) & ~Q(item__visibility=Item.Visibility.PRIVATE)
+    not_called_off = (
+        Q(live_session__isnull=True)
+        | Q(live_session__ended_at__isnull=True)
+        | Q(item__published_at__isnull=False)
+    )
+    return Notification.objects.filter(
+        Q(item__isnull=True) | Q(item__owner=user) | (still_shown & not_called_off),
+        recipient=user,
+    )
+
+
 def inbox(
     user: User, module: str | None = None, *, app: str | None = None, about: str | None = None
 ) -> QuerySet[Notification]:
     """Every notification; one hobby's (`module`); or an app's inbox (`app`): its hobby's
     plus those about no hobby in particular. Of one group only with `about`."""
-    notifications = Notification.objects.filter(recipient=user)
+    notifications = _told(user)
     if about is not None:
         notifications = notifications.filter(type__in=_types_about(about))
     if module is not None:
@@ -197,7 +212,7 @@ def inbox(
 
 def unread_counts(user: User, *, app: str | None = None) -> tuple[int, dict[str, int]]:
     """Unread in all (or in an app's inbox), and unread per hobby."""
-    unread = Notification.objects.filter(recipient=user, read_at__isnull=True)
+    unread = _told(user).filter(read_at__isnull=True)
     if app is not None:
         unread = unread.filter(module__in=[app, ""])
     rows = list(unread.values("module").annotate(n=Count("pk")))

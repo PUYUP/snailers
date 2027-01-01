@@ -206,10 +206,11 @@ def test_a_bell_rings_when_they_go_live_and_not_for_the_rest(ana, budi):
     assert inbox(budi) == ["Ana starts now: “Garden”"]
     assert call(budi, "get", f"{FEED}/authors/ana/")["follower_count"] == 0
     call(ana, "post", f"{LIVE}/{session['id']}/cancel/")
+    assert inbox(budi) == []  # called off, it's only hers
 
     assert not bell(budi, "ana", on=False)
     start(ana, "Another")
-    assert len(inbox(budi)) == 1
+    assert inbox(budi) == []
     call(ana, "post", f"{FEED}/authors/ana/bell/", status=400)
 
 

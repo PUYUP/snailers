@@ -1458,6 +1458,8 @@ const korean = <String, String>{
   'The last part of the video couldn’t be kept. What was before it is.':
       '동영상의 마지막 부분을 저장하지 못했어요. 그 앞은 남아 있어요.',
   'The line is off the page.': '줄을 뺐어요.',
+  'The live ended without being shared, was made private, or you hid it.':
+      '라이브가 공유되지 않고 끝났거나, 비공개로 바뀌었거나, 내가 숨겼어요.',
   'The microphone can’t be used now. Another app may be using it.':
       '지금은 마이크를 쓸 수 없어요. 다른 앱이 쓰고 있을 수 있어요.',
   'The microphone stopped. Tap Resume to go on.': '마이크가 멈췄어요. 계속하려면 ‘계속 녹음’을 누르세요.',
