@@ -122,6 +122,7 @@ part 'page_sight.dart';
 part 'page_tabs.dart';
 part 'pdf_page.dart';
 part 'planner_days.dart';
+part 'planner_gather.dart';
 part 'planner_page.dart';
 part 'planner_paper.dart';
 part 'planner_sheets.dart';

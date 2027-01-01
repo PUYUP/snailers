@@ -1,5 +1,5 @@
 /// Sets out a page of a planner: things as on any other page, made of what's planned on that
-/// day, or in that week or month. Each is named after its place (`plan.hour.0600`), so that wherever someone moves it and
+/// day, or in that week, month or year. Each is named after its place (`plan.hour.0600`), so that wherever someone moves it and
 /// however it's made to look, it's still known what it's about.
 library;
 
@@ -13,7 +13,9 @@ import 'planner.dart';
 import 'shelf.dart';
 import 'things.dart';
 
+part 'plan_gather.dart';
 part 'plan_wide.dart';
+part 'plan_year.dart';
 
 const _mark = 'plan.';
 
@@ -30,15 +32,54 @@ String everyOne(String id) => '$_mark${roleOf(id)}.*';
 const _written = {'say', 'task', 'note'};
 bool isWritten(String id) => isPlanned(id) && _written.contains(roleOf(id));
 
-/// Those that say which day it is, or how much more there is on it.
+/// What's on a page from another planner. It's only there to look at: nobody else gets to see it,
+/// and it's changed where it is.
+bool isGathered(String id) => isPlanned(id) && roleOf(id).startsWith(_got);
+const _got = 'got';
+
+/// [leaf] for others.
+Leaf forOthers(Leaf leaf) => leaf.things.any((one) => isGathered(one.id))
+    ? Leaf(
+        paper: leaf.paper,
+        things: [
+          for (final one in leaf.things)
+            if (!isGathered(one.id)) one,
+        ],
+      )
+    : leaf;
+
+/// Those that say which day it is, how much more there is on it, or what's in another planner.
 bool isDated(String id) =>
     isPlanned(id) &&
-    const {'day', 'date', 'when', 'num', 'weekday', 'letter', 'more'}.contains(roleOf(id));
+    (const {
+          'day',
+          'date',
+          'when',
+          'num',
+          'weekday',
+          'letter',
+          'more',
+          'tally',
+        }.contains(roleOf(id)) ||
+        isGathered(id));
 
 /// A mood or a habit, the circle around it or the days it was kept up: what those look like is
 /// said by their [Face].
 bool isFaced(String id) =>
     isPlanned(id) && const {'mood', 'face', 'habit', 'icon', 'kept', 'dots'}.contains(roleOf(id));
+
+/// The same for those that are gathered: theirs is that of the planner they're from.
+bool isFace(String id) =>
+    isFaced(id) ||
+    isGathered(id) &&
+        const {
+          'mood',
+          'face',
+          'habit',
+          'icon',
+          'kept',
+          'dots',
+        }.contains(roleOf(id).substring(_got.length));
 
 /// Which one [thing] shows. The mood of one day among more is known by its group: it's another
 /// one when someone changes their mind, and still in the same place.
@@ -103,12 +144,16 @@ List<PlanColour> get planColours => [
   ),
 ];
 
+/// Where something that's gathered is from.
+typedef Origin = ({String planner, DateTime day, PlanEntry? entry, Habit? habit});
+
 /// One page of a planner, as it's set out before anybody changes something on it.
 class PlanPage {
   PlanPage({
     required this.size,
     required this.look,
     required this.days,
+    this.gathered = const [],
     this.pattern = const Leaf(),
     this.lines = const {},
     Set<PlanSection> also = const {},
@@ -121,10 +166,16 @@ class PlanPage {
   final Size size;
   final PlanLook look;
 
-  /// All that are on it, one after the other. The first one has the note of all of them, and
-  /// knows how moods and habits look here.
+  /// All that are on it, one after the other: the days, or the months of a year. The first one has
+  /// the note of all of them, and knows how moods and habits look here.
   final List<DayPlan> days;
   DayPlan get plan => days.first;
+
+  /// What of other planners is on it.
+  final List<GatheredPlanner> gathered;
+
+  /// Where each of those things is from, by its name.
+  final Map<String, Origin> origins = {};
 
   /// How someone set out the pages from a day on, and how all things of a kind look.
   final Leaf pattern;
@@ -206,10 +257,12 @@ class PlanPage {
   }
 
   /// The part of the page a thing is in, by its name.
-  static PlanSection? sectionOf(String id) => switch (roleOf(id)) {
+  static PlanSection? sectionOf(String id) => switch (isGathered(id)
+      ? roleOf(id).substring(_got.length)
+      : roleOf(id)) {
     'hour' || 'say' || 'bell' || 'rule' => PlanSection.plan,
     'box' || 'tick' || 'task' || 'line' => PlanSection.task,
-    'habit' || 'icon' || 'kept' || 'dots' || 'letter' || 'scale' => PlanSection.habit,
+    'habit' || 'icon' || 'kept' || 'dots' || 'letter' || 'scale' || 'tally' => PlanSection.habit,
     'note' || 'under' => PlanSection.note,
     'mood' || 'face' => PlanSection.mood,
     'title' => PlanSection.values.asNameMap()[id.split('.').last],
@@ -415,6 +468,7 @@ class PlanPage {
     PlanEach.day => _setDay(),
     PlanEach.week => _setWeek(),
     PlanEach.month => _setMonth(),
+    PlanEach.year => _setYear(),
   };
 
   void _setDay() {
@@ -510,18 +564,20 @@ class PlanPage {
         ink: look.main,
       ),
     );
-    _put(
-      _words(
-        '${_mark}date.0',
-        below,
-        x: _left,
-        y: 55,
-        w: wide,
-        h: 24,
-        letters: 20,
-        font: look.title,
-      ),
-    );
+    if (below.isNotEmpty) {
+      _put(
+        _words(
+          '${_mark}date.0',
+          below,
+          x: _left,
+          y: 55,
+          w: wide,
+          h: 24,
+          letters: 20,
+          font: look.title,
+        ),
+      );
+    }
     final roll = planColours.where((one) => one.main == look.main).firstOrNull?.roll ?? '/3';
     final chosen = switch (_pattern['${_mark}washi.*']) {
       final Tape one => one,
@@ -579,6 +635,8 @@ class PlanPage {
 
   Stroke? _ruleOf(String role) => switch (_pattern['$_mark$role.*']) {
     Ink(:final strokes) => strokes.first,
+    // Those of what's gathered are like the others.
+    _ when role.startsWith(_got) => _ruleOf(role.substring(_got.length)),
     _ => null,
   };
 
@@ -714,19 +772,21 @@ class PlanPage {
     String group, {
     required bool done,
     double wide = 0.85,
+    String from = '',
+    Color? color,
   }) {
     _put(
       _frame(
-        '${_mark}box.$slot',
+        '$_mark${from}box.$slot',
         at: at,
         w: box,
-        line: look.main,
+        line: color ?? look.main,
         corner: look.round ? Frame.wholeCorner : 1.4,
         wide: wide,
         group: group,
       ),
     );
-    if (done) _tick(slot, at, box, group);
+    if (done) _tick('$_mark${from}tick.$slot', at, box, group, color ?? look.main);
   }
 
   /// A box that's ticked off, around zero: to choose from.
@@ -749,14 +809,13 @@ class PlanPage {
     ];
   }
 
-  void _tick(String slot, Offset at, double box, String group) {
-    final id = '${_mark}tick.$slot';
+  void _tick(String id, Offset at, double box, String group, Color color) {
     Frame form(FrameForm form, double side) => _frame(
       id,
       at: at,
       w: box * side,
       form: form,
-      fill: look.main,
+      fill: color,
       wide: 0.6,
       corner: look.round ? Frame.wholeCorner : 0.8,
       group: group,
@@ -767,7 +826,7 @@ class PlanPage {
         look.tick.name,
         at: at,
         side: box * (look.tick == PlanTick.shell ? 0.98 : 0.86),
-        color: look.main,
+        color: color,
         wide: 1,
         group: group,
       ),
@@ -1039,6 +1098,7 @@ class PlanPage {
               habitWide,
               _weekMood,
               _monthMood,
+              _yearMood,
             ].any((one) => (one * _unit - own).abs() < 0.05)
         ? own
         : fresh;
@@ -1114,10 +1174,11 @@ class PlanPage {
 
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
   Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
-    (final Boxed own, final Boxed fresh) when isFaced(fresh.id) => _felt(own, fresh),
+    (final Boxed own, final Boxed fresh) when isFace(fresh.id) => _felt(own, fresh),
     (final Words own, final Words fresh) when fresh.id == noteId =>
       own.flow == Flow.all ? own : _noted(own, fresh),
-    (final Words own, final Words fresh) when look.each != PlanEach.day && isWritten(fresh.id) =>
+    (final Words own, final Words fresh)
+        when look.each != PlanEach.day && (isWritten(fresh.id) || _isSaid(fresh.id)) =>
       _shortened(own, fresh),
     (final Ink own, final Ink fresh) when roleOf(fresh.id) == 'grid' => Wide._ruled(own, fresh),
     (final Words own, final Words fresh)
@@ -1159,9 +1220,9 @@ class PlanPage {
 
   /// What a thing lies in and goes along with: a tick in its box, a face or a sign in its circle.
   static String? _holderOf(String id) => switch (roleOf(id)) {
-    'tick' => id.replaceFirst('tick', 'box'),
-    'face' => id.replaceFirst('face', 'mood'),
-    'icon' => id.replaceFirst('icon', 'habit'),
+    'tick' || 'gottick' => id.replaceFirst('tick', 'box'),
+    'face' || 'gotface' => id.replaceFirst('face', 'mood'),
+    'icon' || 'goticon' => id.replaceFirst('icon', 'habit'),
     _ => null,
   };
 
@@ -1171,7 +1232,7 @@ class PlanPage {
         (final Boxed from, final Boxed to) => _along(
           thing,
           from,
-          isFaced(holder) ? _felt(to, from) as Boxed : to,
+          isFace(holder) ? _felt(to, from) as Boxed : to,
         ),
         _ => thing,
       };
@@ -1215,9 +1276,9 @@ class PlanPage {
     if (own.flow == null || own is! Boxed || fresh is! Boxed) return own;
     if (own.flow == Flow.all) {
       switch ((own, fresh)) {
-        case (final Frame own, final Frame fresh) when !isFaced(own.id):
+        case (final Frame own, final Frame fresh) when !isFace(own.id):
           return own.sized(fresh.size, fresh.pose);
-        case (final Ink own, final Ink fresh) when !isFaced(own.id):
+        case (final Ink own, final Ink fresh) when !isFace(own.id):
           Stroke like(int index) => own.strokes[index < own.strokes.length ? index : 0];
           return own
               .keeping([

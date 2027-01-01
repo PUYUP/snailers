@@ -170,7 +170,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   Selalu di luar kertas: tidak ada di PDF, gambar yang dibagikan, atau halaman publik. Ikut saat halaman
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
 - **Planner** (`planner*.dart`, `plan_page.dart`, `plan_wide.dart`, `shelf_plans.dart`): buku berjenis planner,
-  satu halaman per hari, minggu, atau bulan yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
+  satu halaman per hari, minggu, bulan, atau tahun yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
   kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server.
   Di HP: `plans.json`.
   - **Setiap planner berdiri sendiri**: kebiasaan, centangnya, suasana hati, dan rupanya milik satu planner (`planner`
@@ -209,6 +209,25 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     - Minggu: baris ditulisi langsung, kotak dan bulatan kebiasaan dicentang langsung. Ketuk nama hari (minggu) atau
       kotak mana pun (bulan) membuka lembar hari itu (`_DaySheet`); ketuk ikon kebiasaan membuka semua harinya.
     - Tugas yang belum selesai di seluruh minggu atau bulan sebelumnya ditawarkan untuk dibawa ke hari ini.
+  - **Tahunan** (`plan_year.dart`): dua belas kotak (`m00`–`m11`). Tugasnya untuk satu bulan, disimpan di tanggal 1-nya;
+    jadwal tetap punya hari. Kebiasaan hanya dari planner yang dihimpun: satu titik per bulan, makin besar makin sering,
+    dan "52/365" di ujungnya. Deretan tahun dan kalendernya dimulai dari tahun lalu.
+  - **Menghimpun** (`PlanLook.gathers`, `Gathered`, `plan_gather.dart`, `planner_gather.dart`): yang setingkat berdiri
+    sendiri, yang lebih tinggi menghimpun yang lebih rendah. Orangnya yang memilih planner mana (paling banyak 24), lewat
+    "Himpun dari planner lain" di bawah halaman atau saat membuat planner.
+    - Hanya dibaca saat menyusun halaman; tidak ada data yang disalin atau berubah. Ikut juga yang dihimpun oleh yang
+      dihimpun, masing-masing sekali (`Plans.sourcesOf`), dan hanya yang halamannya lebih pendek, jadi tidak bisa berputar.
+    - Suasana hati berdampingan, tidak pernah dilebur. Dilingkari warna planner-nya; warna itu sama di minggu, bulan, dan
+      tahun (`Plans.coloursOf`). Di samping nama planner: suasana yang paling sering (kalau seri, yang lebih senang).
+    - Yang berulang setiap hari tidak ditampilkan di bulan dan tahun. Catatan planner lain tidak ikut.
+    - Nama bendanya `plan.got…` (`isGathered`); asalnya di `PlanPage.origins`, tidak pernah di `spots`, jadi tidak bisa
+      ditulisi dari sini. Ketukan membuka halaman asalnya. Letak dan rupanya boleh diubah seperti benda lain.
+    - Orang lain tidak pernah melihatnya: `forOthers` membuangnya dari halaman publik, gambar, video cara membuat, dan
+      tata letak; rekaman halaman tidak mencatatnya sama sekali.
+    - Yang berubah di satu planner menandai halaman semua penghimpunnya (`Plans.gatherersOf`), juga saat planner itu
+      diganti namanya, dibuang, atau kembali.
+    - Halaman yang hanya berisi himpunan masuk ke buku saat diperlukan (`Shelf.bringGathered`): sebelum "Semua halaman"
+      dan PDF.
   - Halamannya tidak dipindah, dibuang satu per satu, atau ditambah sendiri; jurnal lain tidak bisa menaruh
     halaman di planner.
   - Pengingat (`plan_rings.dart`) dibunyikan HP sendiri, juga tanpa internet: 120 yang terdekat (60 di iPhone)

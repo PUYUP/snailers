@@ -6,7 +6,7 @@ import '../../i18n/tr.dart';
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
-import 'plan_page.dart' show isPlanned;
+import 'plan_page.dart' show isGathered, isPlanned;
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -415,9 +415,18 @@ void paintNib(Canvas canvas, Size size, Nib nib, Color color, {String? print, Pi
 
 /// What's on a page, counted.
 class PageUse {
-  PageUse(Leaf leaf) : isEmpty = leaf.isEmpty, used = usedOn(leaf), colours = coloursOn(leaf);
+  PageUse(Leaf leaf)
+    : isEmpty = leaf.isEmpty,
+      gathers =
+          leaf.things.any((one) => isGathered(one.id)) &&
+          leaf.things.every((one) => isPlanned(one.id)),
+      used = usedOn(leaf),
+      colours = coloursOn(leaf);
 
   final bool isEmpty;
+
+  /// Something of other planners is on it, and nothing was stuck on it by hand.
+  final bool gathers;
   final List<Used> used;
   final Map<int, int> colours;
 }
@@ -510,6 +519,13 @@ extension Counting on Shelf {
         if (!within(at)) continue;
         final use = await useOf(page);
         if (use.isEmpty) continue;
+        // What's in another planner is counted there.
+        if (use.gathers &&
+            at != null &&
+            isPlanner(book) &&
+            !plans.isPageFilled(book.id, at, own: true)) {
+          continue;
+        }
         pages++;
         if (at != null) {
           months[(at.year, at.month)] = (months[(at.year, at.month)] ?? 0) + 1;

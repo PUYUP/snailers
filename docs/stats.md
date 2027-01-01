@@ -42,7 +42,7 @@ tanpa endpoint baru, ditambah halaman jurnal digital di HP itu (`recaps.dart`: `
 `month_page.dart` (`/stats/month/{tahun}/{bulan}`): satu halaman berisi hari menulis, karya, halaman
 digital, kalender bulan itu dengan hari yang terisi, satu kalimat (`monthInWords`: akhir pekan, hari
 berturut-turut, atau hari tersibuk) dan tiga foto terbaru; bisa dibagikan. Halaman planner dihitung,
-tapi tidak dipakai sebagai foto.
+tapi tidak dipakai sebagai foto; yang isinya hanya himpunan dari planner lain tidak dihitung.
 
 Semua bulan dan tahun ada di **Kilas balik** (`/stats/back`, `recaps_page.dart`), dibuka dari kartu di
 My stats: satu tahun sekali tampil, dari yang pertama ada isinya sampai sekarang.

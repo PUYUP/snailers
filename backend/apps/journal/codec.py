@@ -579,6 +579,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "round": ("round_boxes", yes),
                 "sections": ("sections", many(word, most=20)),
                 "hours": ("hours", many(minutes, most=48)),
+                "gathers": ("gathers", many(key, most=50)),
             },
         ),
     ),

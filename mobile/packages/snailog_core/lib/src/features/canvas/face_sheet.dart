@@ -485,16 +485,20 @@ class _FacePicture extends StatelessWidget {
   final double side;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(side),
-    painter: _FacePainter(
-      PlanPage.facedThings(faced, face, felt: felt, main: main),
-      (felt: felt, main: main, face: face, wide: moodCalled(faced) == null ? 36 : 31),
-      pictures: editor.small,
-      age: drawnAgain,
-      news: editor.smalls,
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Only a line, without anything behind it: it has to be seen in the dark as well.
+    final main = felt ?? false ? this.main : _readable(context, this.main);
+    return CustomPaint(
+      size: Size.square(side),
+      painter: _FacePainter(
+        PlanPage.facedThings(faced, face, felt: felt, main: main),
+        (felt: felt, main: main, face: face, wide: moodCalled(faced) == null ? 36 : 31),
+        pictures: editor.small,
+        age: drawnAgain,
+        news: editor.smalls,
+      ),
+    );
+  }
 }
 
 class _FacePainter extends CustomPainter {

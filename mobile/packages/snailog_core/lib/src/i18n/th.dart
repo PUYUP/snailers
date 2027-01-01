@@ -49,8 +49,8 @@ const thai = <String, String>{
   'A new version is here': 'มีเวอร์ชันใหม่แล้ว',
   'A note for the people watching': 'โน้ตถึงคนที่กำลังดู',
   'a notebook': 'สมุดบันทึก',
-  'A page for each day, week or month, ready to fill in.':
-      'หนึ่งหน้าต่อวัน สัปดาห์ หรือเดือน พร้อมให้เขียน',
+  'A page for each day, week, month or year, ready to fill in.':
+      'หนึ่งหน้าต่อวัน สัปดาห์ เดือน หรือปี พร้อมให้เขียน',
   'A page is about to begin': 'อีกหน้ากำลังจะเริ่ม',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.':
       'หน้าจะมีขึ้นเมื่อคุณเขียนลงไป หน้าว่างไม่ทำให้สมุดหนาขึ้น และยังเขียนได้ทุกเมื่อ',
@@ -60,8 +60,8 @@ const thai = <String, String>{
       'โหลดรูปไม่ได้ หนังสือจึงยังไม่เสร็จ ตรวจสอบการเชื่อมต่อแล้วลองใหม่',
   'A photo every {spoken}': 'ถ่ายรูปทุก {spoken}',
   'a photo printer': 'เครื่องพิมพ์รูป',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      'แพลนเนอร์รายวัน รายสัปดาห์ หรือรายเดือน จัดวางทุกส่วนได้ตามใจคุณ',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      'แพลนเนอร์รายวัน สัปดาห์ เดือน หรือปี เล่มใหญ่รวมเล่มเล็กไว้ให้',
   'A private material': 'วัสดุส่วนตัว',
   'A private {toLowerCase}': '{toLowerCase}ส่วนตัว',
   'A quiet month': 'เดือนที่เงียบสงบ',
@@ -178,6 +178,7 @@ const thai = <String, String>{
   'Animals': 'สัตว์',
   'Another day': 'วันอื่น',
   'Another frame': 'เพิ่มกรอบ',
+  'Another month': 'เดือนอื่น',
   'Another phone is listening already.': 'มีโทรศัพท์อีกเครื่องฟังอยู่แล้ว',
   'Another time': 'เวลาอื่น',
   'any day': 'วันไหนก็ได้',
@@ -668,6 +669,8 @@ const thai = <String, String>{
   'Full recordings are': 'เสียงบันทึกเต็มอยู่ที่',
   'Full session': 'ทั้งเซสชัน',
   'Full session shared': 'แชร์ทั้งเซสชันแล้ว',
+  'Gather from other planners': 'รวมจากแพลนเนอร์อื่น',
+  'Gathered from {names}': 'รวมจาก {names}',
   'Gathering your pages…': 'กำลังรวบรวมหน้าของคุณ…',
   'Get PRO + Recording': 'รับ PRO + บันทึก',
   'Get snailog PRO': 'รับ snailog PRO',
@@ -988,6 +991,7 @@ const thai = <String, String>{
   'Mark this page': 'ติดแท็บหน้านี้',
   'Marked': 'ติดแท็บไว้',
   'Marked as read': 'ทำเครื่องหมายว่าอ่านแล้ว',
+  'Marked in these years': 'ที่ทำเครื่องหมายไว้ในช่วงปีเหล่านี้',
   'Marked this month': 'ที่ทำเครื่องหมายเดือนนี้',
   'Marked this year': 'ที่ทำเครื่องหมายไว้ปีนี้',
   'Marker': 'ไฮไลต์',
@@ -1043,6 +1047,7 @@ const thai = <String, String>{
   'Next pages': 'หน้าถัดไป',
   'Next step': 'ขั้นถัดไป',
   'Next year': 'ปีถัดไป',
+  'Next years': 'ปีถัด ๆ ไป',
   'Next: its style': 'ถัดไป: สไตล์',
   'Next: {day}, {clock}': 'ครั้งถัดไป: {day} {clock}',
   'No comments yet': 'ยังไม่มีความคิดเห็น',
@@ -1084,7 +1089,9 @@ const thai = <String, String>{
   'Nothing in the bin': 'ถังขยะว่างเปล่า',
   'Nothing in {month} so far. One page is enough to begin.':
       '{month}ยังไม่มีอะไร หน้าเดียวก็เริ่มได้แล้ว',
+  'Nothing is gathered here any more.': 'ไม่มีการรวมอะไรไว้ที่นี่แล้ว',
   'Nothing is lost': 'ไม่มีอะไรหายไป',
+  'Nothing is planned in this month yet.': 'เดือนนี้ยังไม่มีแผน',
   'Nothing is planned on this day yet.': 'วันนี้ยังไม่มีแผน',
   'Nothing of it stays on this phone or on our server.':
       'ไม่มีอะไรเหลืออยู่ในเครื่องนี้หรือเซิร์ฟเวอร์ของเรา',
@@ -1126,6 +1133,7 @@ const thai = <String, String>{
   'One page': 'หนึ่งหน้า',
   'One page is for': 'หนึ่งหน้าสำหรับ',
   'One week': 'หนึ่งสัปดาห์',
+  'One year': 'หนึ่งปี',
   'Only consumable items can be broken down into parts.': 'แบ่งเป็นส่วนได้เฉพาะของที่ใช้แล้วหมด',
   'Only consumable items have designs.': 'มีลายได้เฉพาะของที่ใช้แล้วหมด',
   'Only creations are made from materials.': 'มีเพียงผลงานเท่านั้นที่ทำจากวัสดุ',
@@ -1240,6 +1248,7 @@ const thai = <String, String>{
   'Plain': 'เรียบ',
   'Plan your day, week or month': 'วางแผนวัน สัปดาห์ หรือเดือนของคุณ',
   'Planned live': 'ไลฟ์ที่วางแผนไว้',
+  'Planned: {count}': 'แผน: {count} รายการ',
   'Planner': 'แพลนเนอร์',
   'Planner style': 'สไตล์แพลนเนอร์',
   'Play': 'เล่น',
@@ -1466,6 +1475,8 @@ const thai = <String, String>{
   'Tap a few things, or drag a box around them.': 'แตะหลายชิ้น หรือลากกรอบล้อมไว้',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
       'แตะบรรทัดเพื่อเขียน แตะช่องเพื่อติ๊ก กางสองนิ้วเพื่อดูให้ใหญ่ขึ้น',
+  'Tap a line to write what you want to do in that month.':
+      'แตะบรรทัดเพื่อเขียนสิ่งที่อยากทำในเดือนนั้น',
   'Tap a page to go to its day, or its dots for all you can do.':
       'แตะหน้าเพื่อไปวันนั้น หรือแตะจุดเพื่อดูทุกอย่างที่ทำได้',
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
@@ -1515,6 +1526,7 @@ const thai = <String, String>{
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'ชิ้นที่ตัดจะหลุดออก และรูปในหน้านี้จะเป็นรู ส่วนรูปต้นฉบับยังเก็บไว้ครบทั้งรูป',
+  'The planners that gather it don’t show it any more.': 'แพลนเนอร์ที่รวมเล่มนี้ไว้จะไม่แสดงอีก',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       'เสียงที่อัดไม่ได้อยู่ในมือถือเครื่องนี้ จึงแชร์อีกครั้งจากที่นี่ไม่ได้',
   'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
@@ -1538,6 +1550,7 @@ const thai = <String, String>{
   'The video pauses by itself at {degrees} °C': 'วิดีโอจะหยุดชั่วคราวเองที่ {degrees} °C',
   'The whole page': 'ทั้งหน้า',
   'The whole page back to the planner style': 'คืนทั้งหน้าเป็นสไตล์ของแพลนเนอร์',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'อารมณ์ นิสัย ตารางเวลา และงานของเล่มเหล่านั้นจะแสดงบนหน้านี้ด้วย แก้ไขได้ในแพลนเนอร์เดิม และคนอื่นจะไม่เห็นที่นี่',
   'Then a whole year of them.': 'แล้วก็ครบหนึ่งปีเต็ม',
   'Every page kept, and you know how many stickers are left.':
       'ทุกหน้าถูกเก็บไว้ และคุณรู้ว่าเหลือสติกเกอร์กี่ชิ้น',
@@ -2012,6 +2025,8 @@ const thai = <String, String>{
       '{bought} {last}ที่คุณซื้อมีสิ่งนี้อยู่แล้ว จึงเข้าสต็อกไปเลย',
   'Then one with just a finger.': 'แล้วก็อีกหน้า ด้วยนิ้วเดียว',
   'There are none now, so they’re not on the page.': 'ตอนนี้ยังไม่มี จึงไม่แสดงบนหน้า',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.':
+      'ยังไม่มีแพลนเนอร์ที่ช่วงสั้นกว่านี้ สร้างแบบรายวันก่อน แล้วจึงรวมไว้ที่นี่ได้',
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'There’s not enough room on this phone for that.': 'พื้นที่ในโทรศัพท์เครื่องนี้ไม่พอ',
@@ -2045,6 +2060,7 @@ const thai = <String, String>{
   'This device can’t listen in that language.': 'อุปกรณ์นี้ไม่เข้าใจภาษานั้น',
   'This font has to be fetched once, with internet.':
       'ฟอนต์นี้ต้องดาวน์โหลดหนึ่งครั้งโดยใช้อินเทอร์เน็ต',
+  'This is from another planner: change it there.': 'นี่มาจากแพลนเนอร์อื่น แก้ไขที่เล่มนั้นได้เลย',
   'This is the cover now': 'ตอนนี้รูปนี้คือปก',
   'This item has no designs to rename.': 'ของชิ้นนี้ไม่มีลายให้เปลี่ยนชื่อ',
   'This item is counted as a whole and already has stock history.':
@@ -2090,6 +2106,7 @@ const thai = <String, String>{
   'This video isn’t on this phone.': 'วิดีโอนี้ไม่ได้อยู่ในโทรศัพท์เครื่องนี้',
   'This week': 'สัปดาห์นี้',
   'This week: {title}': 'สัปดาห์นี้: {title}',
+  'This year': 'ปีนี้',
   'Three stamps to start': 'สามตราเพื่อเริ่มต้น',
   'through the year': 'ตลอดทั้งปี',
   'Throw away the journal': 'ทิ้งเจอร์นัล',
@@ -2165,6 +2182,8 @@ const thai = <String, String>{
       'เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ หรือตัดเอาบางส่วน',
   'Turned off': 'ปิดอยู่',
   'Turned on': 'เปิดอยู่',
+  'Twelve months with room for what you want to do, and how each one went.':
+      'สิบสองเดือน มีที่ให้เขียนสิ่งที่อยากทำ และดูว่าแต่ละเดือนเป็นอย่างไร',
   'Two days left in {month}': '{month}เหลืออีก 2 วัน',
   'Two days left in {year}': 'ปี {year} เหลืออีก 2 วัน',
   'Type your email address': 'พิมพ์อีเมลของคุณ',
@@ -2340,6 +2359,7 @@ const thai = <String, String>{
   'What you write': 'สิ่งที่คุณเขียน',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
+  'What’s from other planners stays out of it.': 'สิ่งที่มาจากแพลนเนอร์อื่นจะไม่รวมไปด้วย',
   'What’s in my drawer': 'มีอะไรในลิ้นชักของฉัน',
   'What’s planned, its habits and its moods go with it.': 'แผน นิสัย และอารมณ์ในเล่มจะไปด้วยกัน',
   'What’s planned?': 'มีแผนอะไร',
@@ -2411,9 +2431,12 @@ const thai = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'เขียน ตกแต่ง และทำสติกเกอร์หรือแสตมป์ก็ทำได้โดยไม่มีอินเทอร์เน็ต',
   'Wrong one': 'ผิดชิ้น',
+  'Year': 'ปี',
   'Year after': 'ปีถัดไป',
   'Year before': 'ปีก่อนหน้า',
+  'Year planner': 'แพลนเนอร์รายปี',
   'Yearly': 'รายปี',
+  'Years before': 'ปีก่อน ๆ',
   'yellow': 'เหลือง',
   'Yes': 'ใช่',
   'yes': 'ได้',
@@ -2619,6 +2642,7 @@ const thai = <String, String>{
   '{x} left afterwards': 'หลังจากนี้เหลือ {x}',
   '{x} minutes': '{x} นาที',
   '{x} more': 'อีก {x}',
+  '{x} of {count} days': '{x} จาก {count} วัน',
   '{x} of {length}': '{x} จาก {length}',
   '{x}, the most': '{x}, มากที่สุด',
   '× = creations it was used in': '× = จำนวนผลงานที่ใช้',

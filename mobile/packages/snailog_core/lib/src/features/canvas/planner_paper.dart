@@ -9,6 +9,8 @@ class PlannerToday {
     ];
     final plans = shelf.plans;
     for (final book in planners) {
+      // What's wanted in a month isn't for its first day, and last year's isn't told all year.
+      if (plans.eachOf(book.id) == PlanEach.year) continue;
       tasks.addAll(plans.on(book.id, day, faces: false).tasks.values);
       final before = plans.leftBefore(book.id, day);
       if (before.isNotEmpty) left.add((book, before));

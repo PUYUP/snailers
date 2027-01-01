@@ -93,6 +93,8 @@ mixin _Moves<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T> {
           [
             tr('Pages in it: {count}.', {'count': pages}),
             if (_moving.isPlanner(book)) tr('What’s planned, its habits and its moods go with it.'),
+            if (_moving.plans.gatherersOf(book.id).any((one) => _moving.bookById(one) != null))
+              tr('The planners that gather it don’t show it any more.'),
             tr('You can put it back for {days} days.', {'days': Moving.keeps.inDays}),
             if (shown) tr('It’s no longer in the feed either.'),
           ].join(' '),

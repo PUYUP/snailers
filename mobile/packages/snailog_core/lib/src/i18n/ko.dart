@@ -46,7 +46,8 @@ const korean = <String, String>{
   'A new version is here': '새 버전이 나왔어요',
   'A note for the people watching': '보는 사람들에게 남기는 말',
   'a notebook': '노트',
-  'A page for each day, week or month, ready to fill in.': '하루, 한 주 또는 한 달에 한 페이지씩, 바로 쓸 수 있어요.',
+  'A page for each day, week, month or year, ready to fill in.':
+      '하루, 한 주, 한 달 또는 한 해에 한 페이지씩, 바로 쓸 수 있어요.',
   'A page is about to begin': '곧 페이지가 시작돼요',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.':
       '페이지는 채울 때 생겨요. 빈 페이지는 책에 더해지지 않고, 언제든지 채울 수 있어요.',
@@ -56,8 +57,8 @@ const korean = <String, String>{
       '사진을 불러오지 못해 책을 완성하지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
   'A photo every {spoken}': '{spoken}마다 사진 한 장',
   'a photo printer': '포토 프린터',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      '일간, 주간, 월간 플래너. 모든 요소를 원하는 자리에 놓을 수 있어요.',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      '일간, 주간, 월간, 연간 플래너. 큰 플래너가 작은 플래너를 모아 보여 줘요.',
   'A private material': '비공개 재료',
   'A private {toLowerCase}': '비공개 {toLowerCase}',
   'A quiet month': '조용한 한 달',
@@ -171,6 +172,7 @@ const korean = <String, String>{
   'Animals': '동물',
   'Another day': '다른 날',
   'Another frame': '틀 추가',
+  'Another month': '다른 달',
   'Another phone is listening already.': '이미 다른 휴대폰이 듣고 있어요.',
   'Another time': '다른 시간',
   'any day': '아무 날',
@@ -649,6 +651,8 @@ const korean = <String, String>{
   'Full recordings are': '전체 녹음이 있는 곳',
   'Full session': '전체 세션',
   'Full session shared': '전체 세션 공유됨',
+  'Gather from other planners': '다른 플래너에서 모으기',
+  'Gathered from {names}': '{names}에서 모음',
   'Gathering your pages…': '페이지를 모으는 중…',
   'Get PRO + Recording': 'PRO + 레코딩 시작하기',
   'Get snailog PRO': 'snailog PRO 시작하기',
@@ -960,6 +964,7 @@ const korean = <String, String>{
   'Mark this page': '이 페이지 표시하기',
   'Marked': '표시함',
   'Marked as read': '읽음으로 표시',
+  'Marked in these years': '이 기간에 표시한 페이지',
   'Marked this month': '이번 달 표시한 날',
   'Marked this year': '이 해에 표시한 페이지',
   'Marker': '형광펜',
@@ -1014,6 +1019,7 @@ const korean = <String, String>{
   'Next pages': '다음 페이지',
   'Next step': '다음 단계',
   'Next year': '다음 해',
+  'Next years': '다음 해들',
   'Next: its style': '다음: 스타일',
   'Next: {day}, {clock}': '다음: {day}, {clock}',
   'No comments yet': '아직 댓글이 없어요',
@@ -1056,7 +1062,9 @@ const korean = <String, String>{
   'Nothing in the bin': '휴지통이 비어 있어요',
   'Nothing in {month} so far. One page is enough to begin.':
       '{month}엔 아직 아무것도 없어요. 한 페이지면 시작할 수 있어요.',
+  'Nothing is gathered here any more.': '이제 여기에 모으는 것이 없어요.',
   'Nothing is lost': '아무것도 사라지지 않아요',
+  'Nothing is planned in this month yet.': '이 달에는 아직 계획이 없어요.',
   'Nothing is planned on this day yet.': '이 날에는 아직 계획이 없어요.',
   'Nothing of it stays on this phone or on our server.': '이 휴대폰이나 저희 서버에는 아무것도 남지 않아요.',
   'Nothing was heard': '녹음된 소리가 없어요',
@@ -1095,6 +1103,7 @@ const korean = <String, String>{
   'One page': '한 페이지',
   'One page is for': '한 페이지에 담는 기간',
   'One week': '한 주',
+  'One year': '한 해',
   'Only consumable items can be broken down into parts.': '소모품만 여러 부분으로 나눌 수 있어요.',
   'Only consumable items have designs.': '소모품만 디자인을 가질 수 있어요.',
   'Only creations are made from materials.': '작품만 재료로 만들어져요.',
@@ -1203,6 +1212,7 @@ const korean = <String, String>{
   'Plain': '무지',
   'Plan your day, week or month': '하루, 한 주, 한 달을 계획해 보세요',
   'Planned live': '예약된 라이브',
+  'Planned: {count}': '계획: {count}개',
   'Planner': '플래너',
   'Planner style': '플래너 스타일',
   'Play': '재생',
@@ -1425,6 +1435,7 @@ const korean = <String, String>{
   'Tap a few things, or drag a box around them.': '몇 개를 탭하거나 둘레를 끌어 고르세요.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
       '줄을 탭하면 쓰고, 상자를 탭하면 체크해요. 두 손가락으로 벌리면 크게 보여요.',
+  'Tap a line to write what you want to do in that month.': '줄을 누르면 그 달에 하고 싶은 일을 쓸 수 있어요.',
   'Tap a page to go to its day, or its dots for all you can do.':
       '페이지를 탭하면 그날로, 점을 탭하면 할 수 있는 일이 나와요.',
   'Tap a sticker to stick it on.': '스티커를 탭하면 붙어요.',
@@ -1471,6 +1482,7 @@ const korean = <String, String>{
   'The photo you just took': '방금 찍은 사진',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       '조각이 떨어지고 이 페이지의 사진에는 구멍이 생겨요. 원본 사진은 그대로 보관돼요.',
+  'The planners that gather it don’t show it any more.': '이것을 모으던 플래너에도 더는 보이지 않아요.',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       '녹음이 이 휴대폰에 없어서 여기서는 다시 공유할 수 없어요.',
   'The rest is sent by itself, also later.': '나머지는 저절로 전송돼요. 나중에도 괜찮아요.',
@@ -1493,6 +1505,8 @@ const korean = <String, String>{
   'The video pauses by itself at {degrees} °C': '{degrees} °C가 되면 동영상이 저절로 멈춰요',
   'The whole page': '페이지 전체',
   'The whole page back to the planner style': '페이지 전체를 플래너 스타일로 되돌리기',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.':
+      '기분, 습관, 일정, 할 일이 이 페이지에도 보여요. 바꾸는 것은 원래 플래너에서 하고, 다른 사람에게는 여기서 보이지 않아요.',
   'Then a whole year of them.': '그리고 어느새 한 해가 가득.',
   'Every page kept, and you know how many stickers are left.':
       '모든 페이지가 남고, 스티커가 몇 개 남았는지도 알 수 있어요.',
@@ -1958,6 +1972,8 @@ const korean = <String, String>{
       '구매한 {bought}{last}에 이미 들어 있어서 재고에 추가돼요.',
   'Then one with just a finger.': '이번엔 손가락 하나로 한 페이지.',
   'There are none now, so they’re not on the page.': '지금은 하나도 없어서 페이지에 보이지 않아요.',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.':
+      '더 짧은 기간의 플래너가 아직 없어요. 먼저 일간 플래너를 만들면 여기에 모을 수 있어요.',
   'There’s no running snailog PRO on this store account.': '이 스토어 계정에는 이용 중인 snailog PRO가 없어요.',
   'There’s not enough room on this phone for that.': '이 폰에 공간이 부족해요.',
   'There’s nothing left to cut there.': '그곳에는 더 오려낼 것이 없어요.',
@@ -1988,6 +2004,7 @@ const korean = <String, String>{
   'This couldn’t be saved. Is your phone full?': '저장하지 못했어요. 휴대폰 저장 공간이 가득 찼나요?',
   'This device can’t listen in that language.': '이 기기는 그 언어를 들을 수 없어요.',
   'This font has to be fetched once, with internet.': '이 글꼴은 인터넷으로 한 번 받아야 해요.',
+  'This is from another planner: change it there.': '다른 플래너에서 온 거예요. 그쪽에서 바꿔 주세요.',
   'This is the cover now': '이 사진이 표지예요',
   'This item has no designs to rename.': '이 항목에는 이름을 바꿀 디자인이 없어요.',
   'This item is counted as a whole and already has stock history.':
@@ -2031,6 +2048,7 @@ const korean = <String, String>{
   'This video isn’t on this phone.': '이 동영상은 이 휴대폰에 없어요.',
   'This week': '이번 주',
   'This week: {title}': '이번 주: {title}',
+  'This year': '올해',
   'Three stamps to start': '시작 도장 세 개',
   'through the year': '한 해 동안',
   'Throw away the journal': '저널 버리기',
@@ -2104,6 +2122,8 @@ const korean = <String, String>{
       '내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들거나 원하는 부분만 오려 내요.',
   'Turned off': '꺼짐',
   'Turned on': '켜짐',
+  'Twelve months with room for what you want to do, and how each one went.':
+      '하고 싶은 일을 적을 자리가 있는 열두 달, 그리고 달마다 어땠는지.',
   'Two days left in {month}': '{month} 이틀 남았어요',
   'Two days left in {year}': '{year}년 이틀 남았어요',
   'Type your email address': '이메일 주소를 입력하세요',
@@ -2274,6 +2294,7 @@ const korean = <String, String>{
   'What you write': '쓰는 글',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       '무엇을 하든 만들든 이 휴대폰에 저장되고, 다시 온라인이 되면 저절로 전송돼요.',
+  'What’s from other planners stays out of it.': '다른 플래너에서 온 것은 빠져요.',
   'What’s in my drawer': '내 서랍 속',
   'What’s planned, its habits and its moods go with it.': '계획과 습관, 기분도 함께 없어져요.',
   'What’s planned?': '무슨 계획이에요?',
@@ -2343,9 +2364,12 @@ const korean = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       '쓰고, 꾸미고, 스티커나 우표를 만드는 것도 인터넷 없이 할 수 있어요.',
   'Wrong one': '잘못 고름',
+  'Year': '연도',
   'Year after': '다음 해',
   'Year before': '이전 해',
+  'Year planner': '연간 플래너',
   'Yearly': '연간',
+  'Years before': '이전 해들',
   'yellow': '노랑',
   'Yes': '네',
   'yes': '가능',
@@ -2544,6 +2568,7 @@ const korean = <String, String>{
   '{x} left afterwards': '{x} 남음',
   '{x} minutes': '{x}분',
   '{x} more': '{x}개 더',
+  '{x} of {count} days': '{count}일 중 {x}일',
   '{x} of {length}': '{x}/{length}',
   '{x}, the most': '{x}, 최다',
   '× = creations it was used in': '× = 사용한 작품 수',

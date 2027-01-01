@@ -322,7 +322,8 @@ LiveSessionDetail _live(String Function(String name) photo) {
   });
 }
 
-/// A planner with a day, a week or a month in it.
+/// A planner with a day, a week, a month or a year in it. The larger ones gather two others, with
+/// a page for each day.
 Future<void> _plan(Shelf shelf, PlanEach each, DateTime day) async {
   final book = Book(
     id: 'plan',
@@ -331,7 +332,28 @@ Future<void> _plan(Shelf shelf, PlanEach each, DateTime day) async {
     cover: const Cover(color: Color(0xFF84492A)),
     pages: [planPage('plan', each.startOf(day))],
   );
-  await shelf.addPlanner(book, const PlanLook().but(each: each), day);
+  final gathers = [
+    if (each != PlanEach.day)
+      for (final (id, name, main) in const [
+        ('work', 'Studio', Color(0xFF14607C)),
+        ('home', 'Home', Color(0xFFA63A5B)),
+      ])
+        Book(
+          id: id,
+          name: name,
+          size: BookSize.a5,
+          cover: Cover(color: main),
+          pages: [planPage(id, day)],
+        ),
+  ];
+  for (final one in gathers) {
+    await shelf.addPlanner(one, const PlanLook().but(main: one.cover.color), day);
+  }
+  await shelf.addPlanner(
+    book,
+    const PlanLook().but(each: each, gathers: [for (final one in gathers) one.id]),
+    day,
+  );
   var number = 0;
   Future<void> on(
     DateTime day,
@@ -341,10 +363,11 @@ Future<void> _plan(Shelf shelf, PlanEach each, DateTime day) async {
     int? place,
     bool done = false,
     bool bell = false,
+    String planner = 'plan',
   }) => shelf.putEntry(
     PlanEntry(
       id: 'e${number++}',
-      planner: 'plan',
+      planner: planner,
       day: day,
       kind: kind,
       text: text,
@@ -364,30 +387,64 @@ Future<void> _plan(Shelf shelf, PlanEach each, DateTime day) async {
     await on(day, PlanKind.task, 'post the letters', place: 2);
     await on(day, PlanKind.task, 'new ink for the pen', place: 3);
     await on(day, PlanKind.note, 'Gift idea for mum: watercolours and a walk.', place: 0);
-  } else {
-    final first = each.startOf(day);
-    final days = each == PlanEach.week ? 7 : DateTime(first.year, first.month + 1, 0).day;
-    for (var i = 0; i < days; i++) {
-      final one = DateTime(first.year, first.month, first.day + i);
-      final (at, text) = _plans[i % _plans.length];
-      await on(one, PlanKind.plan, text, at: at, bell: i % 3 == 1);
-      if (i.isEven) {
-        final (at, text) = _plans[(i + 3) % _plans.length];
-        await on(one, PlanKind.plan, text, at: at + 8);
-      }
-      await on(one, PlanKind.task, _tasks[i % _tasks.length], place: 0, done: one.isBefore(day));
+    for (final (i, habit) in shelf.plans.habitsOn('plan', day).indexed) {
+      if ((day.day * 3 + i * 2) % 5 < 3) await shelf.keepHabit(book, day, habit.id, kept: true);
     }
+    await shelf.feel(book, day, DayMood.happy);
+    return;
+  }
+  final first = each.startOf(day);
+  if (each == PlanEach.year) {
+    for (final (month, text) in _wishes) {
+      final its = DateTime(first.year, month);
+      await on(its, PlanKind.task, text, place: text.length, done: month < 4);
+    }
+  }
+  const moods = [DayMood.happy, DayMood.great, DayMood.fine, DayMood.happy, DayMood.low];
+  final until = each.after(first);
+  for (var one = first, i = 0; one.isBefore(until); one = dayAfter(one), i++) {
+    final planner = gathers[i % 2];
+    final (at, text) = _plans[i % _plans.length];
+    await on(one, PlanKind.plan, text, at: at, planner: planner.id);
+    if (i.isEven) {
+      final (at, text) = _plans[(i + 3) % _plans.length];
+      await on(one, PlanKind.plan, text, at: at + 8, planner: 'home');
+    }
+    await on(
+      one,
+      PlanKind.task,
+      _tasks[i % _tasks.length],
+      place: 0,
+      done: one.isBefore(day),
+      planner: gathers[(i + 1) % 2].id,
+    );
+    if (one.isAfter(day)) continue;
+    for (final (at, from) in gathers.indexed) {
+      if ((i + at) % 4 == 3) continue;
+      await shelf.feel(from, one, moods[(one.day + at * 2) % 5]);
+    }
+    for (final (i, habit) in shelf.plans.habitsOn('work', one).indexed) {
+      if ((one.day * 3 + i * 2) % 5 < 3) {
+        await shelf.keepHabit(gathers.first, one, habit.id, kept: true);
+      }
+    }
+  }
+  if (each == PlanEach.week) {
     await on(first, PlanKind.note, 'Slow down on Sunday: soup, a book, no screens.', place: 0);
   }
-  final habits = [...shelf.plans.habitsOn('plan', day)];
-  for (var one = each.startOf(day); !one.isAfter(day); one = dayAfter(one)) {
-    final mood = const [DayMood.happy, DayMood.great, DayMood.fine, DayMood.happy, DayMood.low];
-    await shelf.feel(book, one, mood[one.day % 5]);
-    for (final (i, habit) in habits.indexed) {
-      if ((one.day * 3 + i * 2) % 5 < 3) await shelf.keepHabit(book, one, habit.id, kept: true);
-    }
-  }
+  await shelf.renewStale();
 }
+
+/// For some month of the year.
+const _wishes = [
+  (1, 'new shelves'),
+  (2, 'zine, number 3'),
+  (4, 'book fair'),
+  (4, 'paint the hall'),
+  (6, 'two weeks by the sea'),
+  (9, 'pottery course'),
+  (11, 'make the cards'),
+];
 
 const _plans = [
   (8, 'market'),

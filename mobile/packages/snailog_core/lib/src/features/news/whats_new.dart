@@ -93,7 +93,9 @@ class WhatsNewSheet extends StatelessWidget {
       ),
       (
         Icons.event_note_outlined,
-        tr('A planner for the day, the week or the month, with every part where you want it.'),
+        tr(
+          'A planner for the day, week, month or year, where the larger ones gather the smaller ones.',
+        ),
       ),
       (
         Icons.content_cut_rounded,

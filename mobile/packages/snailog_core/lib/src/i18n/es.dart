@@ -48,8 +48,8 @@ const spanish = <String, String>{
   'A new version is here': 'Hay una versión nueva',
   'A note for the people watching': 'Una nota para quienes miran',
   'a notebook': 'un cuaderno',
-  'A page for each day, week or month, ready to fill in.':
-      'Una página por día, semana o mes, lista para rellenar.',
+  'A page for each day, week, month or year, ready to fill in.':
+      'Una página para cada día, semana, mes o año, lista para rellenar.',
   'A page is about to begin': 'Una página está por comenzar',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Una página solo existe cuando la rellenas. Las vacías no añaden nada al cuaderno y puedes rellenarlas cuando quieras.',
   'A page or journal you throw away stays here for {days} days.':
@@ -57,8 +57,8 @@ const spanish = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'No se pudo cargar una foto, así que el libro no está terminado. Revisa tu conexión e inténtalo de nuevo.',
   'A photo every {spoken}': 'Una foto cada {spoken}',
   'a photo printer': 'una impresora de fotos',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      'Una agenda para el día, la semana o el mes, con cada parte donde tú quieras.',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      'Agenda de día, semana, mes o año: las grandes reúnen a las pequeñas.',
   'A private material': 'Un material privado',
   'A private {toLowerCase}': 'Privado: {toLowerCase}',
   'A quiet month': 'Un mes tranquilo',
@@ -179,6 +179,7 @@ const spanish = <String, String>{
   'Animals': 'Animales',
   'Another day': 'Otro día',
   'Another frame': 'Otro marco',
+  'Another month': 'Otro mes',
   'Another phone is listening already.': 'Otro teléfono ya está escuchando.',
   'Another time': 'Otra hora',
   'any day': 'cualquier día',
@@ -680,6 +681,8 @@ const spanish = <String, String>{
   'Full recordings are': 'Las grabaciones completas están',
   'Full session': 'La sesión completa',
   'Full session shared': 'Sesión completa compartida',
+  'Gather from other planners': 'Reunir de otras agendas',
+  'Gathered from {names}': 'Reunido de {names}',
   'Gathering your pages…': 'Reuniendo tus páginas…',
   'Get PRO + Recording': 'Obtener PRO + Grabación',
   'Get snailog PRO': 'Obtener snailog PRO',
@@ -1010,6 +1013,7 @@ const spanish = <String, String>{
   'Mark this page': 'Marcar esta página',
   'Marked': 'Marcadas',
   'Marked as read': 'Marcado como leído',
+  'Marked in these years': 'Marcadas en estos años',
   'Marked this month': 'Marcadas este mes',
   'Marked this year': 'Marcadas este año',
   'Marker': 'Marcador',
@@ -1065,6 +1069,7 @@ const spanish = <String, String>{
   'Next pages': 'Páginas siguientes',
   'Next step': 'Paso siguiente',
   'Next year': 'Año siguiente',
+  'Next years': 'Años siguientes',
   'Next: its style': 'Siguiente: el estilo',
   'Next: {day}, {clock}': 'Próxima vez: {day}, {clock}',
   'No comments yet': 'Aún no hay comentarios',
@@ -1107,7 +1112,9 @@ const spanish = <String, String>{
   'Nothing in the bin': 'La papelera está vacía',
   'Nothing in {month} so far. One page is enough to begin.':
       'Nada en {month} por ahora. Con una página basta para empezar.',
+  'Nothing is gathered here any more.': 'Ya no se reúne nada aquí.',
   'Nothing is lost': 'No se pierde nada',
+  'Nothing is planned in this month yet.': 'Aún no hay nada planeado para este mes.',
   'Nothing is planned on this day yet.': 'Aún no hay nada planeado para este día.',
   'Nothing of it stays on this phone or on our server.':
       'No queda nada en este teléfono ni en nuestro servidor.',
@@ -1149,6 +1156,7 @@ const spanish = <String, String>{
   'One page': 'Una página',
   'One page is for': 'Una página es para',
   'One week': 'Una semana',
+  'One year': 'Un año',
   'Only consumable items can be broken down into parts.':
       'Solo los consumibles se dividen en partes.',
   'Only consumable items have designs.': 'Solo los consumibles tienen diseños.',
@@ -1268,6 +1276,7 @@ const spanish = <String, String>{
   'Plain': 'Liso',
   'Plan your day, week or month': 'Planifica tu día, tu semana o tu mes',
   'Planned live': 'Directo planeado',
+  'Planned: {count}': 'Planeado: {count}',
   'Planner': 'Agenda',
   'Planner style': 'Estilo de la agenda',
   'Play': 'Reproducir',
@@ -1494,6 +1503,8 @@ const spanish = <String, String>{
       'Toca un día para rellenarlo. Separa dos dedos para ver la página más grande.',
   'Tap a few things, or drag a box around them.': 'Toca varias cosas o traza un cuadro alrededor.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Toca una línea para escribir y una casilla para marcarla. Separa dos dedos para verlo más grande.',
+  'Tap a line to write what you want to do in that month.':
+      'Toca una línea para escribir lo que quieres hacer ese mes.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Toca una página para ir a su día, o sus puntos para ver todo lo que puedes hacer.',
   'Tap a sticker to stick it on.': 'Toca un sticker para pegarlo.',
@@ -1544,6 +1555,8 @@ const spanish = <String, String>{
       'Las páginas desde aquí se organizan como esta.',
   'The photo you just took': 'La foto que acabas de hacer',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'El trozo se suelta y la foto queda con un hueco en esta página. La original se guarda entera.',
+  'The planners that gather it don’t show it any more.':
+      'Las agendas que la reúnen ya no la muestran.',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       'La grabación no está en este teléfono, así que no podrás volver a compartirla desde aquí.',
   'The rest is sent by itself, also later.': 'El resto se envía solo, también más tarde.',
@@ -1567,6 +1580,7 @@ const spanish = <String, String>{
   'The video pauses by itself at {degrees} °C': 'El video se pausa solo a {degrees} °C',
   'The whole page': 'La página entera',
   'The whole page back to the planner style': 'Toda la página vuelve al estilo de la agenda',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'Sus estados de ánimo, hábitos, horarios y tareas también están en estas páginas. Se cambian en su propia agenda, y nadie más los ve aquí.',
   'Then a whole year of them.': 'Y luego, todo un año.',
   'Every page kept, and you know how many stickers are left.':
       'Cada página se guarda, y sabes cuántos stickers te quedan.',
@@ -2048,6 +2062,7 @@ const spanish = <String, String>{
   'Then one with just a finger.': 'Luego, otra solo con el dedo.',
   'There are none now, so they’re not on the page.':
       'Ahora no hay ninguno, así que no salen en la página.',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.': 'Aún no hay ninguna agenda con periodos más cortos. Haz primero una diaria y podrás reunirla aquí.',
   'There’s no running snailog PRO on this store account.':
       'No hay un snailog PRO activo en esta cuenta.',
   'There’s not enough room on this phone for that.':
@@ -2081,6 +2096,7 @@ const spanish = <String, String>{
   'This device can’t listen in that language.': 'Este dispositivo no entiende ese idioma.',
   'This font has to be fetched once, with internet.':
       'Esta fuente hay que descargarla una vez, con internet.',
+  'This is from another planner: change it there.': 'Esto viene de otra agenda: cámbialo allí.',
   'This is the cover now': 'Ahora esta es la portada',
   'This item has no designs to rename.': 'Este objeto no tiene diseños para renombrar.',
   'This item is counted as a whole and already has stock history.':
@@ -2125,6 +2141,7 @@ const spanish = <String, String>{
   'This video isn’t on this phone.': 'Este video no está en este teléfono.',
   'This week': 'Esta semana',
   'This week: {title}': 'Esta semana: {title}',
+  'This year': 'Este año',
   'Three stamps to start': 'Tres sellos para empezar',
   'through the year': 'a lo largo del año',
   'Throw away the journal': 'Tirar el diario',
@@ -2200,6 +2217,8 @@ const spanish = <String, String>{
       'Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.',
   'Turned off': 'Desactivados',
   'Turned on': 'Activados',
+  'Twelve months with room for what you want to do, and how each one went.':
+      'Doce meses con sitio para lo que quieres hacer, y cómo fue cada uno.',
   'Two days left in {month}': 'Quedan dos días de {month}',
   'Two days left in {year}': 'Quedan dos días de {year}',
   'Type your email address': 'Escribe tu correo',
@@ -2375,6 +2394,7 @@ const spanish = <String, String>{
   'What you used of it is in your stock again.': 'Lo que usaste vuelve a tus existencias.',
   'What you write': 'Lo que escribes',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Todo lo que haces o creas se guarda en este teléfono y se envía solo cuando vuelves a tener conexión.',
+  'What’s from other planners stays out of it.': 'Lo que viene de otras agendas queda fuera.',
   'What’s in my drawer': 'Lo que hay en mi cajón',
   'What’s planned, its habits and its moods go with it.':
       'Lo planeado, sus hábitos y sus estados de ánimo se van con ella.',
@@ -2446,9 +2466,12 @@ const spanish = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Escribir, decorar y crear stickers o sellos postales también funciona sin internet.',
   'Wrong one': 'No es el correcto',
+  'Year': 'Año',
   'Year after': 'Año siguiente',
   'Year before': 'Año anterior',
+  'Year planner': 'Agenda anual',
   'Yearly': 'Anual',
+  'Years before': 'Años anteriores',
   'yellow': 'amarillo',
   'Yes': 'Sí',
   'yes': 'sí',
@@ -2660,6 +2683,7 @@ const spanish = <String, String>{
   '{x} left afterwards': 'quedan {x} después',
   '{x} minutes': '{x} minutos',
   '{x} more': '{x} más',
+  '{x} of {count} days': '{x} de {count} días',
   '{x} of {length}': '{x} de {length}',
   '{x}, the most': '{x}, el máximo',
   '× = creations it was used in': '× = creaciones en las que se usó',

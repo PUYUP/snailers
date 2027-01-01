@@ -49,8 +49,8 @@ const malay = <String, String>{
   'A new version is here': 'Versi baharu sudah ada',
   'A note for the people watching': 'Nota untuk yang menonton',
   'a notebook': 'sebuah buku nota',
-  'A page for each day, week or month, ready to fill in.':
-      'Satu halaman untuk setiap hari, minggu atau bulan, sedia untuk diisi.',
+  'A page for each day, week, month or year, ready to fill in.':
+      'Satu halaman untuk setiap hari, minggu, bulan atau tahun, sedia untuk diisi.',
   'A page is about to begin': 'Satu halaman akan bermula',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Halaman hanya wujud apabila anda mengisinya. Yang kosong tidak menambah tebal buku dan masih boleh diisi bila-bila masa.',
   'A page or journal you throw away stays here for {days} days.':
@@ -59,8 +59,8 @@ const malay = <String, String>{
       'Satu foto tidak dapat dimuatkan, jadi buku belum siap. Semak sambungan anda dan cuba lagi.',
   'A photo every {spoken}': 'Satu foto setiap {spoken}',
   'a photo printer': 'pencetak foto',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      'Planner harian, mingguan atau bulanan, dengan setiap bahagiannya di tempat yang anda mahu.',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      'Planner harian, mingguan, bulanan atau tahunan, dan yang besar menghimpun yang kecil.',
   'A private material': 'Bahan peribadi',
   'A private {toLowerCase}': '{toLowerCase} peribadi',
   'A quiet month': 'Bulan yang tenang',
@@ -181,6 +181,7 @@ const malay = <String, String>{
   'Animals': 'Haiwan',
   'Another day': 'Hari lain',
   'Another frame': 'Tambah bingkai',
+  'Another month': 'Bulan lain',
   'Another phone is listening already.': 'Telefon lain sudah merakam.',
   'Another time': 'Masa lain',
   'any day': 'mana-mana hari',
@@ -684,6 +685,8 @@ const malay = <String, String>{
   'Full recordings are': 'Rakaman penuh ada di',
   'Full session': 'Sesi penuh',
   'Full session shared': 'Sesi penuh dikongsi',
+  'Gather from other planners': 'Himpun daripada planner lain',
+  'Gathered from {names}': 'Dihimpun daripada {names}',
   'Gathering your pages…': 'Mengumpul halaman anda…',
   'Get PRO + Recording': 'Dapatkan PRO + Rakaman',
   'Get snailog PRO': 'Dapatkan snailog PRO',
@@ -1016,6 +1019,7 @@ const malay = <String, String>{
   'Mark this page': 'Tanda halaman ini',
   'Marked': 'Ditanda',
   'Marked as read': 'Ditanda sudah dibaca',
+  'Marked in these years': 'Ditanda dalam tahun-tahun ini',
   'Marked this month': 'Ditanda bulan ini',
   'Marked this year': 'Ditanda tahun ini',
   'Marker': 'Penyerlah',
@@ -1072,6 +1076,7 @@ const malay = <String, String>{
   'Next pages': 'Halaman seterusnya',
   'Next step': 'Langkah seterusnya',
   'Next year': 'Tahun berikutnya',
+  'Next years': 'Tahun-tahun berikutnya',
   'Next: its style': 'Seterusnya: gayanya',
   'Next: {day}, {clock}': 'Seterusnya: {day}, {clock}',
   'No comments yet': 'Belum ada komen',
@@ -1116,7 +1121,9 @@ const malay = <String, String>{
   'Nothing in the bin': 'Tong sampah kosong',
   'Nothing in {month} so far. One page is enough to begin.':
       'Belum ada apa-apa dalam {month}. Satu halaman cukup untuk bermula.',
+  'Nothing is gathered here any more.': 'Tiada lagi yang dihimpun di sini.',
   'Nothing is lost': 'Tiada yang hilang',
+  'Nothing is planned in this month yet.': 'Belum ada rancangan pada bulan ini.',
   'Nothing is planned on this day yet.': 'Belum ada rancangan pada hari ini.',
   'Nothing of it stays on this phone or on our server.':
       'Tiada yang tinggal pada telefon ini atau pelayan kami.',
@@ -1159,6 +1166,7 @@ const malay = <String, String>{
   'One page': 'Satu halaman',
   'One page is for': 'Satu halaman untuk',
   'One week': 'Satu minggu',
+  'One year': 'Satu tahun',
   'Only consumable items can be broken down into parts.':
       'Hanya barang guna habis boleh dibahagikan.',
   'Only consumable items have designs.': 'Hanya barang guna habis mempunyai corak.',
@@ -1277,6 +1285,7 @@ const malay = <String, String>{
   'Plain': 'Kosong',
   'Plan your day, week or month': 'Rancang hari, minggu atau bulan anda',
   'Planned live': 'Rancangan siaran langsung',
+  'Planned: {count}': 'Rancangan: {count}',
   'Planner': 'Planner',
   'Planner style': 'Gaya planner',
   'Play': 'Main',
@@ -1504,6 +1513,8 @@ const malay = <String, String>{
   'Tap a few things, or drag a box around them.':
       'Ketik beberapa benda, atau seret kotak mengelilinginya.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Ketik garis untuk menulis, kotak untuk menandakannya. Cubit dengan dua jari untuk membesarkannya.',
+  'Tap a line to write what you want to do in that month.':
+      'Ketik satu baris untuk menulis apa yang anda mahu buat pada bulan itu.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Ketik halaman untuk ke harinya, atau titiknya untuk semua pilihan.',
   'Tap a sticker to stick it on.': 'Ketik pelekat untuk menampalnya.',
@@ -1553,6 +1564,8 @@ const malay = <String, String>{
       'Halaman mulai dari sini memakai susunan ini.',
   'The photo you just took': 'Foto yang baru anda ambil',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Kepingannya tertanggal dan fotonya berlubang di halaman ini. Foto asalnya tetap disimpan utuh.',
+  'The planners that gather it don’t show it any more.':
+      'Planner yang menghimpunnya tidak memaparkannya lagi.',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       'Rakaman tiada pada telefon ini, jadi anda tidak boleh berkongsi semula dari sini.',
   'The rest is sent by itself, also later.': 'Selebihnya dihantar sendiri, kemudian pun boleh.',
@@ -1575,6 +1588,7 @@ const malay = <String, String>{
   'The video pauses by itself at {degrees} °C': 'Video dijeda sendiri pada {degrees} °C',
   'The whole page': 'Seluruh halaman',
   'The whole page back to the planner style': 'Kembalikan seluruh halaman ke gaya planner',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'Mood, tabiat, jadual dan tugasnya turut dipaparkan di halaman ini. Ubahnya tetap di planner asalnya, dan orang lain tidak melihatnya di sini.',
   'Then a whole year of them.': 'Kemudian, setahun penuh dengannya.',
   'Every page kept, and you know how many stickers are left.':
       'Setiap halaman disimpan, dan anda tahu berapa pelekat yang tinggal.',
@@ -2059,6 +2073,7 @@ const malay = <String, String>{
   'Then one with just a finger.': 'Kemudian satu lagi, hanya dengan jari.',
   'There are none now, so they’re not on the page.':
       'Tiada tabiat sekarang, jadi tidak ada pada halaman.',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.': 'Belum ada planner dengan halaman yang lebih kecil. Buat planner harian dahulu, kemudian ia boleh dihimpun di sini.',
   'There’s no running snailog PRO on this store account.':
       'Tiada snailog PRO aktif pada akaun ini.',
   'There’s not enough room on this phone for that.':
@@ -2093,6 +2108,7 @@ const malay = <String, String>{
   'This device can’t listen in that language.': 'Peranti ini tidak memahami bahasa itu.',
   'This font has to be fetched once, with internet.':
       'Fon ini perlu diambil sekali dengan internet.',
+  'This is from another planner: change it there.': 'Ini daripada planner lain: ubahnya di sana.',
   'This is the cover now': 'Ini kulitnya sekarang',
   'This item has no designs to rename.': 'Barang ini tiada corak untuk dinamakan semula.',
   'This item is counted as a whole and already has stock history.':
@@ -2139,6 +2155,7 @@ const malay = <String, String>{
   'This video isn’t on this phone.': 'Video ini tiada pada telefon ini.',
   'This week': 'Minggu ini',
   'This week: {title}': 'Minggu ini: {title}',
+  'This year': 'Tahun ini',
   'Three stamps to start': 'Tiga cap untuk bermula',
   'through the year': 'sepanjang tahun',
   'Throw away the journal': 'Buang jurnal',
@@ -2213,6 +2230,7 @@ const malay = <String, String>{
       'Tukar foto anda menjadi pelekat, setem, washi dan kertas, atau gunting sebahagiannya.',
   'Turned off': 'Dimatikan',
   'Turned on': 'Dihidupkan',
+  'Twelve months with room for what you want to do, and how each one went.': 'Dua belas bulan dengan ruang untuk apa yang anda mahu lakukan, dan bagaimana setiap bulan berlalu.',
   'Two days left in {month}': '{month} tinggal 2 hari',
   'Two days left in {year}': '{year} tinggal 2 hari',
   'Type your email address': 'Taip e-mel anda',
@@ -2387,6 +2405,8 @@ const malay = <String, String>{
   'What you used of it is in your stock again.': 'Yang sudah digunakan kembali ke stok anda.',
   'What you write': 'Tulisan anda',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang anda lakukan atau buat disimpan di telefon ini, dan dihantar sendiri sebaik sahaja anda dalam talian semula.',
+  'What’s from other planners stays out of it.':
+      'Yang dihimpun daripada planner lain tidak disertakan.',
   'What’s in my drawer': 'Apa ada dalam laci saya',
   'What’s planned, its habits and its moods go with it.':
       'Rancangan, tabiat dan suasana hati di dalamnya turut serta.',
@@ -2455,9 +2475,12 @@ const malay = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Menulis, menghias dan membuat pelekat atau setem juga boleh tanpa internet.',
   'Wrong one': 'Tersalah barang',
+  'Year': 'Tahun',
   'Year after': 'Setahun kemudian',
   'Year before': 'Setahun sebelumnya',
+  'Year planner': 'Planner tahunan',
   'Yearly': 'Tahunan',
+  'Years before': 'Tahun-tahun sebelumnya',
   'yellow': 'kuning',
   'Yes': 'Ya',
   'yes': 'ya',
@@ -2666,6 +2689,7 @@ const malay = <String, String>{
   '{x} left afterwards': '{x} berbaki selepas ini',
   '{x} minutes': '{x} minit',
   '{x} more': '{x} lagi',
+  '{x} of {count} days': '{x} daripada {count} hari',
   '{x} of {length}': '{x} daripada {length}',
   '{x}, the most': '{x}, paling banyak',
   '× = creations it was used in': '× = karya yang menggunakannya',

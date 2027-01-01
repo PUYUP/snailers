@@ -1,7 +1,7 @@
 <en-US>
 New: a journal without paper
 • Washi, stickers, photos and ink: a digital journal, for anywhere.
-• A planner for the day, the week or the month, with every part where you want it.
+• A planner for the day, week, month or year, where the larger ones gather the smaller ones.
 • Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.
 • Watch a page being made again, and share it as a video.
 • Record the sound of your pen and paper, or a video, and play it back later.
@@ -10,7 +10,7 @@ Your paper journal is still there, just as you left it.
 <id>
 Baru: jurnal tanpa kertas
 • Washi, stiker, foto, dan tinta: jurnal digital, di mana saja.
-• Planner harian, mingguan, atau bulanan, dengan setiap bagiannya di tempat yang kamu mau.
+• Planner harian, mingguan, bulanan, atau tahunan, dan yang besar menghimpun yang kecil.
 • Ubah fotomu jadi stiker, perangko, washi, dan kertas, atau gunting sebagiannya.
 • Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video.
 • Rekam suara pulpen dan kertasmu, atau videonya, lalu putar lagi kapan saja.
@@ -19,7 +19,7 @@ Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.
 <ms>
 Baharu: jurnal tanpa kertas
 • Washi, pelekat, foto dan dakwat: jurnal digital, di mana-mana.
-• Planner harian, mingguan atau bulanan, dengan setiap bahagiannya di tempat yang anda mahu.
+• Planner harian, mingguan, bulanan atau tahunan, dan yang besar menghimpun yang kecil.
 • Tukar foto anda menjadi pelekat, setem, washi dan kertas, atau gunting sebahagiannya.
 • Tonton semula cara halaman dibuat dan kongsikan sebagai video.
 • Rakam bunyi pen dan kertas anda, atau videonya, dan mainkannya semula nanti.
@@ -28,7 +28,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <ja-JP>
 新登場：紙のいらないジャーナル
 • マステ、シール、写真、インク。どこでも作れるデジタルジャーナル。
-• デイリー、ウィークリー、マンスリーのプランナー。どのパーツも好きな場所に置けます。
+• 日・週・月・年のプランナー。大きいプランナーが小さいものをまとめてくれます。
 • 写真からシール、切手、マステ、紙が作れます。好きな形に切り抜くこともできます。
 • ページができるまでをもう一度再生して、動画でシェアできます。
 • ペンと紙の音や動画を記録して、あとで見返せます。
@@ -38,7 +38,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <ko-KR>
 새 소식: 종이 없는 저널
 • 와시, 스티커, 사진, 잉크까지. 어디서나 쓰는 디지털 저널.
-• 일간, 주간, 월간 플래너. 모든 요소를 원하는 자리에 놓을 수 있어요.
+• 일간, 주간, 월간, 연간 플래너. 큰 플래너가 작은 플래너를 모아 보여 줘요.
 • 내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들거나 원하는 부분만 오려 내요.
 • 페이지를 만든 과정을 다시 보고 영상으로 공유해요.
 • 펜과 종이 소리나 영상을 기록하고 나중에 다시 볼 수 있어요.
@@ -48,7 +48,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <zh-TW>
 新功能：不用紙的手帳
 • 紙膠帶、貼紙、照片和墨水：隨處可做的數位手帳。
-• 日、週、月計畫本，每個部分都能放在你想要的位置。
+• 日、週、月、年計畫本，大的會匯集小的內容。
 • 把照片變成貼紙、郵票、紙膠帶和紙張，或剪下其中一塊。
 • 重看一頁是怎麼完成的，並分享成影片。
 • 錄下筆和紙的聲音，或拍成影片，之後再重播。
@@ -58,7 +58,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <zh-HK>
 新功能：不用紙的手帳
 • 紙膠帶、貼紙、照片和墨水：隨處可做的數位手帳。
-• 日、週、月計畫本，每個部分都能放在你想要的位置。
+• 日、週、月、年計畫本，大的會匯集小的內容。
 • 把照片變成貼紙、郵票、紙膠帶和紙張，或剪下其中一塊。
 • 重看一頁是怎麼完成的，並分享成影片。
 • 錄下筆和紙的聲音，或拍成影片，之後再重播。
@@ -68,7 +68,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <th>
 ใหม่: เจอร์นัลที่ไม่ต้องใช้กระดาษ
 • วาชิ สติกเกอร์ รูปถ่าย และหมึก: สมุดบันทึกดิจิทัล ทำได้ทุกที่
-• แพลนเนอร์รายวัน รายสัปดาห์ หรือรายเดือน จัดวางทุกส่วนได้ตามใจคุณ
+• แพลนเนอร์รายวัน สัปดาห์ เดือน หรือปี เล่มใหญ่รวมเล่มเล็กไว้ให้
 • เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ หรือตัดเอาบางส่วน
 • ดูการทำหน้าเจอร์นัลย้อนหลัง แล้วแชร์เป็นวิดีโอ
 • อัดเสียงปากกาและกระดาษ หรือถ่ายวิดีโอ แล้วเปิดดูอีกครั้งได้ทุกเมื่อ
@@ -78,7 +78,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 <de-DE>
 Neu: ein Journal ohne Papier
 • Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.
-• Ein Planer für den Tag, die Woche oder den Monat, jedes Teil da, wo du es haben willst.
+• Ein Planer für Tag, Woche, Monat oder Jahr, und die großen sammeln die kleinen.
 • Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier, oder schneide ein Stück heraus.
 • Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video.
 • Nimm Stift und Papier als Ton oder Video auf und spiel es später ab.
@@ -87,7 +87,7 @@ Dein Papierjournal ist noch da, genau wie du es verlassen hast.
 <fr-FR>
 Nouveau : un journal sans papier
 • Washi, stickers, photos et encre : un journal numérique, partout avec toi.
-• Un planner pour le jour, la semaine ou le mois, avec chaque élément là où tu le veux.
+• Un planner pour le jour, la semaine, le mois ou l’année : les grands réunissent les petits.
 • Transforme tes photos en stickers, timbres-poste, washi et papier, ou découpes-en un morceau.
 • Revois une page se faire et partage-la en vidéo.
 • Enregistre le son du stylo et du papier, ou une vidéo, à revoir plus tard.
@@ -96,7 +96,7 @@ Ton journal papier est toujours là, tel que tu l’as laissé.
 <es-ES>
 Nuevo: un journal sin papel
 • Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
-• Una agenda para el día, la semana o el mes, con cada parte donde tú quieras.
+• Agenda de día, semana, mes o año: las grandes reúnen a las pequeñas.
 • Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
 • Vuelve a ver cómo se hizo una página y compártelo en vídeo.
 • Graba el sonido de tu pluma o un vídeo para después.
@@ -106,7 +106,7 @@ Tu journal en papel sigue ahí, tal como lo dejaste.
 <es-419>
 Nuevo: un journal sin papel
 • Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
-• Una agenda para el día, la semana o el mes, con cada parte donde tú quieras.
+• Agenda de día, semana, mes o año: las grandes reúnen a las pequeñas.
 • Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
 • Vuelve a ver cómo se hizo una página y compártelo en video.
 • Graba el sonido de tu pluma o un video para después.
@@ -116,7 +116,7 @@ Tu journal en papel sigue ahí, tal como lo dejaste.
 <pt-BR>
 Novo: um journal sem papel
 • Washi, adesivos, fotos e tinta: um diário digital para qualquer lugar.
-• Um planner para o dia, a semana ou o mês, com cada parte onde você quiser.
+• Planner de dia, semana, mês ou ano: os maiores reúnem os menores.
 • Transforme suas fotos em adesivos, selos postais, washi e papel, ou recorte um pedaço.
 • Reveja como uma página foi feita e compartilhe em vídeo.
 • Grave o som da caneta ou um vídeo e reveja depois.
@@ -126,7 +126,7 @@ Seu journal de papel continua lá, do jeito que você deixou.
 <it-IT>
 Novità: un journal senza carta
 • Washi, sticker, foto e inchiostro: un diario digitale, ovunque.
-• Un planner per il giorno, la settimana o il mese, con ogni parte dove vuoi tu.
+• Un planner per giorno, settimana, mese o anno: i grandi raccolgono i piccoli.
 • Trasforma le tue foto in sticker, francobolli, washi e carta, o ritagliane un pezzo.
 • Rivedi come è nata una pagina e condividila come video.
 • Registra il suono di penna e carta, o un video, e riguardalo quando vuoi.
@@ -135,7 +135,7 @@ Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.
 <pl-PL>
 Nowość: journal bez papieru
 • Washi, naklejki, zdjęcia i tusz: cyfrowy dziennik, wszędzie.
-• Planer na dzień, tydzień lub miesiąc, a każdy element tam, gdzie chcesz.
+• Planer na dzień, tydzień, miesiąc lub rok, a większe zbierają mniejsze.
 • Zamień swoje zdjęcia w naklejki, znaczki, washi i papier albo wytnij kawałek.
 • Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film.
 • Nagraj dźwięk pióra i papieru albo film i odtwórz je później.

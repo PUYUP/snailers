@@ -75,6 +75,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "round": False,
         "sections": ["plan", "tasks"],
         "hours": [0, 480, 1410],
+        "gathers": ["b2", "b3"],
     },
     "entry": {
         "planner": "b1",
@@ -504,9 +505,13 @@ def test_the_pages_of_a_planner_have_a_day(me: APIClient) -> None:
     assert Page.objects.get(key="pattern_b1").book == Book.objects.get(key="b1")
 
 
-def test_a_page_of_a_planner_can_be_for_a_week_or_a_month(me: APIClient) -> None:
+def test_a_page_of_a_planner_can_be_for_more_than_a_day(me: APIClient) -> None:
     dot = {"nib": "rule", "color": 0xFF84492A, "points": [0, 0], "seed": 1}
-    for name, each, first in (("w1", "week", "20270104"), ("m1", "month", "20270101")):
+    for name, each, first in (
+        ("w1", "week", "20270104"),
+        ("m1", "month", "20270101"),
+        ("y1", "year", "20270101"),
+    ):
         page = f"plan_{name}_{first}"
         keep(me, book(name, pages=(page,)))
         planner = ENTITIES["planner"] | {"each": each}

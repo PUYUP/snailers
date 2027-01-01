@@ -49,8 +49,8 @@ const german = <String, String>{
   'A new version is here': 'Eine neue Version ist da',
   'A note for the people watching': 'Eine Notiz für alle, die zuschauen',
   'a notebook': 'ein Notizbuch',
-  'A page for each day, week or month, ready to fill in.':
-      'Eine Seite für jeden Tag, jede Woche oder jeden Monat, fertig zum Ausfüllen.',
+  'A page for each day, week, month or year, ready to fill in.':
+      'Eine Seite für jeden Tag, jede Woche, jeden Monat oder jedes Jahr, fertig zum Ausfüllen.',
   'A page is about to begin': 'Gleich beginnt eine Seite',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Eine Seite ist erst da, wenn du sie ausfüllst. Leere machen das Buch nicht dicker und lassen sich jederzeit noch ausfüllen.',
   'A page or journal you throw away stays here for {days} days.':
@@ -58,8 +58,8 @@ const german = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Ein Foto konnte nicht geladen werden, darum ist das Buch nicht fertig. Prüfe deine Verbindung und versuche es noch einmal.',
   'A photo every {spoken}': 'Ein Foto alle {spoken}',
   'a photo printer': 'ein Fotodrucker',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      'Ein Planer für den Tag, die Woche oder den Monat, jedes Teil da, wo du es haben willst.',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      'Ein Planer für Tag, Woche, Monat oder Jahr, und die großen sammeln die kleinen.',
   'A private material': 'Ein privates Material',
   'A private {toLowerCase}': 'Privat: {toLowerCase}',
   'A quiet month': 'Ein ruhiger Monat',
@@ -180,6 +180,7 @@ const german = <String, String>{
   'Animals': 'Tiere',
   'Another day': 'Anderer Tag',
   'Another frame': 'Noch ein Rahmen',
+  'Another month': 'Anderer Monat',
   'Another phone is listening already.': 'Ein anderes Handy hört schon zu.',
   'Another time': 'Andere Zeit',
   'any day': 'jeden Tag',
@@ -688,6 +689,8 @@ const german = <String, String>{
   'Full recordings are': 'Ganze Aufnahmen sind',
   'Full session': 'Die ganze Sitzung',
   'Full session shared': 'Ganze Sitzung geteilt',
+  'Gather from other planners': 'Aus anderen Planern sammeln',
+  'Gathered from {names}': 'Gesammelt aus {names}',
   'Gathering your pages…': 'Deine Seiten werden gesammelt…',
   'Get PRO + Recording': 'PRO + Aufnahme holen',
   'Get snailog PRO': 'snailog PRO holen',
@@ -1019,6 +1022,7 @@ const german = <String, String>{
   'Mark this page': 'Diese Seite markieren',
   'Marked': 'Markiert',
   'Marked as read': 'Als gelesen markiert',
+  'Marked in these years': 'In diesen Jahren markiert',
   'Marked this month': 'Diesen Monat markiert',
   'Marked this year': 'In diesem Jahr markiert',
   'Marker': 'Textmarker',
@@ -1075,6 +1079,7 @@ const german = <String, String>{
   'Next pages': 'Nächste Seiten',
   'Next step': 'Nächster Schritt',
   'Next year': 'Nächstes Jahr',
+  'Next years': 'Nächste Jahre',
   'Next: its style': 'Weiter: der Stil',
   'Next: {day}, {clock}': 'Nächstes Mal: {day}, {clock}',
   'No comments yet': 'Noch keine Kommentare',
@@ -1118,7 +1123,9 @@ const german = <String, String>{
   'Nothing in the bin': 'Der Papierkorb ist leer',
   'Nothing in {month} so far. One page is enough to begin.':
       'Im {month} ist noch nichts. Eine Seite genügt für den Anfang.',
+  'Nothing is gathered here any more.': 'Hier wird nichts mehr gesammelt.',
   'Nothing is lost': 'Nichts geht verloren',
+  'Nothing is planned in this month yet.': 'In diesem Monat ist noch nichts geplant.',
   'Nothing is planned on this day yet.': 'An diesem Tag ist noch nichts geplant.',
   'Nothing of it stays on this phone or on our server.':
       'Nichts davon bleibt auf diesem Handy oder auf unserem Server.',
@@ -1160,6 +1167,7 @@ const german = <String, String>{
   'One page': 'Eine Seite',
   'One page is for': 'Eine Seite ist für',
   'One week': 'Eine Woche',
+  'One year': 'Ein Jahr',
   'Only consumable items can be broken down into parts.':
       'Nur Verbrauchsmaterial lässt sich in Teile aufteilen.',
   'Only consumable items have designs.': 'Nur Verbrauchsmaterial hat Designs.',
@@ -1280,6 +1288,7 @@ const german = <String, String>{
   'Plain': 'Blanko',
   'Plan your day, week or month': 'Plane deinen Tag, deine Woche oder deinen Monat',
   'Planned live': 'Geplantes Live',
+  'Planned: {count}': 'Geplant: {count}',
   'Planner': 'Planer',
   'Planner style': 'Stil des Planers',
   'Play': 'Abspielen',
@@ -1505,6 +1514,8 @@ const german = <String, String>{
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Tippe auf eine Zeile zum Schreiben, auf ein Kästchen zum Abhaken. Mit zwei Fingern siehst du alles größer.',
+  'Tap a line to write what you want to do in that month.':
+      'Tippe auf eine Zeile und schreib auf, was du in dem Monat vorhast.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Tippe auf eine Seite, um zu ihrem Tag zu gehen, oder auf die Punkte für alles, was geht.',
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
@@ -1554,6 +1565,8 @@ const german = <String, String>{
       'Die Seiten ab hier sind so angeordnet wie diese.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Das Stück löst sich, und das Foto hat auf dieser Seite ein Loch. Das Original bleibt ganz erhalten.',
+  'The planners that gather it don’t show it any more.':
+      'Die Planer, die ihn sammeln, zeigen ihn nicht mehr.',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       'Die Aufnahme ist nicht auf diesem Handy, also kannst du sie von hier nicht wieder teilen.',
   'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
@@ -1576,6 +1589,7 @@ const german = <String, String>{
   'The video pauses by itself at {degrees} °C': 'Bei {degrees} °C pausiert das Video von selbst',
   'The whole page': 'Die ganze Seite',
   'The whole page back to the planner style': 'Die ganze Seite zurück zum Stil des Planers',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'Ihre Stimmungen, Gewohnheiten, Termine und Aufgaben stehen auch auf diesen Seiten. Geändert werden sie in ihrem eigenen Planer, und niemand sonst sieht sie hier.',
   'Then a whole year of them.': 'Dann ein ganzes Jahr davon.',
   'Every page kept, and you know how many stickers are left.':
       'Jede Seite bleibt, und du weißt, wie viele Sticker übrig sind.',
@@ -2059,6 +2073,7 @@ const german = <String, String>{
   'Then one with just a finger.': 'Dann eine nur mit dem Finger.',
   'There are none now, so they’re not on the page.':
       'Gerade gibt es keine, darum stehen sie nicht auf der Seite.',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.': 'Es gibt noch keinen Planer mit kleineren Zeiträumen. Mach zuerst einen für jeden Tag, dann kann er hier gesammelt werden.',
   'There’s no running snailog PRO on this store account.':
       'In diesem Store-Konto läuft kein snailog PRO.',
   'There’s not enough room on this phone for that.':
@@ -2092,6 +2107,8 @@ const german = <String, String>{
   'This device can’t listen in that language.': 'Dieses Gerät versteht diese Sprache nicht.',
   'This font has to be fetched once, with internet.':
       'Diese Schrift muss einmal mit Internet geladen werden.',
+  'This is from another planner: change it there.':
+      'Das ist aus einem anderen Planer: Ändere es dort.',
   'This is the cover now': 'Das ist jetzt das Cover',
   'This item has no designs to rename.': 'Hier gibt es keine Designs zum Umbenennen.',
   'This item is counted as a whole and already has stock history.':
@@ -2137,6 +2154,7 @@ const german = <String, String>{
   'This video isn’t on this phone.': 'Dieses Video ist nicht auf diesem Handy.',
   'This week': 'Diese Woche',
   'This week: {title}': 'Diese Woche: {title}',
+  'This year': 'Dieses Jahr',
   'Three stamps to start': 'Drei Stempel zum Start',
   'through the year': 'durch das Jahr',
   'Throw away the journal': 'Journal wegwerfen',
@@ -2211,6 +2229,8 @@ const german = <String, String>{
   'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.': 'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier, oder schneide ein Stück heraus.',
   'Turned off': 'Ausgeschaltet',
   'Turned on': 'Eingeschaltet',
+  'Twelve months with room for what you want to do, and how each one went.':
+      'Zwölf Monate mit Platz für das, was du vorhast, und wie jeder verlaufen ist.',
   'Two days left in {month}': 'Noch zwei Tage im {month}',
   'Two days left in {year}': 'Noch zwei Tage in {year}',
   'Type your email address': 'Gib deine E-Mail-Adresse ein',
@@ -2387,6 +2407,7 @@ const german = <String, String>{
       'Was du davon verbraucht hast, ist wieder in deinem Vorrat.',
   'What you write': 'Was du schreibst',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Alles, was du tust oder machst, bleibt auf diesem Handy und wird von selbst gesendet, sobald du wieder online bist.',
+  'What’s from other planners stays out of it.': 'Was aus anderen Planern kommt, bleibt draußen.',
   'What’s in my drawer': 'Was in meiner Schublade ist',
   'What’s planned, its habits and its moods go with it.':
       'Was geplant ist, die Gewohnheiten und die Stimmungen gehen mit.',
@@ -2457,9 +2478,12 @@ const german = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Schreiben, verzieren und Sticker oder Briefmarken machen geht auch ohne Internet.',
   'Wrong one': 'Falsches',
+  'Year': 'Jahr',
   'Year after': 'Jahr danach',
   'Year before': 'Jahr davor',
+  'Year planner': 'Jahresplaner',
   'Yearly': 'Jährlich',
+  'Years before': 'Jahre davor',
   'yellow': 'Gelb',
   'Yes': 'Ja',
   'yes': 'ja',
@@ -2669,6 +2693,7 @@ const german = <String, String>{
   '{x} left afterwards': 'danach {x} übrig',
   '{x} minutes': '{x} Minuten',
   '{x} more': '{x} weitere',
+  '{x} of {count} days': '{x} von {count} Tagen',
   '{x} of {length}': '{x} von {length}',
   '{x}, the most': '{x}, am meisten',
   '× = creations it was used in': '× = Werke, in denen es benutzt wurde',

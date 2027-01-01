@@ -248,12 +248,16 @@ extension KeptShelf on Shelf {
       unawaited(_dropCover(old.cover));
       // Of its pages it's told by itself that they're gone: one can have gone to another book.
       _forgetPage(old.front);
+      _gatheredAnew(id);
       return;
     }
     final now = _bookOf(id, data);
     books.remove(old);
     bin.remove(old);
     (now.thrown == null ? books : bin).add(old ?? now);
+    if (old == null || old.name != now.name || (old.thrown == null) != (now.thrown == null)) {
+      _gatheredAnew(id);
+    }
     if (old == null) return;
     final before = old.cover;
     // The same one: pages of the app are holding it.

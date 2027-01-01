@@ -63,6 +63,8 @@ abstract final class JournalPrint {
       for (final (at, page) in all.indexed) {
         if (stopped()) return null;
         onPage(at);
+        // One of a planner that nobody looked at yet is still to be set out.
+        if (shelf.stale.contains(page)) await shelf.renew(page);
         final (ui.Image image, :whole) = await shelf.thumbs.draw(
           page,
           book.size,

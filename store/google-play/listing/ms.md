@@ -34,7 +34,8 @@ MENGHIAS TANPA KERTAS
 • Percuma digunakan. Dengan snailog PRO washi tidak pernah habis, dan jurnal boleh menjadi PDF
 
 RANCANG HARI ANDA
-• Satu halaman untuk setiap hari, minggu atau bulan: jadual, tugasan, tabiat, suasana hati dan nota
+• Satu halaman untuk setiap hari, minggu, bulan atau tahun: jadual, tugasan, tabiat, suasana hati dan nota
+• Himpun planner: kerja dan hobi bersebelahan dalam satu minggu, minggu dalam satu bulan, bulan dalam satu tahun
 • Peringatan berbunyi pada telefon anda, walaupun tanpa internet
 • Alih, putar, tukar warna dan ubah saiz setiap bahagian, kemudian tampal washi dan pelekat
 • Planner sebanyak yang anda mahu, masing-masing dengan gayanya sendiri

@@ -729,7 +729,12 @@ class _PostSheetState extends State<_PostSheet> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('What you change on the page later is shown by itself.'),
+                        [
+                          tr('What you change on the page later is shown by itself.'),
+                          if (planIn(widget.page) case (final planner, _)?
+                              when widget.shelf.plans.sourcesOf(planner).isNotEmpty)
+                            tr('What’s from other planners stays out of it.'),
+                        ].join(' '),
                         style: theme.textTheme.bodyLarge,
                       ),
                     ],

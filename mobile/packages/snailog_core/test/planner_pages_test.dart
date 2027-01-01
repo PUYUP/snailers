@@ -801,7 +801,7 @@ void main() {
     await tap(tester, find.text('These colours for all habits'));
     Navigator.pop(tester.element(find.text('When it’s ticked')));
     await tap(tester, find.text('Use on every page'));
-    expect(find.text('They all look like this now, on every page.'), findsOneWidget);
+    await until(tester, find.text('They all look like this now, on every page.'));
     await becomes(tester, () => plans.faceOf('b1', 'habit_read').sign, '📚');
     final orange = Face.usual(DayMood.low).chosen;
     expect(

@@ -34,7 +34,8 @@ DECORA SIN PAPEL
 • Es gratis. Con snailog PRO el washi nunca se acaba y un diario se convierte en PDF
 
 PLANIFICA TUS DÍAS
-• Una página por día, semana o mes: horario, tareas, hábitos, ánimo y notas
+• Una página por día, semana, mes o año: horario, tareas, hábitos, ánimo y notas
+• Reúne agendas: trabajo y hobby juntos en una semana, las semanas en un mes, los meses en un año
 • Los recordatorios suenan en tu teléfono, también sin internet
 • Mueve, gira, cambia el color y el tamaño de cada parte, y añade washi y stickers
 • Tantas agendas como quieras, cada una con su propio estilo

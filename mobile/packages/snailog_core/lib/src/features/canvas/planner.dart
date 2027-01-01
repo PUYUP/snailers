@@ -23,7 +23,8 @@ String dayMark(DateTime day) => PageLabel.dayKey(day).replaceAll('-', '');
 enum PlanEach {
   day,
   week,
-  month;
+  month,
+  year;
 
   static final _monday = DateTime(2000, 1, 3);
   static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
@@ -37,19 +38,22 @@ enum PlanEach {
     PlanEach.day => dateOf(day),
     week => dayAfter(day, 1 - day.weekday),
     month => DateTime(day.year, day.month),
+    year => DateTime(day.year),
   };
 
-  /// Counted from the first Monday of 2000 on, or from its first month.
+  /// Counted from the first Monday of 2000 on, or from its first month, or from that year.
   int numberOf(DateTime day) => switch (this) {
     PlanEach.day => _daysBetween(_monday, day),
     week => (_daysBetween(_monday, day) / 7).floor(),
     month => (day.year - 2000) * 12 + day.month - 1,
+    year => day.year - 2000,
   };
 
   DateTime numbered(int number) => switch (this) {
     PlanEach.day => dayAfter(_monday, number),
     week => dayAfter(_monday, number * 7),
     month => DateTime(2000, 1 + number),
+    year => DateTime(2000 + number),
   };
 
   /// The page that's [by] further on.
@@ -59,6 +63,18 @@ enum PlanEach {
     final (start, end) = (startOf(day), after(day));
     return [for (var i = 0; i < _daysBetween(start, end); i++) dayAfter(start, i)];
   }
+
+  /// What the page of [day] is divided into: its days, or the months of a year by their first
+  /// day.
+  List<DateTime> partsOf(DateTime day) => this == year
+      ? [for (var month = 1; month <= 12; month++) DateTime(day.year, month)]
+      : daysOf(day);
+
+  /// The part that [day] is in.
+  DateTime partOf(DateTime day) => this == year ? DateTime(day.year, day.month) : dateOf(day);
+
+  /// Whether a page for [other] can have something of these on it: it's about more days.
+  bool isWithin(PlanEach other) => index < other.index;
 }
 
 /// The parts of a page that can be left out.
@@ -205,6 +221,7 @@ class PlanLook {
     this.round = false,
     this.sections = const {...PlanSection.values},
     this.hours = usualHours,
+    this.gathers = const [],
   });
 
   factory PlanLook.fromJson(Json json) {
@@ -234,6 +251,7 @@ class PlanLook {
         final List<Object?> all when all.isNotEmpty => [...all.cast<int>()],
         _ => usualHours,
       },
+      gathers: [...(json['gathers'] as List<Object?>? ?? const []).cast<String>()],
     );
   }
 
@@ -255,6 +273,11 @@ class PlanLook {
   /// Those that have a row of their own, also with nothing in it.
   final List<int> hours;
 
+  /// The planners whose moods, habits and plans are on its pages as well, in the order someone
+  /// chose them: see [Plans.sourcesOf].
+  final List<String> gathers;
+  static const mostGathered = 24;
+
   PlanLook but({
     PlanEach? each,
     String? title,
@@ -267,6 +290,7 @@ class PlanLook {
     bool? round,
     Set<PlanSection>? sections,
     List<int>? hours,
+    List<String>? gathers,
   }) => PlanLook(
     each: each ?? this.each,
     title: title ?? this.title,
@@ -279,6 +303,7 @@ class PlanLook {
     round: round ?? this.round,
     sections: sections ?? this.sections,
     hours: hours ?? this.hours,
+    gathers: gathers ?? this.gathers,
   );
 
   Json toJson() => {
@@ -296,6 +321,7 @@ class PlanLook {
         if (sections.contains(one)) one.name,
     ],
     'hours': hours,
+    if (gathers.isNotEmpty) 'gathers': gathers,
   };
 }
 
@@ -579,7 +605,7 @@ class Habit {
   };
 }
 
-/// All there is of one day in a planner.
+/// All there is of one day in a planner; or of one month, where a page has a whole year.
 class DayPlan {
   const DayPlan(
     this.day, {
@@ -617,8 +643,113 @@ class DayPlan {
       habits.every((one) => !one.$2);
 }
 
+/// How a month went in a planner: counted, for a page that has no room for its days.
+class PlanSum {
+  const PlanSum({this.moods = const {}, this.planned = 0, this.habits = const {}});
+
+  /// On how many days each was felt.
+  final Map<DayMood, int> moods;
+  DayMood? get mood => mostFelt(moods);
+
+  /// How much there was to do, done or not.
+  final int planned;
+
+  /// On how many days each was kept up, of those it was wanted on.
+  final Map<String, (int, int)> habits;
+}
+
+/// The one there was most often; of two the happier one.
+DayMood? mostFelt(Map<DayMood, int> moods) {
+  DayMood? most;
+  for (final mood in DayMood.values) {
+    if ((moods[mood] ?? 0) > 0 && (most == null || moods[mood]! >= moods[most]!)) most = mood;
+  }
+  return most;
+}
+
+/// A planner that's gathered in another one, with what it has on a page there. It's only shown:
+/// it's changed where it is.
+class GatheredPlanner {
+  GatheredPlanner(
+    this.planner, {
+    required this.name,
+    required this.color,
+    this.days = const [],
+    this.months = const [],
+    this.habits = const [],
+    this.faces = const {},
+  });
+
+  /// The id of its book.
+  final String planner;
+  final String name;
+
+  /// What tells it from the others on that page: see [Plans.coloursOf].
+  final Color color;
+
+  /// One for each day of the page; none on that of a year, which has [months].
+  final List<DayPlan> days;
+  final List<PlanSum> months;
+
+  /// All there were on one of the days.
+  final List<Habit> habits;
+  final Map<Faced, Face> faces;
+
+  /// What it's called in the names of things: always the same, and never like one of the days
+  /// (`c07`).
+  late final String key = 'g${planner.substring(math.max(0, planner.length - 8))}'.replaceAll(
+    RegExp('[^A-Za-z0-9]'),
+    '_',
+  );
+
+  Face habitFace(Habit habit) => faces[habit.id] ?? habit.usual;
+
+  /// The mood there was most often, on all of the page.
+  late final DayMood? mood = () {
+    final all = <DayMood, int>{};
+    for (final day in days) {
+      if (day.mood case final mood?) all[mood] = (all[mood] ?? 0) + 1;
+    }
+    for (final month in months) {
+      for (final MapEntry(:key, :value) in month.moods.entries) {
+        all[key] = (all[key] ?? 0) + value;
+      }
+    }
+    return mostFelt(all);
+  }();
+
+  Face moodFace(DayMood mood) => faces[mood.name] ?? Face.usual(mood);
+
+  /// On how many days [habit] was kept up, of those it was wanted on.
+  (int, int) countOf(Habit habit) {
+    var (kept, all) = (0, 0);
+    for (final day in days) {
+      for (final (one, done) in day.habits) {
+        if (one.id == habit.id) (kept, all) = (kept + (done ? 1 : 0), all + 1);
+      }
+    }
+    for (final month in months) {
+      if (month.habits[habit.id] case (final its, final days)?) {
+        (kept, all) = (kept + its, all + days);
+      }
+    }
+    return (kept, all);
+  }
+
+  /// There's something of it to see.
+  late final bool isEmpty =
+      days.every((day) => day.isEmpty) &&
+      months.every(
+        (one) =>
+            one.moods.isEmpty && one.planned == 0 && one.habits.values.every((its) => its.$1 == 0),
+      );
+}
+
 /// Everything someone planned, in all their planners.
 class Plans {
+  /// Whether the book called that is there, and not in the bin.
+  bool Function(String planner) isHere = (_) => true;
+
   /// By the id of the book.
   final Map<String, PlanLook> looks = {};
   final Map<String, PlanEntry> _entries = {};
@@ -742,6 +873,181 @@ class Plans {
     ];
   }
 
+  // ---------------------------------------------------------- planners in other planners ----
+
+  /// The planners whose things are on the pages of [planner] as well: those someone chose, and
+  /// what those gather themselves. Each is there once, whatever way leads to it, and only when its
+  /// pages are about fewer days: so it never goes round.
+  List<String> sourcesOf(String planner) => _sourcesIn(looks[planner]);
+  List<String> sourcesWith(PlanLook look) => _sourcesIn(look);
+
+  List<String> _sourcesIn(PlanLook? look, [Set<String>? found]) {
+    final all = found ?? {};
+    if (look == null) return const [];
+    for (final one in look.gathers) {
+      final its = looks[one];
+      if (its == null || !its.each.isWithin(look.each) || !isHere(one)) continue;
+      if (all.add(one)) _sourcesIn(its, all);
+    }
+    return [...all];
+  }
+
+  /// All planners that look otherwise when something of [planner] changes, also when that isn't
+  /// there any more.
+  Set<String> gatherersOf(String planner) {
+    final found = <String>{};
+    var asked = {planner};
+    while (asked.isNotEmpty) {
+      asked = {
+        for (final MapEntry(:key, :value) in looks.entries)
+          if (value.gathers.any(asked.contains) && found.add(key)) key,
+      };
+    }
+    return found..remove(planner);
+  }
+
+  static const _marks = [
+    Color(0xFF14607C),
+    Color(0xFFA63A5B),
+    Color(0xFF456318),
+    Color(0xFF5A3FA3),
+    Color(0xFFB3541E),
+    Color(0xFF0F766E),
+    Color(0xFF9D2C8F),
+    Color(0xFF84492A),
+    Color(0xFF2B4FA8),
+    Color(0xFF7A6A00),
+    Color(0xFFB3261E),
+  ];
+
+  /// What tells [sources] from each other on a page that looks like [look]: the colour each has
+  /// itself, or another one when that's taken. Those with the smallest pages choose first, so
+  /// they're the same in a week as in the month that gathers it.
+  List<Color> coloursOf(PlanLook look, List<String> sources) {
+    final inOrder = [
+      for (final each in PlanEach.values) ...sources.where((one) => eachOf(one) == each),
+    ];
+    final taken = {look.main};
+    final colours = {
+      for (final one in inOrder)
+        if (taken.add(looks[one]!.main)) one: looks[one]!.main,
+    };
+    for (final (index, one) in inOrder.indexed) {
+      colours[one] ??= _marks.where(taken.add).firstOrNull ?? _marks[index % _marks.length];
+    }
+    return [for (final one in sources) colours[one]!];
+  }
+
+  /// What's on the page of [day] in a planner that looks like [look], of the planners it
+  /// gathers. What comes back every day isn't told of a month: all its days would have it.
+  List<GatheredPlanner> gathered(
+    PlanLook look,
+    DateTime day,
+    String Function(String planner) nameOf,
+  ) {
+    final sources = sourcesWith(look);
+    if (sources.isEmpty) return const [];
+    final colours = coloursOf(look, sources);
+    final start = look.each.startOf(day);
+    return [
+      for (final (index, source) in sources.indexed)
+        if (look.each == PlanEach.year)
+          _yearOf(source, start, nameOf(source), colours[index])
+        else
+          _daysOf(source, look.each, start, nameOf(source), colours[index]),
+    ];
+  }
+
+  static List<Habit> _inOrder(Iterable<Habit> habits) =>
+      [...habits]
+        ..sort((a, b) => a.place != b.place ? a.place.compareTo(b.place) : a.id.compareTo(b.id));
+
+  /// Habits look as on every page of [source]; a mood as on the page it's from.
+  GatheredPlanner _daysOf(String source, PlanEach each, DateTime start, String name, Color color) {
+    final its = eachOf(source);
+    final habits = <String, Habit>{};
+    final days = <DayPlan>[];
+    for (final day in each.daysOf(start)) {
+      final one = on(source, day, faces: false);
+      for (final (habit, _) in one.habits) {
+        habits[habit.id] = habit;
+      }
+      final often = {
+        if (each == PlanEach.month)
+          for (final entry in [...one.plans, ...one.tasks.values])
+            if (routines[entry.routine]?.weekdays.isEmpty ?? false) entry.id,
+      };
+      final mood = one.mood;
+      days.add(
+        DayPlan(
+          day,
+          plans: often.isEmpty
+              ? one.plans
+              : [...one.plans.where((entry) => !often.contains(entry.id))],
+          tasks: often.isEmpty
+              ? one.tasks
+              : ({...one.tasks}..removeWhere((_, entry) => often.contains(entry.id))),
+          habits: one.habits,
+          mood: mood,
+          faces: {
+            if (mood != null)
+              mood.name: ownFace(mood.name, source, its.startOf(day)) ?? faceOf(source, mood.name),
+          },
+        ),
+      );
+    }
+    return GatheredPlanner(
+      source,
+      name: name,
+      color: color,
+      days: days,
+      habits: _inOrder(habits.values),
+      faces: _facesIn(source, habits.keys),
+    );
+  }
+
+  GatheredPlanner _yearOf(String source, DateTime start, String name, Color color) {
+    final habits = <String, Habit>{};
+    final months = <PlanSum>[];
+    for (final month in PlanEach.year.partsOf(start)) {
+      final moods = <DayMood, int>{};
+      final counts = <String, (int, int)>{};
+      var planned = 0;
+      for (final day in PlanEach.month.daysOf(month)) {
+        if (moodOf(source, day) case final mood?) moods[mood] = (moods[mood] ?? 0) + 1;
+        for (final one in entriesOn(source, day)) {
+          if (one.kind == PlanKind.note) continue;
+          if (routines[one.routine]?.weekdays.isEmpty ?? false) continue;
+          planned++;
+        }
+        for (final habit in habitsOf(source).values) {
+          if (!habit.isOn(day)) continue;
+          habits[habit.id] = habit;
+          final (kept, all) = counts[habit.id] ?? (0, 0);
+          counts[habit.id] = (kept + (isKept(source, habit.id, day) ? 1 : 0), all + 1);
+        }
+      }
+      months.add(PlanSum(moods: moods, planned: planned, habits: counts));
+    }
+    return GatheredPlanner(
+      source,
+      name: name,
+      color: color,
+      months: months,
+      habits: _inOrder(habits.values),
+      faces: _facesIn(source, habits.keys),
+    );
+  }
+
+  /// How moods and [habits] look on all pages of [planner].
+  Map<Faced, Face> _facesIn(String planner, Iterable<String> habits) => {
+    if (_faces.isNotEmpty)
+      for (final faced in [for (final mood in DayMood.values) mood.name, ...habits])
+        faced: faceOf(planner, faced),
+  };
+
+  // ------------------------------------------------------------------------- a page ----
+
   /// How moods and [habits] look on the page of [planner] that begins on [start].
   Map<Faced, Face> _facesOn(String planner, DateTime start, Iterable<Habit> habits) => {
     if (_faces.isNotEmpty)
@@ -754,9 +1060,41 @@ class Plans {
 
   PlanEach eachOf(String planner) => looks[planner]?.each ?? PlanEach.day;
 
-  /// Every day that's on the page of [day]. The first one knows how all of it looks.
+  /// All of [month] in a planner with a page for each year. What's to be done is in the order of
+  /// its days; on the first one it stays in its row.
+  DayPlan _inMonth(String planner, DateTime month) {
+    final first = on(planner, month, faces: false);
+    final tasks = {...first.tasks};
+    final plans = [...first.plans];
+    for (final day in PlanEach.month.daysOf(month).skip(1)) {
+      final one = on(planner, day, faces: false);
+      plans.addAll(one.plans);
+      for (final task in one.tasks.values) {
+        tasks[tasks.keys.fold(-1, math.max) + 1] = task;
+      }
+    }
+    return DayPlan(month, plans: plans, tasks: tasks, note: first.note, mood: first.mood);
+  }
+
+  /// Every day that's on the page of [day], or every month of a year. The first one knows how
+  /// all of it looks.
   List<DayPlan> onPage(String planner, DateTime day) {
-    final days = eachOf(planner).daysOf(day);
+    final each = eachOf(planner);
+    if (each == PlanEach.year) {
+      final [first, ...others] = [for (final month in each.partsOf(day)) _inMonth(planner, month)];
+      return [
+        DayPlan(
+          first.day,
+          plans: first.plans,
+          tasks: first.tasks,
+          note: first.note,
+          mood: first.mood,
+          faces: _facesOn(planner, first.day, const []),
+        ),
+        ...others,
+      ];
+    }
+    final days = each.daysOf(day);
     if (days.length == 1) return [on(planner, days.single)];
     final all = [for (final one in days) on(planner, one, faces: false)];
     final first = all.first;
@@ -842,17 +1180,42 @@ class Plans {
     return const [];
   }
 
-  /// Whether there's something about [day] to know from afar. What's there every day isn't: all
-  /// of them would have it.
+  /// Whether there's something about [day] to know from afar, also in what [planner] gathers.
+  /// What's there every day isn't: all of them would have it.
   bool isFilled(String planner, DateTime day) =>
+      _isFilled(planner, day) || sourcesOf(planner).any((one) => _isFilled(one, day));
+
+  bool _isFilled(String planner, DateTime day) =>
       hasAny(planner, day) ||
       routines.values.any(
         (one) => one.planner == planner && one.weekdays.isNotEmpty && one.isOn(day),
       );
 
   /// The same for all of the page of [day].
-  bool isPageFilled(String planner, DateTime day) =>
-      eachOf(planner).daysOf(day).any((one) => isFilled(planner, one));
+  bool isPageFilled(String planner, DateTime day, {bool own = false}) {
+    final all = {planner, if (!own) ...sourcesOf(planner)};
+    final each = eachOf(planner);
+    if (each != PlanEach.year) {
+      final days = each.daysOf(day);
+      return all.any((planner) => days.any((one) => _isFilled(planner, one)));
+    }
+    // Not day after day: there are many of them.
+    final (year, next) = (each.startOf(day), each.after(day));
+    return _entries.values.any(
+          (one) => one.day.year == day.year && !one.skipped && all.contains(one.planner),
+        ) ||
+        _kept.values.any((one) => one.day.year == day.year && all.contains(one.planner)) ||
+        _moods.keys.any(
+          (mark) => _dayIn(mark).year == day.year && all.contains(_plannerIn(mark)),
+        ) ||
+        routines.values.any(
+          (one) =>
+              one.weekdays.isNotEmpty &&
+              all.contains(one.planner) &&
+              one.since.isBefore(next) &&
+              !(one.until?.isBefore(year) ?? false),
+        );
+  }
 
   /// Whether anything is written on [day] in [planner], or ticked or felt then.
   bool hasAny(String planner, DateTime day) {
@@ -862,6 +1225,16 @@ class Plans {
     return moodOf(planner, day) != null ||
         habitsOf(planner).keys.any((habit) => isKept(planner, habit, day));
   }
+
+  /// The days that something is written, ticked or felt on in [planner].
+  Set<DateTime> daysWith(String planner) => {
+    for (final one in _entries.values)
+      if (one.planner == planner && !one.skipped) one.day,
+    for (final one in _kept.values)
+      if (one.planner == planner) one.day,
+    for (final mark in _moods.keys)
+      if (_plannerIn(mark) == planner) _dayIn(mark),
+  };
 
   /// All that belongs to [planner] goes with it.
   void forget(String planner) {
@@ -1076,4 +1449,5 @@ bool sameLook(PlanLook a, PlanLook b) =>
     a.round == b.round &&
     a.sections.length == b.sections.length &&
     a.sections.containsAll(b.sections) &&
-    listEquals(a.hours, b.hours);
+    listEquals(a.hours, b.hours) &&
+    listEquals(a.gathers, b.gathers);

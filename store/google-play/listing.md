@@ -37,7 +37,8 @@ DECORATE WITHOUT PAPER
 • Free to use. With snailog PRO no washi runs out, and a journal becomes a PDF
 
 PLAN YOUR DAYS
-• A page for each day, week or month: schedule, tasks, habits, mood and notes
+• A page for each day, week, month or year: schedule, tasks, habits, mood and notes
+• Gather planners: work and hobby side by side in one week, weeks in a month, months in a year
 • Reminders ring on your phone, also without internet
 • Move, turn, recolor and resize every part, then add washi and stickers
 • As many planners as you like, each with a look of its own
@@ -240,7 +241,7 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
 
 ### Untuk 1.3.0
 
-1. Internal testing dengan bundle 11, catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+1. Internal testing dengan bundle 12, catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
    tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
 2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
 3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy

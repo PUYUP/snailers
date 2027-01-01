@@ -109,8 +109,10 @@ extension Moving on Shelf {
     book.thrown = Thrown(DateTime.now());
     books.remove(book);
     bin.add(book);
+    _gatheredAnew(book.id);
     _settle();
     await save();
+    _renewSoon();
     await _dropAll(pictures);
     return () async {
       if (!bin.remove(book)) return;
@@ -118,10 +120,12 @@ extension Moving on Shelf {
       books
         ..add(book)
         ..sort((a, b) => a.id.compareTo(b.id));
+      _gatheredAnew(book.id);
       seen();
       dropUntouched();
       _settle();
       await save();
+      _renewSoon();
     };
   }
 
@@ -180,9 +184,11 @@ extension Moving on Shelf {
       books
         ..add(thrown)
         ..sort((a, b) => a.id.compareTo(b.id));
+      _gatheredAnew(thrown.id);
       dropUntouched();
       _settle();
       await save();
+      _renewSoon();
       return true;
     }
     final from = bookById(thrown.thrown!.from);

@@ -34,7 +34,8 @@ DÉCORE SANS PAPIER
 • Gratuit. Avec snailog PRO, le washi ne s’épuise jamais et un journal devient un PDF
 
 PLANIFIE TES JOURNÉES
-• Une page par jour, par semaine ou par mois : emploi du temps, tâches, habitudes, humeur et notes
+• Une page par jour, semaine, mois ou année : emploi du temps, tâches, habitudes, humeur et notes
+• Réunis tes planners : travail et loisirs côte à côte dans une semaine, les semaines dans un mois, les mois dans une année
 • Les rappels sonnent sur ton téléphone, même sans internet
 • Déplace, tourne, recolore et redimensionne chaque élément, puis ajoute washi et stickers
 • Autant de planners que tu veux, chacun avec son style

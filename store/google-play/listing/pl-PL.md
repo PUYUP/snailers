@@ -34,7 +34,8 @@ OZDABIAJ BEZ PAPIERU
 • Za darmo. Ze snailog PRO washi nigdy się nie kończy, a journal zmienisz w PDF
 
 PLANUJ SWOJE DNI
-• Strona na każdy dzień, tydzień lub miesiąc: plan dnia, zadania, nawyki, nastrój i notatki
+• Strona na każdy dzień, tydzień, miesiąc lub rok: plan dnia, zadania, nawyki, nastrój i notatki
+• Zbieraj planery: praca i hobby obok siebie w jednym tygodniu, tygodnie w miesiącu, miesiące w roku
 • Przypomnienia dzwonią w telefonie, także bez internetu
 • Przesuwaj, obracaj, koloruj i zmieniaj rozmiar każdej części, a potem dodaj washi i naklejki
 • Tyle planerów, ile chcesz, każdy we własnym stylu

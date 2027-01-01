@@ -177,8 +177,12 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100, 12, 31),
     );
-    if (day != null && mounted) setState(() => _now = _now.but(day: dateOf(day)));
+    if (day == null || !mounted) return;
+    setState(() => _now = _now.but(day: _month ? widget.each.partOf(day) : dateOf(day)));
   }
+
+  /// What's to be done in a year is for a month, not for one of its days.
+  bool get _month => widget.each == PlanEach.year && !_plan;
 
   /// At hand, the most used first; with more of them the others are on a list.
   late final List<Book> _planners = [
@@ -338,7 +342,11 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                     alignment: Alignment.centerLeft,
                     child: Semantics(
                       button: widget.routine == null,
-                      hint: widget.routine == null ? tr('Another day') : null,
+                      hint: widget.routine != null
+                          ? null
+                          : _month
+                          ? tr('Another month')
+                          : tr('Another day'),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: widget.routine == null ? _pickDay : null,
@@ -350,7 +358,9 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                             children: [
                               Flexible(
                                 child: Text(
-                                  dayInWords(context, _now.day),
+                                  _month
+                                      ? monthOfYear(_now.day.year, _now.day.month)
+                                      : dayInWords(context, _now.day),
                                   style: _heading(context),
                                 ),
                               ),
@@ -431,34 +441,37 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                       ],
                     ),
                   ],
-                  _caption(tr('Repeat')),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _Pill(
-                        label: tr('Once'),
-                        field: true,
-                        on: weekdays == null,
-                        onTap: () => setState(() => _weekdays = null),
-                      ),
-                      _Pill(
-                        label: tr('Every day'),
-                        field: true,
-                        on: weekdays != null && weekdays.isEmpty,
-                        onTap: () => setState(() => _weekdays = const {}),
-                      ),
-                      _Pill(
-                        label: tr('Choose days'),
-                        field: true,
-                        on: weekdays != null && weekdays.isNotEmpty,
-                        onTap: () => setState(() {
-                          if (_weekdays?.isNotEmpty ?? false) return;
-                          _weekdays = {_now.day.weekday};
-                        }),
-                      ),
-                    ],
-                  ),
+                  // What comes back is for the planners of its days.
+                  if (widget.each != PlanEach.year) ...[
+                    _caption(tr('Repeat')),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _Pill(
+                          label: tr('Once'),
+                          field: true,
+                          on: weekdays == null,
+                          onTap: () => setState(() => _weekdays = null),
+                        ),
+                        _Pill(
+                          label: tr('Every day'),
+                          field: true,
+                          on: weekdays != null && weekdays.isEmpty,
+                          onTap: () => setState(() => _weekdays = const {}),
+                        ),
+                        _Pill(
+                          label: tr('Choose days'),
+                          field: true,
+                          on: weekdays != null && weekdays.isNotEmpty,
+                          onTap: () => setState(() {
+                            if (_weekdays?.isNotEmpty ?? false) return;
+                            _weekdays = {_now.day.weekday};
+                          }),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (weekdays != null && weekdays.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Row(
@@ -575,7 +588,8 @@ class _WeekdayPick extends StatelessWidget {
 
 // ---- habits
 
-/// What someone wants to do every day, in this planner.
+/// What someone wants to do every day, in this planner. Gives true when those of others are to be
+/// gathered.
 class _HabitSheet extends StatefulWidget {
   const _HabitSheet(this.editor, this.book, this.day);
 
@@ -728,6 +742,10 @@ class _HabitSheetState extends State<_HabitSheet> {
     final room = all.length < Habit.most;
     final before = room ? widget.shelf.habitsBefore(widget.book.id, _from) : const <Habit>[];
     final elsewhere = room ? widget.shelf.habitsElsewhere(widget.book, _from) : const <Book>[];
+    // Those of planners with smaller pages can be here without being copied.
+    final gathers = widget.shelf
+        .toGather(widget.shelf.plans.eachOf(widget.book.id), but: widget.book.id)
+        .isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -752,7 +770,7 @@ class _HabitSheetState extends State<_HabitSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             itemCount: all.length,
             onReorderItem: (from, to) => unawaited(_order(from, to)),
-            footer: before.isEmpty && elsewhere.isEmpty
+            footer: before.isEmpty && elsewhere.isEmpty && !gathers
                 ? null
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -760,10 +778,11 @@ class _HabitSheetState extends State<_HabitSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 8,
                       children: [
-                        Text(
-                          tr('Add with a tap'),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                        ),
+                        if (before.isNotEmpty || elsewhere.isNotEmpty)
+                          Text(
+                            tr('Add with a tap'),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                          ),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -785,6 +804,13 @@ class _HabitSheetState extends State<_HabitSheet> {
                                     : tr('Copy from another planner'),
                                 field: true,
                                 onTap: () => unawaited(_copy(elsewhere)),
+                              ),
+                            if (gathers)
+                              _Pill(
+                                icon: Icons.merge_rounded,
+                                label: tr('Gather from other planners'),
+                                field: true,
+                                onTap: () => Navigator.pop(context, true),
                               ),
                           ],
                         ),
@@ -981,13 +1007,33 @@ class _CalendarPageState extends State<_CalendarPage> {
   late DateTime _month = DateTime(widget.day.year, widget.day.month);
 
   PlanEach get _each => widget.shelf.plans.eachOf(widget.book.id);
-  bool get _years => _each == PlanEach.month;
 
-  void _turn(int by) =>
-      setState(() => _month = DateTime(_month.year, _month.month + by * (_years ? 12 : 1)));
+  /// It has the months of a year, or twelve years from [_first] on.
+  bool get _years => _each == PlanEach.month;
+  bool get _many => _each == PlanEach.year;
+  int get _first {
+    // Last year, and then those to plan for.
+    final begin = DateTime.now().year - 1;
+    return begin + ((_month.year - begin) / 12).floor() * 12;
+  }
+
+  void _turn(int by) => setState(
+    () => _month = DateTime(
+      _month.year + (_many ? by * 12 : 0),
+      _month.month +
+          by *
+              (_years
+                  ? 12
+                  : _many
+                  ? 0
+                  : 1),
+    ),
+  );
 
   /// Whether the page that begins on [day] is about any of what's shown.
-  bool _isShown(DateTime day) => _years
+  bool _isShown(DateTime day) => _many
+      ? day.year >= _first && day.year < _first + 12
+      : _years
       ? day.year == _month.year
       : _each.daysOf(day).any((day) => day.year == _month.year && day.month == _month.month);
 
@@ -998,7 +1044,9 @@ class _CalendarPageState extends State<_CalendarPage> {
           for (var i = 1; i <= 3; i++)
             Expanded(
               child: () {
-                final month = DateTime(_month.year, row * 3 + i);
+                final month = _many
+                    ? DateTime(_first + row * 3 + i - 1)
+                    : DateTime(_month.year, row * 3 + i);
                 return _CalendarDay(
                   month,
                   each: _each,
@@ -1030,15 +1078,29 @@ class _CalendarPageState extends State<_CalendarPage> {
       backgroundColor: _table(context),
       appBar: AppBar(
         backgroundColor: _table(context),
-        title: Text(_years ? '${_month.year}' : monthOfYear(_month.year, _month.month)),
+        title: Text(
+          _many
+              ? '$_first–${_first + 11}'
+              : _years
+              ? '${_month.year}'
+              : monthOfYear(_month.year, _month.month),
+        ),
         actions: [
           IconButton(
-            tooltip: _years ? tr('Year before') : tr('Month before'),
+            tooltip: _many
+                ? tr('Years before')
+                : _years
+                ? tr('Year before')
+                : tr('Month before'),
             onPressed: () => _turn(-1),
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           IconButton(
-            tooltip: _years ? tr('Next year') : tr('Next month'),
+            tooltip: _many
+                ? tr('Next years')
+                : _years
+                ? tr('Next year')
+                : tr('Next month'),
             onPressed: () => _turn(1),
             icon: const Icon(Icons.chevron_right_rounded),
           ),
@@ -1054,7 +1116,7 @@ class _CalendarPageState extends State<_CalendarPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
           children: [
-            if (_years)
+            if (_years || _many)
               ..._yearly
             else ...[
               Row(
@@ -1098,7 +1160,9 @@ class _CalendarPageState extends State<_CalendarPage> {
                   ],
                 ),
             ],
-            if (today.year != _month.year || !_years && today.month != _month.month)
+            if (_many
+                ? !_isShown(today)
+                : today.year != _month.year || !_years && today.month != _month.month)
               Align(
                 child: TextButton.icon(
                   onPressed: () => Navigator.pop(context, today),
@@ -1110,7 +1174,11 @@ class _CalendarPageState extends State<_CalendarPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
                 child: Text(
-                  _years ? tr('Marked this year') : tr('Marked this month'),
+                  _many
+                      ? tr('Marked in these years')
+                      : _years
+                      ? tr('Marked this year')
+                      : tr('Marked this month'),
                   style: _heading(context),
                 ),
               ),
@@ -1207,8 +1275,9 @@ class _CalendarDay extends StatelessWidget {
 
   final DateTime day;
 
-  /// Whether it stands for that day, or for its month.
+  /// Whether it stands for that day, or for its month or year.
   final PlanEach each;
+  bool get _large => each == PlanEach.month || each == PlanEach.year;
   final bool on;
   final bool today;
   final bool filled;
@@ -1224,7 +1293,12 @@ class _CalendarDay extends StatelessWidget {
       selected: on,
       label: [
         spanInWords(context, each, day),
-        if (today) each == PlanEach.month ? tr('This month') : tr('Today'),
+        if (today)
+          switch (each) {
+            PlanEach.month => tr('This month'),
+            PlanEach.year => tr('This year'),
+            _ => tr('Today'),
+          },
         if (tab case final tab?) _spokenTab(tab) else if (filled) tr('Filled in'),
       ].join(', '),
       excludeSemantics: true,
@@ -1245,7 +1319,7 @@ class _CalendarDay extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: each == PlanEach.month ? 88 : 64,
+              height: _large ? 88 : 64,
               child: Stack(
                 children: [
                   if (sheet)
@@ -1282,7 +1356,11 @@ class _CalendarDay extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        each == PlanEach.month ? monthNames[day.month - 1] : '${day.day}',
+                        switch (each) {
+                          PlanEach.month => monthNames[day.month - 1],
+                          PlanEach.year => '${day.year}',
+                          _ => '${day.day}',
+                        },
                         maxLines: 1,
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                         style: TextStyle(

@@ -49,7 +49,7 @@ class _PlannersPageState extends ConsumerState<PlannersPage>
           editor,
           title: tr('My planners'),
           about: editor.shelf.planners.isEmpty
-              ? tr('A page for each day, week or month, ready to fill in.')
+              ? tr('A page for each day, week, month or year, ready to fill in.')
               : tr('Hold a book to change it or throw it away.'),
         ),
       ),

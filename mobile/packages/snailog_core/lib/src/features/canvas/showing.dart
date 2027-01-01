@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 
 import '../../core/network/photo_upload.dart' show jpegOf;
 import '../../core/uuid.dart';
+import 'plan_page.dart' show forOthers;
 import 'recording.dart' show Recordings;
 import 'rolls.dart' show ownWashi;
 import 'shelf.dart';
@@ -147,7 +148,8 @@ extension Showing on Shelf {
     for (final one in [page, for (final other in post.more) other.page]) {
       // One that went along can be in another journal by now.
       final size = bookOf(one)?.size ?? first;
-      final leaf = await read(one);
+      // What's from other planners is for nobody else.
+      final leaf = forOthers(await read(one));
       if (one == page && leaf.isEmpty) return true;
       if (post.making && !leaf.isEmpty && recordedUntil(one) == null) {
         await recordAsItIs(one, leaf, size);
@@ -178,7 +180,7 @@ extension Showing on Shelf {
         }
       }
       if (had.contains(name)) continue;
-      final (picture, :whole) = await thumbs.draw(one, size, 1600);
+      final (picture, :whole) = await thumbs.draw(one, size, 1600, others: true);
       try {
         if (!whole) return false;
         await keepPicture(name, await jpegOf(picture, 2400));

@@ -1613,7 +1613,7 @@ class CanvasEditor extends ChangeNotifier {
   Iterable<Thing> get _paintable =>
       // Moods and habits have colours of their own, that tell what was chosen or ticked.
       chosenThings.where(
-        (one) => !one.locked && !isFaced(one.id) && (one is Frame || one is Ink || one is Words),
+        (one) => !one.locked && !isFace(one.id) && (one is Frame || one is Ink || one is Words),
       );
   bool get canPaint => _paintable.isNotEmpty;
   Color? get paintNow => switch (_paintable.firstOrNull) {
@@ -1906,6 +1906,9 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   void editWords(Words words) {
+    if (isGathered(words.id)) {
+      return tell(tr('This is from another planner: change it there.'));
+    }
     _remember();
     onWrite?.call(words, fresh: false);
   }

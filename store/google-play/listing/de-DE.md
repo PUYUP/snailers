@@ -34,7 +34,8 @@ GESTALTE OHNE PAPIER
 • Kostenlos nutzbar. Mit snailog PRO geht kein Washi aus, und ein Journal wird zum PDF
 
 PLANE DEINE TAGE
-• Eine Seite für jeden Tag, jede Woche oder jeden Monat: Zeitplan, Aufgaben, Gewohnheiten, Stimmung und Notizen
+• Eine Seite für jeden Tag, jede Woche, jeden Monat oder jedes Jahr: Zeitplan, Aufgaben, Gewohnheiten, Stimmung und Notizen
+• Planer sammeln: Arbeit und Hobby nebeneinander in einer Woche, Wochen im Monat, Monate im Jahr
 • Erinnerungen klingeln auf deinem Handy, auch ohne Internet
 • Verschiebe, drehe und färbe jeden Teil, ändere seine Größe und klebe Washi und Sticker dazu
 • So viele Planer, wie du willst, jeder mit eigenem Look

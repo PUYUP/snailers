@@ -1,7 +1,8 @@
 part of 'canvas_page.dart';
 
-/// All of one day on a page that has more of them, large enough for a finger. Gives what's to be
-/// written or looked at up close.
+/// All of one day on a page that has more of them, or of a month in a year, large enough for a
+/// finger. Gives what's to be written or looked at up close, a [PlanSpot]; or where that is in
+/// another planner, a [PlanPlace].
 class _DaySheet extends StatefulWidget {
   const _DaySheet(
     this.editor,
@@ -37,7 +38,7 @@ class _DaySheetState extends State<_DaySheet> {
     if (mounted) setState(() {});
   }
 
-  void _open(PlanSpot spot) => Navigator.pop(context, spot);
+  void _open(PlanSpot spot) => Navigator.pop<Object>(context, spot);
 
   Widget _faces(PlanPage out, DayPlan plan) {
     final main = out.look.main;
@@ -130,6 +131,7 @@ class _DaySheetState extends State<_DaySheet> {
 
   Widget _entry(PlanEntry one) {
     final colors = Theme.of(context).colorScheme;
+    final year = widget.look().look.each == PlanEach.year;
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 12, right: 20),
       horizontalTitleGap: 8,
@@ -162,6 +164,7 @@ class _DaySheetState extends State<_DaySheet> {
             ? TextStyle(decoration: TextDecoration.lineThrough, color: colors.onSurfaceVariant)
             : null,
       ),
+      subtitle: year && one.kind == PlanKind.plan ? Text(dayInWords(context, one.day)) : null,
       trailing: one.remind == null ? null : const Icon(Icons.notifications_rounded),
       onTap: () =>
           _open(PlanSpot(one.kind, entry: one, begins: one.begins, place: one.place, day: one.day)),
@@ -170,22 +173,44 @@ class _DaySheetState extends State<_DaySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final plan = widget.editor.shelf.plans.on(widget.book, widget.day);
     final out = widget.look();
+    final index = out.days.indexWhere((one) => one.day == widget.day);
+    final plan = index < 0
+        ? widget.editor.shelf.plans.on(widget.book, widget.day)
+        : out.days[index];
     bool has(PlanSection section) => out.sections.contains(section);
     final all = [...plan.plans, ...plan.tasks.values];
+    final others = [
+      if (index >= 0)
+        for (final from in out.gathered)
+          ..._gatheredOn(
+            widget.editor,
+            from,
+            index,
+            onOpen: (place) => Navigator.pop<Object>(context, (
+              planner: place.planner,
+              day: place.day ?? widget.day,
+            )),
+          ),
+    ];
+    final year = out.look.each == PlanEach.year;
     final above = [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-        child: Text(dayInWords(context, widget.day), style: _heading(context)),
+        child: Text(
+          year ? monthOfYear(widget.day.year, widget.day.month) : dayInWords(context, widget.day),
+          style: _heading(context),
+        ),
       ),
       if (has(PlanSection.mood)) _faces(out, plan),
       if (has(PlanSection.habit) && plan.habits.isNotEmpty) _habits(out, plan),
-      if (all.isEmpty)
+      if (all.isEmpty && others.isEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
           child: Text(
-            tr('Nothing is planned on this day yet.'),
+            year
+                ? tr('Nothing is planned in this month yet.')
+                : tr('Nothing is planned on this day yet.'),
             style: Theme.of(context).textTheme.bodyLarge,
           ),
         ),
@@ -198,9 +223,12 @@ class _DaySheetState extends State<_DaySheet> {
           child: ListView.builder(
             shrinkWrap: true,
             padding: EdgeInsets.zero,
-            itemCount: above.length + all.length,
-            itemBuilder: (_, index) =>
-                index < above.length ? above[index] : _entry(all[index - above.length]),
+            itemCount: above.length + all.length + others.length,
+            itemBuilder: (context, index) => index < above.length
+                ? above[index]
+                : index < above.length + all.length
+                ? _entry(all[index - above.length])
+                : others[index - above.length - all.length](context),
           ),
         ),
         Padding(

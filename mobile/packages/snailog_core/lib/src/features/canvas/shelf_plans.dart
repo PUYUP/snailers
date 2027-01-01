@@ -3,7 +3,7 @@ part of 'shelf.dart';
 const _planMark = 'plan_';
 
 /// Counted up when pages are set out in another way: then those there are get it too.
-const _wayOfLaying = 3;
+const _wayOfLaying = 4;
 
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
@@ -76,12 +76,17 @@ extension Planning on Shelf {
   }
 
   /// Those that look otherwise when something of [some] changed: a planner or all of them, and
-  /// one day or each.
+  /// one day or each. Also in the planners that gather it.
   Set<String> _pagesFor(Iterable<(String?, DateTime?)> some) {
     final all = <String>{};
     for (final (planner, day) in some) {
+      final also = planner == null ? const <String>{} : plans.gatherersOf(planner);
       for (final book in [...books, ...bin]) {
-        if (planner == null ? !isPlanner(book) : book.id != planner) continue;
+        if (planner == null
+            ? !isPlanner(book)
+            : book.id != planner && !(also.contains(book.id) && isPlanner(book))) {
+          continue;
+        }
         if (day == null) {
           all.addAll(book.pages.where((page) => planIn(page) != null));
         } else if (pageOf(book.id, day) case final page when book.pages.contains(page)) {
@@ -91,6 +96,24 @@ extension Planning on Shelf {
     }
     return all;
   }
+
+  /// [planner] came, went or is called otherwise: that's seen in those that gather it.
+  void _gatheredAnew(String planner) {
+    final all = {
+      for (final one in plans.gatherersOf(planner)) ..._pagesFor([(one, null)]),
+    };
+    if (all.isEmpty) return;
+    stale.addAll(all);
+    plans.touched = true;
+  }
+
+  void _renewSoon() => unawaited(
+    renewStale()
+        .then((other) {
+          if (other) arrived.value++;
+        })
+        .onError((_, _) {}),
+  );
 
   // --------------------------------------------------------------- what's on the pages ----
 
@@ -105,6 +128,7 @@ extension Planning on Shelf {
     size: book.size.page,
     look: plans.looks[book.id]!,
     days: plans.onPage(book.id, day),
+    gathered: gatheredFor(plans.looks[book.id]!, day),
     pattern: pattern,
     lines: leaf?.paper.gone ?? const {},
     also: {
@@ -112,6 +136,39 @@ extension Planning on Shelf {
         if (isPlanned(thing.id) && !thing.printed) ?PlanPage.sectionOf(thing.id),
     },
   );
+
+  /// What of other planners is on the page of [day] in one that looks like [look].
+  List<GatheredPlanner> gatheredFor(PlanLook look, DateTime day) => look.gathers.isEmpty
+      ? const []
+      : plans.gathered(look, day, (planner) => bookById(planner)?.name ?? '');
+
+  /// The planners that one with a page for [each] can gather: those whose pages are about less.
+  List<Book> toGather(PlanEach each, {String? but}) => [
+    for (final book in planners)
+      if (book.id != but && plans.eachOf(book.id).isWithin(each)) book,
+  ];
+
+  /// [book] gathers the planners called [from] from now on, and no others.
+  Future<Undo> gather(Book book, List<String> from, [DateTime? day]) =>
+      restyle(book, plans.looks[book.id]!.but(gathers: from), day);
+
+  /// Puts the pages in [book] that only have something on them from the planners it gathers: to
+  /// look through all of them, or to print them.
+  Future<void> bringGathered(Book book) async {
+    final days = {for (final one in plans.sourcesOf(book.id)) ...plans.daysWith(one)};
+    final there = {...book.pages};
+    final news = {
+      for (final day in days)
+        if (pageOf(book.id, day) case final page when !there.contains(page)) page,
+    };
+    if (news.isEmpty) return;
+    book.pages.addAll(news);
+    _byDay(book);
+    stale.addAll(news);
+    plans.touched = true;
+    await save();
+    await renewStale();
+  }
 
   /// The page of [day] as it is now, also when it's in the book only once something is written
   /// on it; and what it's made of.
@@ -185,15 +242,7 @@ extension Planning on Shelf {
     stale.addAll(others);
     plans.touched = true;
     await save();
-    if (others.isNotEmpty) {
-      unawaited(
-        renewStale()
-            .then((other) {
-              if (other) arrived.value++;
-            })
-            .onError((_, _) {}),
-      );
-    }
+    if (others.isNotEmpty) _renewSoon();
     return () async => plan(before, on: on, day: day);
   }
 
@@ -348,10 +397,12 @@ extension Planning on Shelf {
     final page = pageOf(book.id, day);
     final leaf = await read(page);
     Future<Map<String, Json?>> put(Map<String, Json?> changes, [Leaf? back]) async {
-      final before = _taken(changes).before;
+      final (:before, pages: others) = _taken(changes);
+      stale.addAll(others..remove(page));
       await write(page, back ?? (await setOut(book, day, leaf)).over(leaf));
       plans.touched = true;
       await save();
+      if (others.isNotEmpty) _renewSoon();
       return before;
     }
 
@@ -517,9 +568,7 @@ extension Planning on Shelf {
       ];
       return (leaf: now, other: !listEquals(shown(now), shown(leaf)));
     }
-    for (final MapEntry(key: name, value: data) in changes.entries) {
-      plans.take('entry', name.substring('entry '.length), data);
-    }
+    stale.addAll(_taken(changes).pages..remove(page));
     return (leaf: (await setOut(book, day, now)).over(now), other: true);
   }
 

@@ -12,6 +12,7 @@ import 'cover.dart' show paintCover;
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
+import 'plan_page.dart' show forOthers;
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -164,19 +165,22 @@ class Thumbs {
   }
 
   /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing. To
-  /// [print] it its corners aren't round, and what's on a cover has the book [under] it.
+  /// [print] it its corners aren't round, and what's on a cover has the book [under] it. For
+  /// [others] it's without what's only for who made it.
   Future<(ui.Image, {bool whole})> draw(
     String page,
     BookSize size,
     double wide, {
     bool print = false,
+    bool others = false,
     Book? under,
     Set<String>? without,
   }) => _with(page, wide, without: without, more: [?under?.cover.photo, ?under?.cover.sticker], (
-    leaf,
+    all,
     pictures,
     whole,
   ) async {
+    final leaf = others ? forOthers(all) : all;
     final scale = wide / size.width;
     final image = await paintedInTime(
       wide.round(),

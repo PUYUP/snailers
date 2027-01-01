@@ -396,12 +396,17 @@ extension _OfABook<T extends ConsumerStatefulWidget> on _Moves<T> {
                 row(
                   Icons.picture_as_pdf_outlined,
                   tr('Download as PDF'),
-                  () => unawaited(
-                    Navigator.push<void>(
+                  () => unawaited(() async {
+                    // Also those with nothing on them but what's gathered.
+                    if (planner) await _moving.bringGathered(book);
+                    if (!mounted) return;
+                    await Navigator.push<void>(
                       this.context,
-                      MaterialPageRoute(builder: (_) => _PdfPage(_maker, book, pages)),
-                    ),
-                  ),
+                      MaterialPageRoute(
+                        builder: (_) => _PdfPage(_maker, book, planner ? [...book.pages] : pages),
+                      ),
+                    );
+                  }()),
                 ),
               row(Icons.palette_outlined, tr('What was used'), () => unawaited(_usedIn(book))),
               if (onBin != null)

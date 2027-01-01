@@ -777,6 +777,7 @@ class Shelf {
   static Future<Shelf> _openIn(Directory place) async {
     await place.create(recursive: true);
     final shelf = Shelf._(place);
+    shelf.plans.isHere = (planner) => shelf.books.any((book) => book.id == planner);
     await shelf._read();
     _last = shelf;
     photoPapers
@@ -1259,11 +1260,14 @@ class Shelf {
   /// Another name or cover for [book].
   Future<void> dress(Book book, {required String name, required Cover cover}) async {
     final before = book.cover;
+    final renamed = book.name != name;
     book
       ..name = name
       ..cover = cover
       ..fresh = false;
+    if (renamed) _gatheredAnew(book.id);
     await save();
+    if (renamed) _renewSoon();
     await _dropCover(before, keep: cover);
   }
 

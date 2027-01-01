@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart' show sha1;
 import 'package:flutter/foundation.dart' show debugPrint, listEquals, mapEquals;
 
 import 'editor.dart';
+import 'plan_page.dart' show forOthers;
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -64,6 +65,10 @@ class Recorder {
   int _writtenLength = 0;
 
   List<Thing> _things = const [];
+
+  /// The same with what's from other planners, as the page has it: that isn't written down, or
+  /// others would see it when it's played.
+  List<Thing> _all = const [];
   Paper _paper = const Paper();
   Paper _first = const Paper();
   int? _handDown;
@@ -73,9 +78,11 @@ class Recorder {
   final Set<String> _papers = {};
 
   /// [page] is open now, with [leaf] on it.
-  void begin(String page, Leaf leaf) {
+  void begin(String page, Leaf all) {
     close();
+    final leaf = forOthers(all);
     _page = page;
+    _all = all.things;
     _things = leaf.things;
     _paper = leaf.paper;
     _anew();
@@ -143,9 +150,11 @@ class Recorder {
       final tape? when tape.line.length == 2 && tape.length > 1 => tape,
       _ => null,
     };
-    final things = pulled == null ? _editor.things : [..._editor.things, pulled];
+    final all = pulled == null ? _editor.things : [..._editor.things, pulled];
     final paper = _editor.paper;
-    if (identical(things, _things) && identical(paper, _paper)) return;
+    if (identical(all, _all) && identical(paper, _paper)) return;
+    _all = all;
+    final things = forOthers(Leaf(paper: paper, things: all)).things;
     final (event, fresh) = changesOf(_things, things);
     if (!identical(paper, _paper) && !mapEquals(paper.toJson(), _paper.toJson())) {
       event['paper'] = paper.toJson();

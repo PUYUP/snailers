@@ -48,8 +48,8 @@ const polish = <String, String>{
   'A new version is here': 'Jest nowa wersja',
   'A note for the people watching': 'Notatka dla oglądających',
   'a notebook': 'notes',
-  'A page for each day, week or month, ready to fill in.':
-      'Strona na każdy dzień, tydzień lub miesiąc, gotowa do wypełnienia.',
+  'A page for each day, week, month or year, ready to fill in.':
+      'Strona na każdy dzień, tydzień, miesiąc lub rok, gotowa do wypełnienia.',
   'A page is about to begin': 'Strona zaraz się zacznie',
   'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.': 'Strona pojawia się dopiero, gdy ją wypełnisz. Puste nie pogrubiają zeszytu i można je wypełnić w każdej chwili.',
   'A page or journal you throw away stays here for {days} days.':
@@ -57,8 +57,8 @@ const polish = <String, String>{
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Nie udało się wczytać zdjęcia, więc książka nie jest gotowa. Sprawdź połączenie i spróbuj ponownie.',
   'A photo every {spoken}': 'Zdjęcie co {spoken}',
   'a photo printer': 'drukarka do zdjęć',
-  'A planner for the day, the week or the month, with every part where you want it.':
-      'Planer na dzień, tydzień lub miesiąc, a każdy element tam, gdzie chcesz.',
+  'A planner for the day, week, month or year, where the larger ones gather the smaller ones.':
+      'Planer na dzień, tydzień, miesiąc lub rok, a większe zbierają mniejsze.',
   'A private material': 'Prywatny materiał',
   'A private {toLowerCase}': 'Prywatne: {toLowerCase}',
   'A quiet month': 'Spokojny miesiąc',
@@ -180,6 +180,7 @@ const polish = <String, String>{
   'Animals': 'Zwierzęta',
   'Another day': 'Inny dzień',
   'Another frame': 'Dodaj ramkę',
+  'Another month': 'Inny miesiąc',
   'Another phone is listening already.': 'Inny telefon już słucha.',
   'Another time': 'Inna godzina',
   'any day': 'dowolny dzień',
@@ -684,6 +685,8 @@ const polish = <String, String>{
   'Full recordings are': 'Całe nagrania są',
   'Full session': 'Cała sesja',
   'Full session shared': 'Cała sesja udostępniona',
+  'Gather from other planners': 'Zbierz z innych planerów',
+  'Gathered from {names}': 'Zebrane z: {names}',
   'Gathering your pages…': 'Zbieramy Twoje strony…',
   'Get PRO + Recording': 'Weź PRO + Nagranie',
   'Get snailog PRO': 'Kup snailog PRO',
@@ -1017,6 +1020,7 @@ const polish = <String, String>{
   'Mark this page': 'Oznacz tę stronę',
   'Marked': 'Oznaczone',
   'Marked as read': 'Oznaczone jako przeczytane',
+  'Marked in these years': 'Oznaczone w tych latach',
   'Marked this month': 'Oznaczone w tym miesiącu',
   'Marked this year': 'Oznaczone w tym roku',
   'Marker': 'Zakreślacz',
@@ -1072,6 +1076,7 @@ const polish = <String, String>{
   'Next pages': 'Następne strony',
   'Next step': 'Następny krok',
   'Next year': 'Następny rok',
+  'Next years': 'Następne lata',
   'Next: its style': 'Dalej: styl',
   'Next: {day}, {clock}': 'Następnym razem: {day}, {clock}',
   'No comments yet': 'Nie ma jeszcze komentarzy',
@@ -1116,7 +1121,9 @@ const polish = <String, String>{
   'Nothing in the bin': 'Kosz jest pusty',
   'Nothing in {month} so far. One page is enough to begin.':
       '{month}: na razie nic. Na początek wystarczy jedna strona.',
+  'Nothing is gathered here any more.': 'Nic już nie jest tu zbierane.',
   'Nothing is lost': 'Nic nie ginie',
+  'Nothing is planned in this month yet.': 'Na ten miesiąc nic jeszcze nie zaplanowano.',
   'Nothing is planned on this day yet.': 'Na ten dzień nic jeszcze nie zaplanowano.',
   'Nothing of it stays on this phone or on our server.':
       'Nic z tego nie zostaje na tym telefonie ani na naszym serwerze.',
@@ -1158,6 +1165,7 @@ const polish = <String, String>{
   'One page': 'Jedna strona',
   'One page is for': 'Jedna strona na',
   'One week': 'Jeden tydzień',
+  'One year': 'Jeden rok',
   'Only consumable items can be broken down into parts.':
       'Tylko zużywalne rzeczy można podzielić na części.',
   'Only consumable items have designs.': 'Tylko zużywalne rzeczy mają wzory.',
@@ -1277,6 +1285,7 @@ const polish = <String, String>{
   'Plain': 'Gładki',
   'Plan your day, week or month': 'Zaplanuj dzień, tydzień lub miesiąc',
   'Planned live': 'Zaplanowany live',
+  'Planned: {count}': 'Zaplanowane: {count}',
   'Planner': 'Planer',
   'Planner style': 'Styl planera',
   'Play': 'Odtwórz',
@@ -1503,6 +1512,8 @@ const polish = <String, String>{
   'Tap a few things, or drag a box around them.': 'Dotknij kilku rzeczy lub zaznacz je ramką.',
   'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
       'Dotknij linii, aby pisać, a pola, aby je odhaczyć. Rozsuń dwa palce, aby powiększyć.',
+  'Tap a line to write what you want to do in that month.':
+      'Dotknij linii, aby zapisać, co chcesz zrobić w tym miesiącu.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Dotknij strony, by przejść do jej dnia, lub kropek, by zobaczyć wszystkie opcje.',
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
@@ -1553,6 +1564,8 @@ const polish = <String, String>{
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'Kawałek odchodzi, a zdjęcie ma na tej stronie dziurę. Oryginał zostaje w całości.',
+  'The planners that gather it don’t show it any more.':
+      'Planery, które go zbierają, już go nie pokażą.',
   'The recording isn’t on this phone, so you can’t share it again from here.':
       'Nagrania nie ma na tym telefonie, więc nie udostępnisz go stąd ponownie.',
   'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
@@ -1575,6 +1588,7 @@ const polish = <String, String>{
   'The video pauses by itself at {degrees} °C': 'Film sam się wstrzyma przy {degrees} °C',
   'The whole page': 'Cała strona',
   'The whole page back to the planner style': 'Cała strona wraca do stylu planera',
+  'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'Ich nastroje, nawyki, plan i zadania są też na tych stronach. Zmieniasz je w ich własnym planerze, a nikt inny ich tu nie widzi.',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
       'Każda strona zostaje, a Ty wiesz, ile naklejek jeszcze masz.',
@@ -2054,6 +2068,7 @@ const polish = <String, String>{
   'Then one with just a finger.': 'Potem jedna samym palcem.',
   'There are none now, so they’re not on the page.':
       'Teraz nie ma żadnych, więc nie widać ich na stronie.',
+  'There’s no planner with smaller pages yet. Make one for each day first, then it can be gathered here.': 'Nie ma jeszcze planera na krótsze okresy. Zrób najpierw dzienny, a potem będzie można go tu zebrać.',
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'There’s not enough room on this phone for that.': 'Na tym telefonie nie ma na to dość miejsca.',
@@ -2088,6 +2103,7 @@ const polish = <String, String>{
   'This device can’t listen in that language.': 'To urządzenie nie rozumie tego języka.',
   'This font has to be fetched once, with internet.':
       'Tę czcionkę trzeba raz pobrać przez internet.',
+  'This is from another planner: change it there.': 'To z innego planera: zmień to tam.',
   'This is the cover now': 'To jest teraz okładka',
   'This item has no designs to rename.': 'Ta rzecz nie ma wzorów do przemianowania.',
   'This item is counted as a whole and already has stock history.':
@@ -2133,6 +2149,7 @@ const polish = <String, String>{
   'This video isn’t on this phone.': 'Tego wideo nie ma na tym telefonie.',
   'This week': 'Ten tydzień',
   'This week: {title}': 'W tym tygodniu: {title}',
+  'This year': 'Ten rok',
   'Three stamps to start': 'Trzy pieczątki na start',
   'through the year': 'przez cały rok',
   'Throw away the journal': 'Wyrzuć journal',
@@ -2208,6 +2225,8 @@ const polish = <String, String>{
       'Zamień swoje zdjęcia w naklejki, znaczki, washi i papier albo wytnij kawałek.',
   'Turned off': 'Wyłączone',
   'Turned on': 'Włączone',
+  'Twelve months with room for what you want to do, and how each one went.':
+      'Dwanaście miesięcy z miejscem na to, co chcesz zrobić, i jak minął każdy z nich.',
   'Two days left in {month}': '{month}: zostały dwa dni',
   'Two days left in {year}': '{year}: zostały dwa dni',
   'Type your email address': 'Wpisz swój e-mail',
@@ -2382,6 +2401,7 @@ const polish = <String, String>{
   'What you used of it is in your stock again.': 'To, co zużyto, wraca do twoich zapasów.',
   'What you write': 'To, co piszesz',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Wszystko, co robisz lub tworzysz, zostaje na tym telefonie i wysyła się samo, gdy znów jesteś online.',
+  'What’s from other planners stays out of it.': 'To, co z innych planerów, nie jest dołączane.',
   'What’s in my drawer': 'Co jest w mojej szufladzie',
   'What’s planned, its habits and its moods go with it.':
       'Plany, nawyki i nastroje znikną razem z nim.',
@@ -2453,9 +2473,12 @@ const polish = <String, String>{
   'Writing, decorating and making stickers or postage stamps work without internet too.':
       'Pisać, ozdabiać i robić naklejki albo znaczki można też bez internetu.',
   'Wrong one': 'Nie ta rzecz',
+  'Year': 'Rok',
   'Year after': 'Rok później',
   'Year before': 'Rok wcześniej',
+  'Year planner': 'Planer roczny',
   'Yearly': 'Rocznie',
+  'Years before': 'Wcześniejsze lata',
   'yellow': 'żółty',
   'Yes': 'Tak',
   'yes': 'tak',
@@ -2666,6 +2689,7 @@ const polish = <String, String>{
   '{x} left afterwards': 'Potem zostanie {x}',
   '{x} minutes': '{x} minut',
   '{x} more': 'jeszcze {x}',
+  '{x} of {count} days': '{x} z {count} dni',
   '{x} of {length}': '{x} z {length}',
   '{x}, the most': '{x}, najwięcej',
   '× = creations it was used in': '× = prace, w których tego użyto',

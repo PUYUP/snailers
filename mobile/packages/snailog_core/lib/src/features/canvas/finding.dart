@@ -269,8 +269,10 @@ class Finding extends ChangeNotifier {
     };
     late final date = [
       if (day != null) _dayWords(day),
-      // Any day of a week or a month.
-      if (days.length > 1) ...[_dayWords(days.last), for (final day in days) '${day.day}'],
+      // Any day of a week or a month; a year has all of them.
+      if (days.length > 1) _dayWords(days.last),
+      if (days.length > 1 && days.length < 32)
+        for (final day in days) '${day.day}',
     ].join(' ');
     for (final part in asked) {
       final there = part.startsWith('#')

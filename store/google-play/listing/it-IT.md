@@ -34,7 +34,8 @@ DECORA SENZA CARTA
 • Gratis da usare. Con snailog PRO il washi non finisce mai e un journal diventa un PDF
 
 PIANIFICA LE TUE GIORNATE
-• Una pagina per ogni giorno, settimana o mese: orario, attività, abitudini, umore e note
+• Una pagina per ogni giorno, settimana, mese o anno: orario, attività, abitudini, umore e note
+• Raccogli i planner: lavoro e hobby fianco a fianco in una settimana, le settimane in un mese, i mesi in un anno
 • I promemoria suonano sul telefono, anche senza internet
 • Sposta, ruota, ricolora e ridimensiona ogni parte, poi aggiungi washi e sticker
 • Tutti i planner che vuoi, ognuno con il suo stile

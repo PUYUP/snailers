@@ -110,13 +110,19 @@ class _JournalChoice extends ConsumerStatefulWidget {
 
 class _JournalChoiceState extends ConsumerState<_JournalChoice> {
   /// For the pictures on the covers; there's no page open here.
-  late final _editor = CanvasEditor(widget.shelf, pro: ref.read(hasEverythingProvider));
+  late final CanvasEditor _editor;
   late final List<Book> _all = [
     for (final book in booksByUse(widget.shelf))
       if (widget.shelf.isPlanner(book) == widget.planners)
         if (widget.only?.contains(book.id) ?? true) book,
   ];
   String _wanted = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _editor = CanvasEditor(widget.shelf, pro: ref.read(hasEverythingProvider));
+  }
 
   @override
   void dispose() {
@@ -192,7 +198,15 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
 }
 
 class _JournalRow extends StatelessWidget {
-  const _JournalRow(this.editor, this.book, {required this.onTap, this.change = false, super.key});
+  const _JournalRow(
+    this.editor,
+    this.book, {
+    required this.onTap,
+    this.change = false,
+    this.about,
+    this.leads = true,
+    super.key,
+  });
 
   final CanvasEditor editor;
   final Book book;
@@ -200,6 +214,12 @@ class _JournalRow extends StatelessWidget {
 
   /// It's the one that's chosen, and it can be another.
   final bool change;
+
+  /// What's said under its name, instead of how large it is.
+  final String? about;
+
+  /// A tap goes on from here, and isn't only a choice.
+  final bool leads;
 
   static const _room = Size(62, 82);
 
@@ -240,9 +260,10 @@ class _JournalRow extends StatelessWidget {
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      editor.shelf.isPlanner(book)
-                          ? tr('Planner')
-                          : tr('Pages: {count}', {'count': book.pages.length}),
+                      about ??
+                          (editor.shelf.isPlanner(book)
+                              ? tr('Planner')
+                              : tr('Pages: {count}', {'count': book.pages.length})),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -261,7 +282,7 @@ class _JournalRow extends StatelessWidget {
                     ),
                   ),
                 )
-              else if (onTap != null)
+              else if (onTap != null && leads)
                 Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),

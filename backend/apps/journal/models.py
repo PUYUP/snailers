@@ -248,7 +248,7 @@ class Planner(Kept):
     """A book whose pages have a date and are filled in; the key is that of the book. How its
     pages look, set once for all of them."""
 
-    each = models.CharField(max_length=10)  # a page for each day, week or month
+    each = models.CharField(max_length=10)  # a page for each day, week, month or year
     title_font = models.CharField(max_length=80, blank=True)
     text_font = models.CharField(max_length=80, blank=True)
     color = models.BigIntegerField(null=True)
@@ -259,6 +259,9 @@ class Planner(Kept):
     round_boxes = models.BooleanField(null=True)
     sections = ArrayField(models.CharField(max_length=20), null=True, blank=True)
     hours = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)
+    # Planners with smaller pages whose moods, habits and plans are on these as well. The app reads
+    # them from there: nothing of theirs is kept twice, but for how the page looks.
+    gathers = ArrayField(models.CharField(max_length=KEY_LENGTH), null=True, blank=True)
 
 
 class PlanEntry(Kept):

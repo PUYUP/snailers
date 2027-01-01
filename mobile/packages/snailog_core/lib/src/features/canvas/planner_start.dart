@@ -16,6 +16,77 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
   bool _busy = false;
   final _name = TextEditingController();
 
+  Shelf get _shelf => widget.editor.shelf;
+
+  /// The planners whose things are going to be on its pages as well.
+  List<String> _gathers = const [];
+
+  /// At hand; with more of them all are on a list.
+  static const _atHand = 5;
+
+  void _choose(PlanEach each) => setState(() {
+    _each = each;
+    _gathers = _usualFor(each);
+  });
+
+  /// What a page for [each] gathers unless someone says otherwise: the planners right below it,
+  /// as long as they can be taken in at a glance.
+  List<String> _usualFor(PlanEach each) {
+    for (final below in PlanEach.values.reversed) {
+      if (!below.isWithin(each)) continue;
+      final all = [
+        for (final book in _shelf.planners)
+          if (_shelf.plans.eachOf(book.id) == below) book.id,
+      ];
+      if (all.isNotEmpty) return all.length > _atHand ? const [] : all;
+    }
+    return const [];
+  }
+
+  /// Which ones it gathers: a tap adds one or leaves it out.
+  Widget _gathering(List<Book> all) {
+    final many = all.length > _atHand;
+    final chosen = [for (final id in _gathers) ?_shelf.bookById(id)];
+    final here = many
+        ? [...chosen, ...all.where((one) => !chosen.contains(one))].take(_atHand - 1).toList()
+        : all;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final book in here)
+          _Pill(
+            icon: _gathers.contains(book.id) ? Icons.check_rounded : Icons.add_rounded,
+            label: book.name,
+            field: true,
+            on: _gathers.contains(book.id),
+            onTap: () => setState(
+              () => _gathers = _gathers.contains(book.id)
+                  ? [
+                      for (final id in _gathers)
+                        if (id != book.id) id,
+                    ]
+                  : [..._gathers, book.id],
+            ),
+          ),
+        if (many)
+          _Pill(
+            icon: Icons.more_horiz_rounded,
+            label: _gathers.length > here.where(chosen.contains).length
+                ? '+${_gathers.length - here.where(chosen.contains).length}'
+                : null,
+            spoken: tr('Gather from other planners'),
+            field: true,
+            onTap: () async {
+              FocusScope.of(context).unfocus();
+              final now = await _askGathered(context, _shelf, _each, _gathers);
+              if (now != null && mounted) setState(() => _gathers = now);
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -29,7 +100,10 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
     final navigator = Navigator.of(context);
     final look = await navigator.push<PlanLook>(
       MaterialPageRoute(
-        builder: (_) => _PlanStylePage(widget.editor, look: const PlanLook().but(each: _each)),
+        builder: (_) => _PlanStylePage(
+          widget.editor,
+          look: const PlanLook().but(each: _each, gathers: _gathers),
+        ),
       ),
     );
     if (look == null || !mounted) return;
@@ -70,7 +144,7 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => setState(() => _each = each),
+          onTap: () => _choose(each),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
@@ -129,8 +203,27 @@ class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
                       tr('One month'),
                       tr('All days at a glance: tap one to fill it in.'),
                     ),
+                    _pages(
+                      PlanEach.year,
+                      Icons.date_range_outlined,
+                      tr('One year'),
+                      tr('Twelve months with room for what you want to do, and how each one went.'),
+                    ),
                   ],
                 ),
+                if (_shelf.toGather(_each) case final all when all.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Text(tr('Gather from other planners'), style: _heading(context)),
+                  const SizedBox(height: 4),
+                  Text(
+                    tr(
+                      'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.',
+                    ),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  _gathering(all),
+                ],
                 const SizedBox(height: 22),
                 TextField(
                   controller: _name,
@@ -266,7 +359,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     final today = dateOf(DateTime.now());
     final each = _look.each;
     if (each == PlanEach.day) return [_example(today)];
-    final days = each.daysOf(today);
+    final days = each.partsOf(today);
     return [
       for (final (index, day) in days.indexed)
         // The first one knows how moods and habits look.
@@ -313,9 +406,10 @@ class _PlanStylePageState extends State<_PlanStylePage> {
         },
         note: some == 0 ? one(PlanKind.note, 2, tr('gift idea: watercolours')) : null,
         habits: [
-          for (final (at, habit)
-              in (own.isEmpty ? [for (final (one, _) in habits) one] : own).indexed)
-            (habit, (some * 3 + at * 2) % 7 < 4 - at % 2),
+          if (_look.each != PlanEach.year)
+            for (final (at, habit)
+                in (own.isEmpty ? [for (final (one, _) in habits) one] : own).indexed)
+              (habit, (some * 3 + at * 2) % 7 < 4 - at % 2),
         ],
         mood: some > 4 ? null : DayMood.values[4 - some % 3],
         faces: some == 0 ? widget.editor.shelf.plans.on('', day).faces : const {},
@@ -344,6 +438,8 @@ class _PlanStylePageState extends State<_PlanStylePage> {
       size: BookSize.a5.page,
       look: _look,
       days: sample?.out.days ?? _examples,
+      gathered:
+          sample?.out.gathered ?? widget.editor.shelf.gatheredFor(_look, dateOf(DateTime.now())),
       pattern: sample?.out.pattern ?? const Leaf(),
       // On a page that's filled in a part stays that was left out: here it's to be seen that
       // it goes.
