@@ -704,6 +704,7 @@ const thai = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'ไลฟ์ขณะที่คุณทำ หรือเขียนไว้ในผลงานว่าใช้เวลานานแค่ไหน',
   'Go on filming': 'ถ่ายต่อ',
+  'Go on here': 'เขียนต่อตรงนี้',
   'Go on recording': 'อัดต่อ',
   'Go on with another': 'ใช้ม้วนอื่นต่อ',
   'Goes on recording without internet': 'อัดต่อได้แม้ไม่มีเน็ต',

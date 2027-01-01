@@ -721,6 +721,7 @@ const malay = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Mula live semasa anda berkarya, atau tulis pada karya berapa lama ia mengambil masa.',
   'Go on filming': 'Sambung rakam video',
+  'Go on here': 'Sambung di sini',
   'Go on recording': 'Sambung rakam',
   'Go on with another': 'Teruskan dengan yang lain',
   'Goes on recording without internet': 'Terus merakam walaupun internet terputus',

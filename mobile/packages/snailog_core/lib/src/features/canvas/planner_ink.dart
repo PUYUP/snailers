@@ -11,7 +11,8 @@ class _OnHand {
     required this.rows,
     required this.row,
     required this.isDirect,
-  }) : said = [if (rows.length < 2) entry.text else ...entry.text.split('\n')];
+  }) : said = [if (rows.length < 2) entry.text else ...entry.text.split('\n')],
+       _read = [if (entry.text.isNotEmpty) ...rows];
 
   final String slot;
 
@@ -25,8 +26,9 @@ class _OnHand {
   /// A pen just wrote there: nobody asked for the line, and nothing else has to be said of it.
   bool isDirect;
 
-  /// What was read in each row, as far as it was.
+  /// What was read in each row, as far as it was; and the ink it was read from.
   final List<String> said;
+  final List<List<Stroke>> _read;
 
   /// What it can say as well.
   List<String> others = const [];
@@ -41,21 +43,52 @@ class _OnHand {
   String get typed => entry.hand == null ? entry.text : '';
 
   String saidIn(int row) => row < said.length ? said[row] : '';
-  void says(int row, String text) {
+
+  /// [text] is what it says in [row], where [ink] is.
+  void says(int row, String text, List<Stroke> ink) {
     while (said.length <= row) {
       said.add('');
     }
+    while (_read.length <= row) {
+      _read.add(const []);
+    }
     said[row] = text;
+    _read[row] = ink;
   }
+
+  /// Whether that's what was read there, and not something written since.
+  bool isRead(int row, List<Stroke> ink) =>
+      !ink.any(HandReader.isRead) ||
+      saidIn(row).isNotEmpty && row < _read.length && Hand.alike(_read[row], ink);
 
   /// All of it, if all of it was read.
   String textOf(Hand hand) {
     final all = [for (var row = 0; row < hand.rows.length; row++) saidIn(row)];
     for (final (row, strokes) in hand.rows.indexed) {
-      if (all[row].isEmpty && strokes.any(HandReader.isRead)) return '';
+      if (!isRead(row, strokes)) return '';
     }
     return all.join('\n').trim();
   }
+
+  // ---- With a phone in hand it's written on a sheet, and its rows come from that.
+
+  HandSheet? sheet;
+
+  /// How large a millimetre of the sheet is, and how high all of it is.
+  double dot = 1, high = 0;
+
+  /// Which row of it is at the top to begin with, and where each of [rows] begins.
+  int from = 0;
+  List<int> starts = const [];
+
+  /// What was on it when it was opened: as long as that's there, [rows] are what they were.
+  List<Stroke> first = const [];
+
+  /// What [rows] were made of last.
+  List<Stroke>? folded;
+
+  /// The screen it was made for.
+  (Size, EdgeInsets)? screen;
 }
 
 /// What the fingers and the pen on the page are doing.
@@ -123,6 +156,24 @@ class _InkGesture extends OneSequenceGestureRecognizer {
 
   @override
   String get debugDescription => 'ink';
+}
+
+/// A pen that goes along a line of the page, with a phone in hand, means to write there. Up or
+/// down it moves the page, as a finger does.
+class _PenToLine extends HorizontalDragGestureRecognizer {
+  _PenToLine(this.takes)
+    : super(supportedDevices: const {PointerDeviceKind.stylus, PointerDeviceKind.invertedStylus}) {
+    dragStartBehavior = DragStartBehavior.down;
+  }
+
+  bool Function(Offset at) takes;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      takes(event.localPosition) && super.isPointerAllowed(event);
+
+  @override
+  String get debugDescription => 'pen to line';
 }
 
 bool _isPen(PointerDeviceKind kind) =>
@@ -244,7 +295,16 @@ extension _ByHand on _PlannerPageState {
       );
       _inWindow = !_tablet;
     });
-    _pad.open(spot, spot.row < rows.length ? rows[spot.row] : const []);
+    final open = _onHand!;
+    if (_tablet) {
+      _pad.open(spot, spot.row < rows.length ? rows[spot.row] : const []);
+    } else {
+      _pad.open((slot: spot.slot, row: 0), _lay(open, rows));
+      open
+        ..first = _pad.strokes
+        ..from = _seenFrom(open, spot.row)
+        ..row = math.max(0, math.min(spot.row, rows.length - 1));
+    }
     if (_reader.model != HandModel.here) unawaited(_askForReader());
     if (!called) {
       _lens.glide.value = 0;
@@ -258,6 +318,7 @@ extension _ByHand on _PlannerPageState {
   /// Another row of the note that's open.
   void _toRow(int row) {
     final open = _onHand!;
+    if (open.sheet != null) return _sheetKey.currentState?.reveal(_seenFrom(open, row));
     if (row == open.row) return;
     _hush();
     _takeRow(open);
@@ -277,6 +338,7 @@ extension _ByHand on _PlannerPageState {
   }
 
   void _takeRow(_OnHand open) {
+    if (open.sheet != null) return _fold(open);
     if (open.row < open.rows.length || _pad.strokes.isNotEmpty) _keepRow(open, _pad.strokes);
   }
 
@@ -307,6 +369,7 @@ extension _ByHand on _PlannerPageState {
   void _toLine({bool again = false}) {
     final (line, open) = (_line, _onHand);
     if (line == null || open == null) return;
+    if (open.sheet != null) return _showLine(line, open, again: again);
     final high = Hand.high * line.times * _dot;
     final window = _lens.window;
     final now = high * _lens.scale;
@@ -407,6 +470,18 @@ extension _ByHand on _PlannerPageState {
           ..takes = _takes
           ..onEvent = _inkEvent,
       ),
+      if (!_tablet)
+        _PenToLine: GestureRecognizerFactoryWithHandlers<_PenToLine>(
+          () => _PenToLine(_isToWrite),
+          (one) => one
+            ..takes = _isToWrite
+            ..onStart = (at) {
+              final under = _lineUnder(_onPage(at.localPosition));
+              if (under != null) {
+                unawaited(_write(under.spot.slot, row: under.spot.row, byHand: true));
+              }
+            },
+        ),
     },
     // Where the whole window is for it, also beside the page: a word can go past its edge.
     behavior: _isWindow ? HitTestBehavior.opaque : null,
@@ -416,6 +491,8 @@ extension _ByHand on _PlannerPageState {
   bool _takes(PointerDownEvent event) {
     if (_seen == null || _closing) return false;
     if (_onHand != null) return true;
+    // On a phone it's written on a sheet.
+    if (!_tablet) return false;
     final pen = _isPen(event.kind);
     if (!pen && !_pens.withFinger) return false;
     if (_two) return true;
@@ -474,7 +551,7 @@ extension _ByHand on _PlannerPageState {
       return;
     }
     if (f.at.length > 2) return;
-    _hush();
+    if (_tablet) _hush();
     _lens.still();
     f
       ..began = at
@@ -491,7 +568,7 @@ extension _ByHand on _PlannerPageState {
         _workOn(day);
       }
     }
-    final line = _line;
+    final line = _tablet ? _line : null;
     if (line == null || _pens.hasPen && !pen && !_pens.withFinger) return;
     final page = _onPage(at);
     if (!_isOn(line, page, event.timeStamp) || _isToTap(page)) return;
@@ -573,6 +650,14 @@ extension _ByHand on _PlannerPageState {
     if (!pen && !_pens.withFinger) return _hold(_Ing.moving);
     final page = _onPage(f.began);
     final under = _lineUnder(page);
+    if (!_tablet) {
+      // It only moves here, or a pen wants to write on another line.
+      if (!pen || under == null || under.typed || under.spot.slot == _onHand?.slot) {
+        return _hold(_Ing.moving);
+      }
+      f.ing = _Ing.nothing;
+      return unawaited(_write(under.spot.slot, row: under.spot.row, byHand: true));
+    }
     if (under != null && !under.typed) {
       final line = _lineOf(under.spot.slot, under.spot.row, _rowsOf(under.spot.slot));
       if (line != null && _highOf(line) < _least) {
@@ -607,7 +692,7 @@ extension _ByHand on _PlannerPageState {
     final want = at - f.held * scale;
     _away = null;
     _lens.hold(scale, want);
-    final line = _line;
+    final line = _tablet ? _line : null;
     if (line == null) return;
     // Where the page doesn't go any further, what's written on the line does.
     final over = (want.dx - _lens.at.dx) / (line.times * _dot * scale);
@@ -693,8 +778,15 @@ extension _ByHand on _PlannerPageState {
   void _inkRests() {
     _again();
     _hush();
-    if (_onHand == null) return;
-    _glides = Timer(const Duration(milliseconds: 450), _goAlong);
+    final open = _onHand;
+    if (open == null) return;
+    if (open.sheet == null) {
+      _glides = Timer(const Duration(milliseconds: 450), _goAlong);
+    } else {
+      final row = open.row;
+      _fold(open);
+      if (open.row != row) _toLine(again: true);
+    }
     _reads = Timer(const Duration(milliseconds: 650), () => unawaited(_readLine()));
     _keeps = Timer(const Duration(seconds: 2), () => unawaited(_keepInkNow()));
   }
@@ -822,8 +914,13 @@ extension _ByHand on _PlannerPageState {
         if (_pad.spot != spot) {
           await _write(spot.slot, row: spot.row, byHand: true);
           if (!mounted || _pad.spot != spot) return;
+          // Its rows were others then.
+          if (_onHand case final open? when open.sheet != null) {
+            _again(() => open.sheet = HandSheet(open.sheet!.room));
+          }
         }
         _pad.show(again ? after : before);
+        if (_onHand case final open? when open.sheet != null) _fits(open);
         _onHand?.changed = true;
         _inkRests();
       case LooseDeed(:final before, :final after):
@@ -844,18 +941,25 @@ extension _ByHand on _PlannerPageState {
     }
   }
 
-  Future<void> _readLine() async {
+  /// With [others] also what was read already: for what else it can say.
+  Future<void> _readLine({bool others = false}) async {
     final open = _onHand;
     if (open == null) return;
-    final (row, strokes) = (open.row, _pad.strokes);
-    final found = await _reader.read(strokes, before: row == 0 ? '' : open.saidIn(row - 1));
-    if (!mounted || !identical(_onHand, open) || open.row != row) return;
-    if (!identical(strokes, _pad.strokes)) return;
-    _again(() {
-      open
-        ..says(row, HandReader.best(found, said: open.saidIn(row)))
-        ..others = found;
-    });
+    final strokes = _pad.strokes;
+    _takeRow(open);
+    final rows = [...open.rows];
+    for (final (row, ink) in rows.indexed) {
+      // On a sheet what comes after it can be otherwise as well.
+      final isRead = open.sheet != null && open.isRead(row, ink);
+      if (open.sheet == null ? row != open.row : isRead && (!others || row != open.row)) continue;
+      final found = await _reader.read(ink, before: row == 0 ? '' : open.saidIn(row - 1));
+      if (!mounted || !identical(_onHand, open)) return;
+      if (!identical(strokes, _pad.strokes)) return;
+      _again(() {
+        open.others = found;
+        if (!isRead) open.says(row, HandReader.best(found, said: open.saidIn(row)), ink);
+      });
+    }
   }
 
   static final Set<String> _tried = {};
@@ -875,7 +979,7 @@ extension _ByHand on _PlannerPageState {
   Future<void> _sayWhat() async {
     final open = _onHand;
     if (open == null) return;
-    await _readLine();
+    await _readLine(others: true);
     final ink = _inkOf(open);
     if (ink == null || !mounted) return;
     final said = open.textOf(ink);
@@ -903,6 +1007,7 @@ extension _ByHand on _PlannerPageState {
               : row == 0
               ? rows.join(' ')
               : '',
+          ink.rows.elementAtOrNull(row) ?? const [],
         );
       }
       open.others = [text, ...open.others.where((one) => one != text)];
@@ -929,6 +1034,8 @@ extension _ByHand on _PlannerPageState {
     if (open == null || seen == null) return;
     if (_pad.strokes.isEmpty && open.typed.isEmpty) return _finish();
     if (open.slot == PlanPage.noteId) {
+      // All of it is on the sheet.
+      if (open.sheet != null) return _finish();
       // Twice as many rows as there are lines: closer than that nobody can read it.
       final most = math.min(Hand.mostRows, seen.out.noteRows * 2);
       return open.row + 1 < math.max(most, open.rows.length) ? _toRow(open.row + 1) : _finish();
@@ -951,7 +1058,8 @@ extension _ByHand on _PlannerPageState {
     if (open == null) return;
     if (open.slot != PlanPage.noteId) return _takeOff(open.slot);
     if (_pad.strokes.isEmpty) return;
-    _pad.put(const []);
+    final sheet = open.sheet;
+    _pad.put(sheet == null ? const [] : sheet.without(_pad.strokes, sheet.rowNow(_pad.strokes)));
     open.changed = true;
     _inkRests();
   }
@@ -1097,60 +1205,12 @@ extension _ByHand on _PlannerPageState {
       icon: const Icon(Icons.delete_outline_rounded),
     ),
     IconButton.filled(
-      tooltip: tr('Done, next line'),
+      tooltip: !_tablet && _slot == PlanPage.noteId ? tr('Done') : tr('Done, next line'),
       style: AppTheme.mainIcon(context),
       onPressed: () => unawaited(_nextLine()),
       icon: const Icon(Icons.check_rounded),
     ),
   ];
-
-  /// On a phone: all there is to write with, below the page.
-  Widget get _inkPanel {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerLow,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _readRow(),
-              const SizedBox(height: 2),
-              _PenRow(_pens, marker: true),
-              const SizedBox(height: 2),
-              ListenableBuilder(
-                listenable: _pens,
-                builder: (_, _) => ColourRow(
-                  chosen: _pens.colour,
-                  colors: _pens.pen.colours,
-                  inset: 0,
-                  onColor: _pens.dip,
-                ),
-              ),
-              if (_pens.hasPen || _pens.withFinger) _FingerSwitch(_pens),
-              const SizedBox(height: 6),
-              Row(
-                spacing: 6,
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: _linePills),
-                    ),
-                  ),
-                  ..._lineEnds,
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   // ----------------------------------------------------------------- over the page ----
 
@@ -1158,6 +1218,7 @@ extension _ByHand on _PlannerPageState {
   List<Widget> _inkOver(double scale) {
     final (line, open, seen) = (_line, _onHand, _seen!);
     final asked = line != null && !open!.isDirect;
+    if (!_tablet) return _sheetOver(line, scale);
     return [
       if (asked && !_closing)
         Positioned.fill(
@@ -1224,7 +1285,8 @@ extension _ByHand on _PlannerPageState {
     final tall = window.height + MediaQuery.viewInsetsOf(context).bottom - 20;
     final wide = _tablet
         ? math.min((window.width - 32) / (_two ? 2 : 1), tall * page.width / page.height)
-        : window.width;
+        // Not wider than that when it lies down: of a page so large there'd be one line to see.
+        : math.min(window.width, 560.0);
     final size = Size(wide * (_two ? 2 : 1), wide * page.height / page.width);
     final taller = _lens.window.height != window.height;
     _dot = wide / page.width;
@@ -1811,7 +1873,13 @@ class _FingerSwitch extends StatelessWidget {
       final all = [
         Icon(on ? Icons.gesture_rounded : Icons.pan_tool_outlined, size: 21, color: ink),
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wrapped || down ? 80 : 220),
+          constraints: BoxConstraints(
+            maxWidth: down
+                ? 80
+                : wrapped
+                ? 100
+                : 220,
+          ),
           child: Text(
             label,
             maxLines: 2,

@@ -50,6 +50,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
   @override
   void initState() {
     super.initState();
+    // Taken along from here: once the page is left nobody can be asked for them any more.
+    _pad;
+    _reader;
     _life = AppLifecycleListener(
       onPause: () => unawaited(_onHand == null ? _finish() : _keepInkNow()),
       onResume: () {
@@ -205,6 +208,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
   ({double dot, Offset at})? _cameFrom;
   (double, Offset)? _home;
   final _paperKey = GlobalKey();
+  final _sheetKey = GlobalKey<_WritingSheetState>();
+  ({List<List<Stroke>> rows, Leaf leaf, Words? words})? _previewed;
   ({Leaf of, String how, Leaf leaf})? _shown;
   void _again([VoidCallback? what]) {
     if (mounted) setState(what ?? () {});
@@ -1503,6 +1508,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       },
       child: Scaffold(
         backgroundColor: _table(context),
+        // The keyboard of what was read is over a sheet, not below it.
+        resizeToAvoidBottomInset: _tablet || !inking,
         appBar: AppBar(
           backgroundColor: _table(context),
           leading: onLine ? BackButton(onPressed: () => unawaited(_finish())) : null,
@@ -1511,6 +1518,8 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
               ? null
               : onLine && _tablet
               ? _inkTitle
+              : onLine && _isLow
+              ? _lowTitle
               : onLine
               ? Text(_dayTitle)
               : _tablet

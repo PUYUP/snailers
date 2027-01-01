@@ -50,6 +50,17 @@ class Phone {
     if (defaultTargetPlatform == TargetPlatform.android) await _ask<void>('bells');
   }
 
+  /// Inside [at], in dots of the screen, a stroke can begin at the very side of it: Android would
+  /// take that for a swipe back. Null when that's nowhere any more. An iPhone doesn't swipe back
+  /// from a page that isn't to be left.
+  Future<void> edges(Rect? at) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    await _ask<void>('edges', [
+      if (at != null)
+        for (final side in [at.left, at.top, at.right, at.bottom]) side.round(),
+    ]);
+  }
+
   /// The kinds of news that have a switch of their own there; only Android has them.
   Future<void> newsKinds(List<NewsKind> kinds) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;

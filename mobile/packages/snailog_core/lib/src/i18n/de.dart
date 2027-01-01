@@ -725,6 +725,7 @@ const german = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Geh beim Basteln live oder schreib bei einem Werk auf, wie lange es gedauert hat.',
   'Go on filming': 'Weiter filmen',
+  'Go on here': 'Hier weiter',
   'Go on recording': 'Weiter aufnehmen',
   'Go on with another': 'Mit einem anderen weitermachen',
   'Goes on recording without internet': 'Nimmt auch ohne Internet weiter auf',

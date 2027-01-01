@@ -63,7 +63,7 @@ class Hand {
   Iterable<Stroke> get strokes => rows.expand((row) => row);
 
   static double widthOf(Iterable<Stroke> row) =>
-      row.fold(0, (most, one) => math.max(most, one.bounds.right));
+      row.fold(0, (most, one) => math.max(most, one.box.right));
 
   /// How far to the right each row goes.
   late final List<double> widths = [for (final row in rows) widthOf(row)];
@@ -83,41 +83,21 @@ class Hand {
   ({Hand hand, double scale}) folded(double room) {
     final wide = width;
     if (rows.length != 1 || wide <= room * 1.35) return (hand: this, scale: 1);
-    final words = <List<Stroke>>[];
-    var right = double.negativeInfinity;
-    for (final one in [...rows.single]..sort((a, b) => a.bounds.left.compareTo(b.bounds.left))) {
-      if (one.bounds.left > right + 1.5) words.add([]);
-      words.last.add(one);
-      right = math.max(right, one.bounds.right);
-    }
-    List<List<Stroke>> within(double most) {
-      final all = <List<Stroke>>[];
-      var (from, left) = (0.0, double.negativeInfinity);
-      for (final word in words) {
-        final start = word.fold(double.infinity, (least, one) => math.min(least, one.bounds.left));
-        if (all.isEmpty || widthOf(word) - left > most) {
-          all.add([]);
-          left = start;
-          from = all.length == 1 ? 0 : start;
-        }
-        all.last.addAll(from == 0 ? word : [for (final one in word) one.shifted(Offset(-from, 0))]);
-      }
-      return all;
-    }
-
-    var best = (rows, _closer[0] * math.min(1, room / wide));
+    final words = HandWords(rows.single);
+    (HandWrap?, double) best = (null, _closer[0] * math.min(1, room / wide));
     for (var count = 2; count <= _closer.length; count++) {
       for (var most = wide / count; most < wide; most += wide * 0.03) {
-        final all = within(most);
-        if (all.length > count) continue;
-        final needs = all.map(widthOf).reduce(math.max);
-        final scale = math.min(_closer[count - 1], room / needs);
+        final all = words.within(most);
+        if (all.rows > count) continue;
+        final scale = math.min(_closer[count - 1], room / all.needs);
         if (scale > best.$2 * 1.08) best = (all, scale);
         break;
       }
     }
     final (all, scale) = best;
-    return all.length == 1 ? (hand: this, scale: 1) : (hand: Hand(all), scale: scale);
+    return all == null || all.rows == 1
+        ? (hand: this, scale: 1)
+        : (hand: Hand(words.over(all)), scale: scale);
   }
 
   /// Without the empty rows below it; null when nothing is left.
@@ -280,6 +260,94 @@ class Hand {
   /// Whether the two are the same ink.
   static bool same(Hand? one, Hand? other) =>
       identical(one, other) || one != null && other != null && one._sum == other._sum;
+
+  /// The same of two rows, at a glance: as many strokes, each from and to the same place.
+  static bool alike(List<Stroke> one, List<Stroke> other) {
+    if (identical(one, other)) return true;
+    if (one.length != other.length) return false;
+    bool near(Offset a, Offset b) => (a - b).distance < 0.06;
+    for (final (index, a) in one.indexed) {
+      final b = other[index];
+      if (identical(a, b)) continue;
+      if (a.points.length != b.points.length ||
+          !near(a.points.first, b.points.first) ||
+          !near(a.points.last, b.points.last)) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
+final _boxes = Expando<Rect>();
+
+extension StrokeBox on Stroke {
+  /// Its bounds, looked for once.
+  Rect get box => _boxes[this] ??= bounds;
+}
+
+/// Which row each word is on, and how far it goes back to the left for that. [needs] is how far
+/// the longest row goes.
+typedef HandWrap = ({List<({int row, double back})> words, int rows, double needs});
+
+/// A row of ink as words: between two of them there's nothing for a while.
+class HandWords {
+  HandWords(this.strokes) {
+    final order = List.generate(strokes.length, (index) => index)
+      ..sort((a, b) {
+        final by = strokes[a].box.left.compareTo(strokes[b].box.left);
+        return by == 0 ? a - b : by;
+      });
+    for (final index in order) {
+      final box = strokes[index].box;
+      if (all.isEmpty || box.left > all.last.to + _between) {
+        all.add((from: box.left, to: box.right));
+      } else if (box.right > all.last.to) {
+        all.last = (from: all.last.from, to: box.right);
+      }
+      _of[index] = all.length - 1;
+    }
+  }
+
+  static const _between = 1.5;
+
+  final List<Stroke> strokes;
+
+  /// From where to where each goes.
+  final List<({double from, double to})> all = [];
+
+  /// The word that each of the strokes is in.
+  late final List<int> _of = List.filled(strokes.length, 0);
+  int wordOf(int stroke) => _of[stroke];
+
+  /// The stroke that was made first of [word].
+  int firstOf(int word) => _of.indexOf(word);
+
+  /// On as many rows as it takes for none to go further than [most].
+  HandWrap within(double most) {
+    final words = <({int row, double back})>[];
+    var (row, left, back, needs) = (-1, 0.0, 0.0, 0.0);
+    for (final (:from, :to) in all) {
+      if (row < 0 || to - left > most) {
+        left = from;
+        back = ++row == 0 ? 0 : from;
+      }
+      words.add((row: row, back: back));
+      needs = math.max(needs, to - back);
+    }
+    return (words: words, rows: row + 1, needs: needs);
+  }
+
+  /// The ink as [wrap] has it, each row in the order it was written.
+  List<List<Stroke>> over(HandWrap wrap) {
+    if (wrap.rows == 1) return [strokes];
+    final rows = [for (var row = 0; row < wrap.rows; row++) <Stroke>[]];
+    for (final (index, one) in strokes.indexed) {
+      final (:row, :back) = wrap.words[_of[index]];
+      rows[row].add(back == 0 ? one : one.shifted(Offset(-back, 0)));
+    }
+    return rows;
+  }
 }
 
 /// The handwriting in planners as it's kept on this phone: each in a file of its own, read when

@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/storage/preferences.dart';
 import 'hand.dart';
+import 'hand_sheet.dart';
 import 'paint.dart';
 import 'things.dart';
 
@@ -431,7 +432,7 @@ class HandPadPainter extends CustomPainter {
   /// How far the line went along.
   final ValueListenable<double>? glide;
 
-  static (List<Stroke>, Color, Picture)? _settled;
+  late final _ink = _PadInk(ink, solid: solid, seen: seen);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -439,9 +440,9 @@ class HandPadPainter extends CustomPainter {
       ..save()
       ..scale(dot);
     for (final one in pad.loose) {
-      paintHandStroke(canvas, _toned(one), ink);
+      paintHandStroke(canvas, _ink.toned(one), ink);
     }
-    if (pad.now case final now? when pad.isFree) paintHandStroke(canvas, _toned(now), ink);
+    if (pad.now case final now? when pad.isFree) paintHandStroke(canvas, _ink.toned(now), ink);
     if (line case final line?) {
       final glide = this.glide?.value ?? 0;
       line.over(canvas, () {
@@ -450,8 +451,8 @@ class HandPadPainter extends CustomPainter {
         canvas
           ..save()
           ..translate(-glide, 0)
-          ..drawPicture(_picture);
-        if (pad.now case final now? when !pad.isFree) _stroke(canvas, _toned(now));
+          ..drawPicture(_ink.settled(pad.strokes));
+        if (pad.now case final now? when !pad.isFree) _ink.paint(canvas, now);
         canvas.restore();
         if (glide > 0.01) {
           // What went out on the left fades there.
@@ -472,35 +473,179 @@ class HandPadPainter extends CustomPainter {
     canvas.restore();
   }
 
-  Stroke _toned(Stroke one) =>
+  @override
+  bool shouldRepaint(HandPadPainter old) =>
+      old.pad != pad || old.dot != dot || old.ink != ink || !identical(old.line, line);
+}
+
+/// The ink of a pad as it's seen on its paper.
+class _PadInk {
+  const _PadInk(this.ink, {required this.solid, required this.seen});
+
+  /// Of what has no colour of its own.
+  final Color ink;
+  final bool solid;
+
+  /// Another colour where that one can't be seen.
+  final Color Function(Color color)? seen;
+
+  static (List<Stroke>, Color, Picture)? _settled;
+
+  Stroke toned(Stroke one) =>
       one.nib == Nib.marker || seen == null ? one : one.coloured(seen!(one.color));
 
-  void _stroke(Canvas canvas, Stroke one) => paintHandStroke(canvas, one, ink, solid: solid);
+  void paint(Canvas canvas, Stroke one) => paintHandStroke(canvas, toned(one), ink, solid: solid);
 
   /// Those that are there already, drawn once: there can be many.
-  Picture get _picture {
+  Picture settled(List<Stroke> strokes) {
     final paper = seen?.call(const Color(0xFF000000)) ?? const Color(0xFF000000);
     final key = Color.alphaBlend(ink, paper);
-    if (_settled case (final strokes, final color, final picture)
-        when identical(strokes, pad.strokes) && color == key) {
+    if (_settled case (final before, final color, final picture)
+        when identical(before, strokes) && color == key) {
       return picture;
     }
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder);
     for (final marks in const [true, false]) {
-      for (final one in pad.strokes) {
-        if ((one.nib == Nib.marker) == marks) _stroke(canvas, _toned(one));
+      for (final one in strokes) {
+        if ((one.nib == Nib.marker) == marks) paint(canvas, one);
       }
     }
     final picture = recorder.endRecording();
     _settled?.$3.dispose();
-    _settled = (pad.strokes, key, picture);
+    _settled = (strokes, key, picture);
     return picture;
+  }
+}
+
+/// The sheet that's written on with a phone in hand: a few rows of lined paper.
+class HandSheetPainter extends CustomPainter {
+  HandSheetPainter(
+    this.pad,
+    this.sheet, {
+    required this.dot,
+    required this.inset,
+    required this.top,
+    required this.paper,
+    required this.rule,
+    required this.hint,
+    required this.more,
+    this.lit,
+    this.ink = Hand.ink,
+    this.solid = false,
+    this.seen,
+  }) : super(repaint: Listenable.merge([pad, top]));
+
+  final HandPad pad;
+  final HandSheet sheet;
+
+  /// How large one of its millimetres is, and how far its rows are from its sides.
+  final double dot, inset;
+
+  /// The row that's seen first: it can be half of one while it's moved.
+  final ValueListenable<double> top;
+  final Color paper;
+  final Color rule;
+
+  /// Where nothing is written yet, and where it goes on after a row that's nearly full.
+  final Paragraph hint, more;
+
+  /// Behind the row that was written on last; null where that doesn't matter.
+  final Color? lit;
+  final Color ink;
+  final bool solid;
+  final Color Function(Color color)? seen;
+
+  late final _ink = _PadInk(ink, solid: solid, seen: seen);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const high = Hand.high;
+    final (strokes, from) = (pad.strokes, top.value);
+    final shown = size.height / (high * dot);
+    final last = sheet.lastOf(strokes);
+    final shape = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(18));
+    canvas
+      ..save()
+      ..clipRRect(shape)
+      ..drawColor(paper, BlendMode.srcOver)
+      ..save()
+      ..translate(inset, 0)
+      ..scale(dot)
+      ..translate(0, -from * high);
+    final side = inset / dot;
+    if (lit case final lit? when strokes.isNotEmpty) {
+      final row = sheet.rowNow(strokes);
+      canvas.drawRect(
+        Rect.fromLTRB(-side, row * high, size.width / dot, (row + 1) * high),
+        Paint()..color = lit,
+      );
+    }
+    final line = Paint()
+      ..color = rule
+      ..strokeWidth = 1.2 / dot;
+    for (var row = from.floor(); row < from + shown; row++) {
+      final y = row * high + Hand.foot;
+      canvas.drawLine(Offset(0, y), Offset(size.width / dot - 2 * side, y), line);
+    }
+    // Where the pen is now there are no words.
+    final now = pad.now;
+    void say(Paragraph words, int row) {
+      if (now != null && now.points.first.dy >= row * high - 3) return;
+      canvas
+        ..save()
+        ..translate(0, row * high)
+        ..scale(1 / HandBandPainter.fine)
+        ..drawParagraph(
+          words,
+          Offset(HandBandPainter.fine, (high * HandBandPainter.fine - words.height) / 2),
+        )
+        ..restore();
+    }
+
+    if (strokes.isEmpty) {
+      say(hint, 0);
+    } else if (sheet.filled(strokes, last) > 0.55) {
+      say(more, last + 1);
+    }
+    canvas.drawPicture(_ink.settled(strokes));
+    if (now != null) _ink.paint(canvas, now);
+    canvas.restore();
+    // There's more above, or below: how far along it is, at the side.
+    final all = math.max(last + 1.0, from + shown);
+    if (from > 0.02 || last + 1 > from + shown + 0.02) {
+      final (tall, room) = (math.max(18.0, size.height * shown / all), size.height - 16);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(size.width - 7, 8 + (room - tall) * from / (all - shown), 3, tall),
+          const Radius.circular(2),
+        ),
+        Paint()..color = rule.withValues(alpha: 0.45),
+      );
+    }
+    canvas
+      ..restore()
+      // Its own edge: the app around it can be as light as paper.
+      ..drawRRect(
+        shape.deflate(0.6),
+        Paint()
+          ..color = rule
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
   }
 
   @override
-  bool shouldRepaint(HandPadPainter old) =>
-      old.pad != pad || old.dot != dot || old.ink != ink || !identical(old.line, line);
+  bool shouldRepaint(HandSheetPainter old) =>
+      !identical(old.sheet, sheet) ||
+      old.pad != pad ||
+      old.dot != dot ||
+      old.paper != paper ||
+      old.rule != rule ||
+      old.lit != lit ||
+      old.ink != ink ||
+      old.hint != hint ||
+      old.more != more;
 }
 
 /// The line that's written on, lighter than the rest: what's on it is seen through.

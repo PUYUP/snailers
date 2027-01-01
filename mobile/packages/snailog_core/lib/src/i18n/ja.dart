@@ -683,6 +683,7 @@ const japanese = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       '作りながらライブをするか、作品にかかった時間を書きましょう。',
   'Go on filming': '撮影を続ける',
+  'Go on here': '続きはここに',
   'Go on recording': '続きを録音する',
   'Go on with another': '別のマステで続ける',
   'Goes on recording without internet': 'ネットが切れても録音は続きます',

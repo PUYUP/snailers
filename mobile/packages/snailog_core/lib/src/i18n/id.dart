@@ -718,6 +718,7 @@ const indonesian = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Live selagi berkarya, atau tulis di karyamu berapa lama membuatnya.',
   'Go on filming': 'Lanjut rekam video',
+  'Go on here': 'Lanjut di sini',
   'Go on recording': 'Lanjut rekam',
   'Go on with another': 'Lanjut dengan yang lain',
   'Goes on recording without internet': 'Tetap merekam walau internet putus',

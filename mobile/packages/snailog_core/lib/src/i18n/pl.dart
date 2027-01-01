@@ -721,6 +721,7 @@ const polish = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Zacznij live podczas tworzenia albo zapisz przy pracy, ile trwała.',
   'Go on filming': 'Nagrywaj dalej',
+  'Go on here': 'Pisz dalej tutaj',
   'Go on recording': 'Nagrywaj dalej',
   'Go on with another': 'Dalej z innym',
   'Goes on recording without internet': 'Nagrywa dalej bez internetu',

@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Rect
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.BatteryManager
@@ -42,6 +43,10 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                     result.success(null)
                 }
                 "bells" -> bells(result)
+                "edges" -> {
+                    edges(call.arguments())
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -86,6 +91,16 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                 ).apply { enableVibration(loud) }
             },
         )
+    }
+
+    /**
+     * Where a line can begin at the very side of the screen, left, top, right and bottom: that's
+     * no swipe back there. Android lets that be for 200 dp of its height.
+     */
+    private fun edges(at: List<Int>?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        activity.window.decorView.systemGestureExclusionRects =
+            if (at?.size == 4) listOf(Rect(at[0], at[1], at[2], at[3])) else emptyList()
     }
 
     /**

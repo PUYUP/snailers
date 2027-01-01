@@ -685,6 +685,7 @@ const korean = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       '만들면서 라이브를 하거나, 작품에 걸린 시간을 적어 보세요.',
   'Go on filming': '계속 촬영',
+  'Go on here': '여기에 이어서',
   'Go on recording': '이어서 녹음',
   'Go on with another': '다른 테이프로 계속하기',
   'Goes on recording without internet': '인터넷이 끊겨도 계속 녹음해요',

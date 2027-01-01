@@ -672,6 +672,7 @@ const chinese = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       '邊做邊直播，或在作品上寫下花了多久。',
   'Go on filming': '繼續錄影',
+  'Go on here': '從這裡接著寫',
   'Go on recording': '繼續錄音',
   'Go on with another': '換一捲繼續',
   'Goes on recording without internet': '沒有網路也會繼續錄',

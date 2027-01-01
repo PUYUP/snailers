@@ -293,13 +293,19 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - **Nama bagian** ("Gaya planner" → "Bagian" → "Nama bagian"): `PlanLook.names`, paling panjang 24 huruf, untuk semua
     halaman planner itu. Hanya bagian yang punya judul di halamannya (`PlanPage.headedOn`). Judul yang digeser atau
     diwarnai sendiri tetap ikut ganti nama (tanda `plan.told.<bagian>`); yang ditulisi sendiri di halamannya tetap.
-  - **Tulisan tangan** (`hand.dart`, `hand_pad.dart`, `planner_ink.dart`): jadwal, tugas, dan catatan bisa ditulis dengan jari
+  - **Tulisan tangan** (`hand.dart`, `hand_pad.dart`, `hand_sheet.dart`, `planner_ink.dart`, `planner_writing.dart`): jadwal, tugas, dan catatan bisa ditulis dengan jari
     atau pena. Goresannya disimpan di entrinya (`PlanEntry.hand`, `Routine.hand`: per baris, dalam milimeter, baris setinggi
     `Hand.high`), jadi ikut ke himpunan, daftar, kartu Beranda, PDF, dan HP lain. `text` berisi hasil bacanya, untuk pengingat,
     pencarian, dan kotak bulan yang terlalu kecil.
-    - HP: ketuk baris, halaman mendekat sampai barisnya 76 dp, panel pena di bawah halaman. Tulisan yang sampai ke ujung
-      bergeser ke kiri; setelah pindah baris, seluruhnya dikecilkan sampai muat. Tablet: pena langsung menulis di halaman,
-      jari menggeser (bisa diganti), dan kalau rebah ada dua hari berdampingan. Dua jari selalu menggeser dan memperbesar.
+    - HP: ketuk baris, lalu tulis di lembar bergaris di dasar layar (`planner_writing.dart`), selebar layar, 2 sampai 4 baris
+      (catatan sampai 5; baris 74 dp untuk jari, 60 dp untuk pena). Lembar itu tidak pernah bergeser selama pena menulis; baru
+      kalau baris terakhirnya hampir penuh dan pena berhenti, baris itu naik ke atas. Di halaman di atasnya semua baris langsung
+      disambung jadi satu baris planner yang dikecilkan sampai muat (`HandSheet` di `hand_sheet.dart`). Catatan: baris yang
+      penuh menyambung ke bawahnya, yang pendek tetap ganti baris. Yang disimpan tetap baris planner, jadi bisa dibuka di HP
+      atau tablet mana saja. Alat ada di atas lembarnya, supaya tangan tidak menyenggolnya. Di Android tepi lembar tidak
+      dianggap gestur kembali (`Phone.edges`). Jari di halaman hanya menggeser dan memilih baris.
+    - Tablet: pena langsung menulis di halaman, jari menggeser (bisa diganti), dan kalau rebah ada dua hari berdampingan.
+      Tulisan yang sampai ke ujung baris bergeser ke kiri. Dua jari selalu menggeser dan memperbesar.
     - Baris kosong dibuka dengan cara yang dipakai terakhir (`PenCase.byHand`). Tinta di atas huruf menggantikannya, dan
       sebaliknya, dengan "Batalkan". Goresan di luar baris tetap coretan (`Ink`) di halaman itu: tidak dibaca, bukan tugas.
     - Dibaca HP sendiri lewat saluran `snailog/hand` (`hand_reader.dart`): Android `HandReading.kt` (ML Kit, sekitar 20 MB per

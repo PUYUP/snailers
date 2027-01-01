@@ -10,6 +10,7 @@ import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/hand.dart';
 import 'package:snailog_core/src/features/canvas/hand_pad.dart';
 import 'package:snailog_core/src/features/canvas/hand_reader.dart';
+import 'package:snailog_core/src/features/canvas/hand_sheet.dart';
 import 'package:snailog_core/src/features/canvas/plan_page.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
 import 'package:snailog_core/src/features/canvas/planner.dart';
@@ -62,7 +63,8 @@ class _Bell extends PlanBell {
   Future<bool> isExact() async => true;
 }
 
-/// Writing in a planner with a finger or a pen, on the page itself.
+/// Writing in a planner with a finger or a pen: on the page itself, or with a phone in hand on a
+/// sheet below it.
 void main() {
   setUpAll(() => loadLetters(always: true));
   final day = DateTime(2027, 1, 6);
@@ -182,8 +184,25 @@ void main() {
   /// A point of the page on the screen; and of the line that's written on.
   Offset onPage(WidgetTester tester, Offset page) =>
       tester.renderObject<RenderBox>(ink()).localToGlobal(page * painter(tester).dot);
-  Offset onLine(WidgetTester tester, Offset at) =>
-      onPage(tester, painter(tester).line!.onPage(at - Offset(painter(tester).glide!.value, 0)));
+
+  /// The sheet of a phone, and a point of it: of one of its rows, as they are seen now.
+  Finder sheet() =>
+      find.byWidgetPredicate((one) => one is CustomPaint && one.painter is HandSheetPainter);
+  HandSheetPainter paper(WidgetTester tester) =>
+      tester.widget<CustomPaint>(sheet()).painter! as HandSheetPainter;
+  HandPad pad(WidgetTester tester) => paper(tester).pad;
+  Offset onSheet(WidgetTester tester, Offset at, {int row = 0}) {
+    final HandSheetPainter(:dot, :inset, :top) = paper(tester);
+    return tester
+        .renderObject<RenderBox>(sheet())
+        .localToGlobal(Offset(at.dx * dot + inset, (at.dy + (row - top.value) * Hand.high) * dot));
+  }
+
+  /// What's on the page of the line that's open.
+  Words? seen(WidgetTester tester) => [
+    for (final one in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
+      if (one.painter case final WrittenPainter painter) painter.words,
+  ].firstOrNull;
 
   var pointer = 50;
 
@@ -205,8 +224,18 @@ void main() {
     }
   }
 
-  Future<void> write(WidgetTester tester, String text, {double from = 2}) =>
-      draw(tester, writtenRow(text), (point) => onLine(tester, point + Offset(from, 0)));
+  Future<void> write(
+    WidgetTester tester,
+    String text, {
+    double from = 1,
+    int row = 0,
+    PointerDeviceKind kind = PointerDeviceKind.touch,
+  }) => draw(
+    tester,
+    writtenRow(text),
+    (point) => onSheet(tester, point + Offset(from, 0), row: row),
+    kind: kind,
+  );
 
   /// Until it's on the screen: what's kept is there at once, what's told of it a moment later.
   Future<void> until(WidgetTester tester, Finder what) =>
@@ -225,83 +254,141 @@ void main() {
 
   DayPlan plan([DateTime? on]) => shelf.plans.on('b1', on ?? day);
 
-  testWidgets('a line by finger: near, kept, read, and on to the next', (tester) async {
+  testWidgets('a line by finger: on a sheet that stays, and one line on the page', (tester) async {
     appLanguage = AppLanguage.indonesian;
     await begin(tester, entries: [one(PlanKind.task, 0, 'Siram bonsai')]);
     await shot(tester, 'ink1');
     await press(tester, 'Tugas, Tulis di sini');
-    // The line is high enough for a finger, and the keyboard stays away.
-    final line = painter(tester).line!;
-    final high = (onLine(tester, const Offset(0, Hand.high)) - onLine(tester, Offset.zero)).dy;
-    expect(high, closeTo(76, 1));
-    expect(line.words.id, 'plan.task.1');
+    // Three rows that are high enough for a finger, and the keyboard stays away.
+    final HandSheetPainter(:dot, :top) = paper(tester);
+    expect(Hand.high * dot, closeTo(74, 1));
+    expect(tester.getSize(sheet()), const Size(340, 222));
+    expect(pad(tester).spot!.slot, 'plan.task.1');
     expect(tester.testTextInput.isVisible, isFalse);
     await shot(tester, 'ink2');
     reader.says = ['Beli pakan siput', 'Beli pakan siplit'];
     await write(tester, 'Beli pakan');
     await shot(tester, 'ink3');
+    final corner = tester.getTopLeft(sheet());
+    final first = seen(tester)!;
     await tester.pump(const Duration(milliseconds: 460));
     await settle(tester, 3);
-    // It went along to the left, or the page did: there's room to write on.
-    await shot(tester, 'ink4');
-    await write(tester, 'siput', from: Hand.widthOf(writtenRow('Beli pakan')) + 5);
+    // On to the row below it: nothing has moved.
+    await write(tester, 'siput', row: 1);
     await settle(tester, 6);
+    await shot(tester, 'ink4');
+    expect(tester.getTopLeft(sheet()), corner);
+    expect(top.value, 0);
+    // On the page it's one line, and as large as there's room for.
+    final whole = seen(tester)!;
+    expect(whole.hand!.strokes.length, greaterThan(first.hand!.strokes.length));
+    expect(whole.pose.at.dy, closeTo(first.pose.at.dy, 0.01));
     expect(find.text('Terbaca “Beli pakan siput”'), findsOneWidget);
     await becomes(tester, () => plan().tasks[1]?.text, 'Beli pakan siput');
     final before = plan().tasks[1]!;
-    expect(before.hand!.rows.single, hasLength(greaterThan(10)));
-    // On to the next one.
+    expect(before.hand!.rows.single, hasLength(pad(tester).strokes.length));
+    expect(
+      before.hand!.width,
+      closeTo(
+        Hand.widthOf(writtenRow('Beli pakan')) + Hand.widthOf(writtenRow('siput')) + HandSheet.gap,
+        2,
+      ),
+    );
+    // On to the next one: the sheet is empty for it.
     await tester.tap(find.byTooltip('Selesai, baris berikutnya'));
     await settle(tester, 6);
-    expect(painter(tester).line!.words.id, 'plan.task.2');
-    expect(painter(tester).pad.strokes, isEmpty);
+    expect(pad(tester).spot!.slot, 'plan.task.2');
+    expect(pad(tester).strokes, isEmpty);
     await shot(tester, 'ink5');
     // Away from an empty one: as it was before.
     await tester.tap(find.byTooltip('Selesai, baris berikutnya'));
     await settle(tester, 8);
-    expect(painter(tester).line, isNull);
+    expect(sheet(), findsNothing);
     expect(find.text('Tambah tugas'), findsOneWidget);
     await shot(tester, 'ink6');
     expect(plan().tasks[1]!.id, before.id);
     expect(plan().tasks.keys, [0, 1]);
+    // Opened again it's on the sheet as it was written, and closing it changes nothing.
+    await press(tester, 'Tugas, Beli pakan siput');
+    expect(pad(tester).strokes, hasLength(before.hand!.rows.single.length));
+    expect(paper(tester).sheet.lastOf(pad(tester).strokes), 1);
+    await shot(tester, 'ink13');
+    await tester.tap(find.byTooltip('Kembali'));
+    await settle(tester, 8);
+    expect(plan().tasks[1]!.hand!.mark, before.hand!.mark);
+  });
+
+  testWidgets('more than the sheet has rows for: it goes up when the pen rests', (tester) async {
+    await begin(tester);
+    await press(tester, 'Task, Write here');
+    final top = paper(tester).top;
+    for (var row = 0; row < 3; row++) {
+      await write(tester, 'Beli pakan', row: row);
+    }
+    // Not while someone is writing.
+    expect(top.value, 0);
+    await settle(tester, 8);
+    expect(top.value, 2);
+    await write(tester, 'siput', row: 3);
+    await settle(tester, 8);
+    expect(top.value, 2);
+    await shot(tester, 'ink14');
+    await becomes(
+      tester,
+      () => plan().tasks[0]?.hand?.rows.single.length,
+      writtenRow('Beli pakan').length * 3 + writtenRow('siput').length,
+    );
+    // Two fingers bring back what's above; what the first one began is no ink.
+    final strokes = pad(tester).strokes.length;
+    final middle = onSheet(tester, const Offset(20, 2), row: 2);
+    final a = await tester.startGesture(middle, pointer: 901);
+    await a.moveBy(const Offset(4, 0));
+    final b = await tester.startGesture(middle + const Offset(60, 0), pointer: 902);
+    await a.moveBy(const Offset(0, 150));
+    await b.moveBy(const Offset(0, 150));
+    await a.up();
+    await b.up();
+    await settle(tester, 4);
+    expect(pad(tester).strokes, hasLength(strokes));
+    expect(top.value, 0);
   });
 
   testWidgets('taking back, rubbing out, and the bin', (tester) async {
     await begin(tester);
     await press(tester, 'Task, Write here');
     await write(tester, 'Hill');
-    final pad = painter(tester).pad;
-    final count = pad.strokes.length;
+    final HandPad(:strokes) = pad(tester);
+    final count = strokes.length;
     expect(count, greaterThan(3));
     await tester.tap(find.byTooltip('Undo'));
     await settle(tester, 1);
-    expect(pad.strokes, hasLength(count - 1));
+    expect(pad(tester).strokes, hasLength(count - 1));
     await tester.tap(find.byTooltip('Redo'));
     await settle(tester, 1);
-    expect(pad.strokes, hasLength(count));
+    expect(pad(tester).strokes, hasLength(count));
     // Rubbed out from left to right: nothing is left, and that can be taken back as well.
     await press(tester, 'Erase');
-    final finger = await tester.startGesture(onLine(tester, const Offset(1, 7)));
+    final finger = await tester.startGesture(onSheet(tester, const Offset(1, 7)));
     for (var x = 1.0; x < 40; x += 0.5) {
-      await finger.moveTo(onLine(tester, Offset(x, 7)));
+      await finger.moveTo(onSheet(tester, Offset(x, 7)));
     }
     await finger.up();
     await settle(tester, 1);
-    expect(pad.strokes, isEmpty);
+    expect(pad(tester).strokes, isEmpty);
     await tester.tap(find.byTooltip('Undo'));
     await settle(tester, 1);
-    expect(pad.strokes, hasLength(count));
+    expect(pad(tester).strokes, hasLength(count));
     await becomes(tester, () => plan().tasks[0]?.isUnread, true);
     // On the next line it's taken back on the one before.
     await tester.tap(find.byTooltip('Done, next line'));
     await settle(tester, 4);
-    expect(pad.spot!.slot, 'plan.task.1');
+    expect(pad(tester).spot!.slot, 'plan.task.1');
     await tester.tap(find.byTooltip('Undo'));
     await settle(tester, 1);
-    expect(pad.spot!.slot, 'plan.task.0');
+    expect(pad(tester).spot!.slot, 'plan.task.0');
     await tester.tap(find.byTooltip('Redo'));
     await settle(tester, 4);
-    expect(pad.strokes, hasLength(count));
+    expect(pad(tester).strokes, hasLength(count));
     // Off the page with it, and back.
     await tester.tap(find.byTooltip('Take this line off'));
     await becomes(tester, () => plan().tasks, isEmpty);
@@ -399,37 +486,173 @@ void main() {
     await becomes(tester, () => plan().tasks[0]?.text, 'Hill');
   });
 
-  testWidgets('a note in more rows, moved with two fingers', (tester) async {
+  testWidgets('a note: its rows are those of the page', (tester) async {
     reader.says = ['Hill'];
     await begin(tester);
     await press(tester, 'Notes, Write here');
-    expect(painter(tester).line!.row, 0);
+    // Higher than for one line.
+    expect(tester.getSize(sheet()).height, 74 * 4);
     await write(tester, 'Hill');
-    await tester.tap(find.byTooltip('Done, next line'));
-    await settle(tester, 4);
-    expect(painter(tester).line!.row, 1);
-    await write(tester, 'Till');
+    await write(tester, 'Till', row: 1);
+    await settle(tester, 6);
+    expect(pad(tester).spot!.slot, PlanPage.noteId);
     await shot(tester, 'ink11');
-    // Two fingers are for the page: what the first one began is no ink.
-    final strokes = painter(tester).pad.strokes.length;
-    final middle = onLine(tester, const Offset(20, 6));
-    final a = await tester.startGesture(middle, pointer: 901);
-    await a.moveBy(const Offset(4, 0));
-    final b = await tester.startGesture(middle + const Offset(60, 0), pointer: 902);
-    await a.moveBy(const Offset(30, 0));
-    await b.moveBy(const Offset(-30, 0));
-    await a.up();
-    await b.up();
-    expect(painter(tester).pad.strokes, hasLength(strokes));
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Done'));
     await becomes(tester, () => plan().note?.hand?.rows.length, 2);
     await becomes(tester, () => plan().note!.text, 'Hill\nHill');
     await settle(tester, 6);
+    expect(sheet(), findsNothing);
     await shot(tester, 'ink12');
-    // A tap on a row opens that row.
+    // Opened again: a row of it goes with the bin, the one that was written on last.
     await press(tester, RegExp('^Notes, Hill'));
-    expect(painter(tester).line, isNotNull);
+    expect(pad(tester).strokes, hasLength(plan().note!.hand!.strokes.length));
+    final row = plan().note!.hand!.rows.first.length;
+    await write(tester, 'Hill', row: 2);
+    await settle(tester, 2);
+    await tester.tap(find.byTooltip('Clear this row'));
+    await settle(tester, 2);
+    await tester.tap(find.byTooltip('Clear this row'));
+    await settle(tester, 2);
+    expect(pad(tester).strokes, hasLength(row));
+    await tester.tap(find.byTooltip('Done'));
+    await becomes(tester, () => plan().note?.hand?.rows.length, 1);
   });
+
+  testWidgets('a pen on a phone: the hand that holds it writes nothing', (tester) async {
+    const pen = PointerDeviceKind.stylus;
+    await begin(tester, size: const Size(412, 915));
+    // Along a line of the page it means to write there.
+    final at = tester.getCenter(said('Task, Write here').first);
+    final begins = await tester.startGesture(at, kind: pen);
+    for (var i = 1; i < 12; i++) {
+      await begins.moveBy(const Offset(4, 0.3));
+    }
+    await begins.up();
+    await settle(tester, 6);
+    final slot = pad(tester).spot!.slot;
+    expect(slot, startsWith('plan.task.'));
+    await write(tester, 'Hill', kind: pen);
+    await settle(tester, 2);
+    final count = pad(tester).strokes.length;
+    expect(count, writtenRow('Hill').length);
+    // A finger doesn't any more, until it's told to.
+    await write(tester, 'Hill', row: 1);
+    expect(pad(tester).strokes, hasLength(count));
+    await shot(tester, 'ink15');
+    await press(tester, 'Finger moves the page');
+    await write(tester, 'Hill', row: 1);
+    expect(pad(tester).strokes, hasLength(count * 2));
+    // With that hand on the glass the pen still writes, and the hand leaves nothing.
+    final hand = await tester.startGesture(onSheet(tester, const Offset(50, 30)), pointer: 950);
+    await write(tester, 'Hill', row: 2, kind: pen);
+    await hand.up();
+    expect(pad(tester).strokes, hasLength(count * 3));
+    // Smaller rows from the next line on.
+    await tester.tap(find.byTooltip('Done, next line'));
+    await settle(tester, 6);
+    expect(Hand.high * paper(tester).dot, closeTo(74, 1));
+    await press(tester, 'Finger writes');
+    await write(tester, 'Hill', kind: pen);
+    await tester.tap(find.byTooltip('Done, next line'));
+    await settle(tester, 6);
+    expect(Hand.high * paper(tester).dot, closeTo(60, 1));
+    await shot(tester, 'ink16');
+  });
+
+  testWidgets('a phone that’s turned while someone writes', (tester) async {
+    reader.says = ['Beli pakan siput'];
+    await begin(tester);
+    await press(tester, 'Task, Write here');
+    await write(tester, 'Beli pakan');
+    await write(tester, 'siput', row: 1);
+    await settle(tester, 2);
+    final count = pad(tester).strokes.length;
+    tester.view.physicalSize = const Size(800, 360);
+    await settle(tester, 6);
+    expect(tester.takeException(), isNull);
+    await shot(tester, 'ink17');
+    // All of it in one row now.
+    expect(pad(tester).strokes, hasLength(count));
+    expect(paper(tester).sheet.lastOf(pad(tester).strokes), 0);
+    await write(tester, 'Hill', from: 90);
+    await settle(tester, 4);
+    tester.view.physicalSize = const Size(360, 800);
+    await settle(tester, 6);
+    await shot(tester, 'ink18');
+    final HandSheetPainter(sheet: now, pad: HandPad(:strokes)) = paper(tester);
+    expect(now.lastOf(strokes), greaterThan(0));
+    expect(Hand.widthOf(strokes), lessThan(now.room + 1));
+    await tester.tap(find.byTooltip('Back'));
+    await becomes(
+      tester,
+      () => plan().tasks[0]?.hand?.rows.single.length,
+      count + writtenRow('Hill').length,
+    );
+  });
+
+  for (final each in [PlanEach.week, PlanEach.month, PlanEach.year]) {
+    testWidgets('a sheet for the page of a ${each.name}', (tester) async {
+      await begin(tester, each: each);
+      await press(tester, RegExp('Write here'));
+      await write(tester, 'Beli pakan');
+      await write(tester, 'siput', row: 1);
+      await settle(tester, 6);
+      await shot(tester, 'ink4${each.index}');
+      // So near that the line can be read.
+      expect(seen(tester), isNotNull);
+      await tester.tap(find.byTooltip('Back'));
+      await becomes(
+        tester,
+        () => shelf.plans.entries.values.singleOrNull?.hand?.strokes.length,
+        writtenRow('Beli pakan').length + writtenRow('siput').length,
+      );
+      await settle(tester, 6);
+      await shot(tester, 'ink5${each.index}');
+    });
+  }
+
+  for (final (name, size, large) in [
+    ('small', Size(360, 640), 1.0),
+    ('small, large letters', Size(360, 640), 1.3),
+    ('lying down, small', Size(640, 360), 1.0),
+    ('lying down, large letters', Size(915, 412), 1.3),
+  ]) {
+    testWidgets('a sheet on a phone that’s $name', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = large;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await begin(
+        tester,
+        size: size,
+        look: const PlanLook(paper: Color(0xFF2E2A33)),
+        entries: [
+          one(PlanKind.plan, 540, 'x', hand: written('Beli pakan siput dan pasir halus sekali')),
+        ],
+      );
+      await press(tester, RegExp(r'\bx$'));
+      await shot(tester, 'ink30${size.width.round()}${large == 1 ? '' : 'l'}');
+      expect(tester.takeException(), isNull);
+      // It's where the words end: there's room to go on.
+      final HandSheetPainter(sheet: laid, pad: HandPad(:strokes), :top) = paper(tester);
+      final end = laid.lastOf(strokes);
+      expect(end, lessThan(top.value + tester.getSize(sheet()).height / 60));
+      final free = laid.filled(strokes, end) > 0.6;
+      await write(
+        tester,
+        'Hill',
+        row: free ? end + 1 : end,
+        from: free ? 1 : Hand.widthOf(laid.rowsOf(strokes)[end]) + 4,
+      );
+      await settle(tester, 6);
+      await shot(tester, 'ink31${size.width.round()}${large == 1 ? '' : 'l'}');
+      await tester.tap(find.byTooltip('Back'));
+      await becomes(
+        tester,
+        () => plan().plans.single.hand?.rows.single.length,
+        written('Beli pakan siput dan pasir halus sekali').rows.single.length +
+            writtenRow('Hill').length,
+      );
+    });
+  }
 
   for (final down in [false, true]) {
     testWidgets('a tablet ${down ? 'lying down' : 'upright'}: a pen writes right away', (

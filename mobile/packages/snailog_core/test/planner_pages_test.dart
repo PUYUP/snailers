@@ -858,7 +858,14 @@ void main() {
     await save(tester, 'pb4');
     await press(tester, 'water the plants');
     await becomes(tester, () => plan().tasks[1]!.done, true);
-    await shows((all) => (all['plan.box.1']! as Sticker).pale && all['plan.tick.1'] is Ink);
+    await shows(
+      (all) =>
+          all['plan.tick.1'] is Ink &&
+          switch (all['plan.box.1']) {
+            Sticker(:final pale) => pale,
+            _ => false,
+          },
+    );
     await settle(tester, 12);
     await save(tester, 'pb5');
 
