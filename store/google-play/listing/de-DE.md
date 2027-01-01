@@ -35,6 +35,7 @@ GESTALTE OHNE PAPIER
 
 PLANE DEINE TAGE
 • Eine Seite für jeden Tag, jede Woche, jeden Monat oder jedes Jahr: Zeitplan, Aufgaben, Gewohnheiten, Stimmung und Notizen
+• Tippe oder schreib von Hand auf die Zeilen, mit Stift oder Finger: Es bleibt deine eigene Handschrift
 • Planer sammeln: Arbeit und Hobby nebeneinander in einer Woche, Wochen im Monat, Monate im Jahr
 • Erinnerungen klingeln auf deinem Handy, auch ohne Internet
 • Verschiebe, drehe und färbe jeden Teil, ändere seine Größe und klebe Washi und Sticker dazu

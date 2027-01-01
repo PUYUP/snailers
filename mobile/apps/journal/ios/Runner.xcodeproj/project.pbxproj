@@ -11,6 +11,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		5A11060B2F00A10000C0DE02 /* ThingsInPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A11060B2F00A10000C0DE01 /* ThingsInPhoto.swift */; };
+		5A11060C2F00A10000C0DE02 /* HandReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A11060C2F00A10000C0DE01 /* HandReading.swift */; };
 		5A11060B2F00A10000C0DF02 /* Film.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A11060B2F00A10000C0DF01 /* Film.swift */; };
 		5A11060B2F00A10000C0DF04 /* Phone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A11060B2F00A10000C0DF03 /* Phone.swift */; };
 		5A11060C2F00A10000C0DF04 /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A11060C2F00A10000C0DF03 /* Recording.swift */; };
@@ -54,6 +55,7 @@
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		5A11060B2F00A10000C0DE01 /* ThingsInPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThingsInPhoto.swift; sourceTree = "<group>"; };
+		5A11060C2F00A10000C0DE01 /* HandReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandReading.swift; sourceTree = "<group>"; };
 		5A11060B2F00A10000C0DF01 /* Film.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Film.swift; sourceTree = "<group>"; };
 		5A11060B2F00A10000C0DF03 /* Phone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phone.swift; sourceTree = "<group>"; };
 		5A11060C2F00A10000C0DF03 /* Recording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
@@ -133,6 +135,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				5A11060B2F00A10000C0DE01 /* ThingsInPhoto.swift */,
+				5A11060C2F00A10000C0DE01 /* HandReading.swift */,
 				5A11060B2F00A10000C0DF01 /* Film.swift */,
 				5A11060B2F00A10000C0DF03 /* Phone.swift */,
 				5A11060C2F00A10000C0DF03 /* Recording.swift */,
@@ -298,6 +301,7 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				5A11060B2F00A10000C0DE02 /* ThingsInPhoto.swift in Sources */,
+				5A11060C2F00A10000C0DE02 /* HandReading.swift in Sources */,
 				5A11060B2F00A10000C0DF02 /* Film.swift in Sources */,
 				5A11060B2F00A10000C0DF04 /* Phone.swift in Sources */,
 				5A11060C2F00A10000C0DF04 /* Recording.swift in Sources */,

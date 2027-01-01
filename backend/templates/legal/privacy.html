@@ -20,7 +20,7 @@
         <li><b>Your profile:</b> the name, @handle, picture and words about yourself that you fill in. Everyone on snailog can see these.</li>
         <li><b>What you add:</b> materials, tools, creations, photos, notes, purchases and prices, time spent, and your live sessions.</li>
         {% if digital %}<li><b>Your digital journals:</b> the pages you decorate, the photos on them, the stickers, stamps, washi and paper you make, and how long you worked on a page. How you made a page is recorded with it, also what you took away again.</li>
-        <li><b>Your planner:</b> your plans, tasks, notes, habits and moods, so you find them on every phone you use. We use them for nothing else.</li>
+        <li><b>Your planner:</b> your plans, tasks, notes, habits and moods, and what you write in it by hand, so you find them on every phone you use. We use them for nothing else.</li>
         <li><b>Your recordings:</b> the sound{% if video %} and video{% endif %} you record of your journaling stays on your phone. We only get what you share with others, and what you keep in the cloud with PRO + Recording. If you record with two phones, the sound passes through our server to your main phone. It's deleted from there when it arrives, or after 30 days.</li>{% endif %}
         <li><b>What you do with others' creations:</b> likes, collected creations, stickers, follows, blocks and reports.</li>{% if digital %}
         <li><b>Your country and your language:</b> the country follows from the time zone your phone is set to. We use both to show you first what's made near you and in your language. We never learn your exact place, and nobody else sees this.</li>{% endif %}
@@ -44,7 +44,7 @@
       <h2>Camera, photos and microphone</h2>
       <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note{% if digital %} or record your journaling{% endif %}; your phone or browser turns {% if digital %}a spoken note{% else %}it{% endif %} into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound{% if digital %} of it{% endif %}.</p>
       {% if digital %}<p>A recording starts only when you tap the button for it. Sound goes on when your screen is off or you're in another app, and your phone shows a notification all that time{% if video %}; a video pauses{% endif %}. It picks up everything nearby, so tell the people around you before you record or share.</p>{% endif %}
-      {% if digital %}<p>Cutting something out of a photo and making a video of a page happen on your phone. On Android, Google Play services downloads what's needed for cutting out once.</p>{% endif %}
+      {% if digital %}<p>Cutting something out of a photo, turning your handwriting into text and making a video of a page happen on your phone: your photos and what you wrote aren't sent to anyone for that. On Android, Google's ML Kit does the first two. It downloads what it needs once, and sends Google figures about how it runs, such as the kind of phone, the version of the app, the language and how long it took, with a random number for your copy of the app.</p>{% endif %}
     </section>
 
     <section>

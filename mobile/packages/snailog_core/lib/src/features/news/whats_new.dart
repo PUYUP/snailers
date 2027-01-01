@@ -93,9 +93,7 @@ class WhatsNewSheet extends StatelessWidget {
       ),
       (
         Icons.event_note_outlined,
-        tr(
-          'A planner for the day, week, month or year, where the larger ones gather the smaller ones.',
-        ),
+        tr('A planner for the day, week, month or year: type, or write on the lines by hand.'),
       ),
       (
         Icons.content_cut_rounded,

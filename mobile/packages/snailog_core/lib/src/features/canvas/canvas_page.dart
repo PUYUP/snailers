@@ -129,6 +129,7 @@ part 'planner_gather.dart';
 part 'planner_ink.dart';
 part 'planner_page.dart';
 part 'planner_paper.dart';
+part 'planner_penned.dart';
 part 'planner_sheets.dart';
 part 'planner_start.dart';
 part 'planners_page.dart';

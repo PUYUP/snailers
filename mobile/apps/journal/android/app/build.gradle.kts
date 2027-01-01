@@ -72,4 +72,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Finds what's in a photo, on the phone itself; its model comes with Google Play services.
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    // Reads handwriting, on the phone itself; a language is fetched once, when somebody writes.
+    implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
 }

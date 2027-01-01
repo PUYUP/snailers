@@ -35,6 +35,7 @@ DECORA SIN PAPEL
 
 PLANIFICA TUS DÍAS
 • Una página por día, semana, mes o año: horario, tareas, hábitos, ánimo y notas
+• Escribe con teclado o a mano sobre las líneas, con lápiz óptico o con el dedo: se queda tu propia letra
 • Reúne agendas: trabajo y hobby juntos en una semana, las semanas en un mes, los meses en un año
 • Los recordatorios suenan en tu teléfono, también sin internet
 • Mueve, gira, cambia el color y el tamaño de cada parte, y añade washi y stickers

@@ -289,6 +289,21 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - **Nama bagian** ("Gaya planner" → "Bagian" → "Nama bagian"): `PlanLook.names`, paling panjang 24 huruf, untuk semua
     halaman planner itu. Hanya bagian yang punya judul di halamannya (`PlanPage.headedOn`). Judul yang digeser atau
     diwarnai sendiri tetap ikut ganti nama (tanda `plan.told.<bagian>`); yang ditulisi sendiri di halamannya tetap.
+  - **Tulisan tangan** (`hand.dart`, `hand_pad.dart`, `planner_ink.dart`): jadwal, tugas, dan catatan bisa ditulis dengan jari
+    atau pena. Goresannya disimpan di entrinya (`PlanEntry.hand`, `Routine.hand`: per baris, dalam milimeter, baris setinggi
+    `Hand.high`), jadi ikut ke himpunan, daftar, kartu Beranda, PDF, dan HP lain. `text` berisi hasil bacanya, untuk pengingat,
+    pencarian, dan kotak bulan yang terlalu kecil.
+    - HP: ketuk baris, halaman mendekat sampai barisnya 76 dp, panel pena di bawah halaman. Tulisan yang sampai ke ujung
+      bergeser ke kiri; setelah pindah baris, seluruhnya dikecilkan sampai muat. Tablet: pena langsung menulis di halaman,
+      jari menggeser (bisa diganti), dan kalau rebah ada dua hari berdampingan. Dua jari selalu menggeser dan memperbesar.
+    - Baris kosong dibuka dengan cara yang dipakai terakhir (`PenCase.byHand`). Tinta di atas huruf menggantikannya, dan
+      sebaliknya, dengan "Batalkan". Goresan di luar baris tetap coretan (`Ink`) di halaman itu: tidak dibaca, bukan tugas.
+    - Dibaca HP sendiri lewat saluran `snailog/hand` (`hand_reader.dart`): Android `HandReading.kt` (ML Kit, sekitar 20 MB per
+      bahasa, diambil sekali lewat Wi-Fi, atau saat diminta), iOS `HandReading.swift` (Vision, tanpa unduhan). Bahasanya bahasa
+      aplikasi. Yang belum terbaca dicoba lagi saat planner dibuka, juga yang ditulis di HP lain.
+    - **Hari, angka, judul, dan bulan** ditulis sekali (`Penned`, `planner_penned.dart`) dan dipakai di semua halaman, warnanya
+      mengikuti halamannya. Tanggal baru memakai tulisan tangan kalau semua katanya sudah ditulis. `PlanLook.penned` mematikannya
+      untuk satu planner.
   - Kotak dan bulatan kecil di planner bisa diketuk di mana saja, tidak hanya di garis tepinya.
   - Baris yang hanya diberi warna, huruf, atau ukuran lain tetap mengikuti tempat barisnya saat jam ditambah atau
     dibuang; yang pernah digeser sendiri tetap di tempatnya. `Thing.flow` menyimpan apa yang ikut: `place`

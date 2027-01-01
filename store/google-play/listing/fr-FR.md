@@ -35,6 +35,7 @@ DÉCORE SANS PAPIER
 
 PLANIFIE TES JOURNÉES
 • Une page par jour, semaine, mois ou année : emploi du temps, tâches, habitudes, humeur et notes
+• Tape ou écris à la main sur les lignes, au stylet ou au doigt : ton écriture reste telle quelle
 • Réunis tes planners : travail et loisirs côte à côte dans une semaine, les semaines dans un mois, les mois dans une année
 • Les rappels sonnent sur ton téléphone, même sans internet
 • Déplace, tourne, recolore et redimensionne chaque élément, puis ajoute washi et stickers

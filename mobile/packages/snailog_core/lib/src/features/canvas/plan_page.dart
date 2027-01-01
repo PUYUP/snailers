@@ -804,6 +804,16 @@ class PlanPage {
 
   void _put(Thing thing) => _made[thing.id] = thing;
 
+  /// The words on it that someone can write by hand once, and what each of them is there for.
+  Iterable<(String role, String word)> get pennable sync* {
+    for (final one in _made.values) {
+      if (one is! Words || !_isPenned.contains(roleOf(one.id))) continue;
+      for (final word in piecesOf(one.text)) {
+        yield (roleOf(one.id), word);
+      }
+    }
+  }
+
   /// [words] as they are on the page, on a line that's [row] high.
   void _say(Words words, PlanSpot spot, double row) {
     // One can be set out otherwise: where nothing's written yet, that's known as well.

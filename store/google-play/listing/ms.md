@@ -35,6 +35,7 @@ MENGHIAS TANPA KERTAS
 
 RANCANG HARI ANDA
 • Satu halaman untuk setiap hari, minggu, bulan atau tahun: jadual, tugasan, tabiat, suasana hati dan nota
+• Taip, atau tulis tangan terus pada barisnya dengan stilus atau jari: kekal tulisan tangan anda sendiri
 • Himpun planner: kerja dan hobi bersebelahan dalam satu minggu, minggu dalam satu bulan, bulan dalam satu tahun
 • Peringatan berbunyi pada telefon anda, walaupun tanpa internet
 • Alih, putar, tukar warna dan ubah saiz setiap bahagian, kemudian tampal washi dan pelekat

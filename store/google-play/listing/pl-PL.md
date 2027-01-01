@@ -35,6 +35,7 @@ OZDABIAJ BEZ PAPIERU
 
 PLANUJ SWOJE DNI
 • Strona na każdy dzień, tydzień, miesiąc lub rok: plan dnia, zadania, nawyki, nastrój i notatki
+• Pisz na klawiaturze albo odręcznie na liniach, rysikiem lub palcem: zostaje twoje własne pismo
 • Zbieraj planery: praca i hobby obok siebie w jednym tygodniu, tygodnie w miesiącu, miesiące w roku
 • Przypomnienia dzwonią w telefonie, także bez internetu
 • Przesuwaj, obracaj, koloruj i zmieniaj rozmiar każdej części, a potem dodaj washi i naklejki

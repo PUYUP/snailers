@@ -929,6 +929,27 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _look();
   }
 
+  /// Days, months, figures and headings, written by hand once.
+  Future<void> _penWords() async {
+    final book = _book;
+    if (book == null) return;
+    final look = _shelf.plans.looks[book.id]!;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _PennedPage(
+          _shelf,
+          look: look,
+          onUse: look.penned
+              ? null
+              : () async =>
+                    _stored(context, () => _shelf.restyle(book, look.but(penned: true), _day)),
+        ),
+      ),
+    );
+    if (mounted) await _look();
+  }
+
   /// How the moods look, on every page.
   Future<void> _moods() async {
     final (plans, book) = (_shelf.plans, _book);
@@ -995,6 +1016,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           (Icons.merge_rounded, tr('Gather from other planners'), () => unawaited(_gather())),
         (Icons.auto_stories_outlined, tr('All pages'), () => unawaited(_all())),
         (Icons.format_paint_outlined, tr('Planner style'), () => unawaited(_style())),
+        (Icons.draw_outlined, tr('Days and headings by hand'), () => unawaited(_penWords())),
         if (_seen?.out.sections.contains(PlanSection.mood) ?? false)
           (Icons.emoji_emotions_outlined, tr('Mood'), () => unawaited(_moods())),
         if (_seen?.out.sections.contains(PlanSection.task) ?? false)

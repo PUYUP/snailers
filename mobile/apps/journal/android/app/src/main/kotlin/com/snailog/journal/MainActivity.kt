@@ -11,5 +11,6 @@ class MainActivity : FlutterActivity() {
         Footage(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Phone(this, flutterEngine.dartExecutor.binaryMessenger)
         Recording(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        HandReading(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

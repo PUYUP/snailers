@@ -45,7 +45,7 @@ class HandReader extends ChangeNotifier {
     AppLanguage.malay => 'ms',
     AppLanguage.japanese => 'ja',
     AppLanguage.korean => 'ko',
-    AppLanguage.chinese => 'zh-Hant-TW',
+    AppLanguage.chinese => 'zh-Hani-TW',
     AppLanguage.thai => 'th',
     AppLanguage.german => 'de',
     AppLanguage.french => 'fr',

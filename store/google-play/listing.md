@@ -38,6 +38,7 @@ DECORATE WITHOUT PAPER
 
 PLAN YOUR DAYS
 • A page for each day, week, month or year: schedule, tasks, habits, mood and notes
+• Type, or write on the lines by hand with a stylus or your finger: it stays your own handwriting
 • Gather planners: work and hobby side by side in one week, weeks in a month, months in a year
 • Reminders ring on your phone, also without internet
 • Move, turn, recolor and resize every part, then add washi and stickers
@@ -169,15 +170,20 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | Voice or sound recordings (mulai 1.3.0: cuplikan yang dibagikan, dan rekaman utuh di cloud dengan PRO + Rekaman) | Optional | App functionality |
 | Videos (mulai 1.3.0: video sesi live, disimpan di cloud dengan PRO + Rekaman) | Optional | App functionality |
 | Calendar events (mulai 1.3.0: jadwal di planner, diketik sendiri; kalender ponsel tidak dibaca) | Optional | App functionality |
-| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, dan suasana hati di planner) | Optional | App functionality |
+| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, suasana hati, dan tulisan tangan di planner) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
 | Approximate location (mulai 1.3.0: hanya negaranya, dari zona waktu ponsel, untuk urutan feed) | Required | App functionality, Personalization |
-| Crash logs, Diagnostics (Sentry) | Optional | Analytics |
-| Device or other IDs (token notifikasi Firebase) | Optional | App functionality |
+| Crash logs, Diagnostics (Sentry; mulai 1.3.0 juga angka kinerja ML Kit) | Optional | Analytics |
+| Device or other IDs (token notifikasi Firebase; mulai 1.3.0 juga nomor acak ML Kit per pemasangan) | Optional | App functionality, Analytics |
 
 Tidak dicentang: lokasi persis, kontak, pesan, riwayat web, kesehatan. Catatan yang diucapkan diubah
 menjadi teks oleh layanan suara ponsel; server kita tidak pernah menerima suaranya. Sampai 1.2.1 suara,
 video, dan kalender juga tidak dicentang: ubah bersama 1.3.0, tidak sebelumnya.
+
+Tulisan tangan dibaca menjadi teks di ponsel sendiri oleh ML Kit dari Google
+(`com.google.mlkit:digital-ink-recognition`); goresannya tidak dikirim ke Google. Yang dikirim ML Kit hanya jenis ponsel,
+versi app, bahasa yang dipilih, kinerja, dan nomor acak per pemasangan, untuk diagnostik dan analitik, tidak diteruskan
+ke pihak lain ([daftarnya](https://developers.google.com/ml-kit/android-data-disclosure)). Halaman privasi menyebutnya juga.
 
 "Shared: No" berlaku karena Cloudflare, Resend, Firebase, RevenueCat dan Sentry bekerja untuk kita (service provider),
 dan karya publik dibagikan oleh pengguna sendiri.
@@ -241,7 +247,7 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
 
 ### Untuk 1.3.0
 
-1. Internal testing dengan bundle 14, catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+1. Internal testing dengan bundle 15, catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
    tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
 2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
 3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy

@@ -35,6 +35,7 @@ DECORE SEM PAPEL
 
 PLANEJE SEUS DIAS
 • Uma página para cada dia, semana, mês ou ano: horários, tarefas, hábitos, humor e notas
+• Digite ou escreva à mão nas linhas, com caneta ou com o dedo: fica a sua própria letra
 • Reúna planners: trabalho e hobby lado a lado em uma semana, as semanas em um mês, os meses em um ano
 • Os lembretes tocam no seu celular, mesmo sem internet
 • Mova, gire, mude a cor e o tamanho de cada parte e cole washi e adesivos

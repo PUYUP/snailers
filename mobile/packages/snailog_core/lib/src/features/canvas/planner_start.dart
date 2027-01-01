@@ -616,7 +616,39 @@ class _PlanStylePageState extends State<_PlanStylePage> {
                 onTap: () => unawaited(_pick(font)),
               ),
     ]),
+    if (_titles) ...[
+      _caption(tr('In your own handwriting')),
+      _wrap([
+        if (widget.editor.shelf.plans.pens.isNotEmpty)
+          _Pill(
+            label: tr('Show my handwriting'),
+            on: _look.penned,
+            field: true,
+            onTap: () => _set(_look.but(penned: !_look.penned)),
+          ),
+        _Pill(
+          icon: Icons.draw_outlined,
+          label: tr('Write days and headings'),
+          field: true,
+          onTap: () => unawaited(_penWords()),
+        ),
+      ]),
+    ],
   ];
+
+  Future<void> _penWords() async {
+    final shelf = widget.editor.shelf;
+    final before = shelf.plans.pens.length;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => _PennedPage(shelf, look: _look)),
+    );
+    if (!mounted) return;
+    // What was written is meant to be seen.
+    setState(() {
+      if (shelf.plans.pens.length > before) _look = _look.but(penned: true);
+    });
+  }
 
   void _paint(Color main) => _set(_look.but(main: main, soft: PlanPage.softOf(main)));
 

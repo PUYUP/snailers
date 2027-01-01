@@ -8,6 +8,7 @@ import UIKit
   private var footage: Footage?
   private var phone: Phone?
   private var recording: Recording?
+  private var handReading: HandReading?
 
   override func application(
     _ application: UIApplication,
@@ -25,5 +26,6 @@ import UIKit
     footage = Footage(messenger: engineBridge.applicationRegistrar.messenger())
     phone = Phone(messenger: engineBridge.applicationRegistrar.messenger())
     recording = Recording(messenger: engineBridge.applicationRegistrar.messenger())
+    handReading = HandReading(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

@@ -35,6 +35,7 @@ DECORA SENZA CARTA
 
 PIANIFICA LE TUE GIORNATE
 • Una pagina per ogni giorno, settimana, mese o anno: orario, attività, abitudini, umore e note
+• Digita, o scrivi a mano sulle righe con la penna o con il dito: resta la tua scrittura
 • Raccogli i planner: lavoro e hobby fianco a fianco in una settimana, le settimane in un mese, i mesi in un anno
 • I promemoria suonano sul telefono, anche senza internet
 • Sposta, ruota, ricolora e ridimensiona ogni parte, poi aggiungi washi e sticker
