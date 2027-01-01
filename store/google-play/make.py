@@ -3,8 +3,8 @@
     backend/.venv/bin/python store/google-play/make.py
 
 Needs Google Chrome. New screens: the app at 393x852 (tablet-…: 800x1280), any scale of 2 or
-more, as WebP. The home page and the digital journal come from
-`mobile/packages/snailog_core/tool/site_shots.dart`.
+more, as WebP. Home, the live page, the digital journal and
+the planner come from `mobile/packages/snailog_core/tool/site_shots.dart`.
 """
 
 import subprocess
@@ -22,17 +22,17 @@ STRIPES = "repeating-linear-gradient(115deg,#f2937e 0 26px,#f7b5a5 26px 52px)"
 DOTS = "radial-gradient(#fff 8px,#0000 9px) 0 0/42px 42px {}"
 GINGHAM = "repeating-linear-gradient(90deg,#8fae6b 0 22px,#b4cb98 22px 44px)"
 SCREENS = [
-    ("home", "A journal for the things you make", "#ffe5a6", STRIPES),
-    ("canvas", "Make pages without paper, too", "#ffd3cf", GINGHAM),
-    ("watch", "Watch pages come together, live", "#dde5bf", DOTS.format("#8e7bd8")),
-    ("materials", "Know what you have left", "#cfe6ea", STRIPES),
-    ("feed", "See what every page is made with", "#e0d8ff", GINGHAM),
-    ("drawer", "Show off your favorite pens", "#ffd3cf", DOTS.format("#6fafb8")),
-    ("year", "Look back on your year", "#dde5bf", STRIPES),
-    ("book", "Turn a month into a book", "#ffe5a6", DOTS.format("#8e7bd8")),
-]
+    ("home", "One home for all your pages", "#ffe5a6", STRIPES),
+    ("watch", "Your paper journal, live if you like", "#f6d6cb", DOTS.format("#8e7bd8")),
+    ("canvas", "Your digital journal, no desk needed", "#dde5bf", GINGHAM),
+    ("planner", "A planner you can decorate", "#cfe6ea", STRIPES),
+    ("materials", "Know what you have left", "#e0d8ff", GINGHAM),
+    ("feed", "See what every page is made with", "#ffe5a6", DOTS.format("#6fafb8")),
+    ("drawer", "Show off your favorite pens", "#ffd3cf", STRIPES),
+    ("year", "Look back on your year", "#dde5bf", DOTS.format("#8e7bd8")),
+]  # Google Play takes eight at most
 # For a 7 and a 10 inch tablet, the same for both: from `screens/tablet-….webp`.
-TABLET = ("home", "canvas", "watch", "materials", "feed", "drawer", "stats", "book")
+TABLET = ("home", "watch", "canvas", "planner", "materials", "feed", "drawer", "stats")
 STYLE = f"""
 @font-face {{ font-family: Jakarta; src: url(file://{ROOT}/site/static/fonts/PlusJakartaSans.woff2); font-weight: 200 800; }}
 @font-face {{ font-family: Caveat; src: url(file://{ROOT}/site/static/fonts/Caveat.woff2); font-weight: 400 700; }}
@@ -104,14 +104,14 @@ def main() -> None:
     fan = "".join(
         f'<div class=phone style="left:{x}px;top:{y}px;width:210px;height:460px;border-width:6px;'
         f'border-radius:27px;transform:rotate({turn}deg)"><img src="{screen(name)}"></div>'
-        for name, x, y, turn in (("watch", 520, 120, -8), ("feed", 772, 118, 8), ("canvas", 646, 62, 0))
+        for name, x, y, turn in (("watch", 520, 120, -8), ("planner", 772, 118, 8), ("canvas", 646, 62, 0))
     )
     draw(
         "feature-graphic.png", 1024, 500, "#ffd97f",
         f'<div style="position:absolute;left:64px;top:92px;width:430px">'
         f'<div style="width:104px;margin-bottom:22px">{SNAIL}</div>'
-        f'<h1 style="font-size:50px">A journal for the things you make</h1>'
-        f'<div style="font:600 34px/1 Caveat;margin-top:18px">pages, washi, stickers and pens</div>'
+        f'<h1 style="font-size:54px">One home for all your pages</h1>'
+        f'<div style="font:600 34px/1 Caveat;margin-top:18px">paper, digital, and a planner</div>'
         f"</div>{fan}",
     )  # fmt: skip
     icon = ROOT / "mobile/apps/journal/ios/Runner/Assets.xcassets/AppIcon.appiconset"

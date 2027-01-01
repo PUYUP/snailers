@@ -213,12 +213,16 @@ void main() {
 
   // A Thursday in spring, whatever day it's made.
   final day = DateTime(2027, 4, 15);
-  for (final each in PlanEach.values) {
-    testWidgets('a planner with a ${each.name} on a page', (tester) async {
+  for (final (each, size, before) in [
+    for (final each in PlanEach.values) (each, _phone, ''),
+    (PlanEach.day, _tablet, 'tablet-'),
+    (PlanEach.week, _tablet, 'tablet-'),
+  ]) {
+    testWidgets('${before}a planner with a ${each.name} on a page', (tester) async {
       await shoot(
         tester,
-        'planner-${each.name}',
-        _phone,
+        '${before}planner-${each.name}',
+        size,
         PlannerPage('plan', day: day),
         overrides: [planBellProvider.overrideWithValue(_Quiet())],
         also: (shelf) async {
