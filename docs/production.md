@@ -23,6 +23,13 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Backup | Database tiap 6 jam ke bucket sendiri, `./deploy.sh restore` mengembalikannya, juga cadangan dari sebelum rilis yang menambah tabel | `BACKUP_S3_BUCKET` + lifecycle 30 hari; coba restore ke database sampingan ([deployment.md](deployment.md#backups)) |
 | Tugas terjadwal | Celery beat: stok, backup, pengingat, sesi lama, langganan (`CELERY_BEAT_SCHEDULE` di `config/settings/base.py`) | Jalankan tepat satu service `beat` |
 
+## Setiap kali membangun versi rilis
+
+Buka APK rilisnya (`flutter build apk --release`) di perangkat virtual sebelum dipasang atau diunggah, terutama setelah paket
+Android atau plugin ditambah atau dinaikkan. R8 hanya bekerja di versi rilis: tes dan versi debug bisa lulus sementara
+versi rilisnya berhenti begitu dibuka. Itu terjadi di 1.3.0 (15) karena pembaca tulisan tangan; aturannya ada di
+`mobile/apps/journal/android/app/proguard-rules.pro`.
+
 ## Sebelum rilis pertama mobile
 
 - Kebijakan privasi `/privacy/` dan aturan `/terms/` (`backend/apps/core/legal.py`, `templates/legal/`)

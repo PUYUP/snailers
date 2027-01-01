@@ -74,4 +74,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
     // Reads handwriting, on the phone itself; a language is fetched once, when somebody writes.
     implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
+    // It comes with one of 2021 whose rules let R8 throw away what it's made with: a release build
+    // then stops before it opens. Newer ones keep that.
+    implementation("androidx.work:work-runtime:2.12.0")
 }
