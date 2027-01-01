@@ -4,6 +4,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/activity_list_module.dart' as models show ActivityListModule;
 import 'models/activity_list_show.dart' as models show ActivityListShow;
+import 'models/activity_list_sort.dart' as models show ActivityListSort;
 import 'models/paginated_activity_list.dart' as models show PaginatedActivityList;
 
 class ActivityClient {
@@ -43,6 +44,9 @@ class ActivityClient {
 
     /// Only what was made live, creations that weren't, pages of digital journals, or (`made`) all creations, live or not. Without it: everything.
     models.ActivityListShow? show2,
+
+    /// `for_you`: what's from my country, from whom I follow or with a hashtag I follow counts as three days newer than it is, and what's in my language as one day newer. Without it: the newest first, wherever it's from.
+    models.ActivityListSort? sort,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -60,6 +64,7 @@ class ActivityClient {
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (show2 != null) "show": show2.toJson(),
+        if (sort != null) "sort": sort.toJson(),
       },
       cancelToken: cancelToken,
     );

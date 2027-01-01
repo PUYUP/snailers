@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -116,10 +117,11 @@ class WhatsNewSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Column(
                 children: [
-                  const ExcludeSemantics(
+                  ExcludeSemantics(
                     child: SizedBox(
-                      height: 220,
-                      child: FittedBox(
+                      // Smaller on a small phone: it's about the words.
+                      height: math.min(220, MediaQuery.sizeOf(context).height * .19),
+                      child: const FittedBox(
                         child: SizedBox(width: 260, height: 330, child: DigitalScene()),
                       ),
                     ),

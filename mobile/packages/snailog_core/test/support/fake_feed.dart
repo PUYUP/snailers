@@ -122,6 +122,7 @@ MockActivityClient fakeActivity({List<Map<String, Object?>> activities = const [
       author: any(named: 'author'),
       module: any(named: 'module'),
       show2: any(named: 'show2'),
+      sort: any(named: 'sort'),
     ),
   ).thenAnswer(
     (_) async => PaginatedActivityList(

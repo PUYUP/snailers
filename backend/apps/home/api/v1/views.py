@@ -59,9 +59,9 @@ class HomeView(APIView):
         data["feed_photos"] = self._covers(shown.order_by("-published_at"))
         data["live"] = now.count()
         on = live.for_cards(now.filter(creation__sensitive=False))
-        # Mine first, then the ones with something to see, then the newest.
+        # Mine first, then the ones with something to see, then the nearest and the newest.
         data["live_now"] = sorted(
-            on.order_by("-started_at")[:LIVE],
+            live.nearest_first(on, me)[:LIVE],
             key=lambda s: (s.owner_id != me.pk, not any(u.image for u in s.updates.all())),
         )[:SHOWN]
         data["replay"] = [] if data["live_now"] else live.missed(me, module_of(request))

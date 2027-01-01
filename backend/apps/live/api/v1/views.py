@@ -107,7 +107,7 @@ class LiveViewSet(
         if self.request.query_params.get("state") == "recent":
             recent = sessions.filter(ended_at__gte=timezone.now() - RECENT)
             return recent.order_by("-ended_at", "-pk")
-        return sessions.filter(ended_at__isnull=True).order_by("-started_at", "-pk")
+        return queries.nearest_first(sessions.filter(ended_at__isnull=True), _me(self.request))
 
     def _mine(self, pk: str) -> LiveSession:
         session = self.get_object()

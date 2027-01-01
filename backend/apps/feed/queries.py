@@ -170,14 +170,15 @@ def these_tags(viewer: User, names: Sequence[str]) -> list[dict[str, Any]]:
     return [counted.get(name, {"name": name, "people": 0, "posts": 0}) for name in names]
 
 
-def followed_by(viewer: User) -> Q:
-    """What's from someone they follow, or has a hashtag they follow."""
-    names = TagFollow.objects.filter(user=viewer).values("name")
+def followed_by(viewer: User, *, who: str = "owner", item: str = "pk") -> Q:
+    """What's from someone they follow, or has a hashtag they follow. `who` made it and which
+    `item` it's about: the names of those fields."""
     # Asked of each post, the newest first, until a page is full: a hashtag can be on thousands.
-    tagged = UUIDTaggedItem.objects.filter(object_id=OuterRef("pk"), tag__name__in=names)
-    return Q(owner__in=Follow.objects.filter(follower=viewer).values("followed")) | Q(
-        Exists(tagged)
-    )
+    # By way of the post's own: the other way around PostgreSQL would first gather all of those.
+    on_it = UUIDTaggedItem.objects.filter(object_id=OuterRef(OuterRef(item)))
+    tagged = TagFollow.objects.filter(user=viewer, name__in=on_it.values("tag__name"))
+    makers = Follow.objects.filter(follower=viewer).values("followed")
+    return Q(**{f"{who}__in": makers}) | Q(Exists(tagged))
 
 
 def _sticker_kinds(viewer: User | None = None) -> Coalesce:

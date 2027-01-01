@@ -154,13 +154,15 @@ def _avatar(profile: Profile) -> File | None:
 
 TABLES: dict[str, Table] = {
     "profile": Table(
-        ("name", "handle", "email", "bio", "added"),
+        ("name", "handle", "email", "bio", "country", "language", "added"),
         lambda user: Profile.objects.filter(user=user).select_related("user"),
         lambda row: (
             row.user.name,
             row.handle,
             row.user.email,
             row.bio,
+            row.country,
+            row.language,
             row.user.date_joined,
         ),
         _avatar,

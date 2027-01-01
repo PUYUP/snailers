@@ -105,7 +105,7 @@ class TagPage extends ConsumerWidget {
       appBar: AppBar(),
       body: FeedList(
         query: (
-          segment: FeedSegment.latest,
+          segment: FeedSegment.shared,
           author: null,
           tag: name,
           module: null,

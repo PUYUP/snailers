@@ -65,6 +65,10 @@ class Profile(models.Model):
         default=WhoComments.EVERYONE,
         db_default=WhoComments.EVERYONE,
     )
+    # Where they are (two letters) and what they speak, as their phone tells: `places`. Only to
+    # choose what they see first; nobody else is told.
+    country = models.CharField(max_length=2, blank=True, default="", db_default="")
+    language = models.CharField(max_length=8, blank=True, default="", db_default="")
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:

@@ -1,6 +1,7 @@
 from typing import cast
 
 from django.db.models import QuerySet
+from django.utils.translation import get_language
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -24,6 +25,7 @@ from apps.notifications.api.v1.serializers import (
     WritingReminderSerializer,
 )
 from apps.notifications.models import Notification
+from apps.users import places
 from apps.users.models import User
 
 
@@ -121,6 +123,7 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
         me, zone = _me(request), said.pop("zone", "")
         services.register_device(me, **said, app=client_app(request))
         writing.moved(me, hobby_of(request), zone=zone, utc_offset=said.get("utc_offset"))
+        places.are_here(me, zone=zone, language=get_language() or "en")
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(

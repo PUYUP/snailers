@@ -56,7 +56,7 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
 ## Feed (`apps/feed`)
 
 - Isi: creation dengan visibility `public`, sudah terbit (`published_at`), tidak diarsipkan,
-  tidak di-*take down*; terbaru dulu. Dikurangi yang disembunyikan/dilaporkan oleh si pembaca,
+  tidak di-*take down*; urutannya [di bawah](#urutan-untukmu). Dikurangi yang disembunyikan/dilaporkan oleh si pembaca,
   dan dari orang yang ia blokir **atau yang memblokirnya**.
 - Kartu: foto (70% lebar) di samping daftar bahan & alat (30%): bahan dulu, lalu alat; yang
   privat hanya dihitung ("+2 private"). `sensitive` → foto diburamkan sampai diketuk.
@@ -80,6 +80,26 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
   `feed/{id}/like|collect/` dan `feed/{id}/stickers/{sticker}/` (POST/DELETE), `feed/{id}/hide|report/`,
   `feed/authors/{handle}/` (+ `block/`, `report/`), `feed/authors/blocked/`, `feed/reports/`,
   `live/{id}/report/`.
+
+### Urutan "Untukmu"
+
+Tab pertama (`GET activity/?sort=for_you`) menaruh yang dekat dulu. Setiap kiriman dianggap lebih baru dari
+sebenarnya (`apps/feed/near.py`), lalu diurutkan dari yang terbaru:
+
+| Kiriman dari | Dianggap lebih baru |
+|---|---|
+| Negara yang sama, orang yang diikuti, atau dengan hashtag yang diikuti | 3 hari |
+| Bahasa yang sama, negara lain | 1 hari |
+| Lainnya | 0 |
+
+- Bila di dekatnya tidak ada yang baru, kiriman negara lain naik sendiri: feed tidak pernah kosong.
+- Paling banyak dua berurutan dari satu orang, selama masih ada kiriman orang lain (`queries.apart`, seratus sekaligus).
+- `Profile.country` dan `language` datang dari ponsel saat mendaftarkan perangkatnya (`apps/users/places.py`): nama zona
+  waktu → negara. Tidak ada izin lokasi, tidak tampil ke siapa pun, ikut di *Download my data*. App sebelum 1.3.0
+  tidak mengirim zona, jadi tidak ada yang dicatat.
+- Tanpa `sort` (app lama, dan pilihan **Semua negara**): murni terbaru dulu. **Diikuti**, hashtag, profil dan tantangan juga.
+- Live yang sedang jalan: semua negara tampil, yang dekat di depan (`live.queries.nearest_first`), juga di Home.
+- Angkanya di server, jadi bisa diubah tanpa rilis app.
 
 ## Komentar (`apps/comments`)
 

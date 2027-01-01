@@ -1870,6 +1870,7 @@ dependencies = [
     { name = "pyjwt" },
     { name = "pyyaml" },
     { name = "sentry-sdk", extra = ["django"] },
+    { name = "tzdata" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "whitenoise" },
 ]
@@ -1913,6 +1914,7 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.15.1" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "sentry-sdk", extras = ["django"], specifier = ">=2.75" },
+    { name = "tzdata", specifier = ">=2026.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
     { name = "whitenoise", specifier = ">=6.12" },
 ]

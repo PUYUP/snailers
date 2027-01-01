@@ -22,6 +22,7 @@ import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
 import 'package:snailog_core/src/features/feed/presentation/page_detail.dart';
 import 'package:snailog_core/src/features/feed/presentation/page_viewer.dart';
 import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
+import 'package:snailog_core/src/i18n/tr.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/book_turn.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
@@ -30,6 +31,7 @@ import 'package:snailog_api/api_v1.dart' hide Recording;
 
 import 'support/fake_feed.dart';
 import 'support/journal_server.dart';
+import 'support/shots.dart';
 
 class _Actions extends Mock implements FeedActions {}
 
@@ -78,7 +80,8 @@ Future<void> pump(
 }
 
 void main() {
-  setUpAll(() {
+  setUpAll(() async {
+    await loadLetters(always: true); // it matters how wide words are
     registerFallbackValue(const ReportRequest(reason: ReportReasonEnum.spam));
     registerFallbackValue(const PatchedProfileRequest());
   });
@@ -422,6 +425,7 @@ void main() {
         author: any(named: 'author'),
         module: any(named: 'module'),
         show2: ActivityListShow.page,
+        sort: ActivityListSort.forYou,
       ),
     ).called(1);
     await tester.ensureVisible(find.widgetWithText(TextButton, 'Collected'));
@@ -436,6 +440,58 @@ void main() {
       ),
     ).called(1);
     expect(find.text('None of these yet'), findsOneWidget);
+  });
+
+  testWidgets('what’s near me first, or from all countries the newest first', (tester) async {
+    final activity = fakeActivity(activities: [activityJson()]);
+    void asked(ActivityListSort? sort) => verify(
+      () => activity.activityList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        author: any(named: 'author'),
+        module: any(named: 'module'),
+        show2: any(named: 'show2', that: isNull),
+        sort: any(named: 'sort', that: equals(sort)),
+      ),
+    ).called(1);
+    await pump(tester, fakeFeed(), const FeedTab(), activity: activity);
+    asked(ActivityListSort.forYou);
+
+    await tester.tap(find.byKey(const Key('feed-show')));
+    await tester.pumpAndSettle();
+    expect(find.text('Your country first'), findsOneWidget);
+    expect(find.text('Newest first'), findsNWidgets(2));
+    await tester.tap(find.text('All countries'));
+    await tester.pumpAndSettle();
+    asked(null);
+
+    // Of what I collected that says nothing.
+    await tester.ensureVisible(find.widgetWithText(TextButton, 'Collected'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Collected'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('feed-show')));
+    await tester.pumpAndSettle();
+    expect(find.text('All countries'), findsNothing);
+    expect(find.text('Newest first'), findsNothing);
+  });
+
+  testWidgets('the choices of the feed on a narrow phone, in long words too', (tester) async {
+    addTearDown(() => appLanguage = AppLanguage.english);
+    for (final language in AppLanguage.values) {
+      appLanguage = language;
+      final activity = fakeActivity(activities: [activityJson()]);
+      await pump(tester, fakeFeed(), FeedTab(key: UniqueKey()), activity: activity);
+      tester.view.physicalSize = const Size(1080, 2400);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('feed-show')));
+      await tester.pumpAndSettle();
+      await shot(tester, 'feed-show-${language.name}');
+      await tester.tap(find.text(tr('All countries')));
+      await tester.pumpAndSettle();
+      await shot(tester, 'feed-all-${language.name}');
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('a creation not made live shows its photos, then what went into it', (tester) async {
@@ -793,7 +849,7 @@ void main() {
     expect(find.byTooltip('More options'), findsNothing);
   });
 
-  testWidgets('Latest is the activity stream; Collected asks for my collection', (tester) async {
+  testWidgets('For you is the activity stream; Collected asks for my collection', (tester) async {
     final api = fakeFeed(items: [feedItemJson()]);
     final activity = fakeActivity(
       activities: [
@@ -850,7 +906,7 @@ void main() {
     final header = find.byType(TabHeader);
     expect(tester.getSize(header).height, TabHeader.fullHeight);
     expect(
-      tester.getRect(find.widgetWithText(TextButton, 'Latest')).top,
+      tester.getRect(find.widgetWithText(TextButton, 'For you')).top,
       greaterThanOrEqualTo(tester.getRect(header).bottom),
     );
 
@@ -873,7 +929,7 @@ void main() {
     expect(button.height, 36); // smaller too, so there's room around it
     expect(button.top, 10);
     expect(home.hitTestable(), findsOneWidget);
-    expect(find.text('Latest').hitTestable(), findsNothing); // the pills scroll along
+    expect(find.text('For you').hitTestable(), findsNothing); // the pills scroll along
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
     await tester.pumpAndSettle();

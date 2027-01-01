@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from apps.collection.models import Item, Usage
 from apps.collection.queries import first_of_each, first_photos
+from apps.feed import near
 from apps.feed.models import Block, Hide, Like, Sticker
 from apps.live.models import LiveReminder, LiveSession, LiveUpdate, PlannedLive
 from apps.users.models import User
@@ -39,6 +40,12 @@ def visible(viewer: User) -> QuerySet[LiveSession]:
     """Sessions of shared, live-able creations, minus people blocked either way and what
     they hid or reported. One that was called off is a draft again: only its maker's."""
     return LiveSession.objects.filter(_seen_by(viewer))
+
+
+def nearest_first(sessions: QuerySet[LiveSession], viewer: User) -> QuerySet[LiveSession]:
+    """Those from around them (`near`) before the others, however long they're on already."""
+    ahead = near.ahead(viewer, who="owner", item="creation")
+    return sessions.order_by(ahead.desc(), "-started_at", "-pk")
 
 
 PHOTOS_ON_CARDS = 5

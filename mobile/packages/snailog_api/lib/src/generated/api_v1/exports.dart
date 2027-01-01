@@ -4,6 +4,7 @@ export 'activity/activity_client.dart';
 export 'activity/models/activity.dart';
 export 'activity/models/activity_list_module.dart';
 export 'activity/models/activity_list_show.dart';
+export 'activity/models/activity_list_sort.dart';
 export 'activity/models/activity_type_enum.dart';
 export 'activity/models/author.dart';
 export 'activity/models/drawer_item.dart';

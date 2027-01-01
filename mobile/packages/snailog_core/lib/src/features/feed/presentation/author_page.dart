@@ -120,7 +120,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
               ? DrawerView(author: author, header: header, mine: mine)
               : FeedList(
                   query: (
-                    segment: FeedSegment.latest,
+                    segment: FeedSegment.shared,
                     author: handle,
                     tag: null,
                     module: null,

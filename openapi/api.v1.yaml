@@ -49,6 +49,16 @@ paths:
           - page
         description: 'Only what was made live, creations that weren''t, pages of digital
           journals, or (`made`) all creations, live or not. Without it: everything.'
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - for_you
+        description: '`for_you`: what''s from my country, from whom I follow or with
+          a hashtag I follow counts as three days newer than it is, and what''s in
+          my language as one day newer. Without it: the newest first, wherever it''s
+          from.'
       tags:
       - activity
       security:

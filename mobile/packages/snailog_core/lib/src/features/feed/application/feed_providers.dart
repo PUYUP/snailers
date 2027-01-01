@@ -17,10 +17,10 @@ final activityApiProvider = Provider<ActivityClient>(
   (ref) => ref.watch(snailogApiProvider).activity,
 );
 
-enum FeedSegment { latest, collected }
+enum FeedSegment { shared, collected }
 
 /// Which cards a feed list shows. A record, so equal queries share a provider.
-/// [module]: one hobby's feed (latest only; what I collected spans every hobby).
+/// [module]: one hobby's feed ([FeedSegment.shared] only; what I collected spans every hobby).
 typedef FeedQuery = ({
   FeedSegment segment,
   String? author,
@@ -30,9 +30,11 @@ typedef FeedQuery = ({
 });
 
 /// Of everything in the feed, only... [made]: creations, live or not. [following]: what's from
-/// people and hashtags I follow.
+/// people and hashtags I follow. [everywhere] is everything as well, but the newest first: the
+/// others begin with what's from my own country, from whom I follow and in my language.
 enum FeedShow {
   all,
+  everywhere,
   live,
   creation,
   page,
@@ -41,7 +43,10 @@ enum FeedShow {
 
   static const toChoose = [all, live, creation, page];
 
-  String? get _asked => this == all || this == following ? null : name;
+  String? get _asked => switch (this) {
+    all || everywhere || following => null,
+    _ => name,
+  };
 }
 
 class FeedController extends PagedController<FeedItem> {
@@ -99,6 +104,10 @@ class ActivityController extends PagedController<Activity> {
   @override
   int get pageSize => 12;
 
+  /// Whom I follow changes what's near me, so one may come again further on.
+  @override
+  Object? idOf(Activity row) => row.id;
+
   @override
   Future<(List<Activity>, String?)> fetchPage(String? cursor, int size) async {
     final asked = _Asked(ref);
@@ -112,6 +121,9 @@ class ActivityController extends PagedController<Activity> {
             null => null,
             final module => ActivityListModule.fromJson(module.toJson()),
           },
+          sort: query.author == null && query.show != FeedShow.everywhere
+              ? ActivityListSort.forYou
+              : null,
           show2: switch (query.show._asked) {
             null => null,
             final show => ActivityListShow.fromJson(show),
