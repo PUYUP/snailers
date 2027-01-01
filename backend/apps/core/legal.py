@@ -14,8 +14,17 @@ UPDATED = dt.date(2026, 12, 26)
 # out: privacy, and on snailog.com the front page, help and guide then tell about it too. Set
 # `UPDATED` to that day.
 DIGITAL_OUT = False
-# Whether that version can record a video of a live session, too: known once it's been tried out.
-VIDEO_OUT = False
+# That version can record a video of a live session, too.
+VIDEO_OUT = True
+# The privacy page alone goes ahead of the app: Google reads it while it reviews 1.3.0, and it has
+# to say what the forms in Play Console say. Turn it on, with `UPDATED`, right before sending it.
+PRIVACY_OUT = False
+
+
+def tells_of(page: str) -> dict[str, bool]:
+    """What this page, `privacy` or any other, says about what's new."""
+    digital = DIGITAL_OUT or (page == "privacy" and PRIVACY_OUT)
+    return {"digital": digital, "video": digital and VIDEO_OUT}
 
 
 def _page(request: HttpRequest, name: str) -> HttpResponse:
@@ -27,8 +36,7 @@ def _page(request: HttpRequest, name: str) -> HttpResponse:
             "operator": settings.LEGAL_OPERATOR,
             "support_email": settings.SUPPORT_EMAIL,
             "pro_on_sale": settings.PRO_ON_SALE,
-            "digital": DIGITAL_OUT,
-            "video": DIGITAL_OUT and VIDEO_OUT,
+            **tells_of(name),
         },
     )
 

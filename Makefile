@@ -148,8 +148,8 @@ site: ## Build snailog.com (site/) into site/public
 	cd $(BACKEND) && uv run python ../site/build.py
 site-preview: site ## snailog.com on http://localhost:4100
 	python3 -m http.server 4100 --directory site/public
-site-soon: ## The same with what isn't out yet, on http://localhost:4101 (VIDEO=1: the video too)
-	cd $(BACKEND) && DIGITAL=1 VIDEO=$(VIDEO) OUT=/tmp/snailog-soon uv run python ../site/build.py
+site-soon: ## The same with what isn't out yet, on http://localhost:4101
+	cd $(BACKEND) && DIGITAL=1 OUT=/tmp/snailog-soon uv run python ../site/build.py
 	python3 -m http.server 4101 --directory /tmp/snailog-soon
 site-deploy: site ## Put snailog.com on Cloudflare Workers (asks to sign in the first time)
 	cd site && npx wrangler@4 deploy

@@ -59,7 +59,7 @@ MAKE IT LIVE
 • Go live while you work: photos and notes land on a timeline as you go
 • No camera on your face and no video to stream, just the page coming together
 • Speak a note when your hands are full of glue
-• Record the sound of your pen and paper, and play it back with the page
+• Record the sound of your pen and paper, or film all of it, and play it back later
 • Plan a live, and people can ask for a reminder
 • Turn a finished live into a short video
 
@@ -166,7 +166,7 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | Purchase history (harga dan toko yang dicatat sendiri) | Optional | App functionality |
 | Photos | Optional | App functionality |
 | Voice or sound recordings (mulai 1.3.0: cuplikan yang dibagikan, dan rekaman utuh di cloud dengan PRO + Rekaman) | Optional | App functionality |
-| Videos (mulai 1.3.0, hanya kalau rekaman video ikut: disimpan di cloud dengan PRO + Rekaman) | Optional | App functionality |
+| Videos (mulai 1.3.0: video sesi live, disimpan di cloud dengan PRO + Rekaman) | Optional | App functionality |
 | Calendar events (mulai 1.3.0: jadwal di planner, diketik sendiri; kalender ponsel tidak dibaca) | Optional | App functionality |
 | Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, dan suasana hati di planner) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
@@ -237,3 +237,13 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
    langsung ke semua pengguna di negara itu; rilis bertahap baru bisa untuk pembaruan. Nyalakan
    *Managed publishing* supaya terbitnya menunggu kita, bukan begitu lolos review.
 9. Sesudah tampil: isi `PLAY_URL` di `site/build.py`, lalu `make site-deploy`.
+
+### Untuk 1.3.0
+
+1. Internal testing dengan bundle 11, catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+   tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
+2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
+3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy
+   backend. Google membaca halaman privasi saat menilai, dan isinya harus sama dengan Data safety.
+4. Promote ke Production, kirim, tunggu lolos, lalu **Publish changes**.
+5. Saat itu juga `DIGITAL_OUT = True`, `make site-deploy`, deploy backend: halaman depan, bantuan, dan panduan ikut.

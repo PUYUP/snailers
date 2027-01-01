@@ -56,7 +56,7 @@ TWÓRZ NA ŻYWO
 • Zacznij live podczas pracy: zdjęcia i notatki pojawiają się na osi czasu
 • Bez kamery na twarzy i bez transmisji wideo, tylko strona, która powstaje
 • Podyktuj notatkę, gdy masz ręce w kleju
-• Nagraj dźwięk pióra i papieru i odtwórz go razem ze stroną
+• Nagraj dźwięk pióra i papieru albo sfilmuj wszystko i wracaj do tego, kiedy chcesz
 • Zaplanuj live, a inni mogą poprosić o przypomnienie
 • Zamień zakończone live w krótki film
 

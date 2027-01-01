@@ -1229,7 +1229,8 @@ const chinese = <String, String>{
   'Record a video': '錄影',
   'Record a video while you’re live, and it’s kept here.': '在直播時錄影，影片就會保存在這裡。',
   'Record sound': '錄下聲音',
-  'Record the sound of your pen and paper, and play it back with the page.': '錄下筆和紙的聲音，再和頁面一起重播。',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      '錄下筆和紙的聲音，或拍成影片，之後再重播。',
   'Record the sound with': '用哪支手機錄音',
   'Record your sound': '錄下你的聲音',
   'Recorded so far': '目前已錄下',

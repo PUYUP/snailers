@@ -427,7 +427,7 @@ void main() {
     await save(tester, 'po2');
     await tap(tester, find.text('Copy from “Day planner”'));
     await becomes(tester, () => names().length, 4);
-    expect(find.text('Copied from “Day planner”: 4.'), findsOneWidget);
+    await until(tester, find.text('Copied from “Day planner”: 4.'));
     expect(find.textContaining('Copy from'), findsNothing);
     await save(tester, 'po3');
     await tap(tester, find.text('Undo'));

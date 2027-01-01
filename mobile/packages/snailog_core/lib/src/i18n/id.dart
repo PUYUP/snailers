@@ -1325,8 +1325,8 @@ const indonesian = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Rekam video saat kamu live, dan videonya tersimpan di sini.',
   'Record sound': 'Rekam suara',
-  'Record the sound of your pen and paper, and play it back with the page.':
-      'Rekam suara pulpen dan kertasmu, lalu putar lagi bersama halamannya.',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      'Rekam suara pulpen dan kertasmu, atau videonya, lalu putar lagi kapan saja.',
   'Record the sound with': 'Rekam suara dengan',
   'Record your sound': 'Rekam suaramu',
   'Recorded so far': 'Sudah terekam',

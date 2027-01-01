@@ -1249,8 +1249,8 @@ const japanese = <String, String>{
   'Record a video': '動画を撮る',
   'Record a video while you’re live, and it’s kept here.': 'ライブ中に動画を撮ると、ここに保存されます。',
   'Record sound': '音を録音',
-  'Record the sound of your pen and paper, and play it back with the page.':
-      'ペンと紙の音を録音して、ページといっしょに聞き返せます。',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      'ペンと紙の音や動画を記録して、あとで見返せます。',
   'Record the sound with': '録音に使うスマホ',
   'Record your sound': '音を録音する',
   'Recorded so far': 'これまでの録音',

@@ -105,7 +105,7 @@ class WhatsNewSheet extends StatelessWidget {
       (Icons.tag_rounded, tr('Follow hashtags, and join the challenge of the week.')),
       (
         Icons.mic_none_rounded,
-        tr('Record the sound of your pen and paper, and play it back with the page.'),
+        tr('Record the sound of your pen and paper, or a video, and play it back later.'),
       ),
     ];
     return SafeArea(

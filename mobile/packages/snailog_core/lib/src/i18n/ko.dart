@@ -1255,8 +1255,8 @@ const korean = <String, String>{
   'Record a video': '동영상 촬영',
   'Record a video while you’re live, and it’s kept here.': '라이브 중에 동영상을 찍으면 여기에 보관돼요.',
   'Record sound': '소리 녹음',
-  'Record the sound of your pen and paper, and play it back with the page.':
-      '펜과 종이 소리를 녹음하고 페이지와 함께 다시 들어 보세요.',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      '펜과 종이 소리나 영상을 기록하고 나중에 다시 볼 수 있어요.',
   'Record the sound with': '소리를 녹음할 휴대폰',
   'Record your sound': '내 소리 녹음하기',
   'Recorded so far': '지금까지 녹음된 소리',

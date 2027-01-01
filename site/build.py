@@ -63,7 +63,7 @@ def main() -> None:
     django.setup()
     from django.utils.formats import date_format
 
-    from apps.core.legal import DIGITAL_OUT, UPDATED, VIDEO_OUT
+    from apps.core.legal import UPDATED, tells_of
 
     base = {
         "site": SITE,
@@ -71,26 +71,26 @@ def main() -> None:
         "operator": OPERATOR,
         "play_url": PLAY_URL,
         "pro_on_sale": True,  # what the privacy page and the terms say about it
-        # `make site-soon` to look at it before.
-        "digital": DIGITAL_OUT or os.environ.get("DIGITAL") == "1",
-        "video": (DIGITAL_OUT and VIDEO_OUT) or os.environ.get("VIDEO") == "1",
         "updated": date_format(UPDATED, "j F Y"),
         "year": UPDATED.year,
     }
+    # `make site-soon` to look at it before.
+    all_of_it = {"digital": True, "video": True} if os.environ.get("DIGITAL") == "1" else {}
+    told = {page: {**tells_of(page), **all_of_it} for page in PAGES}
     pages = dict(PAGES)
-    if not base["digital"]:
+    if not told[""]["digital"]:
         pages[""] = BEFORE
     shutil.rmtree(OUT, ignore_errors=True)
-    soon = [] if base["digital"] else [f"{name}.webp" for name in SOON]
+    soon = [] if told[""]["digital"] else [f"{name}.webp" for name in SOON]
     shutil.copytree(HERE / "static", OUT, ignore=shutil.ignore_patterns(*soon))
     render = engines["django"].get_template
     for address, (template, description) in pages.items():
         where = f"/{address}/" if address else "/"
-        html = render(template).render({**base, "path": where, "description": description})
+        html = render(template).render({**base, **told[address], "path": where, "description": description})
         file = OUT / address / "index.html"
         file.parent.mkdir(exist_ok=True)
         file.write_text(tidy(html))
-    (OUT / "404.html").write_text(tidy(render("404.html").render({**base, "path": "", "description": ""})))
+    (OUT / "404.html").write_text(tidy(render("404.html").render({**base, **told[""], "path": "", "description": ""})))
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     urls = "".join(f"<url><loc>{SITE}/{a}{'/' if a else ''}</loc></url>" for a in pages)
     (OUT / "sitemap.xml").write_text(

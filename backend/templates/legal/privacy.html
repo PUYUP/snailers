@@ -43,7 +43,7 @@
     <section>
       <h2>Camera, photos and microphone</h2>
       <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note{% if digital %} or record your journaling{% endif %}; your phone or browser turns {% if digital %}a spoken note{% else %}it{% endif %} into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound{% if digital %} of it{% endif %}.</p>
-      {% if digital %}<p>A recording starts only when you tap the button for it. It goes on when your screen is off or you're in another app, and your phone shows a notification all that time. It picks up everything nearby, so tell the people around you before you record or share.</p>{% endif %}
+      {% if digital %}<p>A recording starts only when you tap the button for it. Sound goes on when your screen is off or you're in another app, and your phone shows a notification all that time{% if video %}; a video pauses{% endif %}. It picks up everything nearby, so tell the people around you before you record or share.</p>{% endif %}
       {% if digital %}<p>Cutting something out of a photo and making a video of a page happen on your phone. On Android, Google Play services downloads what's needed for cutting out once.</p>{% endif %}
     </section>
 

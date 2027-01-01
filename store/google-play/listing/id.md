@@ -56,7 +56,7 @@ BERKARYA SECARA LIVE
 • Mulai live sambil berkarya: foto dan catatan muncul di linimasa
 • Wajahmu tidak disorot dan tidak ada siaran video, hanya halaman yang perlahan jadi
 • Ucapkan catatan saat tanganmu penuh lem
-• Rekam suara pulpen dan kertasmu, lalu putar lagi bersama halamannya
+• Rekam suara pulpen dan kertasmu, atau videokan semuanya, lalu putar lagi kapan saja
 • Jadwalkan live, dan orang bisa minta diingatkan
 • Ubah live yang selesai menjadi video pendek
 

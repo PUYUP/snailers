@@ -56,7 +56,7 @@ CRÉE EN DIRECT
 • Lance un live pendant que tu crées : photos et notes arrivent sur une frise
 • Pas de caméra sur ton visage ni de vidéo à diffuser, juste la page qui prend forme
 • Dicte une note quand tu as les mains pleines de colle
-• Enregistre le son du stylo et du papier, et réécoute-le avec la page
+• Enregistre le son du stylo et du papier, ou filme le tout, et revis-le plus tard
 • Programme un live, et les autres peuvent demander un rappel
 • Transforme un live terminé en courte vidéo
 

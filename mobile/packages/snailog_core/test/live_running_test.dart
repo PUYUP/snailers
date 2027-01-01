@@ -10,6 +10,8 @@ import 'support/shots.dart';
 
 /// The timeline of who is live: it goes along with the clock by itself.
 void main() {
+  // Before any page is there: letters that come later make it lay itself out once more.
+  setUpAll(() => loadLetters(always: true));
   const width = 336.0; // in a card on a phone of 360
   DateTime ago(num minutes) =>
       DateTime.now().subtract(Duration(milliseconds: (minutes * 60000).round()));
@@ -76,7 +78,6 @@ void main() {
       tester.getRect(finder).shift(-tester.getTopLeft(find.byType(LiveTimeline)));
 
   testWidgets('a long recording ends at now, and counts on', (tester) async {
-    await loadLetters(always: true);
     final entries = [entry('a', 62), entry('b', 9.5), entry('c', 6, photo: false), entry('d', 2.5)];
     await pump(tester, Lasted(sounds: [span(62.5, 30), span(28, null)]), entries: entries);
     await tester.pumpAndSettle();
@@ -123,7 +124,6 @@ void main() {
   });
 
   testWidgets('with two phones each has its own count, in large letters too', (tester) async {
-    await loadLetters(always: true);
     final entries = [entry('v', 31), entry('b', 8), entry('c', 1)];
     await pump(
       tester,

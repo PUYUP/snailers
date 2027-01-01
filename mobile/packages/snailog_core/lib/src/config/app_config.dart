@@ -38,13 +38,10 @@ abstract final class AppConfig {
   static const revenueCatAndroidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
   static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
 
-  /// The journal canvas, while it's being tried out: books with pages to decorate, kept on
-  /// this device. Off in what goes to the store.
+  /// The journal canvas: books and planners with pages to decorate. In the app from 1.3.0 on
+  /// (`make release-android`); not on the web.
   static const journalCanvas = bool.fromEnvironment('JOURNAL_CANVAS');
 
   /// How long the canvas takes to draw is written to the log.
   static const canvasTimings = bool.fromEnvironment('CANVAS_TIMINGS');
-
-  /// Recording a video of a live session, while it's being tried out on a phone.
-  static const videoTrial = bool.fromEnvironment('VIDEO_TRIAL');
 }

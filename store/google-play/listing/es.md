@@ -56,7 +56,7 @@ HAZLO EN VIVO
 • Empieza un live mientras creas: fotos y notas aparecen en una línea de tiempo
 • Sin cámara en tu cara y sin transmitir video, solo la página que toma forma
 • Dicta una nota cuando tengas las manos llenas de pegamento
-• Graba el sonido de la pluma y el papel, y escúchalo otra vez con la página
+• Graba el sonido de la pluma y el papel, o todo en video, y revívelo después
 • Programa un live y los demás pueden pedir un recordatorio
 • Convierte un live terminado en un video corto
 

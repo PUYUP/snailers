@@ -4,15 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../config/app_config.dart';
 import '../../core/phone.dart';
 import '../../i18n/tr.dart';
 import '../../ui/nudge.dart';
-import '../live/presentation/live_stage.dart';
 import '../live/presentation/live_tab.dart' show duration;
 import 'video_list.dart' show sizeText;
 import 'video_recorder.dart';
-import 'video_trial.dart';
 
 /// The phone is getting hot from the video: a small button that shakes now and then, so what the
 /// camera sees stays free, with how many degrees it is. A tap says more. Nothing as long as all is well.
@@ -24,16 +21,11 @@ class WarmButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warm = ref.watch(videoRecorderProvider.select((now) => now.on && now.warm));
-    // While it's tried out all is told, also when nothing is the matter.
-    if (AppConfig.videoTrial) ref.watch(videoTrialProvider);
-    if (!warm && !AppConfig.videoTrial) return const SizedBox.shrink();
-    final (ink, red) = warm
-        ? (const Color(0xFF2B211B), const Color(0xFFB3261E))
-        : (Colors.white, Colors.white);
+    if (!warm) return const SizedBox.shrink();
     return Semantics(
-      liveRegion: warm,
+      liveRegion: true,
       child: Nudge(
-        on: warm,
+        on: true,
         every: const Duration(seconds: 6),
         lasts: const Duration(milliseconds: 700),
         builder: (_, moved, child) => Transform.rotate(
@@ -41,11 +33,11 @@ class WarmButton extends ConsumerWidget {
           child: child,
         ),
         child: Tooltip(
-          message: warm ? tr('This phone is getting hot') : tr('How the phone is doing'),
+          message: tr('This phone is getting hot'),
           child: Material(
-            color: warm ? const Color(0xFFFFE5A6) : stageGlass,
+            color: const Color(0xFFFFE5A6),
             shape: const CircleBorder(),
-            elevation: warm ? 2 : 0,
+            elevation: 2,
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => unawaited(
@@ -65,14 +57,14 @@ class WarmButton extends ConsumerWidget {
                       Icon(
                         Icons.device_thermostat_rounded,
                         size: phone?.celsius == null ? 22 : 18,
-                        color: red,
+                        color: const Color(0xFFB3261E),
                       ),
                       if (phone?.celsius case final celsius?)
                         MediaQuery.withNoTextScaling(
                           child: Text(
                             '${celsius.round()}°',
-                            style: TextStyle(
-                              color: ink,
+                            style: const TextStyle(
+                              color: Color(0xFF2B211B),
                               fontSize: 12,
                               height: 1.1,
                               fontWeight: FontWeight.w800,
@@ -187,8 +179,6 @@ class _PhoneSheetState extends ConsumerState<PhoneSheet> {
                     sizeText(free),
                     tr('About {time} of video', {'time': duration(VideoRecorder.fits(free))}),
                   ),
-                if (AppConfig.videoTrial)
-                  row(Icons.science_outlined, 'Android', 'panas ${phone.heat ?? '–'}/6'),
               ],
             );
           },

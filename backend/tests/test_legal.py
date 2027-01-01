@@ -1,6 +1,8 @@
 import pytest
 from django.test import Client, override_settings
 
+from apps.core import legal
+
 
 @pytest.mark.parametrize(
     ("path", "words"), [("/privacy/", "Deleting your account"), ("/terms/", "Be kind")]
@@ -27,6 +29,13 @@ def test_privacy_tells_of_recordings_and_the_planner_once_the_app_has_them(monke
     monkeypatch.setattr("apps.core.legal.DIGITAL_OUT", True)
     told = page()
     assert all(words in told for words in new)
-    assert "video" not in told.split("Your recordings")[1].split("</li>")[0]
-    monkeypatch.setattr("apps.core.legal.VIDEO_OUT", True)
-    assert "and video" in page()
+    assert "and video" in told.split("Your recordings")[1].split("</li>")[0]
+
+
+def test_privacy_goes_ahead_of_the_app_on_its_own(monkeypatch):
+    assert not legal.tells_of("privacy")["digital"]
+    monkeypatch.setattr(legal, "PRIVACY_OUT", True)
+    assert legal.tells_of("privacy") == {"digital": True, "video": True}
+    for page in ("", "help", "terms"):
+        assert legal.tells_of(page) == {"digital": False, "video": False}
+    assert "Your planner" in Client().get("/privacy/").content.decode()

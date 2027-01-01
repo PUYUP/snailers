@@ -1,7 +1,7 @@
 # Rekaman video jurnal fisik
 
-Merekam video saat live, sebagai ganti foto otomatis. Kode app di `features/video/`. **Masih uji coba:** hanya muncul kalau app
-dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
+Merekam video saat live, sebagai ganti foto otomatis. Kode app di `features/video/`. Ada di app Android dan iOS mulai 1.3.0,
+tidak di web (`videoIsThereProvider`).
 
 - Panel kamera: **Foto | Video**, bisa diganti kapan saja asal tidak sedang merekam. Selama video tidak ada foto otomatis.
 - Satu kamera untuk seluruh panggung (`stage_camera.dart`): terbuka selama panel kamera terlihat **atau** video merekam, jadi
@@ -15,7 +15,8 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   (`Phone.state()`: `heat` 4 ke atas, atau baterai 55 °C; mulai lagi baru bisa di bawah 53 °C). Dari 52 °C, atau `heat` 3, ada
   tombol kecil di kanan bawah yang bergetar sesekali (`phone_warmth.dart`); sentuhannya membuka suhu, baterai, sisa ruang, dan
   sarannya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak memberi suhu baterai, di sana
-  hanya `heat`. Batasnya tadinya 48 dan 52: terlalu mepet, karena merekam lama suhu normalnya memang 48 °C (1 Jan 2027).
+  hanya `heat`. Batasnya tadinya 48 dan 52: terlalu mepet, karena merekam lama suhu normalnya memang 48 °C (1 Jan 2027: dari 41 ke 48 °C
+  dalam 17 menit tanpa charger, `heat` tetap 0, 4 potongan dengan jarak 1 sampai 2 detik).
   Baterai HP tahan sampai sekitar 60 °C selama dipakai; `heat` 3 hanya berarti HP memperlambat diri, 4 berarti usahanya habis. Tombolnya 44, sebesar tombol lain di panggung, dengan derajatnya. Setiap pemberitahuan terlalu panas
   menyebut suhunya sekarang dan mulai berapa derajat bisa lanjut; selama dijeda suhunya dibaca lagi tiap 5 detik.
 - Selama video direkam pilihan Foto | Video hilang, supaya hanya tombol jeda dan berhenti yang tersisa. Siput yang merekam menjadi

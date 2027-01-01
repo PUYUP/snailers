@@ -56,7 +56,7 @@ CREA IN LIVE
 • Vai in live mentre crei: foto e note arrivano su una cronologia
 • Niente volto in camera e niente video in streaming, solo la pagina che prende forma
 • Detta una nota quando hai le mani piene di colla
-• Registra il suono di penna e carta e riascoltalo insieme alla pagina
+• Registra il suono di penna e carta, o filma tutto, e rivivilo quando vuoi
 • Programma una live, e gli altri possono chiedere un promemoria
 • Trasforma una live finita in un breve video
 

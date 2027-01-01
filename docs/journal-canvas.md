@@ -8,7 +8,7 @@ tanpa internet.
 
 | `--dart-define` | Guna |
 |---|---|
-| `JOURNAL_CANVAS=true` | Fiturnya ada. Bawaannya mati, jadi versi toko belum memilikinya. |
+| `JOURNAL_CANVAS=true` | Fiturnya ada, di versi toko mulai 1.3.0 (`make release-android` menyalakannya). Di web mati. |
 | `CANVAS_TIMINGS=true` | Versi percobaan: lama gambar dicatat di log. |
 
 Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` adalah ringkasan tiap
@@ -388,7 +388,8 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
 - [x] Kertas dari foto yang **diubah** setelah tersimpan: gambar barunya terkirim ke server dan HP lain.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
-- [ ] `DIGITAL_OUT = True` saat versinya terbit (lihat "Teks di situs").
+- [ ] `PRIVACY_OUT = True` tepat sebelum versinya dikirim untuk review, dan `DIGITAL_OUT = True` saat terbit (lihat "Teks di
+      situs" dan [urutannya](../store/google-play/listing.md#untuk-130)).
 - [x] `JOURNAL_CANVAS=true` di build toko (`make release-android`), tanpa `CANVAS_TIMINGS`.
 
 ### Teks di situs
@@ -396,7 +397,8 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
 Halaman depan, bantuan, panduan, dan kebijakan privasi sudah memuat jurnal digital, tetapi baru tampil
 setelah `DIGITAL_OUT = True` di `backend/apps/core/legal.py`. Nyalakan saat versinya terbit, ubah juga
 `UPDATED`, lalu `make site`, deploy server, dan `make site-deploy`. Melihatnya lebih dulu:
-`DIGITAL=1 make site-preview` (jalankan `make site` lagi sebelum commit). Gambar layarnya dari
+`make site-soon`. Halaman privasi punya sakelar sendiri, `PRIVACY_OUT`: ia mendahului yang lain, karena Google
+membacanya saat menilai versinya. Gambar layarnya dari
 `tool/site_shots.dart`.
 
 ## Profil di web

@@ -1322,8 +1322,8 @@ const spanish = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Graba un vídeo mientras estás en directo y se guardará aquí.',
   'Record sound': 'Grabar sonido',
-  'Record the sound of your pen and paper, and play it back with the page.':
-      'Graba el sonido de la pluma y el papel, y escúchalo otra vez con la página.',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      'Graba el sonido de tu pluma o un video para después.',
   'Record the sound with': 'Grabar el sonido con',
   'Record your sound': 'Grabar tu sonido',
   'Recorded so far': 'Grabado hasta ahora',

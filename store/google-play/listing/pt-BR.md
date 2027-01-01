@@ -56,7 +56,7 @@ FAÇA AO VIVO
 • Entre ao vivo enquanto cria: fotos e notas aparecem em uma linha do tempo
 • Sem câmera no rosto e sem transmitir vídeo, só a página tomando forma
 • Dite uma nota quando as mãos estiverem cheias de cola
-• Grave o som da caneta e do papel e ouça de novo com a página
+• Grave o som da caneta e do papel, ou filme tudo, e reveja depois
 • Planeje uma live, e as pessoas podem pedir um lembrete
 • Transforme uma live terminada em um vídeo curto
 

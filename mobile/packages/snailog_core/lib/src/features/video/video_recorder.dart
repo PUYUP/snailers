@@ -103,9 +103,6 @@ class VideoRecorder extends Notifier<VideoNow> {
   static Duration fits(int free) =>
       Duration(minutes: math.max(0, free - leastRoom) ~/ (600 * 1000 * 1000 / 60));
 
-  /// What it sees of the phone every ten seconds, for whoever wants to know.
-  void Function(PhoneState state)? onLook;
-
   DateTime Function() get _clock => ref.read(soundClockProvider);
   StageCamera get _camera => ref.read(stageCameraProvider.notifier);
   SoundRecorder get _sound => ref.read(soundRecorderProvider.notifier);
@@ -373,7 +370,6 @@ class VideoRecorder extends Notifier<VideoNow> {
     final phone = await ref.read(phoneProvider).state();
     if (!ref.mounted) return;
     this.phone.value = phone;
-    onLook?.call(phone);
     if (_stops(phone, from: battery.$2) case final why?) {
       return _rest(why, hot: _hot(phone, battery.$2));
     }

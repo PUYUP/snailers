@@ -1335,8 +1335,8 @@ const german = <String, String>{
   'Record a video while you’re live, and it’s kept here.':
       'Nimm ein Video auf, während du live bist, und es wird hier aufbewahrt.',
   'Record sound': 'Ton aufnehmen',
-  'Record the sound of your pen and paper, and play it back with the page.':
-      'Nimm den Klang von Stift und Papier auf und spiel ihn mit der Seite ab.',
+  'Record the sound of your pen and paper, or a video, and play it back later.':
+      'Nimm Stift und Papier als Ton oder Video auf und spiel es später ab.',
   'Record the sound with': 'Ton aufnehmen mit',
   'Record your sound': 'Deinen Ton aufnehmen',
   'Recorded so far': 'Bisher aufgenommen',

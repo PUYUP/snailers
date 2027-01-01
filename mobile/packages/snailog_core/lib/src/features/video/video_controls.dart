@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../config/app_config.dart';
 import '../../i18n/tr.dart';
 import '../../ui/say.dart';
 import '../live/presentation/live_stage.dart';
@@ -20,7 +19,6 @@ import 'videos.dart';
 /// Whether a video can be recorded here.
 final videoIsThereProvider = Provider<bool>(
   (_) =>
-      AppConfig.videoTrial &&
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS),

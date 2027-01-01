@@ -56,7 +56,7 @@ MACH ES LIVE
 • Geh live, während du bastelst: Fotos und Notizen erscheinen auf einer Zeitleiste
 • Keine Kamera im Gesicht und kein Videostream, nur die Seite, die entsteht
 • Sprich eine Notiz, wenn deine Hände voller Kleber sind
-• Nimm den Klang von Stift und Papier auf und spiel ihn mit der Seite ab
+• Nimm den Klang von Stift und Papier auf oder film alles, und spiel es später wieder ab
 • Plane ein Live, und andere können sich erinnern lassen
 • Mach aus einem fertigen Live ein kurzes Video
 

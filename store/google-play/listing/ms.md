@@ -56,7 +56,7 @@ BERKARYA SECARA LIVE
 • Mula live semasa berkarya: foto dan nota muncul pada garis masa
 • Wajah anda tidak dirakam dan tiada siaran video, hanya halaman yang sedang terbentuk
 • Sebut nota apabila tangan anda penuh gam
-• Rakam bunyi pen dan kertas anda, dan mainkannya semula bersama halamannya
+• Rakam bunyi pen dan kertas anda, atau videokan semuanya, dan mainkannya semula nanti
 • Rancang live, dan orang boleh meminta peringatan
 • Jadikan live yang siap sebuah video pendek
 
