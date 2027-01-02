@@ -2689,6 +2689,7 @@ const malay = <String, String>{
       'Anda boleh minta izin masuk. {name} melihat nama anda dan membuat keputusan.',
   'You can change it later.': 'Boleh diubah kemudian.',
   'You can change this at any time.': 'Anda boleh menukarnya bila-bila masa.',
+  'You can choose {most} people.': 'Anda boleh memilih {most} orang.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Boleh sambung di bawah {less} °C. Yang sudah dirakam disimpan.',
   'You can leave it empty': 'Boleh dibiarkan kosong',

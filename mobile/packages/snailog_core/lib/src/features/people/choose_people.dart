@@ -412,7 +412,19 @@ class ChooseSheet extends StatefulWidget {
 class _ChooseSheetState extends State<ChooseSheet> {
   late List<Author> _chosen = [...widget.chosen];
 
-  void _add(List<Author> people) => setState(() => _chosen = joined(_chosen, people));
+  /// As many as the server takes for one thing. A few large groups go past that.
+  static const _most = 500;
+
+  void _add(List<Author> people) {
+    final all = joined(_chosen, people);
+    final over = all.length - _most;
+    if (over > 0) voiceOf(context)(tr('You can choose {most} people.', {'most': _most}));
+    // The new ones are in front of those who were there.
+    setState(
+      () =>
+          _chosen = over > 0 ? [...all.take(all.length - _chosen.length - over), ..._chosen] : all,
+    );
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(

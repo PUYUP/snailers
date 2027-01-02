@@ -2550,6 +2550,7 @@ const japanese = <String, String>{
       '入れてもらえるようお願いできます。{name}さんがあなたの名前を見て決めます。',
   'You can change it later.': 'あとで変えられます。',
   'You can change this at any time.': 'いつでも変更できます。',
+  'You can choose {most} people.': '選べるのは{most}人までです。',
   'You can go on below {less} °C. What was recorded is kept.':
       '{less} °Cより下がると続けられます。録画した分は保存されています。',
   'You can leave it empty': '空のままでも大丈夫',

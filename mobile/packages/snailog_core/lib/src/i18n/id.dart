@@ -2678,6 +2678,7 @@ const indonesian = <String, String>{
       'Kamu bisa minta izin masuk. {name} melihat namamu, lalu memutuskan.',
   'You can change it later.': 'Bisa diubah nanti.',
   'You can change this at any time.': 'Bisa kamu ubah kapan saja.',
+  'You can choose {most} people.': 'Kamu bisa memilih {most} orang.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Bisa lanjut di bawah {less} °C. Yang sudah terekam tersimpan.',
   'You can leave it empty': 'Boleh dikosongkan',

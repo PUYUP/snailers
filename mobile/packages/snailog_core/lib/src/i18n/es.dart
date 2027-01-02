@@ -2676,6 +2676,7 @@ const spanish = <String, String>{
       'Puedes pedir entrar. {name} ve tu nombre y decide.',
   'You can change it later.': 'Puedes cambiarlo después.',
   'You can change this at any time.': 'Puedes cambiarlo cuando quieras.',
+  'You can choose {most} people.': 'Puedes elegir a {most} personas.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Puedes seguir por debajo de {less} °C. Lo grabado está guardado.',
   'You can leave it empty': 'Puedes dejarlo vacío',

@@ -500,6 +500,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('no more than the server takes, and it says so', (tester) async {
+      final many = [for (var n = 0; n < 600; n++) someone('reader$n', following: true)];
+      there.people.addAll(many);
+      there.circles.addAll([
+        for (var n = 0; n < 3; n++)
+          there.circle('g$n', 'Group $n', [
+            for (final one in many.skip(n * 200).take(200)) '${one['handle']}',
+          ]),
+      ]);
+      var chosen = [Author.fromJson(someone('reader0'))];
+      await pump(
+        tester,
+        opens((context) async => chosen = await ChooseSheet.open(context, chosen) ?? chosen),
+      );
+      await tap(tester, find.text('go'));
+      for (var n = 0; n < 3; n++) {
+        await tap(
+          tester,
+          find.descendant(of: find.byKey(ValueKey('group g$n')), matching: find.text('Add all')),
+        );
+      }
+      expect(find.text('You can choose 500 people.'), findsOneWidget);
+      await tap(tester, find.text('Done: 500 people'));
+      expect({for (final one in chosen) one.handle}, hasLength(500));
+      // Who was there stays.
+      expect({for (final one in chosen) one.handle}, containsAll(['reader0', 'reader399']));
+    });
+
     testWidgets('changed, and deleted after asking', (tester) async {
       there.circles.add(there.circle('g1', 'Club', ['sari', 'budi']));
       await pump(tester, opens((context) => ChooseSheet.open(context, const [])));

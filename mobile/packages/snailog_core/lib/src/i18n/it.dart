@@ -2691,6 +2691,7 @@ const italian = <String, String>{
       'Puoi chiedere di entrare. {name} vede il tuo nome e decide.',
   'You can change it later.': 'Puoi cambiarlo più tardi.',
   'You can change this at any time.': 'Puoi cambiarlo quando vuoi.',
+  'You can choose {most} people.': 'Puoi scegliere {most} persone.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Puoi riprendere sotto i {less} °C. Ciò che è registrato è salvato.',
   'You can leave it empty': 'Puoi lasciarlo vuoto',

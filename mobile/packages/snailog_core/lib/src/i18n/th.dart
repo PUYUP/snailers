@@ -2642,6 +2642,7 @@ const thai = <String, String>{
       'คุณขอเข้ามาดูได้ {name} จะเห็นชื่อคุณแล้วตัดสินใจ',
   'You can change it later.': 'เปลี่ยนได้ภายหลัง',
   'You can change this at any time.': 'เปลี่ยนได้ทุกเมื่อ',
+  'You can choose {most} people.': 'เลือกได้ {most} คน',
   'You can go on below {less} °C. What was recorded is kept.':
       'ต่ำกว่า {less} °C จึงไปต่อได้ ส่วนที่บันทึกแล้วเก็บไว้แล้ว',
   'You can leave it empty': 'เว้นว่างไว้ได้',

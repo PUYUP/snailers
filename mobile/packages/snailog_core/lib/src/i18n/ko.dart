@@ -2567,6 +2567,7 @@ const korean = <String, String>{
       '들어가도 되는지 물어볼 수 있어요. {name} 님이 이름을 보고 정해요.',
   'You can change it later.': '나중에 바꿀 수 있어요.',
   'You can change this at any time.': '언제든지 바꿀 수 있어요.',
+  'You can choose {most} people.': '{most}명까지 고를 수 있어요.',
   'You can go on below {less} °C. What was recorded is kept.':
       '{less} °C 아래면 계속할 수 있어요. 찍은 것은 저장됐어요.',
   'You can leave it empty': '비워 둬도 돼요',

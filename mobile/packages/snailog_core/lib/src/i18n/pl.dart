@@ -2686,6 +2686,7 @@ const polish = <String, String>{
       'Możesz poprosić o wejście. {name} zobaczy Twoje imię i zdecyduje.',
   'You can change it later.': 'Możesz to później zmienić.',
   'You can change this at any time.': 'Możesz to zmienić w każdej chwili.',
+  'You can choose {most} people.': 'Możesz wybrać {most} osób.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Możesz kontynuować poniżej {less} °C. Nagranie jest zapisane.',
   'You can leave it empty': 'Może zostać puste',

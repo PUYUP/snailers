@@ -2689,6 +2689,7 @@ const german = <String, String>{
       'Du kannst fragen, ob du rein darfst. {name} sieht deinen Namen und entscheidet.',
   'You can change it later.': 'Du kannst es später ändern.',
   'You can change this at any time.': 'Das kannst du jederzeit ändern.',
+  'You can choose {most} people.': 'Du kannst {most} Personen auswählen.',
   'You can go on below {less} °C. What was recorded is kept.':
       'Unter {less} °C geht es weiter. Das Aufgenommene ist gespeichert.',
   'You can leave it empty': 'Kann leer bleiben',

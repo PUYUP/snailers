@@ -2511,6 +2511,7 @@ const chinese = <String, String>{
   'You can ask to come in. {name} sees your name and decides.': '你可以請對方讓你進來。{name} 會看到你的名字再決定。',
   'You can change it later.': '之後可以更改。',
   'You can change this at any time.': '隨時都能更改。',
+  'You can choose {most} people.': '最多可以選 {most} 人。',
   'You can go on below {less} °C. What was recorded is kept.': '低於 {less} °C 就能繼續。已錄下的都保存了。',
   'You can leave it empty': '可以留空',
   'You can leave this empty.': '可以留空。',
