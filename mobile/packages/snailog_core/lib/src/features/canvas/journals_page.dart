@@ -56,6 +56,44 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     MaterialPageRoute(builder: (_) => _BookPage(_editor!, old: old)),
   );
 
+  /// The days [page] comes back on; of several, which one it's about first.
+  Future<void> _recallsOf(String page) async {
+    final all = _toCome(_editor!.shelf, page);
+    if (all.isEmpty) return _askRecall(page);
+    await _sheet(
+      (context) => _RecallsHere(
+        all,
+        onOne: (one) {
+          Navigator.pop(context);
+          unawaited(_askRecall(page, now: one));
+        },
+        onNew: () {
+          Navigator.pop(context);
+          unawaited(_askRecall(page));
+        },
+      ),
+    );
+  }
+
+  /// When [page] comes back; or [now] otherwise, or once more when it's [again].
+  Future<void> _askRecall(String page, {Recall? now, bool again = false}) async {
+    final asked = await _askWhen(context, _editor!.shelf, page, now: now, again: again);
+    if (asked == null || !mounted) return;
+    final one = asked.one;
+    await _keepRecall(now ?? one!, one);
+    if (one != null && mounted) await askToRing(ref);
+  }
+
+  /// [one] is as [other] from here on, or there's none any more; said with the way back.
+  Future<void> _keepRecall(Recall one, Recall? other, {String? said}) async {
+    final shelf = _editor!.shelf;
+    final tell = _undoneFrom(context, shelf);
+    final undo = await _stored(context, () => shelf.changeRecall(one, other));
+    if (undo == null) return;
+    if (mounted) setState(() {});
+    tell(said ?? _nowSaid(other), undo);
+  }
+
   @override
   void dispose() {
     _editor?.shelf.arrived.removeListener(_arrived);
@@ -275,6 +313,13 @@ class _JournalsPageState extends ConsumerState<JournalsPage>
       (editor) => CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Found(onMake: _things)),
+          SliverToBoxAdapter(
+            child: _ComingCard(
+              editor.shelf,
+              onWaiting: (one) => unawaited(_toOwn(BackPage(one.id))),
+              onAll: () => unawaited(_toOwn(const ComingBackPage())),
+            ),
+          ),
           ..._shelves(
             editor,
             title: tr('My journals'),
@@ -817,6 +862,10 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
         onShare: () => unawaited(_share([page])),
         onLabel: () => unawaited(_label(page, number)),
         onMark: () => unawaited(_mark([page])),
+        onRecall: () => unawaited(_recallsOf(page)),
+        onChain: () => unawaited(
+          Navigator.push<void>(context, MaterialPageRoute(builder: (_) => _ChainPage(page))),
+        ),
         onMove: () => unawaited(_bringTo([page], copy: false)),
         onCopy: () => unawaited(_bringTo([page], copy: true)),
         onTear: () => unawaited(_tear([page])),

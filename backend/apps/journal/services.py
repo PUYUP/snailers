@@ -43,6 +43,7 @@ from apps.journal.models import (
     PlanEntry,
     Planner,
     Post,
+    Recall,
     Recording,
     RollUse,
     Routine,
@@ -293,8 +294,12 @@ def _clear(turn: Turn, pages: list[Page]) -> None:
         _throw_away(turn, post)
     for label in Label.objects.filter(owner=turn.owner, key__in=keys, removed_at=None):
         _throw_away(turn, label)
+    recalls = Recall.objects.filter(owner=turn.owner, page__in=keys, removed_at=None)
+    for recall in recalls:
+        _throw_away(turn, recall)
     turn.forget("post", keys)
     turn.forget("label", keys)
+    turn.forget("recall", [recall.key for recall in recalls])
 
 
 def _told(kind: str, row: Any, *, saved: bool) -> Json:

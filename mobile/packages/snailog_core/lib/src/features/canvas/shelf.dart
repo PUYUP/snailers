@@ -12,6 +12,7 @@ import 'colour_sheet.dart';
 import 'hand.dart';
 import 'plan_page.dart';
 import 'planner.dart';
+import 'recall.dart';
 import 'recording.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
@@ -22,6 +23,7 @@ import '../../core/json.dart';
 part 'shelf_bin.dart';
 part 'shelf_kept.dart';
 part 'shelf_plans.dart';
+part 'shelf_recalls.dart';
 
 /// The books there are, by the size of their pages in millimetres.
 enum BookSize {
@@ -338,9 +340,9 @@ class Book {
 }
 
 /// What someone calls a page, and the day it's about if that's another than the one it was
-/// begun on.
+/// begun on; and the page it was written in answer to.
 class PageLabel {
-  const PageLabel({this.name = '', this.day, this.tab});
+  const PageLabel({this.name = '', this.day, this.tab, this.answers});
 
   factory PageLabel.fromJson(Map<String, Object?> json) => PageLabel(
     name: json['name'] as String? ?? '',
@@ -349,18 +351,32 @@ class PageLabel {
       final String colour => PageTab(TabColour.named(colour), json['word'] as String? ?? ''),
       _ => null,
     },
+    answers: json['answers'] as String?,
   );
 
   final String name;
   final DateTime? day;
   final PageTab? tab;
 
-  bool get isNothing => name.isEmpty && day == null && tab == null;
+  /// The id of a page that came back (`recall.dart`).
+  final String? answers;
+
+  bool get isNothing => name.isEmpty && day == null && tab == null && answers == null;
+
+  PageLabel but({String? name, DateTime? Function()? day, PageTab? Function()? tab}) => PageLabel(
+    name: name ?? this.name,
+    day: day == null ? this.day : day(),
+    tab: tab == null ? this.tab : tab(),
+    answers: answers,
+  );
+
+  PageLabel answering(String? page) => PageLabel(name: name, day: day, tab: tab, answers: page);
 
   Map<String, Object?> toJson() => {
     if (name.isNotEmpty) 'name': name,
     if (day case final day?) 'day': dayKey(day),
     if (tab case final tab?) ...{'tab': tab.colour.name, if (tab.word.isNotEmpty) 'word': tab.word},
+    'answers': ?answers,
   };
 
   /// `2026-12-31`, wherever the phone is.
@@ -642,6 +658,9 @@ class Shelf {
 
   /// What pages are called, by their id.
   final Map<String, PageLabel> labels = {};
+
+  /// The days pages come back on, by their own id (`shelf_recalls.dart`).
+  final Map<String, Recall> recalls = {};
   final List<CutSticker> stickers = [];
   final List<OwnWashi> washi = [];
 
@@ -950,6 +969,10 @@ class Shelf {
           in (json['labels'] as Map<String, Object?>? ?? const {}).entries) {
         labels[key] = PageLabel.fromJson(value! as Map<String, Object?>);
       }
+      for (final MapEntry(:key, :value)
+          in (json['recalls'] as Map<String, Object?>? ?? const {}).entries) {
+        recalls[key] = Recall.fromJson(key, value! as Map<String, Object?>);
+      }
       for (final one in json['stickers'] as List<Object?>? ?? const []) {
         final sticker = one! as Map<String, Object?>;
         stickers.add(CutSticker(sticker['id']! as String, (sticker['ratio']! as num).toDouble()));
@@ -1080,6 +1103,7 @@ class Shelf {
     if (bin.isNotEmpty) put('bin', jsonEncode([for (final book in bin) bookData(book)]));
     if (burnt.isNotEmpty) put('burnt', jsonEncode([...burnt]));
     if (labels.isNotEmpty) put('labels', map(labels, (one) => _onceTold(one, one.toJson)));
+    if (recalls.isNotEmpty) put('recalls', map(recalls, (one) => _onceTold(one, one.toJson)));
     put(
       'stickers',
       list([
@@ -1228,7 +1252,7 @@ class Shelf {
   Future<void> _dropLeaf(String page) {
     _fresh.remove(page);
     _stamps[page] = null;
-    return _delete(_leafFile(page));
+    return _delete(recallFile(page)).then((_) => _delete(_leafFile(page)));
   }
 
   /// New pages with [leaves] on them, after the one that's open. The ids they got.
@@ -1276,6 +1300,9 @@ class Shelf {
     if (renamed) _renewSoon();
     await _dropCover(before, keep: cover);
   }
+
+  /// A page in small, for when the phone says that it's back.
+  File recallFile(String page) => File('${_folder.path}/back_$page.png');
 
   /// Pictures of a cover are on that one book only, so they needn't stay.
   Future<void> _dropCover(Cover cover, {Cover? keep}) async {

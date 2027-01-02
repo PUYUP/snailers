@@ -836,7 +836,8 @@ void main() {
     await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await shot('post8');
-    await tester.tapAt(const Offset(180, 20));
+    // As high as the screen by now, so there's nothing beside it to tap.
+    await tester.binding.handlePopRoute();
     await settle();
     await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();

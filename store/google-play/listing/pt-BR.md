@@ -29,6 +29,7 @@ DECORE SEM PAPEL
 • Cole washi e adesivos, escreva e desenhe na página com o dedo
 • Transforme suas fotos em adesivos, selos postais, washi e papel
 • Reveja como uma página foi feita e compartilhe em vídeo
+• Peça para uma página trazer você de volta: o celular toca no dia, e você se responde
 • Funciona sem internet, e seus journals vão com você para o celular novo
 • Mostre no perfil o washi e os adesivos que você fez
 • Grátis para usar. Com o snailog PRO o washi nunca acaba e um journal vira PDF

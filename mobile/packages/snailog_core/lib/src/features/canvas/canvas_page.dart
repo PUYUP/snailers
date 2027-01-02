@@ -90,6 +90,8 @@ import 'paint.dart';
 import 'paper_photo.dart';
 import 'plan_icons.dart';
 import 'plan_page.dart';
+import 'recall.dart';
+import 'recall_art.dart';
 import 'plan_rings.dart';
 import 'planner.dart';
 import 'postage_page.dart';
@@ -137,6 +139,10 @@ part 'planner_sheets.dart';
 part 'planner_start.dart';
 part 'planners_page.dart';
 part 'planner_writing.dart';
+part 'recall_sheet.dart';
+part 'recall_page.dart';
+part 'recall_chain.dart';
+part 'recall_list.dart';
 part 'made_view.dart';
 part 'making_page.dart';
 part 'face_sheet.dart';
@@ -478,9 +484,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     await editor.keepLayout(name.trim().isEmpty ? tr('My layout') : name.trim());
   }
 
-  void _more() {
+  void _more() => unawaited(_allOfTool());
+
+  Future<void> _allOfTool() async {
     final editor = _editor!;
-    unawaited(switch (editor.tool) {
+    await switch (editor.tool) {
       Tool.washi => _sheet(
         (_) => _allRolls(
           editor,
@@ -537,7 +545,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
         ),
       ),
       Tool.hand => Future<void>.value(),
-    });
+    };
   }
 
   /// A photo as it is, on the page; how it looks is chosen there.
@@ -750,9 +758,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   ),
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
                   onAdd: _addPage,
+                  onRecall: () => unawaited(_fromRibbon()),
                   onPaper: () => _sheet(
                     (_) => _PaperSheet(
                       editor,
+                      onRecall: () => unawaited(_remindPage()),
                       onKeep: _keepLayout,
                       onPhoto: _makePaper,
                       onMix: _mix,
@@ -803,6 +813,8 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       onMore: _more,
                       onMake: _makeWashi,
                       onStamp: _makeStamp,
+                      onRemind: () => unawaited(_remindChosen()),
+                      onRecalls: () => unawaited(_readyRecalls()),
                     ),
                   ],
                 ),
@@ -868,6 +880,7 @@ class _TopBar extends StatelessWidget {
     required this.onBooks,
     required this.onAdd,
     required this.onPaper,
+    required this.onRecall,
   });
 
   static const _bar = 48.0;
@@ -894,6 +907,9 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onPaper;
 
+  /// To the day this page comes back on.
+  final VoidCallback onRecall;
+
   @override
   Widget build(BuildContext context) {
     final page = editor.cover == null;
@@ -908,6 +924,7 @@ class _TopBar extends StatelessWidget {
       style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
     final back = editor.wayBack;
+    final recall = page ? editor.recallNow ?? editor.recallsHere.firstOrNull : null;
     return _ForAMoment(
       say,
       turn: editor.told,
@@ -1001,6 +1018,8 @@ class _TopBar extends StatelessWidget {
                               else ...[
                                 if (editor.zoomed) _fit(context),
                                 _Clock(editor),
+                                if (recall != null)
+                                  _RecallRibbon(recall, short: editor.zoomed, onTap: onRecall),
                               ],
                             ],
                           ),
@@ -1424,6 +1443,10 @@ class _Told extends StatelessWidget {
   /// Stands out, so a tap by mistake is seen, and put right with one more.
   Widget _done(BuildContext context, ({String label, VoidCallback act}) back) {
     final colors = Theme.of(context).colorScheme;
+    // In the dark it's a light one.
+    final way = Theme.of(context).brightness == Brightness.dark
+        ? colors.surface
+        : AppTheme.butter.of(context);
     return Material(
       color: colors.onSurface,
       shape: const StadiumBorder(),
@@ -1450,9 +1473,9 @@ class _Told extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.butter.of(context),
+                  color: way,
                   decoration: TextDecoration.underline,
-                  decorationColor: AppTheme.butter.of(context),
+                  decorationColor: way,
                 ),
               ),
             ),
@@ -1486,7 +1509,12 @@ class _Told extends StatelessWidget {
 
 /// What to do with what's chosen: in place of the tools, for as long as it's chosen.
 class _Choices extends StatelessWidget {
-  const _Choices(this.editor, {required this.onEnds, required this.onCorners});
+  const _Choices(
+    this.editor, {
+    required this.onEnds,
+    required this.onCorners,
+    required this.onRemind,
+  });
 
   final CanvasEditor editor;
 
@@ -1495,6 +1523,9 @@ class _Choices extends StatelessWidget {
 
   /// Which corners of a box are round, and how much.
   final VoidCallback onCorners;
+
+  /// When it brings this page back.
+  final VoidCallback onRemind;
 
   @override
   Widget build(BuildContext context) {
@@ -1532,6 +1563,14 @@ class _Choices extends StatelessWidget {
         if (editor.tool == Tool.washi && !editor.selecting)
           act(Icons.content_cut_rounded, tr('Ends'), onEnds, spoken: tr('Cut the ends')),
         if (editor.boxes.isNotEmpty) act(Icons.rounded_corner_rounded, tr('Rounding'), onCorners),
+        if (editor.canRecall)
+          act(
+            Icons.notifications_none_rounded,
+            tr('Remind'),
+            onRemind,
+            spoken: tr('Take me back here'),
+            on: editor.recallNow != null,
+          ),
         if (planned) ...[
           act(
             Icons.done_all_rounded,
@@ -1663,6 +1702,8 @@ class _Dock extends StatelessWidget {
     required this.onMore,
     required this.onMake,
     required this.onStamp,
+    required this.onRemind,
+    required this.onRecalls,
   });
 
   static const height = 144.0;
@@ -1688,6 +1729,10 @@ class _Dock extends StatelessWidget {
   final VoidCallback onMore;
   final void Function([OwnWashi? old]) onMake;
   final VoidCallback onStamp;
+  final VoidCallback onRemind;
+
+  /// The reminders that are ready to put on the page.
+  final VoidCallback onRecalls;
 
   @override
   Widget build(BuildContext context) {
@@ -1727,7 +1772,9 @@ class _Dock extends StatelessWidget {
                             ? _Arranged(editor)
                             : editor.faced.isNotEmpty && !editor.boxed && !editor.allLocked
                             ? _FaceTray(editor)
-                            : editor.selecting || editor.tool == Tool.hand
+                            : editor.selecting ||
+                                  editor.tool == Tool.hand ||
+                                  editor.single is Sticker && editor.recallNow != null
                             ? _Coloured(
                                 editor,
                                 editor.boxed && !editor.allLocked
@@ -1742,6 +1789,8 @@ class _Dock extends StatelessWidget {
                                           ),
                                         ),
                                       )
+                                    : editor.recallNow != null && !editor.allLocked
+                                    ? _RecallLine(editor.recallNow!, onTap: onRemind)
                                     : _Explained(
                                         editor.chosen.isNotEmpty && editor.allLocked
                                             ? tr(
@@ -1801,6 +1850,7 @@ class _Dock extends StatelessWidget {
                                         ),
                                         _ => _StickerTray(
                                           editor,
+                                          onRecalls: editor.canRecall ? onRecalls : null,
                                           onMore: onMore,
                                           onCut: onCut,
                                           onPostage: onPostage,
@@ -1820,7 +1870,12 @@ class _Dock extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: editor.chosen.isNotEmpty && !writing
-                            ? _Choices(editor, onEnds: onSettings, onCorners: onCorners)
+                            ? _Choices(
+                                editor,
+                                onEnds: onSettings,
+                                onCorners: onCorners,
+                                onRemind: onRemind,
+                              )
                             : _Tabs(
                                 labels: [
                                   (Icons.back_hand_outlined, tr('Hand')),
@@ -2712,6 +2767,7 @@ class _RollPainter extends CustomPainter {
 class _StickerTray extends StatelessWidget {
   const _StickerTray(
     this.editor, {
+    required this.onRecalls,
     required this.onMore,
     required this.onCut,
     required this.onPostage,
@@ -2721,6 +2777,9 @@ class _StickerTray extends StatelessWidget {
   final VoidCallback onCut;
   final VoidCallback onPostage;
   final VoidCallback onMore;
+
+  /// Null where a page doesn't come back.
+  final VoidCallback? onRecalls;
 
   @override
   Widget build(BuildContext context) {
@@ -2742,6 +2801,13 @@ class _StickerTray extends StatelessWidget {
           onTap: onPostage,
           child: const _Make(Icons.local_post_office_outlined),
         ),
+        if (onRecalls case final onRecalls?)
+          _Pick(
+            label: tr('Reminder'),
+            spoken: tr('Take me back here'),
+            onTap: onRecalls,
+            child: const _Make(Icons.notifications_none_rounded),
+          ),
         for (final id in all)
           SizedBox(
             width: 66,
@@ -3734,11 +3800,15 @@ class _PaperSheet extends StatefulWidget {
     required this.onPhoto,
     required this.onMix,
     required this.onUsed,
+    required this.onRecall,
   });
 
   final CanvasEditor editor;
   final MixColour onMix;
   final VoidCallback onUsed;
+
+  /// The day it comes back on.
+  final VoidCallback onRecall;
   final VoidCallback onKeep;
   final void Function([PhotoPaper? old]) onPhoto;
 
@@ -3898,6 +3968,17 @@ class _PaperSheetState extends State<_PaperSheet> {
               ],
             ),
           ),
+          if (editor.canRecall)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: _RecallRow(
+                editor.recallsHere,
+                onTap: () {
+                  Navigator.pop(context);
+                  widget.onRecall();
+                },
+              ),
+            ),
           // What the paper is: a colour, or one of the photos.
           _part(tr('Colour or photo')),
           MixesHere(
@@ -4236,6 +4317,17 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
     if (mounted) unawaited(_read());
   }
 
+  /// When it comes back; of several days, the next one.
+  Future<(String, Undo)?> _recall(String page) async {
+    final now = _toCome(_shelf, page).firstOrNull;
+    final asked = await _askWhen(context, _shelf, page, now: now);
+    if (asked == null || !mounted) return null;
+    final one = asked.one;
+    final undo = await _stored(context, () => _shelf.changeRecall(now ?? one!, one));
+    if (one != null && mounted) await askToRing(ref);
+    return undo == null ? null : (_nowSaid(one), undo);
+  }
+
   Future<void> _options(Book book, String page, int number) async {
     Future<(String, Undo)?> bring({required bool copy}) => Navigator.push<(String, Undo)>(
       context,
@@ -4288,6 +4380,12 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
                   }),
                 ),
             ]),
+            // One of a planner has its own bells.
+            if (planIn(page) == null)
+              _RecallRow(
+                _toCome(_shelf, page),
+                onTap: () => Navigator.pop(context, () => _recall(page)),
+              ),
           ],
         ),
       ),

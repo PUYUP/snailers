@@ -29,6 +29,7 @@ DECORA SIN PAPEL
 • Pega washi y stickers, escribe y dibuja en la página con el dedo
 • Convierte tus fotos en stickers, sellos postales, washi y papel
 • Vuelve a ver cómo se hizo una página y compártelo en vídeo
+• Pide a una página que te traiga de vuelta: tu teléfono suena ese día y te respondes
 • Funciona sin internet, y tus diarios te siguen a un teléfono nuevo
 • Muestra en tu perfil el washi y los stickers que hiciste
 • Es gratis. Con snailog PRO el washi nunca se acaba y un diario se convierte en PDF

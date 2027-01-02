@@ -369,6 +369,19 @@ class Sticker extends Boxed {
   /// In grey: a mood that wasn't chosen.
   final bool pale;
 
+  /// With another [picture], where it is.
+  Sticker pictured(String picture) => Sticker(
+    id: id,
+    picture: picture,
+    pose: pose,
+    size: size,
+    pale: pale,
+    locked: locked,
+    printed: printed,
+    flow: flow,
+    group: group,
+  );
+
   @override
   Sticker _with({
     Pose? pose,

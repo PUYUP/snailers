@@ -32,6 +32,7 @@ DECORATE WITHOUT PAPER
 • Tape down washi, add stickers, write and draw on a page with your finger
 • Turn your photos into stickers, postage stamps, washi and paper
 • Watch a page being made again, and share it as a video
+• Ask a page to take you back: your phone rings on that day, and you write yourself an answer
 • Works without internet, and your journals follow you to a new phone
 • Show the washi and stickers you made on your profile
 • Free to use. With snailog PRO no washi runs out, and a journal becomes a PDF
@@ -247,7 +248,7 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
 
 ### Untuk 1.3.0
 
-1. Internal testing dengan bundle 18 (15 berhenti begitu dibuka, 16 dan 17 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+1. Internal testing dengan bundle 19 (15 berhenti begitu dibuka, 16 sampai 18 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
    tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
 2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
 3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy

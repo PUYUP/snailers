@@ -29,6 +29,7 @@ OZDABIAJ BEZ PAPIERU
 • Przyklejaj washi i naklejki, pisz i rysuj na stronie palcem
 • Zamień swoje zdjęcia w naklejki, znaczki, washi i papier
 • Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film
+• Poproś stronę, by sprowadziła Cię z powrotem: telefon zadzwoni tego dnia, a Ty sobie odpowiesz
 • Działa bez internetu, a Twoje journale przejdą z Tobą na nowy telefon
 • Pokaż na profilu własne washi i naklejki
 • Za darmo. Ze snailog PRO washi nigdy się nie kończy, a journal zmienisz w PDF

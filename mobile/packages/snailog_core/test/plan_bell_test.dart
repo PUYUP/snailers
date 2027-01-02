@@ -112,4 +112,20 @@ void main() {
     await PlanBell().set([ring(1), ring(2), ring(3, DateTime(2020)), ring(4)]);
     expect(android.list.keys, [2, 4]);
   });
+
+  testWidgets('a page that comes back next year has no clock at the top until its week', (
+    tester,
+  ) async {
+    final android = _Android(tester);
+    final bell = PlanBell();
+    PlanRing back(Duration ahead) =>
+        PlanRing(7, DateTime.now().add(ahead), 'A year ago on this page', 'Hi', 'back/r');
+    await bell.set([back(const Duration(days: 365))]);
+    expect(android.ways, {7: 'exactAllowWhileIdle'});
+    await bell.set([back(const Duration(days: 3))]);
+    expect(android.ways, {7: 'alarmClock'});
+    // What's planned for then rings like a clock all the same.
+    await bell.set([ring(1, DateTime.now().add(const Duration(days: 300)))]);
+    expect(android.ways[1], 'alarmClock');
+  });
 }

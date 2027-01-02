@@ -23,6 +23,8 @@ extension KeptShelf on Shelf {
     for (final MapEntry(:key, :value) in posts.entries) 'post $key': _onceTold(value, value.toJson),
     for (final MapEntry(:key, :value) in labels.entries)
       'label $key': _onceTold(value, value.toJson),
+    for (final MapEntry(:key, :value) in recalls.entries)
+      'recall $key': _onceTold(value, value.toJson),
     for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': jsonEncode({'used': value}),
     ...plans.told,
   };
@@ -63,6 +65,10 @@ extension KeptShelf on Shelf {
       final label? => _onceTold(label, label.toJson),
       null => null,
     },
+    'recall' => switch (recalls[id]) {
+      final recall? => _onceTold(recall, recall.toJson),
+      null => null,
+    },
     'roll' => _gone.containsKey(id) ? jsonEncode({'used': _gone[id]}) : null,
     _ => plans.tell(kind, id),
   };
@@ -84,6 +90,7 @@ extension KeptShelf on Shelf {
     'tags' => {'words': _words(_strings(data['words']))},
     'post' => Post.fromJson(data).toJson(),
     'label' => PageLabel.fromJson(data).toJson(),
+    'recall' => Recall.fromJson(id, data).toJson(),
     'roll' => {'used': _double(data['used'])},
     _ => Plans.asKept(kind, id, data),
   });
@@ -215,6 +222,8 @@ extension KeptShelf on Shelf {
         }
       case 'label':
         data == null ? labels.remove(id) : labels[id] = PageLabel.fromJson(data);
+      case 'recall':
+        data == null ? recalls.remove(id) : recalls[id] = Recall.fromJson(id, data);
       case 'roll':
         data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
       default:
@@ -279,6 +288,7 @@ extension KeptShelf on Shelf {
     }
     bin.removeWhere((book) => book.pages.isEmpty);
     labels.remove(page);
+    recalls.removeWhere((_, one) => one.page == page);
     burnt.remove(page);
     _forgetPage(page);
   }

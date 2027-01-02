@@ -40,11 +40,15 @@ const polish = <String, String>{
   'A creation can’t be on a wishlist.': 'Praca nie może być na liście życzeń.',
   'a day off': 'dzień przerwy',
   'A few words about it, if you like': 'Kilka słów o niej, jeśli chcesz',
+  'A few words to yourself for then': 'Kilka słów do siebie na ten dzień',
   'A journal without end': 'Journal bez końca',
   'A little round': 'Lekko zaokrąglone',
   'a month': 'miesięcznie',
+  'A month ago': 'Miesiąc temu',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Miesiąc albo rok w formie książki: PDF w formacie A5 do druku lub na prezent. Zajrzeć do środka można za darmo.',
   'A new code is on its way.': 'Nowy kod jest w drodze.',
+  'A new page in the same journal, tied to this one.':
+      'Nowa strona w tym samym journalu, połączona z tą.',
   'A new version is here': 'Jest nowa wersja',
   'A note for the people watching': 'Notatka dla oglądających',
   'a notebook': 'notes',
@@ -73,6 +77,7 @@ const polish = <String, String>{
   'A video is being recorded. After it you can record your sound here.':
       'Trwa nagrywanie filmu. Potem możesz tu nagrać dźwięk.',
   'a year': 'rocznie',
+  'A year ago': 'Rok temu',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: używane bez liczenia.',
   'About': 'O aplikacji',
   'about a day': 'około dnia',
@@ -236,10 +241,13 @@ const polish = <String, String>{
   'Battery temperature': 'Temperatura baterii',
   'Be the first': 'Zacznij jako pierwsza osoba',
   'Be the first to say something.': 'Napisz pierwszy komentarz.',
+  'Been here': 'Już wróciły',
   'Before': 'Przed',
+  'Begin': 'Zacznij',
   'Behind': 'Tło',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Wysyłanie, zostało {count}. Potem opublikuje się samo.',
+  'Bell': 'Dzwonek',
   'Bends': 'Giętkie',
   'Between page {one} and {two}': 'Między stroną {one} a {two}',
   'Bin': 'Usuń',
@@ -275,6 +283,7 @@ const polish = <String, String>{
   'Box': 'Ramka',
   'Breakfast': 'Śniadanie',
   'Bright': 'Jasny',
+  'Brings this page back': 'Przywołuje tę stronę',
   'Broken': 'Zepsute',
   'Brown': 'Brąz',
   'Brush': 'Pędzel',
@@ -296,6 +305,7 @@ const polish = <String, String>{
   'Camera': 'Aparat',
   'Can be shared': 'Można udostępnić',
   'Cancel': 'Anuluj',
+  'Cancel this reminder': 'Anuluj to przypomnienie',
   'Cat': 'Kot',
   'cat, travel, food…': 'kot, podróże, jedzenie…',
   'Cats & Friends stickers': 'Naklejki Koty i przyjaciele',
@@ -303,6 +313,7 @@ const polish = <String, String>{
   'Challenge of the week': 'Wyzwanie tygodnia',
   'Change': 'Zmień',
   'Change photo': 'Zmień zdjęcie',
+  'Change the day or the words': 'Zmień dzień lub słowa',
   'Change the frames': 'Zmień ramki',
   'Change the habit': 'Zmień nawyk',
   'Change the habits': 'Zmień nawyki',
@@ -365,8 +376,11 @@ const polish = <String, String>{
   'Colour or photo': 'Kolor lub zdjęcie',
   'Colour {number}': 'Kolor {number}',
   'Colours': 'Kolory',
+  'Comes back': 'Wraca',
+  'Comes back on {day}': 'Wraca: {day}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Nadchodzi z drugiego telefonu. Otwórz tam snailog, jeśli to długo trwa.',
+  'Coming back': 'To, co wróci',
   'Coming up': 'Wkrótce',
   'coming up': 'wkrótce',
   'Comment': 'Komentarz',
@@ -541,6 +555,7 @@ const polish = <String, String>{
       'Każde dotknięcie kładzie jedną na taśmie ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Za każdym razem, gdy pomoże Ci coś zrobić, dodaj to do tej pracy.',
+  'each year': 'co roku',
   'Earlier': 'Wcześniej',
   'Earlier moment': 'Wcześniejsza chwila',
   'Early bird': 'Ranny ptaszek',
@@ -563,6 +578,7 @@ const polish = <String, String>{
   'Emoji and stickers keep their own colours.': 'Emoji i naklejki zachowują własne kolory.',
   'Emoji, icon or sticker': 'Emoji, ikona lub naklejka',
   'Empty': 'Pusta',
+  'Empty paper': 'Pusta kartka',
   'Empty the bin': 'Opróżnij kosz',
   'Empty the bin?': 'Opróżnić kosz?',
   'End without publishing (keep it as a draft)': 'Zakończ bez publikowania (zostanie szkicem)',
@@ -582,6 +598,7 @@ const polish = <String, String>{
   'Enter your account\'s email and we\'ll send you a code.':
       'Wpisz e-mail swojego konta, a wyślemy kod.',
   'Enter your password': 'Wpisz hasło',
+  'Envelope': 'Koperta',
   'Erase': 'Gumka',
   'Evening maker': 'Tworzy wieczorem',
   'Every 2 hours': 'Co 2 godziny',
@@ -593,6 +610,8 @@ const polish = <String, String>{
       'Każdy miesiąc i każdy rok na osobnej stronie',
   'Every page has the new style.': 'Wszystkie strony mają nowy styl.',
   'Every share look': 'Wszystkie style udostępniania',
+  'Every year': 'Co roku',
+  'Every year again': 'Powtarzaj co roku',
   'Everyday': 'Codzienny',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Wszyscy mogą od razu oglądać, także to, co już jest na osi czasu.',
@@ -665,6 +684,7 @@ const polish = <String, String>{
   'Following': 'Obserwowani',
   'Fonts': 'Czcionki',
   'Food': 'Jedzenie',
+  'For a birthday, say': 'Na przykład na urodziny',
   'For everyone in the feed, once you show it.': 'Dla wszystkich w feed, gdy ją pokażesz.',
   'For example, {example}': 'Na przykład {example}',
   'for someone': 'dla kogoś',
@@ -690,6 +710,8 @@ const polish = <String, String>{
   'From makers you follow': 'Od osób, które obserwujesz',
   'From page {first} to {last}': 'Od strony {first} do {last}',
   'From snailog': 'Od snailog',
+  'From the beginning': 'Od początku',
+  'From you, {date}': 'Od ciebie, {date}',
   'From your photos': 'Z twoich zdjęć',
   'From {day} on, the pages are set out like this one.': 'Od {day} strony są ułożone tak jak ta.',
   'Fruit and vegetables': 'Owoce i warzywa',
@@ -722,6 +744,7 @@ const polish = <String, String>{
       'Zacznij live podczas tworzenia albo zapisz przy pracy, ile trwała.',
   'Go on filming': 'Nagrywaj dalej',
   'Go on here': 'Pisz dalej tutaj',
+  'Go on next year': 'Dalej za rok',
   'Go on recording': 'Nagrywaj dalej',
   'Go on with another': 'Dalej z innym',
   'Goes on recording without internet': 'Nagrywa dalej bez internetu',
@@ -776,6 +799,7 @@ const polish = <String, String>{
   'Hold a book to change it or throw it away.': 'Przytrzymaj zeszyt, aby go zmienić lub wyrzucić.',
   'Hold a card and drag it to where you want it.':
       'Przytrzymaj kartę i przeciągnij ją tam, gdzie chcesz.',
+  'Hold a page in your journal and choose “{button}”. Your phone rings on that day, and you can write an answer to yourself.': 'Przytrzymaj stronę w swoim journalu i wybierz „{button}”. Tego dnia telefon zadzwoni, a ty możesz napisać sobie odpowiedź.',
   'Hold a page to mark, move, copy or throw it away.':
       'Przytrzymaj stronę, aby ją oznaczyć, przenieść, skopiować lub wyrzucić.',
   'Hold and drag a small one to reorder.':
@@ -784,6 +808,7 @@ const polish = <String, String>{
   'Home': 'Start',
   'Honey': 'Miód',
   'hour': 'godzina',
+  'Hourglass': 'Klepsydra',
   'Hours': 'Godziny',
   'Hours with a line of their own': 'Godziny z własną linią',
   'Hours, tasks and a note: room for a full day.':
@@ -814,6 +839,9 @@ const polish = <String, String>{
   'If you want to. At first only you can hear it.':
       'Jeśli chcesz. Na początku słyszysz ją tylko ty.',
   'Important': 'Ważne',
+  'In 6 months': 'Za 6 miesięcy',
+  'In a month': 'Za miesiąc',
+  'In a year': 'Za rok',
   'In place of the box': 'Zamiast pola',
   'In review': 'Sprawdzane',
   'In stock': 'Zapas',
@@ -860,6 +888,7 @@ const polish = <String, String>{
   'It rings once you’ve been online again.': 'Zadzwoni, gdy znów będziesz online.',
   'It stays here as well, until the main phone has it.':
       'Zostaje też tutaj, dopóki główny telefon go nie ma.',
+  'It stays in your journal as it is.': 'Zostaje w twoim journalu taka, jaka jest.',
   'It stays with this creation.': 'Zostaje przy tej pracy.',
   'It takes the place of your PRO. What’s left of that is added as time.':
       'Zastępuje twoje PRO. To, co z niego zostało, jest doliczane jako czas.',
@@ -884,6 +913,7 @@ const polish = <String, String>{
   'It’s in your gallery now, in the folder snailog.':
       'Film jest już w galerii, w folderze snailog.',
   'It’s no longer in the feed either.': 'Nie ma tego już też w feedzie.',
+  'It’s off this list.': 'Usunięto z tej listy.',
   'It’s on its way to the feed.': 'Jest w drodze do feed.',
   'It’s on the main phone now': 'Jest już na głównym telefonie',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -966,6 +996,8 @@ const polish = <String, String>{
   'less ': 'mniej ',
   'Less ink': 'Mniej tuszu',
   'less than once a month': 'rzadziej niż raz w miesiącu',
+  'Let a page come back in a year, and write yourself an answer.':
+      'Niech strona wróci za rok, a ty napisz sobie odpowiedź.',
   'Let everyone watch?': 'Pozwolić oglądać wszystkim?',
   'Let go to tear it off.': 'Puść, aby oderwać.',
   'Let it go': 'Odrzuć',
@@ -1078,6 +1110,8 @@ const polish = <String, String>{
   'My moods': 'Mój nastrój',
   'My own way': 'Po mojemu',
   'My planners': 'Moje planery',
+  'My sticker': 'Moja naklejka',
+  'My words': 'Moje słowa',
   'Name and date': 'Nazwa i data',
   'Name of the book': 'Nazwa zeszytu',
   'Name of the layout': 'Nazwa szablonu',
@@ -1106,6 +1140,7 @@ const polish = <String, String>{
       'Brak połączenia: to jest zapisane w twoim telefonie',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
+  'No page comes back yet': 'Jeszcze żadna strona nie wraca',
   'No pages yet': 'Nie ma jeszcze stron',
   'No photos are taken during a video': 'Bez zdjęć podczas wideo',
   'No sound yet.': 'Brak dźwięku.',
@@ -1184,6 +1219,7 @@ const polish = <String, String>{
       'Robiona na żywo, powoli jak ślimak. Ktoś oglądał i wysyłał naklejki.',
   'One month': 'Jeden miesiąc',
   'One more colour': 'Jeszcze jeden kolor',
+  'One more day': 'Jeszcze jeden dzień',
   'One of the materials doesn’t exist.': 'Jeden z materiałów nie istnieje.',
   'One page': 'Jedna strona',
   'One page is for': 'Jedna strona na',
@@ -1233,12 +1269,16 @@ const polish = <String, String>{
       'Zostało tylko {left} z {part}; nie można użyć {quantity}.',
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
   'Open box': 'Sama ramka',
+  'Open in the journal': 'Otwórz w journalu',
   'Open snailog as always': 'Otwórz snailog jak zwykle',
   'Open snailog on the second phone, with the same account. It asks by itself.':
       'Otwórz snailog na drugim telefonie, na tym samym koncie. Sam zapyta.',
   'Open the digital journal': 'Otwórz cyfrowy journal',
+  'Open the journal': 'Otwórz journal',
   'Open the phone’s settings': 'Otwórz ustawienia telefonu',
   'Open up': 'Powiększ',
+  'Or anything of your own: choose it on the page and tap “{button}”.':
+      'Albo cokolwiek swojego: wybierz to na stronie i dotknij „{button}”.',
   'Or type any emoji here': 'Albo wpisz tu dowolne emoji',
   'Order': 'Kolejność',
   'order a cake': 'zamówić ciasto',
@@ -1297,6 +1337,7 @@ const polish = <String, String>{
   'Photos on this phone, in small: {here} of {all}':
       'Zdjęcia w tym telefonie, w małym rozmiarze: {here} z {all}',
   'Photos take up {size}': 'Zdjęcia zajmują {size}',
+  'Pick a date': 'Wybierz datę',
   'Pick a font': 'Wybierz czcionkę',
   'Pick a shape.': 'Wybierz kształt.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1346,6 +1387,8 @@ const polish = <String, String>{
   'Put in the bin': 'Do kosza',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
+  'Put one on the page, and the page comes back on its day.':
+      'Przyklej coś na stronie, a wróci ona w tym dniu.',
   'Put page {number} in the bin?': 'Wrzucić stronę {number} do kosza?',
   'Put the tab on': 'Przyklej zakładkę',
   'Put {count} pages in the bin?': 'Wrzucić strony do kosza ({count})?',
@@ -1384,7 +1427,10 @@ const polish = <String, String>{
   'Redo': 'Ponów',
   'Redone, on the other pages too.': 'Ponowiono, także na innych stronach.',
   'Redone.': 'Ponowiono.',
+  'Remind': 'Przypomnij',
+  'Remind me again': 'Przypomnij znowu',
   'Remind me when they go live': 'Powiadom mnie o live',
+  'Reminder': 'Przypomnienie',
   'Reminders': 'Przypomnienia',
   'Reminders and live': 'Przypomnienia i live',
   'Remove frame': 'Usuń ramkę',
@@ -1394,6 +1440,7 @@ const polish = <String, String>{
   'Reply': 'Odpowiedz',
   'Reply to {name}…': 'Odpowiedź dla {name}…',
   'Resume': 'Wznów',
+  'Ribbon': 'Wstążka',
   'Right': 'Do prawej',
   'Room for 500 hours': 'Miejsce na 500 godzin',
   'Room left': 'Wolne miejsce',
@@ -1427,6 +1474,7 @@ const polish = <String, String>{
   'See more': 'Pokaż więcej',
   'See PRO': 'Zobacz PRO',
   'See PRO + Recording': 'Zobacz PRO + Nagranie',
+  'See you here again on {day}.': 'Do zobaczenia tutaj: {day}.',
   'Select': 'Zaznacz',
   'Send videos only over Wi-Fi': 'Wysyłaj filmy tylko przez Wi-Fi',
   'Sending it to the main phone': 'Wysyłanie na główny telefon',
@@ -1471,6 +1519,8 @@ const polish = <String, String>{
   'snailog PRO + Recording': 'snailog PRO + Nagranie',
   'Snip, snip…': 'Ciach, ciach…',
   'Solid': 'Kryjące',
+  'Some washi stayed away: there isn’t enough of it left.':
+      'Zabrakło części washi: zostało go za mało.',
   'Something at another time gets a line by itself.':
       'To, co o innej godzinie, samo dostaje linię.',
   'Something is missing': 'Czegoś brakuje',
@@ -1518,9 +1568,11 @@ const polish = <String, String>{
   'Take it again': 'Weź ponownie',
   'Take it along for your own pages. It’s free, and who made it stays with it.':
       'Weź to na własne strony. Jest za darmo, a przy tym zostaje informacja, kto to zrobił.',
+  'Take it off this list': 'Usuń z tej listy',
   'Take it out': 'Wyjmij',
   'Take it out of the feed?': 'Usunąć z feedu?',
   'Take it out of this post': 'Usuń z tego posta',
+  'Take me back here': 'Sprowadź mnie tu znowu',
   'Take off': 'Odklej',
   'Take off the plan': 'Usuń z planu',
   'Take the tab off': 'Odklej zakładkę',
@@ -1533,6 +1585,7 @@ const polish = <String, String>{
   'Taken away. The days it was ticked stay.': 'Usunięto. Odhaczone dni zostają.',
   'Taken back: {what}': 'Cofnięto: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Wzięte z okolic każdego kroku. Najpierw posłuchaj i wyłącz to, czego nie chcesz udostępniać.',
+  'Taken off the page, and its reminder with it.': 'Zdjęto ze strony razem z przypomnieniem.',
   'Taken off the page.': 'Usunięto ze strony.',
   'Taken off the plan.': 'Usunięto z planu.',
   'Tap a day to fill it in. Pull with two fingers to see the page larger.':
@@ -1544,6 +1597,7 @@ const polish = <String, String>{
       'Dotknij linii, aby zapisać, co chcesz zrobić w tym miesiącu.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Dotknij strony, by przejść do jej dnia, lub kropek, by zobaczyć wszystkie opcje.',
+  'Tap a page to see it large.': 'Dotknij strony, aby ją powiększyć.',
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Dotknij rzeczy, aby ją przesunąć lub zmienić, albo wybierz narzędzie poniżej.',
@@ -1554,6 +1608,7 @@ const polish = <String, String>{
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Dotknij muszli podczas transmisji na żywo lub w cyfrowym dzienniku, a dźwięk piór i papieru zostanie tutaj.',
   'Tap to say what it reads': 'Dotknij, by wpisać, co tu jest',
+  'Tap to see it again.': 'Dotknij, aby zobaczyć ją znowu.',
   'Tap what should come along': 'Dotknij tego, co ma być wycięte',
   'Tap ▶ when you’re back.': 'Dotknij ▶, gdy wrócisz.',
   'Tape': 'Taśma',
@@ -1562,10 +1617,12 @@ const polish = <String, String>{
   'Tasks': 'Zadania',
   'That can’t be played now. Try again later.': 'Nie można tego teraz odtworzyć. Spróbuj później.',
   'That didn’t work. Try again.': 'Nie udało się. Spróbuj ponownie.',
+  'That time is over already. Pick a later one.': 'Ten czas już minął. Wybierz późniejszy.',
   'That was the last of this roll.': 'Na tym kończy się ta rolka.',
   'That’s as many as fit. The covers come first.':
       'Więcej się nie zmieści. Okładki mają pierwszeństwo.',
   'That’s cut out.': 'Wycięte.',
+  'That’s enough': 'Wystarczy',
   'That’s how you find this page again.': 'Dzięki temu znów znajdziesz tę stronę.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Pliki .csv otworzysz w każdym arkuszu, na przykład w Arkuszach Google albo Excelu.',
@@ -1599,6 +1656,7 @@ const polish = <String, String>{
       'Nagrania nie ma na tym telefonie, więc nie udostępnisz go stąd ponownie.',
   'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
   'The rest of the recording stays yours alone.': 'Reszta nagrania zostaje tylko dla ciebie.',
+  'The same layout': 'Ten sam układ',
   'The second phone can’t be reached. It goes on by itself.':
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
   'The second phone listens': 'Drugi telefon słucha',
@@ -1618,6 +1676,7 @@ const polish = <String, String>{
   'The whole page': 'Cała strona',
   'The whole page back to the planner style': 'Cała strona wraca do stylu planera',
   'Their moods, habits, schedule and tasks are on these pages as well. You change them in their own planner, and nobody else sees them here.': 'Ich nastroje, nawyki, plan i zadania są też na tych stronach. Zmieniasz je w ich własnym planerze, a nikt inny ich tu nie widzi.',
+  'Then': 'Wtedy',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
       'Każda strona zostaje, a Ty wiesz, ile naklejek jeszcze masz.',
@@ -2094,6 +2153,7 @@ const polish = <String, String>{
   'The video couldn’t be made just now.': 'Nie udało się teraz zrobić filmu.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Kupione {bought} {last} już to zawierają, więc trafią do zapasu.',
+  'Then and now': 'Wtedy i teraz',
   'Then one with just a finger.': 'Potem jedna samym palcem.',
   'There are none now, so they’re not on the page.':
       'Teraz nie ma żadnych, więc nie widać ich na stronie.',
@@ -2150,6 +2210,9 @@ const polish = <String, String>{
   'This one and all after it': 'Ten i wszystkie następne',
   'This one is only to look at.': 'To jest tylko do oglądania.',
   'This page back to the planner style?': 'Przywrócić tej stronie styl planera?',
+  'This page comes back to you, right on its day.':
+      'Ta strona wróci do ciebie dokładnie w swoim dniu.',
+  'This page doesn’t come back.': 'Ta strona już nie wróci.',
   'This page has the planner style again.': 'Ta strona znów ma styl planera.',
   'This page isn’t in a journal here any more.': 'Tej strony nie ma już tutaj w żadnym dzienniku.',
   'This phone': 'Ten telefon',
@@ -2286,6 +2349,7 @@ const polish = <String, String>{
       'Odłącz ładowarkę i trzymaj go z dala od słońca.',
   'Unread': 'Nieprzeczytane',
   'Until': 'Do',
+  'Until next year': 'Do następnego roku',
   'until {formatShortMonthDay}': 'do {formatShortMonthDay}',
   'Up': 'Wyżej',
   'Up and down': 'Góra-dół',
@@ -2361,9 +2425,11 @@ const polish = <String, String>{
   'Voice input isn’t available here.': 'Dyktowanie nie jest tu dostępne.',
   'Voice input needs a connection. Try again.': 'Dyktowanie wymaga połączenia. Spróbuj ponownie.',
   'Waiting for the second phone…': 'Czekam na drugi telefon…',
+  'Waiting for you': 'Czeka na ciebie',
   'Waiting to be sent': 'Czekają na wysłanie',
   'Want another one?': 'Chcesz jeszcze jedno?',
   'Washi': 'Washi',
+  'Washi and boxes where they are, all else new': 'Washi i ramki na miejscu, reszta nowa',
   'Washi for every moment': 'Washi na każdą chwilę',
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Podstawowe washi są za darmo. PRO daje pozostałe i te, które dopiero będą.',
@@ -2502,13 +2568,16 @@ const polish = <String, String>{
   'Without sound': 'Bez dźwięku',
   'Without the snailog logo? That’s in PRO.': 'Bez logo snailog? To jest w PRO.',
   'Word on the tab': 'Słowo na zakładce',
+  'Words, a name or a date': 'Słowa, nazwa lub data',
   'Words, a name, a date or a #tag': 'Słowa, nazwa, data lub #hashtag',
   'Write': 'Pisz',
+  'Write an answer': 'Napisz odpowiedź',
   'Write by hand': 'Napisz odręcznie',
   'Write days and headings': 'Napisz dni i nagłówki',
   'Write here': 'Pisz tutaj',
   'Write it once, it’s on every page. What you haven’t written stays in letters.':
       'Napisz raz, a będzie na każdej stronie. To, czego nie napiszesz, zostaje zwykłym pismem.',
+  'Write it, then tap “{button}”.': 'Napisz to, a potem dotknij „{button}”.',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Pisz i rysuj, gdzie chcesz. Przytrzymaj na końcu linii, a będzie prosta.',
   'Write “{word}”': 'Napisz „{word}”',
@@ -2543,6 +2612,7 @@ const polish = <String, String>{
   'You can go on below {less} °C. What was recorded is kept.':
       'Możesz kontynuować poniżej {less} °C. Nagranie jest zapisane.',
   'You can leave it empty': 'Może zostać puste',
+  'You can leave this empty.': 'Możesz zostawić puste.',
   'You can pause it on the main phone too.': 'Pauzę można włączyć też na głównym telefonie.',
   'You can put it back for {days} days.': 'Możesz przywrócić to przez {days} dni.',
   'You can put them back for {days} days.': 'Możesz przywrócić je przez {days} dni.',
@@ -2590,6 +2660,7 @@ const polish = <String, String>{
   'Your own colors': 'Twoje własne kolory',
   'Your own colour': 'Twój własny kolor',
   'Your own washi': 'Twoje własne washi',
+  'Your page is back': 'Twoja strona wróciła',
   'Your paper journal is still there, just as you left it.':
       'Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
@@ -2597,6 +2668,7 @@ const polish = <String, String>{
   'Your phone is learning to read it…': 'Telefon uczy się to czytać…',
   'Your phone rings at {time}, also without internet.':
       'Telefon zadzwoni o {time}, także bez internetu.',
+  'Your phone rings on the day you pick.': 'Telefon zadzwoni w wybranym dniu.',
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Twoje zdjęcia są w „photos”, strony cyfrowych journali w „journals”, a własne naklejki, pieczątki i papiery w „made”.',
   'Your photos become a short video. It takes about a minute.':
       'Twoje zdjęcia zamieniają się w krótki film. Trwa to około minuty.',
@@ -2636,14 +2708,18 @@ const polish = <String, String>{
   '{abs} percent {x} than the period before': '{abs} procent {x} niż w poprzednim okresie',
   '{abs}% vs before': '{abs}% względem wcześniej',
   '{action} in {formatRemaining}': '{action} za {formatRemaining}',
+  '{ago} on this page': '{ago} na tej stronie',
   '{changes} changes': 'Zmiany: {changes}',
   '{count} changes couldn’t be saved': 'Nie udało się zapisać zmian: {count}',
   '{count} creations': 'Prace: {count}',
+  '{count} days ago': '{count} dni temu',
   '{count} days in a row, your best run.': 'Dni z rzędu: {count}, najdłuższa seria.',
   '{count} days left': 'Pozostało dni: {count}',
   '{count} frames': 'Ramki: {count}',
+  '{count} in all': 'łącznie {count}',
   '{count} minutes before': '{count} minut wcześniej',
   '{count} moments': 'Chwile: {count}',
+  '{count} months ago': 'Przed {count} miesiącami',
   '{count} more on this day': 'Jeszcze {count} tego dnia',
   '{count} more: type a few letters to find them.':
       'Pozostało: {count}. Wpisz kilka liter, aby je znaleźć.',
@@ -2659,6 +2735,8 @@ const polish = <String, String>{
   '{count} things chosen. Move, turn or resize them together.':
       'Wybrano: {count}. Przesuwaj, obracaj i zmieniaj rozmiar razem.',
   '{count} things done': 'Zrobione rzeczy: {count}',
+  '{count} things, one reminder': 'Rzeczy: {count}, jedno przypomnienie',
+  '{count} years ago': 'Przed {count} laty',
   '{field} changed': '{field}: zmieniono',
   '{fold} left': 'Zostało {fold}',
   '{formatPrice} each': '{formatPrice} za sztukę',
@@ -2731,6 +2809,7 @@ const polish = <String, String>{
   '{waitingCount} never used yet': 'Nigdy nieużyte: {waitingCount}',
   '{waiting} waiting': 'Czeka: {waiting}',
   '{watching} watching': 'Ogląda: {watching}',
+  '{weekday}, {date}': '{weekday}, {date}',
   '{when}, took {took}': '{when}, trwało {took}',
   '{x} left afterwards': 'Potem zostanie {x}',
   '{x} minutes': '{x} minut',

@@ -29,6 +29,7 @@ DECORA SENZA CARTA
 • Attacca washi e sticker, scrivi e disegna sulla pagina con un dito
 • Trasforma le tue foto in sticker, francobolli, washi e carta
 • Rivedi come è nata una pagina e condividila come video
+• Chiedi a una pagina di riportarti lì: quel giorno il telefono suona e ti rispondi
 • Funziona senza internet, e i tuoi journal ti seguono su un telefono nuovo
 • Mostra sul profilo il washi e gli sticker che hai creato
 • Gratis da usare. Con snailog PRO il washi non finisce mai e un journal diventa un PDF

@@ -196,6 +196,8 @@ class _PageSheet extends ConsumerWidget {
     required this.onShare,
     required this.onLabel,
     required this.onMark,
+    required this.onRecall,
+    required this.onChain,
     required this.onMove,
     required this.onCopy,
     required this.onTear,
@@ -215,6 +217,10 @@ class _PageSheet extends ConsumerWidget {
   final VoidCallback onShare;
   final VoidCallback onLabel;
   final VoidCallback onMark;
+  final VoidCallback onRecall;
+
+  /// Beside what it was written in answer to, or what was to it.
+  final VoidCallback onChain;
   final VoidCallback onMove;
   final VoidCallback onCopy;
   final VoidCallback onTear;
@@ -295,6 +301,19 @@ class _PageSheet extends ConsumerWidget {
             if (planIn(page) == null) (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),
           ]),
           const SizedBox(height: 12),
+          // One of a planner has its own bells.
+          if (planIn(page) == null) ...[
+            _RecallRow(_toCome(shelf, page), onTap: () => done(onRecall)),
+            const SizedBox(height: 12),
+            if (shelf.chainOf(page).length > 1) ...[
+              OutlinedButton.icon(
+                onPressed: () => done(onChain),
+                icon: const Icon(Icons.compare_rounded),
+                label: Text(tr('Then and now')),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
           if (post.isShown)
             IntrinsicHeight(
               child: Row(

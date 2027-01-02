@@ -34,6 +34,7 @@ from apps.journal.models import (
     PlanEntry,
     Planner,
     Post,
+    Recall,
     RollUse,
     Routine,
     Stamp,
@@ -618,6 +619,20 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "day": ("day", day),
                 "tab": ("tab", word),
                 "word": ("tab_text", text(40)),
+                "answers": ("answers", key),
+            },
+        ),
+    ),
+    "recall": (
+        Recall,
+        Shape(
+            {"page": ("page", key), "day": ("day", day), "at": ("at", minutes)},
+            {
+                "things": ("things", many(key, most=MAX_THINGS)),
+                "yearly": ("yearly", yes),
+                "words": ("words", text(2000)),
+                "since": ("since", day),
+                "seen": ("seen", day),
             },
         ),
     ),

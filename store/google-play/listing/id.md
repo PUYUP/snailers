@@ -29,6 +29,7 @@ MENGHIAS TANPA KERTAS
 • Tempel washi dan stiker, tulis, dan gambar di halaman dengan jarimu
 • Ubah fotomu jadi stiker, perangko, washi, dan kertas
 • Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video
+• Minta sebuah halaman membawamu kembali: HP-mu berbunyi di harinya, dan kamu membalas dirimu sendiri
 • Bisa tanpa internet, dan jurnalmu ikut pindah ke HP baru
 • Pamerkan washi dan stiker buatanmu di profil
 • Gratis dipakai. Dengan snailog PRO washi tidak pernah habis, dan jurnal bisa jadi PDF

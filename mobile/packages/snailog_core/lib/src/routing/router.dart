@@ -100,6 +100,12 @@ abstract final class Routes {
   /// The planners; with [make] to a new one right away.
   static String planners({bool make = false}) => '/canvas/planners${make ? '?make=1' : ''}';
 
+  /// A page that comes back today, by the id of its `Recall`.
+  static String comesBack(String recall) => '/canvas/back/${Uri.encodeComponent(recall)}';
+
+  /// Every page that will.
+  static const comingBack = '/canvas/back';
+
   /// A planner at a day of it.
   static String planner(String book, DateTime day) =>
       '/canvas/planner/${Uri.encodeComponent(book)}/${PageLabel.dayKey(day)}';
@@ -240,6 +246,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: 'planners',
               builder: (_, state) => PlannersPage(make: state.uri.queryParameters['make'] != null),
+            ),
+            GoRoute(
+              path: 'back',
+              builder: (_, _) => const ComingBackPage(),
+              routes: [
+                GoRoute(
+                  path: ':recall',
+                  builder: (_, state) => BackPage(state.pathParameters['recall']!),
+                ),
+              ],
             ),
             GoRoute(
               path: 'planner/:book/:day',

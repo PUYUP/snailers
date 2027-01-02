@@ -15,6 +15,8 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'plan_page.dart';
+import 'recall.dart';
+import 'recall_art.dart' show recallSticker;
 import 'planner.dart' show Face, Faced, PlanEntry, Plans, emptyBox, faceKind, ofBoxes;
 import 'shelf.dart';
 import 'small_pictures.dart';
@@ -172,6 +174,7 @@ class CanvasEditor extends ChangeNotifier {
     chosen = {};
     _undo.clear();
     _redo.clear();
+    _asleep.clear();
     _lastInk = null;
     message = null;
     _forgetPictures();
@@ -490,8 +493,113 @@ class CanvasEditor extends ChangeNotifier {
           if (chosen.contains(thing.id)) thing.id,
       };
     }
+    _recallsFollow();
     _mapStickers();
     _later();
+    notifyListeners();
+  }
+
+  // ---- what brings the page back (`recall.dart`)
+
+  /// Reminders that went with the things they were about. With one of these they're back, as
+  /// long as the page is open.
+  final Map<String, Recall> _asleep = {};
+
+  void _recallsFollow() {
+    if (_asleep.isEmpty && shelf.recalls.isEmpty || cover != null) return;
+    final about = [
+      for (final one in shelf.recalls.values)
+        if (one.page == _page && one.things.isNotEmpty) one,
+    ];
+    if (about.isEmpty && _asleep.isEmpty) return;
+    final here = {for (final thing in things) thing.id};
+    for (final one in about) {
+      if (one.things.any(here.contains)) continue;
+      _asleep[one.id] = one;
+      shelf.recalls.remove(one.id);
+    }
+    for (final one in [..._asleep.values]) {
+      if (!one.things.any(here.contains)) continue;
+      _asleep.remove(one.id);
+      shelf.recalls[one.id] = one;
+    }
+  }
+
+  /// A page of a journal can come back. That of a planner has bells of its own.
+  bool get canRecall => cover == null && day == null;
+
+  List<Recall> get recallsHere {
+    if (!canRecall) return const [];
+    final now = DateTime.now();
+    return [
+      for (final one in shelf.recallsOn(shelf.page))
+        if (one.waiting(now) != null || one.nextAfter(now) != null) one,
+    ];
+  }
+
+  /// That of what's chosen; null when it has none.
+  Recall? get recallNow => chosen.isEmpty
+      ? null
+      : recallsHere.where((one) => one.things.any(chosen.contains)).firstOrNull;
+
+  /// [one] is set, or as it is from now on. With a [look] that's put on the page for it; what
+  /// shows the day already shows the new one.
+  Future<void> recall(Recall one, String said, {RecallLook? look}) async {
+    if (look != null) {
+      final thing = recallSticker(look, one.day, _middle, turn: _tilt * 0.5);
+      _add(thing);
+      one = one.but(things: [thing.id]);
+    }
+    final Undo undo;
+    try {
+      undo = await shelf.recall(one);
+    } on Object catch (error) {
+      debugPrint('journal: not reminded: $error');
+      if (look != null) this.undo();
+      return tell(notKept);
+    }
+    if (_closed) return;
+    final dated = <String, Thing>{
+      for (final thing in things)
+        if (one.things.contains(thing.id))
+          if (thing case Sticker(:final picture))
+            if (RecallLook.of(picture) case (final look, _) when look.on(one.day) != picture)
+              thing.id: thing.pictured(look.on(one.day)),
+    };
+    if (dated.isNotEmpty) {
+      _remember();
+      _replace(dated);
+      _steps[things] = (undo: undo, redo: () => shelf.recall(one).then((_) {}), wide: false);
+      _changed();
+    }
+    // What was put on the page goes off it again, and the reminder with it.
+    if (dated.isNotEmpty || look != null) {
+      _offer(said);
+      return notifyListeners();
+    }
+    _offerBack(said, undo);
+  }
+
+  /// It doesn't come back.
+  Future<void> noRecall(Recall one) async {
+    try {
+      _offerBack(tr('This page doesn’t come back.'), await shelf.forgetRecall(one.id));
+    } on Object catch (error) {
+      debugPrint('journal: still reminded: $error');
+      tell(notKept);
+    }
+  }
+
+  /// The way back of something that isn't on the page.
+  VoidCallback? _ownWay;
+  void _offerBack(String text, Undo undo) {
+    if (_closed) return;
+    _offer(text);
+    _ownWay = () {
+      _ownWay = null;
+      message = null;
+      unawaited(undo().then((_) => _closed ? null : tell(tr('Undone.')), onError: (_) {}));
+    };
     notifyListeners();
   }
 
@@ -1212,6 +1320,7 @@ class CanvasEditor extends ChangeNotifier {
   /// What was just done, with the way back beside it: nobody has to wonder what a tap did.
   void _offer(String text, {bool redo = false}) {
     message = _offered = text;
+    _ownWay = null;
     _redoes = redo;
     _offeredFor = things;
     told++;
@@ -1221,6 +1330,8 @@ class CanvasEditor extends ChangeNotifier {
   ({String label, VoidCallback act})? get wayBack =>
       message == null || message != _offered || !identical(_offeredFor, things)
       ? null
+      : _ownWay != null
+      ? (label: tr('Undo'), act: _ownWay!)
       : _redoes
       ? (canRedo ? (label: tr('Redo'), act: redo) : null)
       : canUndo
@@ -1344,11 +1455,16 @@ class CanvasEditor extends ChangeNotifier {
   });
 
   void remove() {
+    final slept = _asleep.length;
     _act(() {
       things = [...things.where((one) => !chosen.contains(one.id))];
       unawaited(HapticFeedback.lightImpact());
     });
-    _offer(tr('Taken off the page.'));
+    _offer(
+      _asleep.length > slept
+          ? tr('Taken off the page, and its reminder with it.')
+          : tr('Taken off the page.'),
+    );
     notifyListeners();
   }
 

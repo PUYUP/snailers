@@ -356,6 +356,33 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
   stempel `stamp:`, dan kertas `paper:`, karena semuanya bisa punya id yang sama.
 
+## Bawa aku kembali ke sini
+
+Sebuah halaman kembali di tanggal yang dipilih pemiliknya, dengan pesan untuk dirinya sendiri, lalu bisa
+dibalas. Semuanya gratis. `recall.dart` (tanggal), `shelf_recalls.dart` (penyimpanan dan balasan),
+`recall_art.dart` (stiker siap pakai), `recall_sheet.dart`, `recall_page.dart`, `recall_chain.dart`,
+`recall_list.dart` (layar).
+
+- **Dua cara memasang.** Dari halamannya: titik tiga, lembar Kertas, atau tahan halaman di daftar buku.
+  Dari kanvas: pilih benda apa pun (juga beberapa sekaligus) lalu **Ingatkan**, atau Stiker → Pengingat
+  untuk kalender, amplop, lonceng, pita, tiket, dan jam pasir. Yang bertanggal digambar HP menurut
+  harinya (`recall/<nama>:<tanggal>`) dan ikut berubah bila tanggalnya diganti.
+- Jam awalnya 19.00. Sebulan setelah 31 Januari = hari terakhir Februari; 29 Februari = 28 di tahun biasa.
+- Satu halaman boleh punya beberapa. Bendanya dibuang semua: pengingatnya ikut batal, dan urungkan
+  mengembalikan keduanya. Salinan benda atau halaman tidak membawa pengingat.
+- Tandanya pita di baris bawah bilah atas, tidak pernah di atas halaman. Planner punya lonceng sendiri, jadi
+  halamannya tidak memakai ini.
+- **Yang berbunyi HP sendiri** (`plan_rings.dart`), juga tanpa internet. Sepertiga tempat yang ada disisihkan
+  untuk halaman yang kembali, supaya planner yang penuh tidak menggesernya. Yang masih lebih dari seminggu
+  dipasang sebagai alarm biasa, bukan jam alarm: kalau tidak, ikon jam tampil di HP sampai setahun.
+  Gambar kecil di notifikasinya `back_<halaman>.png`, dibuat ulang setelah halamannya berubah.
+- **Di harinya** (`/canvas/back/<id>`): pesannya di atas halaman, bendanya bergoyang, lalu Tulis balasan,
+  Ingatkan lagi, atau Cukup. Selama belum disentuh ia menunggu (`waiting`) di atas daftar jurnal.
+- **Balasan** = halaman baru di jurnal yang sama; `PageLabel.answers` menyimpan halaman yang dibalas.
+  Susunan yang sama: washi dan bingkai tetap, foto jadi kotak kosong, lainnya hilang. Halaman di tengah
+  dihapus selamanya: balasannya menyambung ke halaman sebelumnya.
+- Di server tabel `Recall`, dan `Label.answers`. Pesannya tidak pernah ikut ke halaman publik.
+
 ## Di server
 
 | Tabel | Isinya |
@@ -366,7 +393,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 | `Sticker`, `Stamp`, `Washi`, `Paper`, `Layout`, `Palette`, `Tagging`, `RollUse` | koleksi buatan sendiri |
 | `Picture` | file gambar: HP → R2 langsung, tanpa lewat VPS, tanpa data lokasi |
 | `Post` | siapa yang bisa melihat halaman, deskripsi dan hashtagnya, dan `Item`-nya di feed |
-| `Label` | nama halaman, tanggalnya, dan penandanya (`key` = halaman) |
+| `Label` | nama halaman, tanggalnya, penandanya, dan halaman yang dibalasnya (`key` = halaman) |
+| `Recall` | hari sebuah halaman kembali, jamnya, bendanya, dan pesannya |
 | `Shelf` | nomor perubahan terakhir pemiliknya (`revision`) |
 
 - Setiap baris dikenal lewat id dari app (`key`). App bertanya "apa yang berubah sejak nomor N"

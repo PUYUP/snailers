@@ -4553,8 +4553,8 @@ components:
         kind:
           type: string
           description: book, sticker, stamp, washi, paper, layout, palette, tags,
-            post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon,
-            habiticon, boxicon, penned, picture or page.
+            post, label, recall, roll, planner, entry, routine, habit, habitday, mood,
+            moodicon, habiticon, boxicon, penned, picture or page.
         key:
           type: string
           description: The id the app gave it.
@@ -6104,8 +6104,8 @@ components:
           type: string
           minLength: 1
           description: book, sticker, stamp, washi, paper, layout, palette, tags,
-            post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon,
-            habiticon, boxicon, penned; or page, to tear it out.
+            post, label, recall, roll, planner, entry, routine, habit, habitday, mood,
+            moodicon, habiticon, boxicon, penned; or page, to tear it out.
         key:
           type: string
           minLength: 1
@@ -6130,8 +6130,8 @@ components:
         kind:
           type: string
           description: book, sticker, stamp, washi, paper, layout, palette, tags,
-            post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon,
-            habiticon, boxicon, penned, picture or page.
+            post, label, recall, roll, planner, entry, routine, habit, habitday, mood,
+            moodicon, habiticon, boxicon, penned, picture or page.
         key:
           type: string
           description: The id the app gave it.

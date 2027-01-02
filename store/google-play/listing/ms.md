@@ -29,6 +29,7 @@ MENGHIAS TANPA KERTAS
 • Tampal washi dan pelekat, tulis dan lukis pada halaman dengan jari anda
 • Tukar foto anda menjadi pelekat, setem, washi dan kertas
 • Tonton semula cara halaman dibuat dan kongsikan sebagai video
+• Minta satu halaman membawa anda kembali: telefon berbunyi pada harinya, dan anda membalas diri sendiri
 • Boleh tanpa internet, dan jurnal anda ikut ke telefon baharu
 • Tunjukkan washi dan pelekat buatan anda di profil
 • Percuma digunakan. Dengan snailog PRO washi tidak pernah habis, dan jurnal boleh menjadi PDF

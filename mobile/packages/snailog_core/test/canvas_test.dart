@@ -1380,6 +1380,9 @@ void main() {
     await tool('Stickers');
     await settle();
     await save('a2');
+    // Past the three ways to make one.
+    await tester.drag(find.bySemanticsLabel('Sticker').first, const Offset(-200, 0));
+    await settle();
     await tester.tap(find.bySemanticsLabel('Sticker').at(2));
     await settle();
     await tool('Pens');
@@ -1447,6 +1450,8 @@ void main() {
     await tester.tap(find.byTooltip('Paper and layouts'));
     await settle();
     await save('a7');
+    await tester.drag(find.text('Dots and lines'), const Offset(0, -250));
+    await settle();
     await tester.ensureVisible(find.text('Week'));
     await tester.pump();
     await tester.tap(find.text('Week'));
@@ -1591,7 +1596,7 @@ void main() {
     await settle();
     await tool('Stickers');
     await tester.pump();
-    await tester.drag(find.bySemanticsLabel('Sticker').at(1), const Offset(-1400, 0));
+    await tester.drag(find.bySemanticsLabel('Sticker').first, const Offset(-1500, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('See more'));
     await settle();
@@ -1666,6 +1671,8 @@ void main() {
     await settle();
     await tester.tap(find.text('Photo 1'));
     await settle();
+    await tester.drag(find.text('Dots and lines'), const Offset(0, -250));
+    await settle();
     // Every layout shows on the paper just chosen, those of one's own too.
     final leaves = tester.widgetList<LeafThumb>(find.byType(LeafThumb)).map((one) => one.leaf);
     expect(leaves.where((leaf) => leaf.things.isNotEmpty), isNotEmpty);
@@ -1673,6 +1680,8 @@ void main() {
     await tester.tap(find.text('7 pages'));
     await tester.pump();
     await save('f1');
+    await tester.drag(find.text('Dots and lines'), const Offset(0, 250));
+    await settle();
     await tester.longPress(find.text('Photo 1'));
     await settle();
     await tester.drag(find.byType(Slider).last, const Offset(60, 0));

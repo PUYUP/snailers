@@ -29,6 +29,7 @@ GESTALTE OHNE PAPIER
 • Klebe Washi und Sticker auf, schreib und zeichne mit dem Finger auf die Seite
 • Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier
 • Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video
+• Lass dich von einer Seite zurückholen: dein Handy klingelt an dem Tag, und du antwortest dir selbst
 • Geht ohne Internet, und deine Journale ziehen mit aufs neue Handy
 • Zeig dein eigenes Washi und deine Sticker im Profil
 • Kostenlos nutzbar. Mit snailog PRO geht kein Washi aus, und ein Journal wird zum PDF

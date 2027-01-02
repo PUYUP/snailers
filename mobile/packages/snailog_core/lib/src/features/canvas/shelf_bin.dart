@@ -255,10 +255,12 @@ extension Moving on Shelf {
     final pictures = <String>[];
     for (final page in pages) {
       _throwAway(page);
+      _unlink(page);
       labels.remove(page);
       pictures.addAll([...?posts.remove(page)?.pictures]);
       burnt.add(page);
     }
+    recalls.removeWhere((_, one) => gone.contains(one.page));
     for (final MapEntry(:key, value: post) in posts.entries.toList()) {
       if (!post.more.any((one) => gone.contains(one.page))) continue;
       final left = pages.fold<Post>(post, (post, page) => post.without(page));
@@ -406,7 +408,8 @@ extension Moving on Shelf {
     };
     // Only when it's another day than it would be anyway.
     final other = day == null || PageLabel.dayKey(day) == made ? null : day;
-    _call(page, PageLabel(name: name.trim(), day: other, tab: tabOf(page)));
+    final label = labels[page] ?? const PageLabel();
+    _call(page, label.but(name: name.trim(), day: () => other));
     return save();
   }
 
@@ -441,8 +444,7 @@ extension Moving on Shelf {
   Future<Undo> mark(Iterable<String> which, PageTab? tab) async {
     final before = {for (final page in which) page: tabOf(page)};
     void put(String page, PageTab? tab) {
-      final label = labels[page] ?? const PageLabel();
-      _call(page, PageLabel(name: label.name, day: label.day, tab: tab));
+      _call(page, (labels[page] ?? const PageLabel()).but(tab: () => tab));
     }
 
     for (final page in before.keys) {
@@ -461,11 +463,7 @@ extension Moving on Shelf {
     final (label, now) = (labels[page] ?? const PageLabel(), DateTime.now());
     if (label.day != null || page.startsWith(Book.frontMark) || planIn(page) != null) return;
     if (dayOf(page) case final day? when PageLabel.dayKey(day) != PageLabel.dayKey(now)) {
-      labels[page] = PageLabel(
-        name: label.name,
-        day: DateTime(now.year, now.month, now.day),
-        tab: label.tab,
-      );
+      labels[page] = label.but(day: () => DateTime(now.year, now.month, now.day));
     }
   }
 }

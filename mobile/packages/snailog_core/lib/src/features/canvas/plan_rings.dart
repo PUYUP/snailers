@@ -1,8 +1,11 @@
-/// The phone rings for what's planned, by itself: also without internet, and with the app
-/// closed. What's to come is told to the phone ahead, as far as it takes it.
+/// The phone rings for what's planned and for pages that come back, by itself: also without
+/// internet, and with the app closed. What's to come is told to the phone ahead, as far as it
+/// takes it.
 library;
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -17,17 +20,27 @@ import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../notifications/application/notifications_providers.dart' show mayRingProvider;
 import 'planner.dart';
+import 'recall.dart';
+import 'recall_art.dart';
 import 'shelf.dart';
 
 /// One time the phone rings: [title] is what for, and [page] the day to open.
 class PlanRing {
-  const PlanRing(this.id, this.at, this.title, this.body, this.page);
+  const PlanRing(this.id, this.at, this.title, this.body, this.page, {this.picture});
 
   final int id;
   final DateTime at;
   final String title;
   final String body;
+
+  /// For a page that comes back it's which of those that is, after [back].
   final String page;
+
+  /// The file with a small picture to show beside it. It may come later than this was set.
+  final String? picture;
+
+  static const back = 'back/';
+  bool get isBack => page.startsWith(back);
 
   /// What's given along: by it, it's seen whether the phone knows this one already.
   String get payload => '$page ${at.millisecondsSinceEpoch ~/ 60000}';
@@ -55,6 +68,53 @@ class PlanRing {
 /// The next times to ring after [now], [most] of them. Whether something is ticked off
 /// already makes no difference: who set a bell hears it.
 List<PlanRing> ringsOf(Shelf shelf, DateTime now, {int most = 60}) {
+  final used = <int>{};
+  // First: one a year ahead would never have its turn in a planner that's full.
+  final back = _comingBack(shelf, now, used, most ~/ 3);
+  return [...back, ..._planned(shelf, now, used, most - back.length)];
+}
+
+/// The pages that come back. Of those that do every year the one after the next too: someone
+/// may not open the app in between.
+List<PlanRing> _comingBack(Shelf shelf, DateTime now, Set<int> used, int most) {
+  if (shelf.recalls.isEmpty) return const [];
+  final here = {for (final book in shelf.books) ...book.pages};
+  final next = <(DateTime, Recall, DateTime)>[];
+  for (final one in shelf.recalls.values) {
+    if (!here.contains(one.page)) continue;
+    var from = now;
+    for (var times = 0; times < 2; times++) {
+      final day = one.nextAfter(from);
+      if (day == null) break;
+      next.add((from = one.momentOn(day), one, day));
+    }
+  }
+  next.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.id.compareTo(b.$2.id));
+  return [
+    for (final (at, one, day) in next.take(most))
+      PlanRing(
+        _numberOf('${one.id} ${day.year}', used),
+        at,
+        backTitle(shelf, one, day),
+        one.words.isNotEmpty
+            ? one.words
+            : shelf.nameOf(one.page).isNotEmpty
+            ? shelf.nameOf(one.page)
+            : tr('Tap to see it again.'),
+        '${PlanRing.back}${one.id}',
+        picture: shelf.recallFile(one.page).path,
+      ),
+  ];
+}
+
+/// "A year ago on this page": what's said about [one] on [day].
+String backTitle(Shelf shelf, Recall one, DateTime day) =>
+    switch (agoOn(day, shelf.dayOf(one.page) ?? one.since)) {
+      final ago? => tr('{ago} on this page', {'ago': ago}),
+      null => tr('Your page is back'),
+    };
+
+List<PlanRing> _planned(Shelf shelf, DateTime now, Set<int> used, int most) {
   final names = {
     for (final book in shelf.books)
       if (shelf.isPlanner(book)) book.id: book.name,
@@ -79,7 +139,6 @@ List<PlanRing> ringsOf(Shelf shelf, DateTime now, {int most = 60}) {
     }
   }
   next.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.id.compareTo(b.$2.id));
-  final used = <int>{};
   return [
     for (final (at, one) in next.take(most))
       PlanRing(
@@ -159,9 +218,14 @@ class PlanBell {
   /// didn't ring yet still does: only when [signedOut] it doesn't.
   Future<void> set(List<PlanRing> rings, {bool signedOut = false}) async {
     final exact = await isExact();
-    // Part of what's given along: allowed to ring on the minute, they're all set again.
-    String payloadOf(PlanRing one) => '${one.payload} ${exact ? 'clock' : 'about'}';
     final now = DateTime.now();
+    // Part of what's given along: allowed to ring on the minute, they're all set again.
+    String payloadOf(PlanRing one) =>
+        '${one.payload} ${!exact
+            ? 'about'
+            : _isFar(one, now)
+            ? 'later'
+            : 'clock'}';
     bool isLate(PendingNotificationRequest had) {
       final at = PlanRing.timeOf(had.payload);
       return at != null && !at.isAfter(now) && now.difference(at) < const Duration(days: 1);
@@ -181,18 +245,20 @@ class PlanBell {
         await _bell.cancel(id: had.id);
       }
     }
-    if (wanted.isNotEmpty) await _add(wanted.values, payloadOf, exact: exact);
+    if (wanted.isNotEmpty) await _add(wanted.values, payloadOf, now, exact: exact);
     // A phone that closes apps by force forgets what it was to ring at, and doesn't say so.
     if (left && !_toldAgain) await _phone.bells();
     _toldAgain = true;
   }
 
-  Future<void> _add(
-    Iterable<PlanRing> rings,
-    String Function(PlanRing one) payloadOf, {
-    required bool exact,
-  }) async {
-    final details = NotificationDetails(
+  /// A page that comes back next year: like the alarm of a clock it would have the phone show
+  /// its little clock at the top until then. In the last week it's set again as one.
+  static bool _isFar(PlanRing one, DateTime now) =>
+      one.isBack && one.at.difference(now) > const Duration(days: 7);
+
+  Future<NotificationDetails> _detailsOf(PlanRing one) async {
+    final picture = one.picture;
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         'moments',
         tr('Reminders and live'),
@@ -200,19 +266,45 @@ class PlanBell {
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
         color: const Color(0xFF84492A),
+        // Read when it rings: until then it can still change, or come.
+        largeIcon: picture == null ? null : FilePathAndroidBitmap(picture),
+        // All of what somebody wrote to themselves.
+        styleInformation: one.isBack ? BigTextStyleInformation(one.body) : null,
       ),
-      iOS: const DarwinNotificationDetails(),
+      iOS: DarwinNotificationDetails(attachments: [?await _copyOf(picture)]),
     );
+  }
+
+  /// An iPhone takes the file away, so it gets one of its own.
+  static Future<DarwinNotificationAttachment?> _copyOf(String? picture) async {
+    if (picture == null || defaultTargetPlatform != TargetPlatform.iOS) return null;
+    try {
+      final copy = '${Directory.systemTemp.path}/${freshId()}.png';
+      await File(picture).copy(copy);
+      return DarwinNotificationAttachment(copy);
+    } on FileSystemException {
+      return null; // not drawn yet
+    }
+  }
+
+  Future<void> _add(
+    Iterable<PlanRing> rings,
+    String Function(PlanRing one) payloadOf,
+    DateTime now, {
+    required bool exact,
+  }) async {
     for (final one in rings) {
       try {
         await _bell.zonedSchedule(
           id: one.id,
           scheduledDate: TZDateTime.from(one.at, UTC),
-          notificationDetails: details,
+          notificationDetails: await _detailsOf(one),
           // Like the alarm of a clock. Of anything less, some phones (OPPO) make "about then".
-          androidScheduleMode: exact
-              ? AndroidScheduleMode.alarmClock
-              : AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: !exact
+              ? AndroidScheduleMode.inexactAllowWhileIdle
+              : _isFar(one, now)
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.alarmClock,
           title: one.title,
           body: one.body,
           payload: payloadOf(one),
@@ -264,6 +356,7 @@ class PlanRings {
         final now = _shelf == null
             ? const <PlanRing>[]
             : ringsOf(_shelf!, DateTime.now(), most: bell.most);
+        if (_shelf case final shelf?) unawaited(_drawBack(shelf));
         if (listEquals(now, _set)) continue;
         await bell.open(_open);
         await bell.set(now, signedOut: _shelf == null);
@@ -273,6 +366,43 @@ class PlanRings {
       debugPrint('The phone doesn’t ring for the planner: $error');
     } finally {
       _busy = false;
+    }
+  }
+
+  bool _draws = false;
+
+  /// The pages that come back, in small: each as it looks now, once nobody is at it any more.
+  Future<void> _drawBack(Shelf shelf) async {
+    if (_draws || shelf.recalls.isEmpty) return;
+    _draws = true;
+    try {
+      final books = {
+        for (final book in shelf.books)
+          for (final page in book.pages) page: book,
+      };
+      for (final page in {for (final one in shelf.recalls.values) one.page}) {
+        final (book, stamp) = (books[page], shelf.changedAt(page));
+        if (book == null || stamp == null || shelf.holds(page)) continue;
+        final file = shelf.recallFile(page);
+        final at = DateTime.fromMillisecondsSinceEpoch(stamp);
+        // To the second: not every phone keeps more of it.
+        final had = file.existsSync() ? file.lastModifiedSync() : null;
+        if (had != null && had.difference(at).abs() < const Duration(seconds: 2)) continue;
+        final small = await shelf.thumbs.of(page, book.size);
+        if (small == null) continue;
+        final codec = await ui.instantiateImageCodec(await small.readAsBytes());
+        final image = (await codec.getNextFrame()).image;
+        codec.dispose();
+        final png = await smallPage(image);
+        image.dispose();
+        if (png == null) continue;
+        await file.writeAsBytes(png.buffer.asUint8List(), flush: true);
+        await file.setLastModified(at);
+      }
+    } on Object catch (error) {
+      debugPrint('The phone rings without a picture: $error');
+    } finally {
+      _draws = false;
     }
   }
 
@@ -299,6 +429,11 @@ class PlanRings {
   }
 
   void _open(String page) {
+    if (page.startsWith(PlanRing.back)) {
+      final recall = page.substring(PlanRing.back.length);
+      unawaited(_ref.read(routerProvider).push(Routes.comesBack(recall)));
+      return;
+    }
     if (planIn(page) case (final book, final day)?) {
       unawaited(_ref.read(routerProvider).push(Routes.planner(book, day)));
     }

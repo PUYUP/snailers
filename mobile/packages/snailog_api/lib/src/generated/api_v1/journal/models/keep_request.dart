@@ -2,7 +2,7 @@
 
 class KeepRequest {
   const KeepRequest({
-    /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, penned; or page, to tear it out.
+    /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, recall, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, penned; or page, to tear it out.
     required this.kind,
     required this.key,
 
@@ -27,7 +27,7 @@ class KeepRequest {
     },
   );
 
-  /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, penned; or page, to tear it out.
+  /// book, sticker, stamp, washi, paper, layout, palette, tags, post, label, recall, roll, planner, entry, routine, habit, habitday, mood, moodicon, habiticon, boxicon, penned; or page, to tear it out.
   final String kind;
 
   final String key;

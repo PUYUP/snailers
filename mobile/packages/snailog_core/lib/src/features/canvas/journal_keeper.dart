@@ -393,6 +393,7 @@ class JournalKeeper {
     'tags',
     'post',
     'label',
+    'recall',
     'roll',
     ...Plans.kinds,
   };

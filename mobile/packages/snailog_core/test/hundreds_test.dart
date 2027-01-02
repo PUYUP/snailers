@@ -102,6 +102,8 @@ void main() {
     // Chosen out of all of them, it's in the row too.
     expect(find.text('Photo 20', skipOffstage: false), findsOneWidget);
 
+    await tester.drag(find.text('Dots and lines'), const Offset(0, -250));
+    await settle();
     await tester.ensureVisible(find.text('Mine 0'));
     await settle();
     await tester.drag(find.text('Mine 0'), const Offset(-900, 0));
@@ -119,6 +121,8 @@ void main() {
 
     // The hashtags of a sticker: a few, the others by typing.
     await tester.tap(find.text('Stickers'));
+    await settle();
+    await tester.drag(find.bySemanticsLabel('Sticker').first, const Offset(-200, 0));
     await settle();
     await tester.longPress(find.bySemanticsLabel('Sticker').hitTestable().at(1));
     await settle();

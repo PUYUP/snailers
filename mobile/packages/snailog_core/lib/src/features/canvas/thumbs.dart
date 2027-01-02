@@ -13,6 +13,8 @@ import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
 import 'plan_page.dart' show forOthers;
+import 'recall.dart';
+import 'recall_art.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -25,7 +27,10 @@ ui.Image? motifPicture(String id) => switch (motifStickers[id]) {
     motif.paint(canvas, ink);
   }, const ui.Size(200, 200)),
   null when id.startsWith('emoji/') => _emojiPicture(id.substring('emoji/'.length)),
-  null => _shapePicture(id),
+  null => switch (RecallLook.of(id)) {
+    (final look, final day) => recallPicture(look, day),
+    null => _shapePicture(id),
+  },
 };
 
 /// In colour, also those that are a plain sign in the letters of the app.
@@ -166,7 +171,8 @@ class Thumbs {
 
   /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing. To
   /// [print] it its corners aren't round, and what's on a cover has the book [under] it. For
-  /// [others] it's without what's only for who made it.
+  /// [others] it's without what's only for who made it. With [only] some of what's on it, and
+  /// [bare] without the paper: for things that move over the rest.
   Future<(ui.Image, {bool whole})> draw(
     String page,
     BookSize size,
@@ -174,6 +180,8 @@ class Thumbs {
     bool print = false,
     bool others = false,
     Book? under,
+    bool Function(Thing thing)? only,
+    bool bare = false,
     Set<String>? without,
   }) => _with(page, wide, without: without, more: [?under?.cover.photo, ?under?.cover.sticker], (
     all,
@@ -185,8 +193,9 @@ class Thumbs {
     final image = await paintedInTime(
       wide.round(),
       (size.height * scale).round(),
-      inGoes(leaf.things),
+      inGoes(only == null ? leaf.things : [...leaf.things.where(only)]),
       first: (canvas) {
+        if (bare) return;
         canvas.scale(scale);
         // What's on a cover goes over it, whatever that looks like by then.
         if (under != null) {

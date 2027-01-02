@@ -31,6 +31,7 @@ from apps.journal.models import (
     Picture,
     PlanEntry,
     Post,
+    Recall,
     Recording,
     RollUse,
     Shelf,
@@ -89,7 +90,23 @@ ENTITIES: dict[str, dict[str, Any]] = {
     "palette": {"colors": [0xFF112233, 0x80FFFFFF]},
     "tags": {"words": ["musim hujan", "kopi"]},
     "roll": {"used": 812.5},
-    "label": {"name": "Pasar malam", "day": "2026-12-28", "tab": "red", "word": "Penting"},
+    "label": {
+        "name": "Pasar malam",
+        "day": "2026-12-28",
+        "tab": "red",
+        "word": "Penting",
+        "answers": "p0",
+    },
+    "recall": {
+        "page": "p1",
+        "day": "2028-01-02",
+        "at": 1140,
+        "things": ["t1", "t2"],
+        "yearly": True,
+        "words": "Masih suka minggu yang pelan begini, nggak?",
+        "since": "2027-01-02",
+        "seen": "2028-01-02",
+    },
     "planner": {
         "each": "day",
         "title": "Caveat",
@@ -496,6 +513,39 @@ def test_a_label_has_a_day(me: APIClient) -> None:
         change = {"kind": "label", "key": "p1", "data": {"day": wrong}}
         answer = me.post(f"{JOURNAL}/changes/", {"changes": [change]}, format="json")
         assert answer.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"day": "soon"},
+        {"day": None},
+        {"at": 1441},
+        {"at": "19.00"},
+        {"page": ""},
+        {"things": "t1"},
+        {"yearly": 1},
+        {"words": "a" * 2001},
+        {"since": "2027-02-30"},
+    ],
+)
+def test_a_page_comes_back_on_a_day(me: APIClient, wrong: dict[str, Any]) -> None:
+    change = {"kind": "recall", "key": "r1", "data": ENTITIES["recall"] | wrong}
+    answer = me.post(f"{JOURNAL}/changes/", {"changes": [change]}, format="json")
+    assert answer.status_code == 400
+
+
+def test_a_page_torn_out_does_not_come_back(me: APIClient) -> None:
+    def recall(key: str, page: str) -> dict[str, Any]:
+        return {"kind": "recall", "key": key, "data": ENTITIES["recall"] | {"page": page}}
+
+    keep(me, book(pages=("p1", "p2")), recall("r1", "p1"), recall("r2", "p2"), recall("r3", "p1"))
+    write(me, "p1", THINGS)
+    revision = write(me, "p2", THINGS)["revision"]
+    keep(me, {"kind": "page", "key": "p2", "base": revision, "removed": True})
+    here = Recall.objects.filter(removed_at=None)
+    assert set(here.values_list("key", flat=True)) == {"r1", "r3"}
+    assert "r2" in {one["key"] for one in changed(me)["changes"] if one["removed"]}
 
 
 def test_the_bin_is_emptied_after_a_while(me: APIClient) -> None:

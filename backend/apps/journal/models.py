@@ -480,6 +480,22 @@ class Label(Kept):
     day = models.DateField(null=True, blank=True)
     tab = models.CharField(max_length=20, blank=True, default="", db_default="")  # its colour
     tab_text = models.CharField(max_length=40, blank=True, default="", db_default="")
+    # The page this one was written in answer to, when that one came back.
+    answers = models.CharField(max_length=KEY_LENGTH, blank=True, default="", db_default="")
+
+
+class Recall(Kept):
+    """A page that comes back on a day someone chose ("Take me back here"). The phone rings for
+    it by itself. It's about the whole page, or about things on it that show it's there."""
+
+    page = models.CharField(max_length=KEY_LENGTH)
+    things = ArrayField(models.CharField(max_length=KEY_LENGTH), default=list, blank=True)
+    day = models.DateField()
+    at = models.PositiveSmallIntegerField()  # minutes since midnight, by the clock of the phone
+    yearly = models.BooleanField(null=True)
+    words = models.TextField(blank=True)  # to oneself, for that day; nobody else sees it
+    since = models.DateField(null=True, blank=True)  # the day it was set
+    seen = models.DateField(null=True, blank=True)  # the last of its days that's done with
 
 
 class RollUse(Kept):

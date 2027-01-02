@@ -101,6 +101,7 @@ class WhatsNewSheet extends StatelessWidget {
           'Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.',
         ),
       ),
+      (Icons.history_rounded, tr('Let a page come back in a year, and write yourself an answer.')),
       (Icons.movie_outlined, tr('Watch a page being made again, and share it as a video.')),
       (Icons.tag_rounded, tr('Follow hashtags, and join the challenge of the week.')),
       (

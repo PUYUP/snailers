@@ -7,6 +7,7 @@ import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
 import 'plan_page.dart' show isGathered, isPlanned;
+import 'recall.dart' show RecallLook;
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
@@ -64,7 +65,13 @@ Iterable<Used> usesOf(Thing thing) sync* {
     case Tape():
       yield Used(UsedKind.washi, thing.roll, thing, amount: thing.length);
     case Sticker() when !isPlanned(thing.id):
-      yield Used(UsedKind.sticker, thing.picture, thing, amount: 1);
+      yield Used(
+        UsedKind.sticker,
+        // A reminder is the same one on another day.
+        RecallLook.of(thing.picture) == null ? thing.picture : thing.picture.split(':').first,
+        thing,
+        amount: 1,
+      );
     case Photo():
       yield Used(UsedKind.photo, '', thing, amount: 1);
     case Frame() when !thing.printed:
@@ -209,7 +216,7 @@ String usedName(UsedKind kind, String id, {Map<String, Set<String>> tags = const
   };
   return switch (kind) {
     UsedKind.washi => allRolls.where((one) => one.id == id).firstOrNull?.name ?? own(),
-    UsedKind.sticker => _packOf(id) ?? own(),
+    UsedKind.sticker => RecallLook.of(id)?.$1.label ?? _packOf(id) ?? own(),
     UsedKind.stamp => id == 'bar' || id == 'round' ? tr('Date') : _packOf(id) ?? own('stamp:'),
     UsedKind.photo => tr('Photo'),
     UsedKind.shape => switch (FrameForm.values.asNameMap()[id]) {
