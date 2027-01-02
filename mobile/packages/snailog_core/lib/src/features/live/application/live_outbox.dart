@@ -325,7 +325,9 @@ class LiveOutbox extends Notifier<Outbox> {
     if (!identical(_ready?.moment, moment)) {
       final file = await _store.photo(moment);
       if (file == null) return null;
-      _ready = (moment: moment, photo: await uploader.prepare(file));
+      final films = moment.video?.going ?? false;
+      final asIs = films ? await asItIs(file) : null;
+      _ready = (moment: moment, photo: asIs ?? await uploader.prepare(file));
     }
     return uploader.send(_ready!.photo, onProgress: (sent) => sending.value = sent);
   }

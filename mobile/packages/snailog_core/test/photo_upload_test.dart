@@ -61,6 +61,21 @@ class _Uploads implements UploadsClient {
 }
 
 void main() {
+  testWidgets('a small picture of the app itself goes as it is, both times', (tester) async {
+    Uint8List picture(int width, int height) =>
+        img.encodeJpg(img.Image(width: width, height: height));
+    await tester.runAsync(() async {
+      final small = picture(360, 640);
+      final ready = (await asItIs(small))!;
+      expect(ready.photo, same(small));
+      expect(ready.thumbnail, same(small));
+      expect(ready.aspectRatio, 360 / 640);
+      // The server takes no larger thumbnail, and this is no picture at all.
+      expect(await asItIs(picture(480, 720)), isNull);
+      expect(await asItIs(Uint8List(88)), isNull);
+    });
+  });
+
   testWidgets('a camera photo comes out upright, smaller, and without its place', (tester) async {
     // Held upright: stored lying down, with a note to turn it. Red is its top.
     final camera = img.Image(width: 3000, height: 1500);

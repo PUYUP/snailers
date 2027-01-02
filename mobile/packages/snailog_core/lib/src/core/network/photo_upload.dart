@@ -33,14 +33,16 @@ class UnreadablePhoto implements Exception {
 }
 
 const _photoSide = 2400;
-const _thumbnailSide = 640;
+
+/// The longest side of a thumbnail.
+const thumbnailSide = 640;
 
 /// Makes [file] ready to send, here on the device. [square] keeps its middle, for avatars.
 Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async {
   final picture = await _open(file);
   try {
     final photo = await _jpeg(picture, _photoSide, square: square, quality: 88);
-    final thumbnail = await _jpeg(picture, _thumbnailSide, square: square, quality: 80);
+    final thumbnail = await _jpeg(picture, thumbnailSide, square: square, quality: 80);
     return PreparedPhoto(
       photo: photo,
       thumbnail: thumbnail,
@@ -48,6 +50,21 @@ Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async 
     );
   } finally {
     picture.dispose();
+  }
+}
+
+/// A JPEG this app made itself, no larger than a thumbnail: it's both, and nothing is drawn anew.
+/// For while a video is recorded: [preparePhoto] takes the graphics chip away from the camera, whose
+/// picture stood still for a second then. Null when it's larger, or can't be read.
+Future<PreparedPhoto?> asItIs(Uint8List file) async {
+  try {
+    final about = await ui.ImageDescriptor.encoded(await ui.ImmutableBuffer.fromUint8List(file));
+    final (width, height) = (about.width, about.height);
+    about.dispose();
+    if (math.max(width, height) > thumbnailSide) return null;
+    return PreparedPhoto(photo: file, thumbnail: file, aspectRatio: width / height);
+  } on Object {
+    return null;
   }
 }
 

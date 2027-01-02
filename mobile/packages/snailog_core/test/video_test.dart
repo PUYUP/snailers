@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_api/api_v1.dart' show LiveClient, LiveSessionDetail, UpdateRequest;
@@ -77,9 +78,23 @@ class _Live extends Mock implements LiveClient {}
 
 /// Stills that say which second they're of.
 class _Footage extends Footage {
+  /// How large each was to be, and whether it kept away from the chip for video.
+  static final asked = <(int, bool)>[];
+
   @override
-  Future<void> still(File video, File to, {int at = 0, int side = 480, bool exact = false}) =>
-      to.writeAsBytes(List.filled(at ~/ 1000, 1));
+  Future<void> still(
+    File video,
+    File to, {
+    int at = 0,
+    int side = 480,
+    bool exact = false,
+    bool light = false,
+  }) {
+    asked.add((side, light));
+    return to.writeAsBytes(
+      light ? img.encodeJpg(img.Image(width: 64, height: 36)) : List.filled(at ~/ 1000, 1),
+    );
+  }
 }
 
 class _Uploader implements PhotoUploader {
@@ -88,7 +103,7 @@ class _Uploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file);
   @override
   Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async =>
-      'at ${photo.photo.length}';
+      photo.aspectRatio == 64 / 36 ? 'as it is' : 'at ${photo.photo.length}';
 }
 
 class _NoTokens extends TokenStorage {
@@ -122,6 +137,7 @@ void main() {
   setUp(() {
     told.clear();
     takenBack.clear();
+    _Footage.asked.clear();
     final live = _Live();
     when(
       () => live.liveUpdatesCreate(
@@ -247,12 +263,14 @@ void main() {
     clock = clock.add(const Duration(seconds: 90));
     await recorder().pause();
     await until(() => told.length == 2);
-    expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (90000, true, 'at 88'));
+    expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (90000, true, 'as it is'));
     await recorder().resume();
     clock = clock.add(const Duration(seconds: 30));
     await recorder().stop();
     await until(() => told.length == 3);
     expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (120000, false, 'at 28'));
+    // While the camera may be at work its still is small and sent as it is; the last one isn't.
+    expect(_Footage.asked, [(640, true), (1600, false)]);
     expect({for (final one in told) one.clientId}, hasLength(1));
     expect({for (final one in told) one.takenAt}, {DateTime(2026, 12, 30, 9)});
     expect(container.read(liveOutboxProvider).waiting, isEmpty);

@@ -66,7 +66,14 @@ class _Footage extends Footage {
   ValueChanged<int>? tell;
 
   @override
-  Future<void> still(File video, File to, {int at = 0, int side = 480, bool exact = false}) async {
+  Future<void> still(
+    File video,
+    File to, {
+    int at = 0,
+    int side = 480,
+    bool exact = false,
+    bool light = false,
+  }) async {
     stills.add((video.path.split('/').last, at, exact));
     await to.writeAsBytes(picture);
   }

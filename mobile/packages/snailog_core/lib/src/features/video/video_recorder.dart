@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleListener;
 
+import '../../core/network/photo_upload.dart' show thumbnailSide;
 import '../../core/phone.dart';
 import '../../core/uuid.dart';
 import '../../i18n/tr.dart';
@@ -252,7 +253,15 @@ class VideoRecorder extends Notifier<VideoNow> {
         final file = File('${(await store.still(last.id)).path}.now');
         await ref
             .read(footageProvider)
-            .still(await store.file(last.id), file, at: math.max(0, last.ms - 1500), side: 1600);
+            .still(
+              await store.file(last.id),
+              file,
+              at: math.max(0, last.ms - 1500),
+              // While it goes on it's sent as it is (`asItIs`). The last one, which may
+              // be the cover, is as large as the video.
+              side: going ? thumbnailSide : 1600,
+              light: going,
+            );
         still = await file.readAsBytes();
         await file.delete();
       } on Object catch (error) {

@@ -15,15 +15,23 @@ class Footage {
   static const _line = MethodChannel('snailog/footage');
 
   /// How [video] looked [at] milliseconds, its longest side [side], as a JPEG in [to]. Near that is
-  /// near enough, and much faster, unless it's to be [exact].
-  Future<void> still(File video, File to, {int at = 0, int side = 480, bool exact = false}) =>
-      _line.invokeMethod<void>('still', {
-        'from': video.path,
-        'to': to.path,
-        'at': at,
-        'side': side,
-        'exact': exact,
-      });
+  /// near enough, and much faster, unless it's to be [exact]. [light] while the camera records: it
+  /// keeps away from the chip for video, which has its hands full then.
+  Future<void> still(
+    File video,
+    File to, {
+    int at = 0,
+    int side = 480,
+    bool exact = false,
+    bool light = false,
+  }) => _line.invokeMethod<void>('still', {
+    'from': video.path,
+    'to': to.path,
+    'at': at,
+    'side': side,
+    'exact': exact,
+    'light': light,
+  });
 
   /// All of [pieces] behind one another in one mp4 called [name], as they are, in the gallery of the
   /// phone. False when it can't go there by itself (before Android 10): then it's in [to].
