@@ -80,6 +80,13 @@ Sama caranya dengan suara ([sound.md](sound.md)), kode di `cloud/video_cloud.dar
 - **2 Jan 2027, 1.3.0 (20), HP uji, colokan USB terpasang, baterai 100%:** 1 jam 42 menit sekali jalan (13:45 sampai 15:27), app tidak
   pernah mati atau menjeda. Baterai dari 43 ke 54 °C, `heat` tetap 0: satu derajat di bawah batas jeda. 21 potongan, 174,5 MB (sekitar
   103 MB per jam, halaman yang diam), semuanya sampai di R2 dalam 6 menit setelah selesai. 28 gambar per detik dari awal sampai
-  akhir; mulai potongan ketiga ada 2 sampai 4 kali per potongan gambarnya diam 0,7 sampai 1,3 detik (suaranya jalan terus, sebabnya
-  belum diketahui). Jarak antarpotongan 1 detik, sekali 3 detik.
+  akhir.
+- **Sambungan antarpotongan, dari ujian yang sama.** Yang tersendat hanya di sini, tidak pernah di tengah potongan: sekitar 1 detik tidak
+  terekam (sekali 3 detik), lalu gambarnya tersendat di detik 1 sampai 3,5 potongan baru, makin lama makin panjang (diam 0,7 detik
+  sampai 1,3 detik sekali diam). Suaranya utuh. Yang 1 detik: `camera_android_camerax` melepas `VideoCapture` di `stopVideoRecording`
+  dan memasangnya lagi di `startVideoCapturing`, jadi kameranya ditutup dan dibuka lagi (terlihat di `dumpsys media.camera`). Yang
+  tersendat bersamaan dengan gambar diam yang diambil dari potongan sebelumnya (`VideoRecorder._tellNow`); belum dibuktikan
+  dengan percobaan, dan di potongan kedua tidak terjadi.
+- **Pengiriman yang tersendat 3 menit:** satu `claim` menunggu R2 54 detik di server (biasanya 1 sampai 3), lalu satu pengiriman dari HP
+  ke R2 menggantung 2 menit, saat internet di tempat itu kehilangan 40 sampai 50% paket. App mengulang sendiri, tidak ada yang hilang.
 - Pencatat suhu (`video-trial.csv`) sudah tidak ada di app. Suhu sekarang: `dumpsys battery`; jam tiap potongan: `dumpsys media.camera`.
