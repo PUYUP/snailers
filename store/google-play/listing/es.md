@@ -23,7 +23,7 @@ GUARDA TUS PÁGINAS
 • Agrega fotos, unas palabras y hashtags a cada creación
 • Anota qué washi, stickers, papel y plumas usaste
 • Decora una página con un paquete washi: café, botánico, cielo nocturno y más
-• Mantenla privada, compártela con un enlace o muéstrala a todo el mundo
+• Mantenla privada, compártela con quien elijas o tus seguidores, o muéstrala a todos
 
 DECORA SIN PAPEL
 • Pega washi y stickers, escribe y dibuja en la página con el dedo
@@ -57,7 +57,7 @@ PRESUME TUS PLUMAS
 
 HAZLO EN VIVO
 • Empieza un live mientras creas: fotos y notas aparecen en una línea de tiempo
-• En vivo solo para ti, con enlace o para todo el mundo: siempre empieza en privado
+• En vivo solo para ti, para quien elijas, tus seguidores o todos: siempre empieza en privado
 • Sin cámara en tu cara y sin transmitir video, solo la página que toma forma
 • Dicta una nota cuando tengas las manos llenas de pegamento
 • Graba el sonido de la pluma y el papel, o todo en video, y revívelo después

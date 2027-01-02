@@ -257,7 +257,7 @@ void main() {
     await until(find.text('Who is this page for?'));
     expect(find.text('In which journal?'), findsNothing); // that was asked at home
     await tester.pump(const Duration(seconds: 1)); // until it has slid in
-    await tester.tap(find.text('Private').last);
+    await tester.tap(find.text('Begin'));
     await until(find.byType(CanvasPage));
     expect(garden.pages, hasLength(2));
     expect(shelf.current, garden);

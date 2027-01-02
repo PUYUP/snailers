@@ -150,6 +150,8 @@ void main() {
     await settle();
     await tester.tap(find.text('Public'));
     await settle();
+    await tester.tap(find.text('Begin'));
+    await settle();
     expect(find.text('This couldn’t be saved. Is your phone full?'), findsOneWidget);
     expect((book.pages.length, editor.shelf.page), (1, page));
     expect(editor.things, hasLength(1));

@@ -23,7 +23,7 @@ GARDE TES PAGES
 • Ajoute des photos, quelques mots et des hashtags à chaque création
 • Note le washi, les stickers, le papier et les stylos utilisés
 • Habille une page avec un pack washi : café, botanique, ciel étoilé et plus
-• Garde-la pour toi, partage-la par lien ou montre-la à tout le monde
+• Garde-la pour toi, partage-la avec des personnes choisies ou tes abonnés, ou montre-la à tous
 
 DÉCORE SANS PAPIER
 • Colle du washi et des stickers, écris et dessine sur la page avec le doigt
@@ -57,7 +57,7 @@ MONTRE TES STYLOS
 
 CRÉE EN DIRECT
 • Lance un live pendant que tu crées : photos et notes arrivent sur une frise
-• En live rien que pour toi, par lien ou pour tout le monde : c’est privé au départ
+• En live pour toi, des personnes choisies, tes abonnés ou tout le monde : c’est privé au départ
 • Pas de caméra sur ton visage ni de vidéo à diffuser, juste la page qui prend forme
 • Dicte une note quand tu as les mains pleines de colle
 • Enregistre le son du stylo et du papier, ou filme le tout, et revis-le plus tard

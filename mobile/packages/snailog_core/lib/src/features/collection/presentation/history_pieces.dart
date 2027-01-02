@@ -921,6 +921,8 @@ class _ChangedState extends State<_Changed> {
     ('published', true) => (tr('Published'), const Color(0xFF2F6B3A)),
     ('visibility', 'public') => (tr('Public'), const Color(0xFF2F6B3A)),
     ('visibility', 'unlisted') => (tr('Link only'), const Color(0xFF5B43A8)),
+    ('visibility', 'selected') => (tr('Chosen people'), const Color(0xFF7A4A08)),
+    ('visibility', 'followers') => (tr('Followers'), const Color(0xFF1F5F7A)),
     ('visibility', 'private') => (tr('Private'), const Color(0xFFA33A2C)),
     ('archived', true) => (tr('Archived'), const Color(0xFF6A5F56)),
     ('archived', false) => (tr('Out of the archive'), const Color(0xFF6A5F56)),

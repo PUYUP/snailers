@@ -110,8 +110,8 @@ di halaman terakhir cerita pembuka.
 | `visibility` | Siapa bisa lihat |
 |---|---|
 | `private` (default) | hanya pemilik; tidak ada `share_url` |
-| `selected` | orang pilihan, dan yang diizinkan masuk; hanya untuk jurnal fisik ([people.md](people.md)) |
-| `followers` | semua pengikut; hanya untuk jurnal fisik |
+| `selected` | orang pilihan, dan yang diizinkan masuk; untuk jurnal fisik dan halaman digital, tidak untuk bahan dan alat ([people.md](people.md)) |
+| `followers` | semua pengikut; sama |
 | `unlisted` | siapa saja yang punya link; halaman `noindex` |
 | `public` | siapa saja |
 

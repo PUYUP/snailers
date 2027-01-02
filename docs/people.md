@@ -4,7 +4,8 @@ Sejak 1.3.0. Backend: `apps/people` (`rules.py`, `queries.py`, `services.py`). A
 
 ## Lima pilihan
 
-Untuk jurnal fisik (`Item.Kind.CREATION`) dan live-nya, dari yang paling sedikit:
+Sama persis untuk jurnal fisik, live-nya, dan halaman jurnal digital atau planner (`Item.MADE`), dari yang paling
+sedikit:
 
 | `visibility` | Di app | Siapa | Muncul di daftar Live, *Mengikuti*, dan halaman pembuatnya | Halaman web |
 |---|---|---|---|---|
@@ -14,8 +15,7 @@ Untuk jurnal fisik (`Item.Kind.CREATION`) dan live-nya, dari yang paling sedikit
 | `unlisted` | Lewat link | siapa saja yang punya link | tidak | ada, `noindex` |
 | `public` | Publik | semua orang | ya | ada |
 
-- Bahan, alat, halaman jurnal digital, planner, dan rekaman suara tetap punya tiga pilihan atau privat/publik: server
-  menolak dua yang baru (`ONLY_CREATIONS_CHOOSE`).
+- Bahan dan alat tetap punya tiga pilihan: server menolak dua yang baru (`ONLY_CREATIONS_CHOOSE`).
 - **Satu tempat yang tahu aturannya**: `rules.py`. `open_to` (yang datang lewat link), `shown_to` (yang ditemukan di
   daftar), `may_see` (dari orang-orang ini, siapa yang boleh; untuk komentar dan sebutan), `to_tell` (siapa yang
   dikabari). Query baru yang menampilkan karya orang lain memakai salah satunya, bukan `visibility` langsung.
@@ -37,6 +37,19 @@ Untuk jurnal fisik (`Item.Kind.CREATION`) dan live-nya, dari yang paling sedikit
 **Pintu** (`people/door/<id karya atau live>/`, `DoorPage`): yang terlihat oleh orang yang belum boleh. Hanya nama pembuat dan
 bahwa itu untuk orang pilihan atau pengikut; tidak ada judul, foto, atau jumlah. Yang privat, ditarik, atau ada blokir di
 antaranya: 404, seolah tidak ada. Selama menunggu app bertanya tiap 5 detik dan terbuka sendiri.
+
+## Halaman jurnal digital
+
+- Pemilihnya sama (`VisibilityPicker`, `ChosenPeople`): saat halaman baru dimulai, dari titik tiga, dan tandanya di bilah
+  atas kanvas. Ukurannya satu kiriman: halaman yang ikut di dalamnya terlihat oleh orang yang sama.
+- Pilihannya disimpan bersama halamannya (`Post.sight`, `Post.people` di app dan di `apps/journal`), lalu server
+  menerapkannya ke `Item`-nya begitu halaman ditampilkan (`showing.show`). Yang dikirim: publik `{"public": true}`,
+  selain itu `{"sight": "selected"}` tanpa `public`. App lama membacanya sebagai privat, tidak pernah sebaliknya.
+- Setelah tampil, daftar di server yang berlaku (`people/guests/`), karena ada yang diizinkan masuk sendiri.
+  `Post.people` hanya dipakai untuk **bedanya**: siapa yang ditambah atau dikeluarkan sejak kiriman sebelumnya
+  (`showing._choose`). Yang sudah diizinkan masuk tidak hilang karena halamannya diubah.
+- Tanpa koneksi, atau sebelum halamannya sampai di server: daftar yang kupilih sendiri yang tampil dan bisa diubah.
+- Tantangan mingguan hanya ditawarkan untuk yang publik.
 
 ## Grup
 

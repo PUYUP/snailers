@@ -445,6 +445,8 @@ class _Stamp extends StatelessWidget {
     final ink = switch (visibility) {
       VisibilityEnum.public => const Color(0xFF2F6B3A),
       VisibilityEnum.unlisted => const Color(0xFF5B43A8),
+      VisibilityEnum.selected => const Color(0xFF7A4A08),
+      VisibilityEnum.followers => const Color(0xFF1F5F7A),
       _ => const Color(0xFFA33A2C),
     };
     return AnimatedSwitcher(

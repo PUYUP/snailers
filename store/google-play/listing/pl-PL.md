@@ -23,7 +23,7 @@ ZACHOWAJ SWOJE STRONY
 • Dodaj do każdej pracy zdjęcia, kilka słów i hashtagi
 • Zapisz użyte washi, naklejki, papier i długopisy
 • Ozdób stronę zestawem washi: kawiarnia, botaniczny, nocne niebo i inne
-• Zostaw ją dla siebie, udostępnij linkiem albo pokaż wszystkim
+• Zostaw ją dla siebie, pokaż wybranym osobom, obserwującym albo wszystkim
 
 OZDABIAJ BEZ PAPIERU
 • Przyklejaj washi i naklejki, pisz i rysuj na stronie palcem
@@ -57,7 +57,7 @@ POCHWAL SIĘ DŁUGOPISAMI
 
 TWÓRZ NA ŻYWO
 • Zacznij live podczas pracy: zdjęcia i notatki pojawiają się na osi czasu
-• Na żywo tylko dla siebie, z linkiem albo dla wszystkich: na początku zawsze prywatnie
+• Na żywo tylko dla siebie, dla wybranych osób, obserwujących albo wszystkich: na początku zawsze prywatnie
 • Bez kamery na twarzy i bez transmisji wideo, tylko strona, która powstaje
 • Podyktuj notatkę, gdy masz ręce w kleju
 • Nagraj dźwięk pióra i papieru albo sfilmuj wszystko i wracaj do tego, kiedy chcesz

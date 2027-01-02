@@ -1468,7 +1468,7 @@ void main() {
     await settle();
     await tester.tap(find.byTooltip('Add a page'));
     await settle();
-    await tester.tap(find.text('Private'));
+    await tester.tap(find.text('Begin'));
     await settle();
     for (var i = 0; i < 20 && find.text('3/3').evaluate().isEmpty; i++) {
       await settle();
@@ -1501,7 +1501,7 @@ void main() {
     // Ink dabbed on, and stamps.
     await tester.tap(find.byTooltip('Add a page'));
     await settle();
-    await tester.tap(find.text('Private'));
+    await tester.tap(find.text('Begin'));
     await settle();
     for (var i = 0; i < 20 && find.text('4/4').evaluate().isEmpty; i++) {
       await settle();

@@ -23,7 +23,7 @@ CONSERVA LE TUE PAGINE
 • Aggiungi foto, qualche parola e hashtag a ogni creazione
 • Annota washi, sticker, carta e penne che hai usato
 • Decora una pagina con un pacchetto washi: caffè, botanico, cielo notturno e altri
-• Tienila privata, condividila con un link o mostrala a tutti
+• Tienila privata, condividila con chi scegli o con i tuoi follower, o mostrala a tutti
 
 DECORA SENZA CARTA
 • Attacca washi e sticker, scrivi e disegna sulla pagina con un dito
@@ -57,7 +57,7 @@ METTI IN MOSTRA LE TUE PENNE
 
 CREA IN LIVE
 • Vai in live mentre crei: foto e note arrivano su una cronologia
-• In live solo per te, con un link o per tutti: all’inizio è sempre privata
+• In live solo per te, per chi scegli, per i tuoi follower o per tutti: all’inizio è sempre privata
 • Niente volto in camera e niente video in streaming, solo la pagina che prende forma
 • Detta una nota quando hai le mani piene di colla
 • Registra il suono di penna e carta, o filma tutto, e rivivilo quando vuoi

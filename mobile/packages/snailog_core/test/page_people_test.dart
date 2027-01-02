@@ -176,9 +176,9 @@ void main() {
     // A challenge is for everyone.
     expect(find.textContaining('hallenge'), findsNothing);
     await shot(tester, 'page-say-chosen');
-    await tap(tester, find.text('Show it now'));
+    await tester.tap(find.text('Show it now'));
+    await until(tester, () => find.text('It’s on its way to who it’s for.').evaluate().isNotEmpty);
     await until(tester, () => shelf.posts[page]?.photo != null);
-    expect(find.text('It’s on its way to who it’s for.'), findsOneWidget);
     expect(shelf.posts[page]!.isShown, isTrue);
     // An app from before this takes it for private.
     final sent = shelf.posts[page]!.toJson();

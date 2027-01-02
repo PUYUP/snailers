@@ -8,7 +8,11 @@ import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/application/live_socket.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_viewer.dart';
 import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
+import 'package:snailog_core/src/features/people/people_providers.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'support/fake_people.dart';
+import 'support/fake_server.dart';
 
 class _Quiet extends LiveSocket {
   _Quiet(super.id);
@@ -108,6 +112,8 @@ void main() {
           overrides: <Override>[
             liveSocketProvider('l1').overrideWith(() => _Quiet('l1')),
             liveSessionProvider('l1').overrideWith((_) => answer()),
+            // No door either: it isn't for some people only.
+            peopleApiProvider.overrideWithValue(PeopleThere(FakeServer()).client),
           ],
           child: MaterialApp(
             theme: AppTheme.light(),

@@ -23,7 +23,7 @@ SIMPAN HALAMAN ANDA
 • Tambah foto, sedikit cerita dan hashtag pada setiap karya
 • Catat washi, pelekat, kertas dan pen yang anda guna
 • Hias halaman dengan pek washi: kafe, botani, langit malam dan banyak lagi
-• Simpan sendiri, kongsi melalui pautan, atau tunjukkan kepada semua
+• Simpan sendiri, kongsi dengan orang pilihan atau pengikut anda, atau tunjukkan kepada semua
 
 MENGHIAS TANPA KERTAS
 • Tampal washi dan pelekat, tulis dan lukis pada halaman dengan jari anda
@@ -57,7 +57,7 @@ PAMERKAN PEN ANDA
 
 BERKARYA SECARA LIVE
 • Mula live semasa berkarya: foto dan nota muncul pada garis masa
-• Live untuk diri sendiri, melalui pautan atau untuk semua orang: mulanya sentiasa peribadi
+• Live untuk diri sendiri, orang pilihan, pengikut atau semua orang: mulanya sentiasa peribadi
 • Wajah anda tidak dirakam dan tiada siaran video, hanya halaman yang sedang terbentuk
 • Sebut nota apabila tangan anda penuh gam
 • Rakam bunyi pen dan kertas anda, atau videokan semuanya, dan mainkannya semula nanti

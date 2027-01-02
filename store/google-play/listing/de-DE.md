@@ -23,7 +23,7 @@ BEWAHRE DEINE SEITEN AUF
 • Füge jedem Werk Fotos, ein paar Worte und Hashtags hinzu
 • Notiere, welches Washi, welche Sticker, Papiere und Stifte du benutzt hast
 • Schmücke eine Seite mit einem Washi-Paket: Café, Botanik, Nachthimmel und mehr
-• Behalte sie für dich, teile sie per Link oder zeig sie allen
+• Behalte sie für dich, teile sie mit ausgewählten Personen oder Followern oder zeig sie allen
 
 GESTALTE OHNE PAPIER
 • Klebe Washi und Sticker auf, schreib und zeichne mit dem Finger auf die Seite
@@ -57,7 +57,7 @@ ZEIG DEINE STIFTE
 
 MACH ES LIVE
 • Geh live, während du bastelst: Fotos und Notizen erscheinen auf einer Zeitleiste
-• Live nur für dich, per Link oder für alle: am Anfang immer privat
+• Live nur für dich, für ausgewählte Personen, Follower oder alle: am Anfang immer privat
 • Keine Kamera im Gesicht und kein Videostream, nur die Seite, die entsteht
 • Sprich eine Notiz, wenn deine Hände voller Kleber sind
 • Nimm den Klang von Stift und Papier auf oder film alles, und spiel es später wieder ab

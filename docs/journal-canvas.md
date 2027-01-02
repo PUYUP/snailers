@@ -155,7 +155,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   `thrown_<halaman>`: id-nya selalu sama, jadi dua HP yang membuang halaman yang sama tidak membuat dua.
   Jurnal utuh tetap dirinya sendiri, hanya bertanda `Book.thrown`.
   - Membuang tidak bertanya; di bawah layar ada **Batalkan**. Hanya membuang seluruh jurnal yang ditanya dulu.
-  - Yang publik keluar dari feed dan kembali sebagai privat. Love-nya tetap tersimpan.
+  - Yang bisa dilihat orang lain tidak terlihat lagi dan kembali sebagai privat. Love-nya tetap tersimpan.
   - Jurnal asalnya sudah tidak ada: ditanya mau masuk ke jurnal mana.
   - Washi di halaman yang dibuang tetap terhitung, juga setelah hilang selamanya (`burn`).
   - Yang menghapus setelah 30 hari hanya server (`empty_bins`, tiap malam): tanggal di HP bisa salah.
@@ -437,15 +437,16 @@ layar di luar jurnal digital).
 
 Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 
-- **Privat atau publik** dipilih saat halaman baru dimulai, dari daftar halaman maupun dari tombol `+`
-  di halaman terakhir. Tandanya ada di bawah tiap halaman: Privat, Draf (publik, belum ditampilkan),
-  Publik. Di halaman yang terbuka, gembok atau bola dunia ada di sebelah nomornya.
-- Keluar dari halaman publik yang belum tampil: satu lembar berisi deskripsi singkat dan hashtag, lalu
+- **Siapa yang melihat** dipilih saat halaman baru dimulai, dari daftar halaman maupun dari tombol `+`
+  di halaman terakhir: lima pilihan yang sama dengan jurnal fisik, termasuk orang pilihan dan pengikut
+  ([people.md](people.md)). Tandanya ada di bawah tiap halaman: pilihannya, atau Draf (untuk orang lain, belum
+  ditampilkan). Di halaman yang terbuka, ikonnya ada di sebelah nomornya.
+- Keluar dari halaman untuk orang lain yang belum tampil: satu lembar berisi deskripsi singkat dan hashtag, lalu
   **Tampilkan sekarang** atau **Nanti saja**. Tidak ada isian lain dan tidak ada foto tambahan.
-- Perubahan di halaman publik ikut tampil sendiri begitu halamannya ditinggalkan (`showing.dart`:
+- Perubahan di halaman yang sudah tampil ikut tampil sendiri begitu halamannya ditinggalkan (`showing.dart`:
   gambar `shown_<halaman>_<isi>` dan versi kecilnya, dibuat hanya kalau isinya berubah).
-- Titik tiga: lihat di feed, ubah deskripsi dan hashtag, jadikan privat atau publik, pindahkan, salin, buang.
-  Jadi privat atau dibuang: hilang dari feed, love-nya tersimpan. Dihapus selamanya: gambarnya ikut dihapus.
+- Titik tiga: lihat di feed, ubah deskripsi dan hashtag, ganti siapa yang melihat, pindahkan, salin, buang.
+  Jadi privat atau dibuang: tidak terlihat lagi, love-nya tersimpan. Dihapus selamanya: gambarnya ikut dihapus.
 - Di server (`apps/journal/showing.py`) halaman yang tampil adalah `Item` berjenis `page`: love, koleksi,
   stiker, lapor, tautan, dan notifikasi berlaku sama. Ia tidak pernah muncul di daftar karya, dan nama
   bukunya tidak ikut terkirim ke orang lain.

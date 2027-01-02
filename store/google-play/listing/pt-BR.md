@@ -23,7 +23,7 @@ GUARDE SUAS PÁGINAS
 • Adicione fotos, algumas palavras e hashtags a cada criação
 • Anote quais washi, adesivos, papéis e canetas você usou
 • Enfeite uma página com um pacote de washi: café, botânico, céu noturno e mais
-• Deixe privada, compartilhe por link ou mostre para todo mundo
+• Deixe privada, compartilhe com quem você escolher ou com seus seguidores, ou mostre para todo mundo
 
 DECORE SEM PAPEL
 • Cole washi e adesivos, escreva e desenhe na página com o dedo
@@ -57,7 +57,7 @@ EXIBA SUAS CANETAS
 
 FAÇA AO VIVO
 • Entre ao vivo enquanto cria: fotos e notas aparecem em uma linha do tempo
-• Ao vivo só para você, por link ou para todo mundo: sempre começa privado
+• Ao vivo só para você, para quem escolher, seus seguidores ou todo mundo: sempre começa privado
 • Sem câmera no rosto e sem transmitir vídeo, só a página tomando forma
 • Dite uma nota quando as mãos estiverem cheias de cola
 • Grave o som da caneta e do papel, ou filme tudo, e reveja depois

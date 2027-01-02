@@ -1247,10 +1247,15 @@ void main() {
     // Ticked: in its colours, on a light circle.
     await press(tester, 'Play');
     await becomes(tester, () => plans.isKept('b1', guitar, day), true);
-    final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
-    Sticker icon(String habit) =>
-        leaf.things.firstWhere((one) => one.id == 'plan.icon.$habit') as Sticker;
-    expect((icon(guitar).picture, icon(guitar).pale), ('emoji/🎸', false));
+    late Sticker icon;
+    for (var i = 0; i < 100; i++) {
+      // It's drawn on the page right after.
+      final leaf = await work(tester, () => shelf.read(planPage('b1', day)));
+      icon = leaf.things.firstWhere((one) => one.id == 'plan.icon.$guitar') as Sticker;
+      if (!icon.pale) break;
+      await settle(tester, 1);
+    }
+    expect((icon.picture, icon.pale), ('emoji/🎸', false));
     await save(tester, 'ph8');
     expect(tester.takeException(), isNull);
   });

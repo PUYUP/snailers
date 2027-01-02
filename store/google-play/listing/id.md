@@ -23,7 +23,7 @@ SIMPAN HALAMANMU
 • Tambahkan foto, sedikit cerita, dan hashtag ke setiap karya
 • Catat washi, stiker, kertas, dan pena yang kamu pakai
 • Hias halaman dengan paket washi: kafe, botani, langit malam, dan lainnya
-• Simpan sendiri, bagikan lewat tautan, atau tunjukkan ke semua orang
+• Simpan sendiri, bagikan ke orang pilihan atau pengikutmu, atau tunjukkan ke semua orang
 
 MENGHIAS TANPA KERTAS
 • Tempel washi dan stiker, tulis, dan gambar di halaman dengan jarimu
@@ -57,7 +57,7 @@ PAMERKAN PENAMU
 
 BERKARYA SECARA LIVE
 • Mulai live sambil berkarya: foto dan catatan muncul di linimasa
-• Live untuk dirimu sendiri, lewat tautan, atau untuk semua orang: awalnya selalu privat
+• Live untuk dirimu sendiri, orang pilihan, pengikut, atau semua orang: awalnya selalu privat
 • Wajahmu tidak disorot dan tidak ada siaran video, hanya halaman yang perlahan jadi
 • Ucapkan catatan saat tanganmu penuh lem
 • Rekam suara pulpen dan kertasmu, atau videokan semuanya, lalu putar lagi kapan saja

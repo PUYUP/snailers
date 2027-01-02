@@ -26,7 +26,7 @@ KEEP YOUR PAGES
 • Add photos, a few words and hashtags to every creation
 • Note which washi, stickers, paper and pens you used
 • Dress a page in a washi pack: café, botanical, night sky and more
-• Keep it private, share it by link, or show everyone
+• Keep it private, share it with people you choose or your followers, or show everyone
 
 DECORATE WITHOUT PAPER
 • Tape down washi, add stickers, write and draw on a page with your finger
@@ -60,7 +60,7 @@ SHOW OFF YOUR PENS
 
 MAKE IT LIVE
 • Go live while you work: photos and notes land on a timeline as you go
-• Live just for yourself, by link or for everyone: it always starts private
+• Live just for yourself, for people you choose, your followers or everyone: it always starts private
 • No camera on your face and no video to stream, just the page coming together
 • Speak a note when your hands are full of glue
 • Record the sound of your pen and paper, or film all of it, and play it back later
@@ -172,7 +172,7 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | Voice or sound recordings (mulai 1.3.0: cuplikan yang dibagikan, dan rekaman utuh di cloud dengan PRO + Rekaman) | Optional | App functionality |
 | Videos (mulai 1.3.0: video sesi live, disimpan di cloud dengan PRO + Rekaman) | Optional | App functionality |
 | Calendar events (mulai 1.3.0: jadwal di planner, diketik sendiri; kalender ponsel tidak dibaca) | Optional | App functionality |
-| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, suasana hati, dan tulisan tangan di planner) | Optional | App functionality |
+| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat; mulai 1.3.0 juga tugas, kebiasaan, suasana hati, dan tulisan tangan di planner; siapa yang dipilih boleh melihat, dan grupnya) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
 | Approximate location (mulai 1.3.0: hanya negaranya, dari zona waktu ponsel, untuk urutan feed) | Required | App functionality, Personalization |
 | Crash logs, Diagnostics (Sentry; mulai 1.3.0 juga angka kinerja ML Kit) | Optional | Analytics |
@@ -249,7 +249,7 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
 
 ### Untuk 1.3.0
 
-1. Internal testing dengan bundle 22 (15 berhenti begitu dibuka, 16 sampai 21 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+1. Internal testing dengan bundle 23 (15 berhenti begitu dibuka, 16 sampai 22 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
    tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
 2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
 3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy
