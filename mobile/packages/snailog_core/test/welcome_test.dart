@@ -20,6 +20,7 @@ import 'package:snailog_core/src/features/welcome/scenes.dart';
 import 'package:snailog_core/src/i18n/tr.dart';
 
 import 'support/hobbies.dart';
+import 'support/shots.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -92,6 +93,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget);
     }
+    // And what they can count on, whatever they make.
+    expect(find.text('Everything starts private. You choose what others see.'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Hello!'), findsOneWidget); // English, until they choose
@@ -133,6 +136,8 @@ void main() {
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
       expect(find.byType(YearScene), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: language.code);
+      await shot(tester, 'promise-${language.code}');
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
       expect(find.byType(HelloScene), findsOneWidget);

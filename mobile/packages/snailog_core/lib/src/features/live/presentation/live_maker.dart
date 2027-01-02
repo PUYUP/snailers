@@ -517,9 +517,18 @@ class _IntervalChip extends StatelessWidget {
 /// left and of the right edge. It can be spoken too: the words land in the note, to read
 /// over and correct; nothing is sent until Post note.
 class TextPanel extends ConsumerStatefulWidget {
-  const TextPanel({required this.sessionId, required this.top, required this.note, super.key});
+  const TextPanel({
+    required this.sessionId,
+    required this.top,
+    required this.note,
+    this.private = false,
+    super.key,
+  });
 
   final String sessionId;
+
+  /// Nobody else reads along.
+  final bool private;
   final double top;
 
   /// What's written so far; it outlives the panel.
@@ -652,6 +661,8 @@ class _TextPanelState extends ConsumerState<TextPanel> {
                     ? tr('Listening… speak now')
                     : _spoken
                     ? tr('Read it over, then post')
+                    : widget.private
+                    ? tr('Note')
                     : tr('A note for the people watching'),
                 // On top also when it's empty and the keyboard is away, not halfway down.
                 floatingLabelBehavior: FloatingLabelBehavior.always,

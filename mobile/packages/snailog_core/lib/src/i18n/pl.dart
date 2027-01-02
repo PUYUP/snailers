@@ -245,6 +245,7 @@ const polish = <String, String>{
   'Before': 'Przed',
   'Begin': 'Zacznij',
   'Behind': 'Tło',
+  'Being sent, {count} to go.': 'Wysyłanie, zostało {count}.',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Wysyłanie, zostało {count}. Potem opublikuje się samo.',
   'Bell': 'Dzwonek',
@@ -581,7 +582,6 @@ const polish = <String, String>{
   'Empty paper': 'Pusta kartka',
   'Empty the bin': 'Opróżnij kosz',
   'Empty the bin?': 'Opróżnić kosz?',
-  'End without publishing (keep it as a draft)': 'Zakończ bez publikowania (zostanie szkicem)',
   'ended': 'koniec',
   'ended {ago} ago': 'koniec {ago} temu',
   'Ends': 'Końce',
@@ -609,12 +609,16 @@ const polish = <String, String>{
   'Every month and every year, on a page of its own':
       'Każdy miesiąc i każdy rok na osobnej stronie',
   'Every page has the new style.': 'Wszystkie strony mają nowy styl.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'Wszystkie zdjęcia i notatki zostają zapisane. Ostatnie zdjęcie będzie okładką.',
   'Every share look': 'Wszystkie style udostępniania',
   'Every year': 'Co roku',
   'Every year again': 'Powtarzaj co roku',
   'Everyday': 'Codzienny',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Wszyscy mogą od razu oglądać, także to, co już jest na osi czasu.',
+  'Everyone can watch. Your followers are told.':
+      'Każdy może oglądać. Twoi obserwujący dostaną powiadomienie.',
   'Everyone sees it right away, as the page is now.':
       'Wszyscy od razu ją zobaczą, taką, jaka strona jest teraz.',
   'Everyone sees it right away.': 'Wszyscy od razu to zobaczą.',
@@ -624,9 +628,12 @@ const polish = <String, String>{
   'Everything has been sent': 'Wszystko wysłane',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'Wszystko zostaje tu przez {days} dni. Stuknij, aby przywrócić.',
+  'Everything in snailog starts private.': 'W snailog na początku wszystko jest prywatne.',
   'Everything in this session': 'Wszystko z tej sesji',
   'Everything is back in its place.': 'Wszystko wróciło na swoje miejsce.',
   'Everything is saved to your account.': 'Wszystko jest zapisane na twoim koncie.',
+  'Everything starts private. You choose what others see.':
+      'Na początku wszystko jest prywatne. Ty wybierasz, co widzą inni.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'Widać wszystko, co na niej zrobiono, także to, co cofnięto, wyrzucono lub zakryto.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Wszystko, co tu trzymasz, w jednym pliku ZIP: twoje listy jako arkusze, zdjęcia i strony cyfrowych journali. Za darmo, i zostaje twoje.',
@@ -667,6 +674,7 @@ const polish = <String, String>{
   'Finish': 'Zakończ',
   'Finish & publish': 'Zakończ i opublikuj',
   'Finish the session?': 'Zakończyć sesję?',
+  'Finish, just for me': 'Zakończ, tylko dla mnie',
   'Finished': 'Ukończone',
   'First end': 'Początek',
   'Fishing': 'Wędkarstwo',
@@ -972,7 +980,10 @@ const polish = <String, String>{
   'Keep them': 'Zachowaj',
   'Keep this washi': 'Zachowaj to washi',
   'Keeping it as a draft': 'Zapisywanie jako szkic',
+  'Keeping your creation': 'Zapisywanie twojej pracy',
   'Kept on this phone, and then in the cloud': 'Zostaje na tym telefonie, a potem w chmurze',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'Zapisane na tym telefonie. Zostanie wysłane, gdy znów będziesz online.',
   'Kind': 'Rodzaj',
   'Kitchen': 'Kuchnia',
   'Label': 'Etykieta',
@@ -1028,8 +1039,6 @@ const polish = <String, String>{
   'Lines': 'Linie',
   'Link copied': 'Link skopiowany',
   'Link only': 'Tylko z linkiem',
-  'Listed under Live; published to the feed when you finish.':
-      'Widoczne w Live; trafi do feedu, gdy skończysz.',
   'Listen': 'Posłuchaj',
   'Listen on any phone you’re signed in on.': 'Słuchaj na każdym telefonie ze swoim kontem.',
   'Listening… speak now': 'Słucham… mów teraz',
@@ -1163,6 +1172,7 @@ const polish = <String, String>{
   'Normal': 'Normalnie',
   'Normal speed': 'Zwykłe tempo',
   'Not done yet:': 'Jeszcze niezrobione:',
+  'Not done yet: keep it as a draft': 'Jeszcze nie gotowe: zostaw jako szkic',
   'Not done yet: {count}. Take to today': 'Jeszcze niezrobione: {count}. Przenieś na dziś',
   'Not enough washi for a copy': 'Za mało washi na kopię',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1972,7 +1982,6 @@ const polish = <String, String>{
   'Profile and settings': 'Profil i ustawienia',
   'Public': 'Publiczne',
   'Published': 'Opublikowano',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.': 'Publikacja kończy live i pokazuje Twoją pracę ze wszystkimi zdjęciami i notatkami. Ostatnie zdjęcie będzie okładką.',
   'Purchase': 'Zakup',
   'purchase': 'zakup',
   'Purchase details changed: {fieldList}': 'Zmieniono szczegóły zakupu: {fieldList}',

@@ -62,7 +62,9 @@ def budi(transactional_db) -> APIClient:
 
 
 def start(client: APIClient, **extra: Any) -> dict[str, Any]:
-    return call(client, "post", f"{LIVE}/", {"name": "Tuesday page", **extra}, 201)
+    return call(
+        client, "post", f"{LIVE}/", {"name": "Tuesday page", "visibility": "public", **extra}, 201
+    )
 
 
 def test_no_token_or_a_bad_one_is_turned_away(ana):

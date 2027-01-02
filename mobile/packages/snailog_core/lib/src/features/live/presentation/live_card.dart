@@ -64,6 +64,8 @@ class _LiveCardState extends State<LiveCard> {
   Widget build(BuildContext context) {
     final session = widget.session;
     final live = session.isLive;
+    // Only its maker has it here then.
+    final private = session.visibility == VisibilityEnum.private;
     final photos = session.photos;
     // Its maker knows what's on it.
     final blurred = session.sensitive && !session.mine;
@@ -98,7 +100,9 @@ class _LiveCardState extends State<LiveCard> {
             tr('live for {took}', {'took': took})
           else
             tr('{when}, took {took}', {'when': when, 'took': took}),
-          if (live && session.watching > 0)
+          if (private)
+            tr('private')
+          else if (live && session.watching > 0)
             tr('{watching} watching', {'watching': session.watching}),
           if (live && session.status.isNotEmpty) session.status,
         ].join(', '),
@@ -134,15 +138,17 @@ class _LiveCardState extends State<LiveCard> {
                           ? LivePill(took: took, tick: _tick)
                           : _Pill(children: [const Icon(Icons.schedule), Text(took)]),
                     ),
-                    if (live && session.watching > 0)
+                    if (private || live && session.watching > 0)
                       Positioned(
                         right: 10,
                         top: 10,
                         child: _Pill(
-                          children: [
-                            const Icon(Icons.visibility_outlined),
-                            Text('${session.watching}'),
-                          ],
+                          children: private
+                              ? [const Icon(Icons.lock_outline_rounded), Text(tr('Private'))]
+                              : [
+                                  const Icon(Icons.visibility_outlined),
+                                  Text('${session.watching}'),
+                                ],
                         ),
                       ),
                     if (blurred && photos.isNotEmpty)

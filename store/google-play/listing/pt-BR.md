@@ -17,7 +17,7 @@ Journal de papel, journal digital e planner, com washi, adesivos e canetas.
 **Full description** (maks 4000)
 
 ```
-O snailog é um journal para quem ama criar páginas: junk journals, bullet journals, scrapbooks, cartões e cartas. No papel, com o dedo no celular ou no seu próprio planner. Guarde cada página com tudo o que você usou nela e veja outras pessoas criando ao vivo.
+O snailog é um journal para quem ama criar páginas: junk journals, bullet journals, scrapbooks, cartões e cartas. No papel, com o dedo no celular ou no seu próprio planner. Guarde cada página com tudo o que você usou nela e veja outras pessoas criando ao vivo. Tudo começa privado, e você escolhe o que os outros veem.
 
 GUARDE SUAS PÁGINAS
 • Adicione fotos, algumas palavras e hashtags a cada criação
@@ -57,6 +57,7 @@ EXIBA SUAS CANETAS
 
 FAÇA AO VIVO
 • Entre ao vivo enquanto cria: fotos e notas aparecem em uma linha do tempo
+• Ao vivo só para você, por link ou para todo mundo: sempre começa privado
 • Sem câmera no rosto e sem transmitir vídeo, só a página tomando forma
 • Dite uma nota quando as mãos estiverem cheias de cola
 • Grave o som da caneta e do papel, ou filme tudo, e reveja depois
@@ -76,7 +77,7 @@ OLHE PARA TRÁS
 
 SEU
 • Sem anúncios, e nunca vendemos seus dados
-• Tudo o que é novo fica privado até você compartilhar
+• Privado desde o início: cada journal, planner e live, até você compartilhar
 • A localização é removida das suas fotos
 • Exclua sua conta e tudo o que há nela direto no app
 • Em 13 idiomas, incluindo português

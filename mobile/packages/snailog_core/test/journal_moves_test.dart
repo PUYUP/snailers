@@ -249,8 +249,8 @@ void main() {
     await tap(tester, find.text('Days left: 29 · Trips'));
     await save(tester, 'm6');
     await tap(tester, find.text('Put back'));
-    expect(find.text('Back in “Trips”.'), findsOneWidget);
-    expect(find.text('Nothing in the bin'), findsOneWidget);
+    await until(tester, find.text('Back in “Trips”.'));
+    await until(tester, find.text('Nothing in the bin'));
     await save(tester, 'm7');
     await becomes(tester, () => trips().last, 'p6');
     await tap(tester, find.byType(BackButton));

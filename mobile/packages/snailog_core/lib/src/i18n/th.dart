@@ -243,6 +243,7 @@ const thai = <String, String>{
   'Before': 'ก่อน',
   'Begin': 'เริ่ม',
   'Behind': 'พื้นหลัง',
+  'Being sent, {count} to go.': 'กำลังส่ง เหลืออีก {count}',
   'Being sent, {count} to go. Then it’s published by itself.':
       'กำลังส่ง เหลืออีก {count} แล้วจะเผยแพร่เอง',
   'Bell': 'กระดิ่ง',
@@ -569,7 +570,6 @@ const thai = <String, String>{
   'Empty paper': 'กระดาษเปล่า',
   'Empty the bin': 'ล้างถังขยะ',
   'Empty the bin?': 'ล้างถังขยะไหม',
-  'End without publishing (keep it as a draft)': 'จบโดยไม่เผยแพร่ (เก็บเป็นแบบร่าง)',
   'ended': 'จบแล้ว',
   'ended {ago} ago': 'จบเมื่อ {ago} ที่แล้ว',
   'Ends': 'ปลาย',
@@ -593,12 +593,15 @@ const thai = <String, String>{
   'every month': 'ทุกเดือน',
   'Every month and every year, on a page of its own': 'ทุกเดือนและทุกปี มีหน้าของตัวเอง',
   'Every page has the new style.': 'ทุกหน้าใช้สไตล์ใหม่แล้ว',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'รูปและโน้ตทั้งหมดจะเก็บไว้ด้วยกัน รูปสุดท้ายจะเป็นปก',
   'Every share look': 'ทุกสไตล์การแชร์',
   'Every year': 'ทุกปี',
   'Every year again': 'ทำซ้ำทุกปี',
   'Everyday': 'ประจำวัน',
   'Everyone can watch right away, also what’s on the timeline already.':
       'ทุกคนดูได้ทันที รวมถึงสิ่งที่อยู่บนไทม์ไลน์แล้ว',
+  'Everyone can watch. Your followers are told.': 'ทุกคนดูได้ ผู้ติดตามของคุณจะได้รับแจ้ง',
   'Everyone sees it right away, as the page is now.': 'ทุกคนเห็นทันที ตามที่หน้าเป็นอยู่ตอนนี้',
   'Everyone sees it right away.': 'ทุกคนเห็นทันที',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'ทุกคนเห็นรูป ชื่อ ข้อความของคุณ และจำนวนครั้งที่ใช้ แต่ไม่เห็นราคา ร้าน หรือจำนวนที่เหลือ เลือกของโปรดได้สี่ชิ้น',
@@ -607,9 +610,12 @@ const thai = <String, String>{
   'Everything has been sent': 'ส่งครบทุกอย่างแล้ว',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'ทุกอย่างที่นี่เก็บไว้ {days} วัน แตะเพื่อนำกลับ',
+  'Everything in snailog starts private.': 'ใน snailog ทุกอย่างเริ่มต้นเป็นส่วนตัว',
   'Everything in this session': 'ทุกอย่างในเซสชันนี้',
   'Everything is back in its place.': 'ทุกอย่างกลับเข้าที่แล้ว',
   'Everything is saved to your account.': 'ทุกอย่างบันทึกอยู่ในบัญชีของคุณแล้ว',
+  'Everything starts private. You choose what others see.':
+      'ทุกอย่างเริ่มต้นเป็นส่วนตัว คุณเลือกเองว่าจะให้คนอื่นเห็นอะไร',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'ทุกอย่างที่คุณทำบนหน้านี้จะเห็นได้ รวมถึงสิ่งที่เลิกทำ ทิ้ง หรือปิดทับไว้',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'ทุกอย่างที่คุณเก็บไว้ที่นี่ในไฟล์ ZIP เดียว: รายการเป็นสเปรดชีต รูปภาพ และหน้าเจอร์นัลดิจิทัลของคุณ ฟรี และเป็นของคุณเสมอ',
@@ -650,6 +656,7 @@ const thai = <String, String>{
   'Finish': 'เสร็จสิ้น',
   'Finish & publish': 'เสร็จและเผยแพร่',
   'Finish the session?': 'จบเซสชัน?',
+  'Finish, just for me': 'เสร็จ เก็บไว้ดูเอง',
   'Finished': 'เสร็จแล้ว',
   'First end': 'ปลายแรก',
   'Fishing': 'ตกปลา',
@@ -946,7 +953,10 @@ const thai = <String, String>{
   'Keep them': 'เก็บไว้',
   'Keep this washi': 'เก็บวาชินี้',
   'Keeping it as a draft': 'กำลังเก็บเป็นฉบับร่าง',
+  'Keeping your creation': 'กำลังเก็บผลงานของคุณ',
   'Kept on this phone, and then in the cloud': 'เก็บไว้ในเครื่องนี้ แล้วจึงขึ้นคลาวด์',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'เก็บไว้ในโทรศัพท์เครื่องนี้แล้ว จะส่งเมื่อคุณกลับมาออนไลน์',
   'Kind': 'ประเภท',
   'Kitchen': 'ครัว',
   'Label': 'ฉลาก',
@@ -1002,7 +1012,6 @@ const thai = <String, String>{
   'Lines': 'เส้น',
   'Link copied': 'คัดลอกลิงก์แล้ว',
   'Link only': 'เฉพาะลิงก์',
-  'Listed under Live; published to the feed when you finish.': 'แสดงในไลฟ์ และไปที่ฟีดเมื่อเสร็จ',
   'Listen': 'ฟัง',
   'Listen on any phone you’re signed in on.': 'ฟังได้ในทุกเครื่องที่คุณเข้าสู่ระบบ',
   'Listening… speak now': 'กำลังฟัง… พูดได้เลย',
@@ -1135,6 +1144,7 @@ const thai = <String, String>{
   'Normal': 'ปกติ',
   'Normal speed': 'ความเร็วปกติ',
   'Not done yet:': 'ยังไม่เสร็จ:',
+  'Not done yet: keep it as a draft': 'ยังไม่เสร็จ: เก็บเป็นแบบร่าง',
   'Not done yet: {count}. Take to today': 'ยังไม่เสร็จ {count} รายการ ย้ายมาวันนี้',
   'Not enough washi for a copy': 'วาชิไม่พอสำหรับทำสำเนา',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1930,8 +1940,6 @@ const thai = <String, String>{
   'Profile and settings': 'โปรไฟล์และการตั้งค่า',
   'Public': 'สาธารณะ',
   'Published': 'เผยแพร่แล้ว',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.':
-      'การเผยแพร่จะจบไลฟ์และแสดงผลงานของคุณพร้อมรูปและโน้ตทั้งหมด รูปสุดท้ายจะเป็นปก',
   'Purchase': 'การซื้อ',
   'purchase': 'การซื้อ',
   'Purchase details changed: {fieldList}': 'เปลี่ยนรายละเอียดการซื้อ: {fieldList}',

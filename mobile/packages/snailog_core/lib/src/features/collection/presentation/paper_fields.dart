@@ -194,11 +194,21 @@ class NotesField extends StatelessWidget {
 }
 
 /// Private, with the link, or everyone, and what that means.
+/// Whatever somebody makes or adds starts private, and it says so here.
 class VisibilityPicker extends StatelessWidget {
-  const VisibilityPicker({required this.value, required this.onChanged, this.action, super.key});
+  const VisibilityPicker({
+    required this.value,
+    required this.onChanged,
+    this.explain,
+    this.action,
+    super.key,
+  });
 
   final VisibilityEnum value;
   final ValueChanged<VisibilityEnum> onChanged;
+
+  /// What each means, where that's something else than for a thing in the drawer.
+  final String Function(VisibilityEnum visibility)? explain;
 
   /// Beside the explanation: "Copy link".
   final Widget? action;
@@ -209,8 +219,14 @@ class VisibilityPicker extends StatelessWidget {
     _ => Icons.public_rounded,
   };
 
+  static double _twoLines(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall!;
+    return MediaQuery.textScalerOf(context).scale(style.fontSize!) * (style.height ?? 1.3) * 2;
+  }
+
   @override
   Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Row(
@@ -235,7 +251,19 @@ class VisibilityPicker extends StatelessWidget {
       const SizedBox(height: 14),
       Row(
         children: [
-          Expanded(child: Text(value.explanation, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(
+            child: ConstrainedBox(
+              // Two lines, also where one will do: nothing moves under the finger.
+              constraints: BoxConstraints(minHeight: _twoLines(context)),
+              child: Text(
+                [
+                  explain?.call(value) ?? value.explanation,
+                  if (value == VisibilityEnum.private) tr('Everything in snailog starts private.'),
+                ].join('\n'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
           if (action case final action?) ...[const SizedBox(width: 10), action],
         ],
       ),

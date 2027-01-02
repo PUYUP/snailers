@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show LiveSession, Replay;
+import 'package:snailog_api/api_v1.dart' show LiveSession, Replay, VisibilityEnum;
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
@@ -46,6 +46,9 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
 
   void _open(LiveSession session) => widget.onOpen(Routes.liveSession(session.id));
 
+  /// Only mine can be: nobody else has it here.
+  static bool _isPrivate(LiveSession session) => session.visibility == VisibilityEnum.private;
+
   static String _who(LiveSession session) => session.mine ? tr('You’re live') : session.author.name;
 
   @override
@@ -61,11 +64,13 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
       pattern: WashiPattern.hearts,
       tapeAt: const Alignment(0.75, 0),
       tilt: 0.5,
-      label: tr('{name}, live. {who}, {watching} watching', {
-        'name': current.name,
-        'who': _who(current),
-        'watching': current.watching,
-      }),
+      label: _isPrivate(current)
+          ? '${current.name}. ${_who(current)}, ${tr('private')}'
+          : tr('{name}, live. {who}, {watching} watching', {
+              'name': current.name,
+              'who': _who(current),
+              'watching': current.watching,
+            }),
       holdsButton: true,
       onTap: () => _open(current),
       child: Column(
@@ -145,7 +150,9 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
                         avatar: session.author.avatar,
                         words: [
                           _who(session),
-                          if (session.watching > 0)
+                          if (_isPrivate(session))
+                            tr('private')
+                          else if (session.watching > 0)
                             tr('{watching} watching', {'watching': session.watching}),
                         ].join(', '),
                       ),

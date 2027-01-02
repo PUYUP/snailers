@@ -13,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
+import 'package:snailog_core/src/features/collection/presentation/paper_fields.dart'
+    show ChoiceTile;
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
@@ -292,6 +294,7 @@ void main() {
     registerFallbackValue(const UsageCreateRequest(creation: '', material: ''));
     registerFallbackValue(const UsageReverseRequest());
     registerFallbackValue(const UpdateRequest());
+    registerFallbackValue(const FinishRequest());
     registerFallbackValue(const LiveStickerRequest(sticker: StickerEnum.soNeat));
   });
 
@@ -554,6 +557,73 @@ void main() {
             as StartRequest;
     expect((body.name, body.visibility), ('Tuesday page', VisibilityEnum.unlisted));
     expect(find.text('session $sessionId'), findsOneWidget);
+  });
+
+  testWidgets('a live is private, unless everyone was told of it already', (tester) async {
+    await loadLetters();
+    Future<VisibilityEnum> starts({PlannedLive? planned}) async {
+      final api = fakeLive();
+      if (planned != null) planning(api).thenAnswer((_) async => [planned]);
+      when(() => api.liveCreate(body: any(named: 'body')))
+          .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+      await pump(tester, api, LiveTab(coming: planned != null));
+      await tester.pumpAndSettle();
+      await tester.tap(planned == null ? find.text('Start') : find.text('Start now'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('live-name')), 'Tuesday page');
+      await tester.pump();
+      expect(
+        find.textContaining('Everything in snailog starts private.'),
+        planned == null ? findsOneWidget : findsNothing,
+      );
+      await shot(tester, planned == null ? 'live-start' : 'live-start-planned');
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Start').last);
+      await tester.tap(find.widgetWithText(FilledButton, 'Start').last);
+      await tester.pumpAndSettle();
+      final body =
+          verify(() => api.liveCreate(body: captureAny(named: 'body'))).captured.single
+              as StartRequest;
+      await tester.pumpWidget(const SizedBox());
+      return body.visibility;
+    }
+
+    expect(await starts(), VisibilityEnum.private);
+    final planned = PlannedLive.fromJson({
+      'id': 'p1',
+      'author': {'handle': 'nala', 'name': 'Nala', 'avatar': null},
+      'module': 'journaling',
+      'name': 'My evening',
+      'starts_at': DateTime.now().add(const Duration(minutes: 5)).toUtc().toIso8601String(),
+      'mine': true,
+      'waiting': 8,
+      'reminded': false,
+    });
+    expect(await starts(planned: planned), VisibilityEnum.public);
+  });
+
+  testWidgets('a private live says so, and nobody is said to watch', (tester) async {
+    await loadLetters();
+    final api = fakeLive();
+    final json = sessionJson(mine: true)..['visibility'] = 'private';
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    expect(find.text('Private'), findsOneWidget);
+    expect(find.bySemanticsLabel('3 watching'), findsNothing);
+    expect(find.text('Status'), findsOneWidget);
+    await shot(tester, 'live-private');
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note'), findsOneWidget);
+    expect(find.text('A note for the people watching'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    // And among everyone's, where only its maker finds it.
+    await pump(tester, fakeLive(now: [json]), const LiveTab());
+    expect(find.text('Private'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('live for 23 m, private, gluing washi')), findsOneWidget);
+    await shot(tester, 'live-private-card');
   });
 
   testWidgets('watchers see one moment at a time, named only when shared', (tester) async {
@@ -1228,6 +1298,58 @@ void main() {
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('manage $creationId'), findsOneWidget);
+  });
+
+  testWidgets('who sees what was made is chosen again as it ends', (tester) async {
+    await loadLetters();
+    Future<FinishRequest?> ends({required String as, String? choosing, required String by}) async {
+      final api = fakeLive();
+      var live = true;
+      when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+        (_) async => LiveSessionDetail.fromJson(
+          sessionJson(mine: true, live: live, timeline: [noteEntry('all done')])
+            ..['visibility'] = as,
+        ),
+      );
+      when(
+        () => api.liveFinishCreate(
+          id: sessionId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async {
+        live = false;
+        return LiveSessionDetail.fromJson(sessionJson(mine: true, live: false));
+      });
+      await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Finish'));
+      await tester.pumpAndSettle();
+      if (choosing == null) await shot(tester, 'live-end-$as');
+      if (choosing != null) {
+        await tester.tap(find.widgetWithText(ChoiceTile, choosing));
+        await tester.pumpAndSettle();
+        await shot(tester, 'live-end-$as-$choosing');
+      }
+      await tester.tap(find.text(by).last);
+      await tester.pumpAndSettle();
+      final told = verify(
+        () => api.liveFinishCreate(
+          id: sessionId,
+          body: captureAny(named: 'body'),
+        ),
+      ).captured.single;
+      await tester.pumpWidget(const SizedBox());
+      return told as FinishRequest?;
+    }
+
+    expect(await ends(as: 'private', by: 'Finish, just for me'), isNull);
+    expect(await ends(as: 'public', by: 'Finish & publish'), isNull);
+    final shown = await ends(as: 'private', choosing: 'Public', by: 'Finish & publish');
+    expect(shown?.visibility, VisibilityEnum.public);
+    final linked = await ends(as: 'private', choosing: 'Link only', by: 'Finish');
+    expect(linked?.visibility, VisibilityEnum.unlisted);
+    final hidden = await ends(as: 'public', choosing: 'Private', by: 'Finish, just for me');
+    expect(hidden?.visibility, VisibilityEnum.private);
   });
 
   test('the socket address follows the API, with the token', () {

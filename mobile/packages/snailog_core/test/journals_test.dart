@@ -509,7 +509,7 @@ void main() {
     await until(find.text('Who is this page for?'));
     await settle();
     await save('ud');
-    await tester.tap(find.text('Only you see it.'));
+    await tester.tap(find.textContaining('Only you see it.'));
     await until(find.text('Pens'));
     await settle();
     expect(shelf.current.pages, hasLength(6));
@@ -545,7 +545,7 @@ void main() {
     await tester.tap(find.text('New page'));
     await until(find.text('Who is this page for?'));
     await settle();
-    await tester.tap(find.text('Only you see it.'));
+    await tester.tap(find.textContaining('Only you see it.'));
     await until(find.text('Pens'));
     expect(shelf.current.pages, hasLength(7));
     expect(shelf.page, shelf.current.pages.last);

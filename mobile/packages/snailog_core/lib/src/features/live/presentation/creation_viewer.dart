@@ -756,7 +756,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
           _About(item: card),
           const SizedBox(height: 8),
         ] else if (_isWaiting(session)) ...[
-          _PublishedLater(session.id),
+          _PublishedLater(session.id, private: session.visibility == VisibilityEnum.private),
           const SizedBox(height: 8),
         ],
         TimelineCard(
@@ -781,9 +781,12 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
 
 /// Finished on this phone, while not everything was sent yet.
 class _PublishedLater extends ConsumerWidget {
-  const _PublishedLater(this.sessionId);
+  const _PublishedLater(this.sessionId, {required this.private});
 
   final String sessionId;
+
+  /// It's only sent, for nobody else to see.
+  final bool private;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
@@ -801,10 +804,13 @@ class _PublishedLater extends ConsumerWidget {
               ),
             ),
           )) {
-            (false, final left) when left > 0 && !ref.watch(keptProvider).offline => tr(
-              'Being sent, {count} to go. Then it’s published by itself.',
-              {'count': left},
-            ),
+            (false, final left) when left > 0 && !ref.watch(keptProvider).offline =>
+              private
+                  ? tr('Being sent, {count} to go.', {'count': left})
+                  : tr('Being sent, {count} to go. Then it’s published by itself.', {
+                      'count': left,
+                    }),
+            _ when private => tr('Kept on this phone. It’s sent once you’re online again.'),
             _ => tr('It’s published once you’re online again.'),
           }, style: Theme.of(context).textTheme.bodyMedium),
         ),

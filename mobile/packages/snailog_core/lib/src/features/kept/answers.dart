@@ -318,7 +318,7 @@ class _Done {
       case ['live', _, 'updates', final id]:
         _drop(json, (one) => one['id'] == id);
       case ['live', final id, final how && ('finish' || 'cancel')]:
-        _end(json, id, finished: how == 'finish');
+        _end(json, id, finished: how == 'finish', visibility: body['visibility']);
       case ['live', final id]:
         _all(json, (one) {
           if (one['id'] == id && one.containsKey('is_live')) {
@@ -643,12 +643,13 @@ class _Done {
 
   static DateTime _starts(Object? one) => DateTime.parse((one! as Json)['starts_at']! as String);
 
-  void _end(Object? json, String id, {required bool finished}) {
+  void _end(Object? json, String id, {required bool finished, Object? visibility}) {
     if (asked.queryParameters['state'] == 'now') return _drop(json, (one) => one['id'] == id);
     _all(json, (one) {
       if (one['id'] == id && one.containsKey('is_live')) {
         one.addAll({'is_live': false, 'finished': finished, 'watching': 0});
         one['ended_at'] = act.at.toUtc().toIso8601String();
+        if (visibility != null) one['visibility'] = visibility;
       } else if (one['live_session_id'] == id && one.containsKey('is_live')) {
         one['is_live'] = false;
       }

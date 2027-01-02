@@ -1127,7 +1127,7 @@ def test_only_one_kind_in_the_feed(me: APIClient, other: APIClient) -> None:
     show(me, public=True)
     bring_page(me)
     creation(me, "On paper")
-    draft = call(me, "post", "/api/v1/live/", {"name": "Live one"}, 201)
+    draft = call(me, "post", "/api/v1/live/", {"name": "Live one", "visibility": "public"}, 201)
     assert draft
 
     def kinds(url: str) -> list[str]:

@@ -79,7 +79,7 @@ class StagePill extends StatelessWidget {
 }
 
 /// The top of the stage: Home, then what's needed ([leading]), LIVE with how long, how
-/// many are watching, and [trailing] (the maker's Finish).
+/// many are watching or that nobody can, and [trailing] (the maker's Finish).
 class StageTopBar extends StatelessWidget {
   const StageTopBar({
     required this.session,
@@ -111,19 +111,31 @@ class StageTopBar extends StatelessWidget {
             child: Text(tr('LIVE · {duration}', {'duration': duration(elapsed)})),
           ),
           const SizedBox(width: 6),
-          Semantics(
-            label: tr('{watching} watching', {'watching': watching}),
-            excludeSemantics: true,
-            child: StagePill(
+          if (session.visibility == VisibilityEnum.private)
+            StagePill(
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.visibility_outlined, size: 16, color: Colors.white),
+                  const Icon(Icons.lock_outline_rounded, size: 16, color: Colors.white),
                   const SizedBox(width: 5),
-                  Text('$watching'),
+                  Text(tr('Private')),
                 ],
               ),
+            )
+          else
+            Semantics(
+              label: tr('{watching} watching', {'watching': watching}),
+              excludeSemantics: true,
+              child: StagePill(
+                child: Row(
+                  children: [
+                    const Icon(Icons.visibility_outlined, size: 16, color: Colors.white),
+                    const SizedBox(width: 5),
+                    Text('$watching'),
+                  ],
+                ),
+              ),
             ),
-          ),
         ],
       ],
     );

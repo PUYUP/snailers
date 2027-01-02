@@ -197,13 +197,24 @@ def _same_session(update: LiveUpdate, session: LiveSession) -> LiveUpdate:
 
 @transaction.atomic
 def finish(
-    session: LiveSession, actor: User, *, occurred_at: dt.datetime | None = None
+    session: LiveSession,
+    actor: User,
+    *,
+    visibility: str | None = None,
+    occurred_at: dt.datetime | None = None,
 ) -> LiveSession:
-    """Publish the creation with every timeline photo. Without photos of its own, the
-    last one becomes its cover. `occurred_at`: when it ended, for what is told only now."""
+    """Publish the creation with every timeline photo, for whoever `visibility` says: many a
+    session is private and only its result is shown, or the other way round. Without photos of
+    its own, the last one becomes its cover. `occurred_at`: when it ended, for what is told
+    only now."""
     session = _lock_live(session)
     session.finished = True
     _end(session, occurred_at)
+    if visibility is not None:
+        # Not by `change`: nobody is told that someone is live who has just stopped.
+        session.creation = collection.update_item(
+            session.creation, actor, visibility=visibility, announce=False
+        )
     creation = session.creation
     collection.attach_photos(creation, actor, _photos_for(session))
     collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)

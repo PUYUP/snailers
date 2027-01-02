@@ -5,8 +5,8 @@ New: a journal without paper
 • Turn your photos into stickers, postage stamps, washi and paper, or cut a piece right out.
 • Let a page come back in a year, and write yourself an answer.
 • Watch a page being made again, and share it as a video.
-• Record the sound or a video of you at work.
-Your paper journal is still there, just as you left it.
+• Record the sound or a video.
+Your paper journal is still there. Everything starts private, live too.
 </en-US>
 <id>
 Baru: jurnal tanpa kertas
@@ -16,7 +16,7 @@ Baru: jurnal tanpa kertas
 • Biarkan halaman kembali setahun lagi, lalu tulis balasannya.
 • Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video.
 • Rekam suara atau video saat menjurnal.
-Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.
+Jurnal fisikmu tetap ada. Semuanya privat sejak awal, live juga.
 </id>
 <ms>
 Baharu: jurnal tanpa kertas
@@ -25,8 +25,8 @@ Baharu: jurnal tanpa kertas
 • Tukar foto anda menjadi pelekat, setem, washi dan kertas, atau gunting sebahagiannya.
 • Biarkan halaman kembali setahun lagi, lalu tulis balasannya.
 • Tonton semula cara halaman dibuat dan kongsikan sebagai video.
-• Rakam bunyi atau video semasa menjurnal.
-Jurnal fizikal anda masih ada, sama seperti kali terakhir.
+• Rakam bunyi atau video.
+Jurnal fizikal anda masih ada. Semuanya peribadi sejak awal, live juga.
 </ms>
 <ja-JP>
 新登場：紙のいらないジャーナル
@@ -37,7 +37,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • ページができるまでをもう一度再生して、動画でシェアできます。
 • ペンと紙の音や動画を記録して、あとで見返せます。
 • 月や年のふりかえりができると、かたつむりがお知らせします。
-紙のジャーナルも、これまでどおり残っています。
+紙のジャーナルもそのまま。ライブも含めて、すべて最初は非公開です。
 </ja-JP>
 <ko-KR>
 새 소식: 종이 없는 저널
@@ -48,7 +48,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 페이지를 만든 과정을 다시 보고 영상으로 공유해요.
 • 펜과 종이 소리나 영상을 기록하고 나중에 다시 볼 수 있어요.
 • 돌아볼 한 달이나 한 해가 준비되면 달팽이가 알려 줘요.
-종이 저널은 그대로 남아 있어요.
+종이 저널은 그대로 있어요. 라이브까지 모든 것이 처음엔 비공개예요.
 </ko-KR>
 <zh-TW>
 新功能：不用紙的手帳
@@ -59,7 +59,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 重看一頁是怎麼完成的，並分享成影片。
 • 錄下筆和紙的聲音，或拍成影片，之後再重播。
 • 當有一個月或一年可以回顧時，蝸牛會告訴你。
-你的紙本手帳還在，和你離開時一樣。
+你的紙本手帳還在。一切一開始都不公開，直播也一樣。
 </zh-TW>
 <zh-HK>
 新功能：不用紙的手帳
@@ -70,7 +70,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • 重看一頁是怎麼完成的，並分享成影片。
 • 錄下筆和紙的聲音，或拍成影片，之後再重播。
 • 當有一個月或一年可以回顧時，蝸牛會告訴你。
-你的紙本手帳還在，和你離開時一樣。
+你的紙本手帳還在。一切一開始都不公開，直播也一樣。
 </zh-HK>
 <th>
 ใหม่: เจอร์นัลที่ไม่ต้องใช้กระดาษ
@@ -80,8 +80,7 @@ Jurnal fizikal anda masih ada, sama seperti kali terakhir.
 • ให้หน้าหนึ่งกลับมาในอีกหนึ่งปี แล้วเขียนตอบตัวเอง
 • ดูการทำหน้าเจอร์นัลย้อนหลัง แล้วแชร์เป็นวิดีโอ
 • อัดเสียงปากกาและกระดาษ หรือถ่ายวิดีโอ แล้วเปิดดูอีกครั้งได้ทุกเมื่อ
-• หอยทากจะบอกคุณเมื่อมีเดือนหรือปีให้ย้อนดู
-เจอร์นัลกระดาษของคุณยังอยู่เหมือนเดิม
+เจอร์นัลกระดาษของคุณยังอยู่ ทุกอย่างเริ่มต้นเป็นส่วนตัว รวมถึงไลฟ์
 </th>
 <de-DE>
 Neu: ein Journal ohne Papier
@@ -91,37 +90,37 @@ Neu: ein Journal ohne Papier
 • Lass eine Seite in einem Jahr wiederkommen.
 • Sieh zu, wie eine Seite entsteht, und teile es als Video.
 • Nimm Stift und Papier als Ton oder Video auf.
-Dein Papierjournal ist noch da, genau wie du es verlassen hast.
+Dein Papierjournal ist noch da. Alles ist erst einmal privat, auch live.
 </de-DE>
 <fr-FR>
 Nouveau : un journal sans papier
-• Washi, stickers, photos et encre : un journal numérique, partout avec toi.
+• Washi, stickers, photos et encre : un journal numérique, partout.
 • Un planner pour le jour, la semaine, le mois ou l’année : au clavier ou à la main.
-• Transforme tes photos en stickers, timbres-poste, washi et papier, ou découpes-en un morceau.
+• Transforme tes photos en stickers, timbres, washi et papier, ou découpes-en un morceau.
 • Fais revenir une page dans un an et réponds-toi.
 • Revois une page se faire et partage-la en vidéo.
 • Enregistre le son du stylo, ou une vidéo.
-Ton journal papier est toujours là, tel que tu l’as laissé.
+Ton journal papier est toujours là. Tout est privé au départ, même le live.
 </fr-FR>
 <es-ES>
 Nuevo: un journal sin papel
 • Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
 • Agenda de día, semana, mes o año: con teclado o a mano sobre las líneas.
-• Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
+• Convierte tus fotos en stickers, sellos postales, washi y papel, o recórtalas.
 • Vuelve a ver cómo se hizo una página y compártelo en vídeo.
-• Graba el sonido de tu pluma o un vídeo para después.
+• Graba el sonido de tu pluma o un vídeo.
 • Haz que una página vuelva en un año y escríbete una respuesta.
-Tu journal en papel sigue ahí, tal como lo dejaste.
+Tu journal en papel sigue ahí. Todo empieza privado, también el live.
 </es-ES>
 <es-419>
 Nuevo: un journal sin papel
 • Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
 • Agenda de día, semana, mes o año: con teclado o a mano sobre las líneas.
-• Convierte tus fotos en stickers, sellos postales, washi y papel, o recorta un trozo.
+• Convierte tus fotos en stickers, sellos postales, washi y papel, o recórtalas.
 • Vuelve a ver cómo se hizo una página y compártelo en video.
-• Graba el sonido de tu pluma o un video para después.
+• Graba el sonido de tu pluma o un video.
 • Haz que una página vuelva en un año y escríbete una respuesta.
-Tu journal en papel sigue ahí, tal como lo dejaste.
+Tu journal en papel sigue ahí. Todo empieza privado, también el live.
 </es-419>
 <pt-BR>
 Novo: um journal sem papel
@@ -131,17 +130,17 @@ Novo: um journal sem papel
 • Reveja como uma página foi feita e compartilhe em vídeo.
 • Grave o som da caneta ou um vídeo e reveja depois.
 • Faça uma página voltar em um ano e responda a si.
-Seu journal de papel continua lá, do jeito que você deixou.
+Seu journal de papel continua lá. Tudo começa privado, até a live.
 </pt-BR>
 <it-IT>
 Novità: un journal senza carta
 • Washi, sticker, foto e inchiostro: un diario digitale, ovunque.
 • Un planner per giorno, settimana, mese o anno: digita o scrivi a mano sulle righe.
-• Trasforma le tue foto in sticker, francobolli, washi e carta, o ritagliane un pezzo.
+• Trasforma le tue foto in sticker, francobolli, washi e carta, o ritagliale.
 • Fai tornare una pagina tra un anno e scriviti una risposta.
-• Rivedi come è nata una pagina e condividila come video.
+• Rivedi come nasce una pagina e condividila in video.
 • Registra il suono della penna, o un video.
-Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.
+Il tuo journal cartaceo è ancora lì. Tutto parte privato, anche le live.
 </it-IT>
 <pl-PL>
 Nowość: journal bez papieru
@@ -150,6 +149,6 @@ Nowość: journal bez papieru
 • Zamień swoje zdjęcia w naklejki, znaczki, washi i papier albo wytnij kawałek.
 • Niech strona wróci za rok, a ty napisz sobie odpowiedź.
 • Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film.
-• Nagraj dźwięk pióra i papieru albo film.
-Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.
+• Nagraj dźwięk albo film.
+Papierowy journal nadal tu jest. Na początku wszystko jest prywatne, także live.
 </pl-PL>

@@ -7,6 +7,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import '../feed/models/report_request.dart' as models show ReportRequest;
 import '../home/models/live_session.dart' as models show LiveSession;
 import 'models/end_live_request.dart' as models show EndLiveRequest;
+import 'models/finish_request.dart' as models show FinishRequest;
 import 'models/live_cover_request.dart' as models show LiveCoverRequest;
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
@@ -54,7 +55,7 @@ class LiveClient {
     /// The initial index from which to return the results.
     int? offset,
 
-    /// now (default): still live. recent: ended in the last 24 hours.
+    /// now (default): still live, also my own private one. recent: ended in the last 24 hours.
     models.LiveListState? state,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -300,6 +301,8 @@ class LiveClient {
   }
 
   /// Finish: publish the creation
+  ///
+  /// For whoever `visibility` says; a private one is in its maker's own book only.
   Future<models.LiveSessionDetail> liveFinishCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -319,7 +322,7 @@ class LiveClient {
 
     /// A UUID string identifying this live session.
     required String id,
-    models.EndLiveRequest? body,
+    models.FinishRequest? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -627,7 +630,7 @@ class LiveClient {
     /// The initial index from which to return the results.
     int? offset,
 
-    /// now (default): still live. recent: ended in the last 24 hours.
+    /// now (default): still live, also my own private one. recent: ended in the last 24 hours.
     models.LiveMineListState? state,
   }) async {
     final _options = (options ?? Options()).copyWith(

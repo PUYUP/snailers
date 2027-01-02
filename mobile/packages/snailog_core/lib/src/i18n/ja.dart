@@ -234,6 +234,7 @@ const japanese = <String, String>{
   'Before': 'まえ',
   'Begin': 'はじめる',
   'Behind': '背景',
+  'Being sent, {count} to go.': '送信中、残り{count}場面。',
   'Being sent, {count} to go. Then it’s published by itself.': '送信中、残り{count}場面。そのあと自動で公開されます。',
   'Bell': 'ベル',
   'Bends': '曲がる',
@@ -553,7 +554,6 @@ const japanese = <String, String>{
   'Empty paper': '白い紙',
   'Empty the bin': 'ゴミ箱を空にする',
   'Empty the bin?': 'ゴミ箱を空にしますか？',
-  'End without publishing (keep it as a draft)': '公開せずに終了（下書きに保存）',
   'ended': '終了',
   'ended {ago} ago': '{ago}前に終了',
   'Ends': '端',
@@ -577,12 +577,15 @@ const japanese = <String, String>{
   'every month': '毎月',
   'Every month and every year, on a page of its own': 'ひと月ごと、1年ごとのまとめ',
   'Every page has the new style.': 'すべてのページが新しいスタイルになりました。',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      '写真とメモはすべて残ります。最後の写真が表紙になります。',
   'Every share look': 'すべての共有デザイン',
   'Every year': '毎年',
   'Every year again': '毎年くり返す',
   'Everyday': 'いつもの',
   'Everyone can watch right away, also what’s on the timeline already.':
       'すでにタイムラインにあるものも含めて、すぐに誰でも見られます。',
+  'Everyone can watch. Your followers are told.': '誰でも見られます。フォロワーに通知されます。',
   'Everyone sees it right away, as the page is now.': '今のページの内容で、すぐに全員に見えます。',
   'Everyone sees it right away.': 'すぐに全員に見えます。',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
@@ -591,9 +594,11 @@ const japanese = <String, String>{
   'Everything has been sent': 'すべて送信済みです',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'ここにあるものは{days}日間保管されます。タップして元に戻せます。',
+  'Everything in snailog starts private.': 'snailogでは、すべて最初は非公開です。',
   'Everything in this session': 'このセッションのすべて',
   'Everything is back in its place.': 'すべて元の場所に戻しました。',
   'Everything is saved to your account.': 'すべてアカウントに保存されています。',
+  'Everything starts private. You choose what others see.': 'すべて最初は非公開。見せるものはあなたが選びます。',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       '取り消したもの、捨てたもの、隠したものも含めて、したことがすべて見えます。',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.':
@@ -633,6 +638,7 @@ const japanese = <String, String>{
   'Finish': '完了',
   'Finish & publish': '完了して公開',
   'Finish the session?': 'セッションを終了しますか？',
+  'Finish, just for me': '完了（自分だけ）',
   'Finished': '完成',
   'First end': 'はじめの端',
   'Fishing': '釣り',
@@ -915,7 +921,9 @@ const japanese = <String, String>{
   'Keep them': '保存する',
   'Keep this washi': 'このマステを保存',
   'Keeping it as a draft': '下書きとして保存しています',
+  'Keeping your creation': '作品を保存しています',
   'Kept on this phone, and then in the cloud': 'このスマホに残し、そのあとクラウドへ',
+  'Kept on this phone. It’s sent once you’re online again.': 'このスマホに保存しました。オンラインに戻ると送信されます。',
   'Kind': '種類',
   'Kitchen': 'キッチン',
   'Label': 'ラベル',
@@ -969,7 +977,6 @@ const japanese = <String, String>{
   'Lines': '罫線',
   'Link copied': 'リンクをコピーしました',
   'Link only': 'リンクのみ',
-  'Listed under Live; published to the feed when you finish.': 'ライブ中に表示され、完了するとフィードに公開されます。',
   'Listen': '聴く',
   'Listen on any phone you’re signed in on.': 'ログインしているどのスマホでも聞けます。',
   'Listening… speak now': '聞いています…話してください',
@@ -1099,6 +1106,7 @@ const japanese = <String, String>{
   'Normal': '標準',
   'Normal speed': '標準の速さ',
   'Not done yet:': 'まだ終わっていないこと：',
+  'Not done yet: keep it as a draft': 'まだ途中：下書きに保存',
   'Not done yet: {count}. Take to today': '未完了 {count} 件を今日へ',
   'Not enough washi for a copy': 'コピーに使うマスキングテープが足りません',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1863,8 +1871,6 @@ const japanese = <String, String>{
   'Profile and settings': 'プロフィールと設定',
   'Public': '公開',
   'Published': '公開済み',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.':
-      '公開すると終了し、写真とメモつきの作品が表示されます。最後の写真が表紙になります。',
   'Purchase': '購入',
   'purchase': '購入',
   'Purchase details changed: {fieldList}': '購入の詳細を変更：{fieldList}',

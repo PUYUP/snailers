@@ -25,6 +25,7 @@ from apps.live import plans, queries, realtime, services, shown, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
     EndLiveSerializer,
+    FinishSerializer,
     LiveCoverSerializer,
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
@@ -65,7 +66,8 @@ STATE = OpenApiParameter(
     "state",
     str,
     enum=["now", "recent"],
-    description="now (default): still live. recent: ended in the last 24 hours.",
+    description="now (default): still live, also my own private one. "
+    "recent: ended in the last 24 hours.",
 )
 
 
@@ -93,8 +95,11 @@ class LiveViewSet(
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
         if self.action == "list":
-            public = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
-            listed = self._in_state(by_module(public, self.request, "creation__module"))
+            if self.request.query_params.get("state") == "recent":
+                shown = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
+            else:
+                shown = queries.on_now(me)
+            listed = self._in_state(by_module(shown, self.request, "creation__module"))
             return queries.for_cards(listed)
         # By id: public or unlisted, or my own (even private).
         reachable = queries.reachable(me)
@@ -191,12 +196,13 @@ class LiveViewSet(
 
     @extend_schema(
         summary="Finish: publish the creation",
-        request=EndLiveSerializer,
+        description="For whoever `visibility` says; a private one is in its maker's own book only.",
+        request=FinishSerializer,
         responses=LiveSessionDetailSerializer,
     )
     @action(detail=True, methods=["post"])
     def finish(self, request: Request, pk: str) -> Response:
-        ended = EndLiveSerializer(data=request.data)
+        ended = FinishSerializer(data=request.data)
         ended.is_valid(raise_exception=True)
         session = services.finish(self._mine(pk), _me(request), **ended.validated_data)
         return self._detail(session)

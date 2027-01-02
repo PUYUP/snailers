@@ -17,7 +17,7 @@ Diario en papel, diario digital y agenda, con washi, stickers y plumas.
 **Full description** (maks 4000)
 
 ```
-snailog es un diario para quienes aman crear páginas: junk journals, bullet journals, scrapbooks, tarjetas y cartas. En papel, con un dedo en el teléfono o en tu propia agenda. Guarda cada página que haces con todo lo que usaste, y mira a otras personas crear en vivo.
+snailog es un diario para quienes aman crear páginas: junk journals, bullet journals, scrapbooks, tarjetas y cartas. En papel, con un dedo en el teléfono o en tu propia agenda. Guarda cada página que haces con todo lo que usaste, y mira a otras personas crear en vivo. Todo empieza siendo privado, y tú eliges qué ven los demás.
 
 GUARDA TUS PÁGINAS
 • Agrega fotos, unas palabras y hashtags a cada creación
@@ -57,6 +57,7 @@ PRESUME TUS PLUMAS
 
 HAZLO EN VIVO
 • Empieza un live mientras creas: fotos y notas aparecen en una línea de tiempo
+• En vivo solo para ti, con enlace o para todo el mundo: siempre empieza en privado
 • Sin cámara en tu cara y sin transmitir video, solo la página que toma forma
 • Dicta una nota cuando tengas las manos llenas de pegamento
 • Graba el sonido de la pluma y el papel, o todo en video, y revívelo después
@@ -76,7 +77,7 @@ MIRA ATRÁS
 
 TUYO
 • Sin anuncios, y nunca vendemos tus datos
-• Lo nuevo es privado hasta que decidas compartirlo
+• Privado desde el principio: cada diario, agenda y live, hasta que lo compartas
 • Quitamos la ubicación de tus fotos
 • Elimina tu cuenta y todo su contenido desde la app
 • En 13 idiomas, también en español

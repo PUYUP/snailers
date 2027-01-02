@@ -236,6 +236,7 @@ const korean = <String, String>{
   'Before': '앞',
   'Begin': '시작',
   'Behind': '배경',
+  'Being sent, {count} to go.': '전송 중, {count}개 남음.',
   'Being sent, {count} to go. Then it’s published by itself.': '전송 중, {count}개 남음. 그다음 저절로 게시돼요.',
   'Bell': '종',
   'Bends': '휘어짐',
@@ -554,7 +555,6 @@ const korean = <String, String>{
   'Empty paper': '빈 종이',
   'Empty the bin': '휴지통 비우기',
   'Empty the bin?': '휴지통을 비울까요?',
-  'End without publishing (keep it as a draft)': '공개하지 않고 끝내기 (임시 저장)',
   'ended': '종료됨',
   'ended {ago} ago': '{ago} 전에 종료됨',
   'Ends': '끝',
@@ -578,12 +578,15 @@ const korean = <String, String>{
   'every month': '매달',
   'Every month and every year, on a page of its own': '한 달마다, 한 해마다 한 페이지씩',
   'Every page has the new style.': '모든 페이지에 새 스타일이 적용됐어요.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      '모든 사진과 메모가 함께 남아요. 마지막 사진이 표지가 돼요.',
   'Every share look': '모든 공유 디자인',
   'Every year': '매년',
   'Every year again': '매년 반복',
   'Everyday': '일상',
   'Everyone can watch right away, also what’s on the timeline already.':
       '이미 타임라인에 있는 것까지 누구나 바로 볼 수 있어요.',
+  'Everyone can watch. Your followers are told.': '누구나 볼 수 있어요. 팔로워에게 알림이 가요.',
   'Everyone sees it right away, as the page is now.': '지금 페이지 모습 그대로 모두에게 바로 보여요.',
   'Everyone sees it right away.': '모두에게 바로 보여요.',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
@@ -592,9 +595,11 @@ const korean = <String, String>{
   'Everything has been sent': '모두 전송됐어요',
   'Everything here is kept for {days} days. Tap one to put it back.':
       '여기 있는 건 {days}일 동안 보관돼요. 누르면 되돌릴 수 있어요.',
+  'Everything in snailog starts private.': 'snailog에서는 모든 것이 처음엔 비공개예요.',
   'Everything in this session': '이 세션의 모든 것',
   'Everything is back in its place.': '모두 제자리로 돌아갔어요.',
   'Everything is saved to your account.': '모두 계정에 저장되었어요.',
+  'Everything starts private. You choose what others see.': '모든 것은 처음엔 비공개예요. 보여 줄 것은 직접 골라요.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       '되돌리거나 버리거나 가린 것까지, 이 페이지에서 한 모든 일이 보여요.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.':
@@ -635,6 +640,7 @@ const korean = <String, String>{
   'Finish': '완료',
   'Finish & publish': '완료하고 공개',
   'Finish the session?': '세션을 끝낼까요?',
+  'Finish, just for me': '완료, 나만 보기',
   'Finished': '완성',
   'First end': '시작 끝',
   'Fishing': '낚시',
@@ -919,7 +925,9 @@ const korean = <String, String>{
   'Keep them': '보관하기',
   'Keep this washi': '이 테이프 저장',
   'Keeping it as a draft': '임시 보관하는 중',
+  'Keeping your creation': '작품을 보관하는 중',
   'Kept on this phone, and then in the cloud': '이 휴대폰에, 그다음 클라우드에 보관해요',
+  'Kept on this phone. It’s sent once you’re online again.': '이 휴대폰에 저장됐어요. 다시 온라인이 되면 전송돼요.',
   'Kind': '종류',
   'Kitchen': '주방',
   'Label': '라벨',
@@ -974,7 +982,6 @@ const korean = <String, String>{
   'Lines': '줄',
   'Link copied': '링크 복사됨',
   'Link only': '링크만',
-  'Listed under Live; published to the feed when you finish.': '라이브에 표시되고, 완료하면 피드에 공개돼요.',
   'Listen': '듣기',
   'Listen on any phone you’re signed in on.': '로그인한 어떤 휴대폰에서든 들을 수 있어요.',
   'Listening… speak now': '듣고 있어요… 말해 주세요',
@@ -1105,6 +1112,7 @@ const korean = <String, String>{
   'Normal': '보통',
   'Normal speed': '보통 속도',
   'Not done yet:': '아직 안 한 일:',
+  'Not done yet: keep it as a draft': '아직 덜 됐어요: 임시 저장',
   'Not done yet: {count}. Take to today': '아직 안 한 일 {count}개, 오늘로 가져오기',
   'Not enough washi for a copy': '사본을 만들 마스킹 테이프가 부족해요',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1874,8 +1882,6 @@ const korean = <String, String>{
   'Profile and settings': '프로필 및 설정',
   'Public': '공개',
   'Published': '공개됨',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.':
-      '공개하면 라이브가 끝나고 모든 사진과 메모가 담긴 작품이 보여요. 마지막 사진이 표지가 돼요.',
   'Purchase': '구매',
   'purchase': '구매',
   'Purchase details changed: {fieldList}': '구매 정보 변경됨: {fieldList}',

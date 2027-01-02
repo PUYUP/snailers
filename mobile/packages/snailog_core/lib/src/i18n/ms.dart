@@ -246,6 +246,7 @@ const malay = <String, String>{
   'Before': 'Sebelum',
   'Begin': 'Mula',
   'Behind': 'Latar',
+  'Being sent, {count} to go.': 'Sedang dihantar, tinggal {count}.',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Sedang dihantar, tinggal {count}. Selepas itu terbit sendiri.',
   'Bell': 'Loceng',
@@ -580,7 +581,6 @@ const malay = <String, String>{
   'Empty paper': 'Kertas kosong',
   'Empty the bin': 'Kosongkan tong sampah',
   'Empty the bin?': 'Kosongkan tong sampah?',
-  'End without publishing (keep it as a draft)': 'Tamatkan tanpa menyiarkan (kekal sebagai draf)',
   'ended': 'tamat',
   'ended {ago} ago': 'tamat {ago} lalu',
   'Ends': 'Hujung',
@@ -608,12 +608,16 @@ const malay = <String, String>{
   'Every month and every year, on a page of its own':
       'Setiap bulan dan setiap tahun, pada halamannya sendiri',
   'Every page has the new style.': 'Semua halaman memakai gaya baharu.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'Semua foto dan nota turut disimpan. Foto terakhir menjadi kulit.',
   'Every share look': 'Semua gaya perkongsian',
   'Every year': 'Setiap tahun',
   'Every year again': 'Ulang setiap tahun',
   'Everyday': 'Harian',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Semua orang terus boleh menonton, termasuk yang sudah ada pada garis masa.',
+  'Everyone can watch. Your followers are told.':
+      'Semua orang boleh menonton. Pengikut anda diberitahu.',
   'Everyone sees it right away, as the page is now.':
       'Semua orang terus nampak, seperti keadaan halaman sekarang.',
   'Everyone sees it right away.': 'Semua orang terus nampak.',
@@ -623,9 +627,12 @@ const malay = <String, String>{
   'Everything has been sent': 'Semuanya sudah dihantar',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'Semua di sini disimpan {days} hari. Ketik satu untuk mengembalikannya.',
+  'Everything in snailog starts private.': 'Di snailog, semuanya peribadi sejak awal.',
   'Everything in this session': 'Semua dalam sesi ini',
   'Everything is back in its place.': 'Semuanya sudah kembali ke tempatnya.',
   'Everything is saved to your account.': 'Semuanya disimpan dalam akaun anda.',
+  'Everything starts private. You choose what others see.':
+      'Semuanya peribadi sejak awal. Anda yang memilih apa yang orang lain lihat.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang anda buat pada halaman ini kelihatan, termasuk yang dibatalkan, dibuang atau ditutup.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Semua yang anda simpan di sini dalam satu fail ZIP: senarai anda sebagai hamparan, foto anda, dan halaman jurnal digital anda. Percuma, dan kekal milik anda.',
   'Everything you keep in snailog, as it was on {date}.':
@@ -665,6 +672,7 @@ const malay = <String, String>{
   'Finish': 'Siap',
   'Finish & publish': 'Siap dan siarkan',
   'Finish the session?': 'Tamatkan sesi?',
+  'Finish, just for me': 'Siap, untuk saya sahaja',
   'Finished': 'Siap',
   'First end': 'Hujung awal',
   'Fishing': 'Memancing',
@@ -972,7 +980,10 @@ const malay = <String, String>{
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi ini',
   'Keeping it as a draft': 'Menyimpannya sebagai draf',
+  'Keeping your creation': 'Menyimpan karya anda',
   'Kept on this phone, and then in the cloud': 'Disimpan di telefon ini, kemudian di awan',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'Disimpan pada telefon ini. Dihantar sebaik sahaja anda dalam talian semula.',
   'Kind': 'Jenis',
   'Kitchen': 'Dapur',
   'Label': 'Label',
@@ -1028,8 +1039,6 @@ const malay = <String, String>{
   'Lines': 'Garis',
   'Link copied': 'Pautan disalin',
   'Link only': 'Pautan sahaja',
-  'Listed under Live; published to the feed when you finish.':
-      'Disenaraikan di Live; masuk ke feed apabila siap.',
   'Listen': 'Dengar',
   'Listen on any phone you’re signed in on.': 'Dengar di mana-mana telefon dengan akaun anda.',
   'Listening… speak now': 'Mendengar… cakap sekarang',
@@ -1163,6 +1172,7 @@ const malay = <String, String>{
   'Normal': 'Biasa',
   'Normal speed': 'Kelajuan biasa',
   'Not done yet:': 'Belum siap:',
+  'Not done yet: keep it as a draft': 'Belum siap: simpan sebagai draf',
   'Not done yet: {count}. Take to today': 'Belum selesai: {count}. Bawa ke hari ini',
   'Not enough washi for a copy': 'Washi tidak cukup untuk salinan',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1977,7 +1987,6 @@ const malay = <String, String>{
   'Profile and settings': 'Profil dan tetapan',
   'Public': 'Awam',
   'Published': 'Disiarkan',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.': 'Menyiarkan akan menamatkan live dan menunjukkan karya anda, dengan semua foto dan nota. Foto terakhir menjadi kulit.',
   'Purchase': 'Pembelian',
   'purchase': 'pembelian',
   'Purchase details changed: {fieldList}': 'Butiran pembelian diubah: {fieldList}',

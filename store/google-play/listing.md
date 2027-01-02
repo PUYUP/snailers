@@ -20,7 +20,7 @@ Paper journal, digital journal and planner, with washi, stickers and pens.
 **Full description** (maks 4000)
 
 ```
-snailog is a journal for people who love making pages: junk journals, bullet journals, scrapbooks, cards and letters. Make them on paper, with a finger on your phone, or in a planner of your own. Keep every page you make, everything you made it with, and watch other makers at work, live.
+snailog is a journal for people who love making pages: junk journals, bullet journals, scrapbooks, cards and letters. Make them on paper, with a finger on your phone, or in a planner of your own. Keep every page you make, everything you made it with, and watch other makers at work, live. Everything starts private, and you choose what others see.
 
 KEEP YOUR PAGES
 • Add photos, a few words and hashtags to every creation
@@ -60,6 +60,7 @@ SHOW OFF YOUR PENS
 
 MAKE IT LIVE
 • Go live while you work: photos and notes land on a timeline as you go
+• Live just for yourself, by link or for everyone: it always starts private
 • No camera on your face and no video to stream, just the page coming together
 • Speak a note when your hands are full of glue
 • Record the sound of your pen and paper, or film all of it, and play it back later
@@ -79,7 +80,7 @@ LOOK BACK
 
 YOURS
 • No ads, and we never sell your data
-• New things are private until you choose to share them
+• Private by default: every journal, planner and live, until you share it
 • Location details are removed from your photos
 • Delete your account and everything in it, right in the app
 • In 13 languages
@@ -248,7 +249,7 @@ The planner rings at the minute the user chose for an appointment or a task. Wit
 
 ### Untuk 1.3.0
 
-1. Internal testing dengan bundle 21 (15 berhenti begitu dibuka, 16 sampai 20 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
+1. Internal testing dengan bundle 22 (15 berhenti begitu dibuka, 16 sampai 21 belum selesai; jangan dipakai), catatan dari `rilis-1.3.0.txt`. App yang dipasang dari komputer harus dihapus dulu: tanda
    tangannya lain. Rekaman yang hanya ada di HP ikut hilang, jadi simpan di cloud dulu.
 2. App content: Data safety (baris "mulai 1.3.0"), Health apps, Foreground service. Lalu teks dan gambar toko, semua bahasa.
 3. **Sebelum dikirim untuk review**: `PRIVACY_OUT = True` dan `UPDATED` di `backend/apps/core/legal.py`, `make site-deploy`, deploy

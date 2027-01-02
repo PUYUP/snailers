@@ -25,6 +25,7 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
     module = serializers.ChoiceField(Module.choices, source="creation.module")
     name = serializers.CharField(source="creation.name")
     sensitive = serializers.BooleanField(source="creation.sensitive")
+    visibility = serializers.ChoiceField(Item.Visibility.choices, source="creation.visibility")
     pack = serializers.CharField(
         source="creation.pack", help_text="The washi pack it wears; empty for the everyday one."
     )
@@ -155,7 +156,6 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
 class LiveSessionDetailSerializer(LiveSessionSerializer):
     timeline = serializers.SerializerMethodField(help_text="Oldest first.")
     is_following = serializers.SerializerMethodField(help_text="I follow its maker.")
-    visibility = serializers.ChoiceField(Item.Visibility.choices, source="creation.visibility")
 
     def get_is_following(self, session: LiveSession) -> bool:
         request = self.context.get("request")
@@ -247,8 +247,8 @@ class StartSerializer(serializers.Serializer[Any]):
     name = serializers.CharField(max_length=200, help_text="What you're making.")
     visibility = serializers.ChoiceField(
         Item.Visibility.choices,
-        default=Item.Visibility.PUBLIC,
-        help_text="Public: listed under Live. Unlisted: only by link. Private: only you.",
+        default=Item.Visibility.PRIVATE,
+        help_text="Private: only you. Unlisted: only by link. Public: listed under Live.",
     )
     sensitive = serializers.BooleanField(default=False)
     tags = serializers.ListField(
@@ -294,6 +294,14 @@ class ChangeSerializer(serializers.Serializer[Any]):
 
 class EndLiveSerializer(ClientTimed):
     """`occurred_at`: when it ended, if the phone had no connection then."""
+
+
+class FinishSerializer(EndLiveSerializer):
+    visibility = serializers.ChoiceField(
+        Item.Visibility.choices,
+        required=False,
+        help_text="Who sees the creation from now on. Without it: whoever could watch.",
+    )
 
 
 class LiveStickerSerializer(serializers.Serializer[Any]):

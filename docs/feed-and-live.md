@@ -153,6 +153,9 @@ Tanpa video: status + progres.
   `live_video_page.dart` (putar, lalu Share). Di dev perlu `make worker`. Batas per bulan: [pro.md](pro.md).
 - **Sampul lain dari video** (pembuat, setelah terbit): `POST /live/{id}/cover/` dengan `moment` (id momen video) dan `photo`; lihat
   [video.md](video.md).
+- **Siapa yang melihat**: live mulai **privat** (`StartSerializer.visibility`; app sebelum 1.3.0 mengirim pilihannya
+  sendiri, dan di situ awalnya publik). Yang sudah direncanakan, jadi sudah diumumkan, mulai publik (`live_tab.dart`).
+  Live privat tidak memberi tahu siapa pun; panggung dan kartunya memakai gembok di tempat jumlah penonton.
 - **Setelan selama live** (`PATCH live/{id}/`, hanya yang dikirim yang berubah): `status`, `name`,
   `visibility`, `sensitive`, `pack`. Di app: tombol slider di bawah mode panggung pembuat
   (`live_settings.dart`). Sesi sensitif tampil buram di daftar Live, kecuali bagi pembuatnya.
@@ -160,12 +163,15 @@ Tanpa video: status + progres.
   5 sekaligus, ≤60 hari ke depan. Pengikut diberi tahu, siapa pun bisa minta diingatkan, pembuatnya
   diingatkan 15 menit sebelumnya (beat `tell_makers`, tiap 5 menit). Mulai live public dalam ±1 jam dari
   waktunya otomatis menjadi rencana itu; 1 jam lewat tanpa live = hilang dari daftar.
-- **Finish**: sesi berakhir, creation terbit (masuk feed bila public) dengan **semua**
+- **Finish** (`POST live/{id}/finish/`): siapa yang melihat hasilnya dipilih sekali lagi (`end_live_sheet.dart`) dan
+  dikirim sebagai `visibility` bila lain dari selama live; "sedang live" tidak lagi dikabarkan saat itu. Sesi berakhir,
+  creation terbit (masuk feed bila public) dengan **semua**
   foto timeline: yang terakhir (hasil) dulu, lalu urut dari awal, sesudah foto creation itu sendiri.
-  Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **End without publishing**: creation tetap draft
+  Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **Draft** (`cancel/`): creation tetap draft
   (Me → Drafts), dan sejak saat itu sesinya hanya terlihat oleh pembuatnya: tidak di daftar, aktivitas,
   notifikasi, atau lewat tautannya. Yang sedang menonton mendapat halaman "Sudah tidak ada" (`_Shut` di `live_session_page.dart`).
-- Daftar: `GET /api/v1/live/?state=now|recent` (public saja; recent = 24 jam), `live/mine/`,
+- Daftar: `GET /api/v1/live/?state=now|recent` (public saja, dan di `now` juga milik sendiri, `queries.on_now`, seperti di
+  Beranda: itu jalan kembali ke live yang privat; recent = 24 jam), `live/mine/`,
   `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
   Untuk penonton satu sesi disusun **sekali per perubahan** (`live/shown.py`, cache 10 detik), lalu dipakai bersama;
   yang berbeda per orang (mengikuti atau tidak) ditambahkan sesudahnya.
@@ -262,7 +268,7 @@ supaya HP yang sedang merekam tidak tambah panas.
   Materials). Lalu kartu **Status** (dilihat penonton, bisa diubah; paling panjang 140 huruf, tampil dua baris
   lalu elipsis, utuh saat diubah atau saat penonton menyentuhnya) dan garis waktu. Tingginya tetap, dan garis waktu
   selalu punya tempat untuk pita suara (`TimelineCard.bareAtLeast`), juga di HP kecil.
-  **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit. Begitu dipilih, suara, video, dan kamera langsung
+  **Finish** membuka pilihan siapa yang melihatnya, atau simpan sebagai draf. Begitu dipilih, suara, video, dan kamera langsung
   berhenti, sebelum apa pun dikirim. Panggungnya diganti `finishing.dart`: persen dan "N dari M momen terkirim", sampai
   karyanya tampil. "Tidak usah ditunggu", keluar dari halaman, atau pindah aplikasi menaruh Finish di antrean di belakang
   momen yang tersisa (`LiveActions.finish(later:)`), jadi tetap terbit walau aplikasi ditutup.

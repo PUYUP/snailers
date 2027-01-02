@@ -42,13 +42,7 @@ class HomeView(APIView):
         mine = by_module(Item.objects.filter(owner=me, archived_at__isnull=True), request)
         counts = mine.aggregate(**{name: Count("pk", filter=part) for name, part in PARTS.items()})
         shown = by_module(feed.feed(me).filter(sensitive=False), request)
-        now = by_module(
-            live.visible(me).filter(
-                creation__visibility=Item.Visibility.PUBLIC, ended_at__isnull=True
-            ),
-            request,
-            "creation__module",
-        )
+        now = by_module(live.on_now(me), request, "creation__module")
         data: dict[str, Any] = {
             name: {
                 "count": counts[name],

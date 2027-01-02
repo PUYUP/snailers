@@ -244,6 +244,7 @@ const spanish = <String, String>{
   'Before': 'Antes',
   'Begin': 'Empezar',
   'Behind': 'Fondo',
+  'Being sent, {count} to go.': 'Enviando, faltan {count}.',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Enviando, faltan {count}. Después se publica solo.',
   'Bell': 'Campana',
@@ -577,7 +578,6 @@ const spanish = <String, String>{
   'Empty paper': 'Papel en blanco',
   'Empty the bin': 'Vaciar la papelera',
   'Empty the bin?': '¿Vaciar la papelera?',
-  'End without publishing (keep it as a draft)': 'Terminar sin publicar (queda como borrador)',
   'ended': 'terminó',
   'ended {ago} ago': 'terminó hace {ago}',
   'Ends': 'Puntas',
@@ -604,12 +604,15 @@ const spanish = <String, String>{
   'every month': 'cada mes',
   'Every month and every year, on a page of its own': 'Cada mes y cada año, en su propia página',
   'Every page has the new style.': 'Todas las páginas tienen el estilo nuevo.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'Se guardan todas las fotos y notas. La última foto será la portada.',
   'Every share look': 'Todos los estilos para compartir',
   'Every year': 'Cada año',
   'Every year again': 'Repetir cada año',
   'Everyday': 'Diario',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Todo el mundo puede mirar enseguida, también lo que ya está en la línea de tiempo.',
+  'Everyone can watch. Your followers are told.': 'Todos pueden verlo. Se avisa a tus seguidores.',
   'Everyone sees it right away, as the page is now.':
       'Todo el mundo la ve enseguida, tal como está la página ahora.',
   'Everyone sees it right away.': 'Todo el mundo lo ve enseguida.',
@@ -619,9 +622,12 @@ const spanish = <String, String>{
   'Everything has been sent': 'Todo está enviado',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'Todo se guarda aquí {days} días. Toca algo para devolverlo.',
+  'Everything in snailog starts private.': 'En snailog todo empieza siendo privado.',
   'Everything in this session': 'Todo lo de esta sesión',
   'Everything is back in its place.': 'Todo ha vuelto a su sitio.',
   'Everything is saved to your account.': 'Todo está guardado en tu cuenta.',
+  'Everything starts private. You choose what others see.':
+      'Todo empieza siendo privado. Tú eliges qué ven los demás.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'Se ve todo lo que hiciste, también lo que deshiciste, tiraste o tapaste.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Todo lo que guardas aquí en un solo archivo ZIP: tus listas como hojas de cálculo, tus fotos y las páginas de tus journals digitales. Es gratis y sigue siendo tuyo.',
@@ -662,6 +668,7 @@ const spanish = <String, String>{
   'Finish': 'Terminar',
   'Finish & publish': 'Terminar y publicar',
   'Finish the session?': '¿Terminar la sesión?',
+  'Finish, just for me': 'Terminar, solo para mí',
   'Finished': 'Terminadas',
   'First end': 'Extremo inicial',
   'Fishing': 'Pesca',
@@ -967,7 +974,10 @@ const spanish = <String, String>{
   'Keep them': 'Guardar',
   'Keep this washi': 'Guardar este washi',
   'Keeping it as a draft': 'Guardándolo como borrador',
+  'Keeping your creation': 'Guardando tu creación',
   'Kept on this phone, and then in the cloud': 'Se guarda en este teléfono y luego en la nube',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'Guardado en este teléfono. Se envía cuando vuelvas a tener conexión.',
   'Kind': 'Tipo',
   'Kitchen': 'Cocina',
   'Label': 'Etiqueta',
@@ -1022,8 +1032,6 @@ const spanish = <String, String>{
   'Lines': 'Líneas',
   'Link copied': 'Enlace copiado',
   'Link only': 'Solo con enlace',
-  'Listed under Live; published to the feed when you finish.':
-      'Aparece en Live y se publica en el feed cuando termines.',
   'Listen': 'Escuchar',
   'Listen on any phone you’re signed in on.': 'Óyelas en cualquier teléfono con tu cuenta.',
   'Listening… speak now': 'Escuchando… habla ahora',
@@ -1155,6 +1163,7 @@ const spanish = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Velocidad normal',
   'Not done yet:': 'Aún sin hacer:',
+  'Not done yet: keep it as a draft': 'Aún sin terminar: dejar como borrador',
   'Not done yet: {count}. Take to today': 'Sin hacer: {count}. Pasar a hoy',
   'Not enough washi for a copy': 'No hay washi suficiente para una copia',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1967,7 +1976,6 @@ const spanish = <String, String>{
   'Profile and settings': 'Perfil y ajustes',
   'Public': 'Público',
   'Published': 'Publicada',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.': 'Al publicar termina el vivo y se muestra tu creación con todas las fotos y notas. La última foto será la portada.',
   'Purchase': 'Compra',
   'purchase': 'compra',
   'Purchase details changed: {fieldList}': 'Detalles de compra cambiados: {fieldList}',

@@ -278,12 +278,20 @@ class LiveActions {
     refresh(id);
   }
 
-  /// Null: it's over here, and published once there's a connection.
-  Future<LiveSessionDetail?> finish(String id, {Future<void>? later}) async {
+  /// Null: it's over here, and published once there's a connection. [visibility] when it's for
+  /// others than who could watch.
+  Future<LiveSessionDetail?> finish(
+    String id, {
+    VisibilityEnum? visibility,
+    Future<void>? later,
+  }) async {
     final session = await _end(
       id,
       ErrandKind.finish,
-      () => _api.liveFinishCreate(id: id),
+      () => _api.liveFinishCreate(
+        id: id,
+        body: visibility == null ? null : FinishRequest(visibility: visibility),
+      ),
       later: later,
     );
     _ref

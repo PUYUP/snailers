@@ -2,6 +2,7 @@
 
 import '../../activity/models/author.dart';
 import '../../activity/models/module_enum.dart';
+import '../../collection/models/visibility_enum.dart';
 
 class LiveSession {
   const LiveSession({
@@ -19,6 +20,11 @@ class LiveSession {
     required this.module,
     required this.name,
     required this.sensitive,
+
+    /// * `private` - Private
+    /// * `unlisted` - Unlisted
+    /// * `public` - Public
+    required this.visibility,
 
     /// The washi pack it wears; empty for the everyday one.
     required this.pack,
@@ -60,6 +66,7 @@ class LiveSession {
       module: ModuleEnum.fromJson(json["module"]),
       name: json["name"] as String,
       sensitive: json["sensitive"] as bool,
+      visibility: VisibilityEnum.fromJson(json["visibility"]),
       pack: json["pack"] as String,
       status: json["status"] as String,
       startedAt: DateTime.parse(json["started_at"] as String).toUtc(),
@@ -99,6 +106,11 @@ class LiveSession {
 
   final bool sensitive;
 
+  /// * `private` - Private
+  /// * `unlisted` - Unlisted
+  /// * `public` - Public
+  final VisibilityEnum visibility;
+
   /// The washi pack it wears; empty for the everyday one.
   final String pack;
 
@@ -136,6 +148,7 @@ class LiveSession {
     "module",
     "name",
     "sensitive",
+    "visibility",
     "pack",
     "status",
     "started_at",
@@ -161,6 +174,7 @@ class LiveSession {
     "module": this.module.toJson(),
     "name": this.name,
     "sensitive": this.sensitive,
+    "visibility": this.visibility.toJson(),
     "pack": this.pack,
     "status": this.status,
     "started_at": this.startedAt.toUtc().toIso8601String(),

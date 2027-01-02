@@ -212,6 +212,7 @@ void main() {
   });
 
   testWidgets('someone live comes first, each on a page of their own', (tester) async {
+    var private = false;
     LiveSession live(String id, String name, {bool mine = false}) => LiveSession.fromJson({
       'id': id,
       'author': {'handle': 'nala', 'name': 'Nala', 'avatar': null},
@@ -219,6 +220,7 @@ void main() {
       'module': 'journaling',
       'name': name,
       'sensitive': false,
+      'visibility': mine && private ? 'private' : 'public',
       'pack': '',
       'status': 'cutting leaves',
       'started_at': DateTime.now().subtract(const Duration(minutes: 24)).toIso8601String(),
@@ -249,6 +251,19 @@ void main() {
     await tester.tap(find.text('Watch').hitTestable());
     await tester.pumpAndSettle();
     expect(find.text('session b'), findsOneWidget);
+
+    // A private one is mine alone: it's the way back to it, and says so.
+    await tester.pumpWidget(const SizedBox());
+    private = true;
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => homePeek(creations: 1, live: 1, liveNow: [live('a', 'My page', mine: true)]),
+    );
+    expect(find.text('You’re live, private'), findsOneWidget);
+    await tester.tap(find.text('Continue').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('session a'), findsOneWidget);
   });
 
   testWidgets('with nobody live a finished one plays fast', (tester) async {

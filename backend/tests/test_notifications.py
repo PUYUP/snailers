@@ -117,7 +117,7 @@ def test_followers_hear_when_someone_publishes_or_goes_live_in_public(ana, budi)
     call(budi, "post", f"{FEED}/authors/ana/follow/")
     creation(ana, "Diary", visibility="private")
     creation(ana, "Tuesday page")
-    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page"}, 201)
+    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page", "visibility": "public"}, 201)
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
 
     assert inbox(budi) == [
@@ -140,7 +140,9 @@ def test_an_inbox_of_hundreds_is_read_by_what_its_about(ana, budi):
     page = creation(ana, "Tuesday page")
     call(budi, "post", f"{FEED}/{page['id']}/like/")
     call(budi, "post", f"{FEED}/{page['id']}/collect/")
-    session = call(budi, "post", f"{LIVE}/", {"name": "Wednesday page"}, 201)
+    session = call(
+        budi, "post", f"{LIVE}/", {"name": "Wednesday page", "visibility": "public"}, 201
+    )
     call(budi, "post", f"{LIVE}/{session['id']}/finish/")
 
     assert len(inbox(ana)) == 5

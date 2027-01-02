@@ -27,7 +27,9 @@ def budi(transactional_db) -> APIClient:
 
 def made_live(client: APIClient, end: str = "finish") -> tuple[str, str]:
     """The session, and what came of it."""
-    session = call(client, "post", "/api/v1/live/", {"name": "Tuesday"}, 201)
+    session = call(
+        client, "post", "/api/v1/live/", {"name": "Tuesday", "visibility": "public"}, 201
+    )
     if end:
         call(client, "post", f"/api/v1/live/{session['id']}/{end}/")
     return session["id"], session["creation_id"]

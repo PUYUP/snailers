@@ -204,7 +204,11 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   late bool _later = widget.later;
   final _now = DateTime.now();
   late DateTime _when = WhenPicker.suggested(_now);
-  VisibilityEnum _visibility = VisibilityEnum.public;
+
+  /// Like everything else it's private, unless everyone was told of it already.
+  late VisibilityEnum _visibility = widget.planned == null
+      ? VisibilityEnum.private
+      : VisibilityEnum.public;
   bool _sensitive = false;
   late WashiPack _pack = ref.read(packProvider);
   bool _busy = false;

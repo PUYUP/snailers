@@ -17,7 +17,7 @@ Jurnal fizikal, jurnal digital dan planner, lengkap dengan washi dan pelekat.
 **Full description** (maks 4000)
 
 ```
-snailog ialah jurnal untuk orang yang suka membuat halaman: junk journal, bullet journal, buku skrap, kad dan surat. Di atas kertas, dengan jari di telefon, atau dalam planner anda sendiri. Simpan setiap halaman yang anda buat bersama semua bahannya, dan tonton orang lain berkarya secara live.
+snailog ialah jurnal untuk orang yang suka membuat halaman: junk journal, bullet journal, buku skrap, kad dan surat. Di atas kertas, dengan jari di telefon, atau dalam planner anda sendiri. Simpan setiap halaman yang anda buat bersama semua bahannya, dan tonton orang lain berkarya secara live. Semuanya peribadi sejak awal, dan anda yang memilih apa yang orang lain lihat.
 
 SIMPAN HALAMAN ANDA
 • Tambah foto, sedikit cerita dan hashtag pada setiap karya
@@ -57,6 +57,7 @@ PAMERKAN PEN ANDA
 
 BERKARYA SECARA LIVE
 • Mula live semasa berkarya: foto dan nota muncul pada garis masa
+• Live untuk diri sendiri, melalui pautan atau untuk semua orang: mulanya sentiasa peribadi
 • Wajah anda tidak dirakam dan tiada siaran video, hanya halaman yang sedang terbentuk
 • Sebut nota apabila tangan anda penuh gam
 • Rakam bunyi pen dan kertas anda, atau videokan semuanya, dan mainkannya semula nanti
@@ -76,7 +77,7 @@ IMBAS KEMBALI
 
 MILIK ANDA
 • Tiada iklan, dan kami tidak pernah menjual data anda
-• Semua yang baharu adalah peribadi sehingga anda memilih untuk berkongsi
+• Peribadi sejak awal: setiap jurnal, planner dan live, sehingga anda berkongsi
 • Butiran lokasi dibuang daripada foto anda
 • Padam akaun dan segala isinya terus dalam apl
 • Tersedia dalam 13 bahasa

@@ -245,6 +245,7 @@ const italian = <String, String>{
   'Before': 'Prima',
   'Begin': 'Inizia',
   'Behind': 'Sfondo',
+  'Being sent, {count} to go.': 'Invio in corso, ne mancano {count}.',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Invio in corso, ne mancano {count}. Poi si pubblica da solo.',
   'Bell': 'Campanella',
@@ -578,7 +579,6 @@ const italian = <String, String>{
   'Empty paper': 'Foglio bianco',
   'Empty the bin': 'Svuota il cestino',
   'Empty the bin?': 'Svuotare il cestino?',
-  'End without publishing (keep it as a draft)': 'Termina senza pubblicare (resta come bozza)',
   'ended': 'finita',
   'ended {ago} ago': 'finita {ago} fa',
   'Ends': 'Estremità',
@@ -606,12 +606,16 @@ const italian = <String, String>{
   'Every month and every year, on a page of its own':
       'Ogni mese e ogni anno, su una pagina tutta sua',
   'Every page has the new style.': 'Tutte le pagine hanno il nuovo stile.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'Tutte le foto e le note restano salvate. L’ultima foto diventa la copertina.',
   'Every share look': 'Tutti gli stili di condivisione',
   'Every year': 'Ogni anno',
   'Every year again': 'Ripeti ogni anno',
   'Everyday': 'Quotidiano',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Tutti possono guardare subito, anche ciò che è già nella cronologia.',
+  'Everyone can watch. Your followers are told.':
+      'Tutti possono guardare. I tuoi follower vengono avvisati.',
   'Everyone sees it right away, as the page is now.':
       'Tutti la vedono subito, così com’è la pagina adesso.',
   'Everyone sees it right away.': 'Tutti lo vedono subito.',
@@ -621,9 +625,12 @@ const italian = <String, String>{
   'Everything has been sent': 'È stato inviato tutto',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'Tutto resta qui per {days} giorni. Tocca qualcosa per rimetterlo a posto.',
+  'Everything in snailog starts private.': 'In snailog all’inizio tutto è privato.',
   'Everything in this session': 'Tutto in questa sessione',
   'Everything is back in its place.': 'Tutto è tornato al suo posto.',
   'Everything is saved to your account.': 'È tutto salvato nel tuo account.',
+  'Everything starts private. You choose what others see.':
+      'All’inizio tutto è privato. Scegli tu cosa vedono gli altri.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'Si vede tutto ciò che hai fatto, anche quello che hai annullato, buttato via o coperto.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Tutto ciò che tieni qui in un unico file ZIP: i tuoi elenchi come fogli di calcolo, le tue foto e le pagine dei tuoi journal digitali. È gratis, e resta tuo.',
@@ -664,6 +671,7 @@ const italian = <String, String>{
   'Finish': 'Termina',
   'Finish & publish': 'Termina e pubblica',
   'Finish the session?': 'Terminare la sessione?',
+  'Finish, just for me': 'Termina, solo per me',
   'Finished': 'Finite',
   'First end': 'Prima estremità',
   'Fishing': 'Pesca',
@@ -970,7 +978,10 @@ const italian = <String, String>{
   'Keep them': 'Conserva',
   'Keep this washi': 'Tieni questo washi',
   'Keeping it as a draft': 'Salvataggio come bozza',
+  'Keeping your creation': 'Salvataggio della tua creazione',
   'Kept on this phone, and then in the cloud': 'Resta su questo telefono, poi nel cloud',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'Salvato su questo telefono. Viene inviato appena sei di nuovo online.',
   'Kind': 'Tipo',
   'Kitchen': 'Cucina',
   'Label': 'Etichetta',
@@ -1026,8 +1037,6 @@ const italian = <String, String>{
   'Lines': 'Righe',
   'Link copied': 'Link copiato',
   'Link only': 'Solo con link',
-  'Listed under Live; published to the feed when you finish.':
-      'Compare in Live; va nel feed quando finisci.',
   'Listen': 'Ascolta',
   'Listen on any phone you’re signed in on.': 'Ascoltale su qualsiasi telefono con il tuo account.',
   'Listening… speak now': 'In ascolto… parla ora',
@@ -1161,6 +1170,7 @@ const italian = <String, String>{
   'Normal': 'Normale',
   'Normal speed': 'Velocità normale',
   'Not done yet:': 'Ancora da fare:',
+  'Not done yet: keep it as a draft': 'Non ancora finita: tieni come bozza',
   'Not done yet: {count}. Take to today': 'Non ancora fatto: {count}. Porta a oggi',
   'Not enough washi for a copy': 'Non c’è abbastanza washi per una copia',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1978,7 +1988,6 @@ const italian = <String, String>{
   'Profile and settings': 'Profilo e impostazioni',
   'Public': 'Pubblico',
   'Published': 'Pubblicata',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.': 'Pubblicando la live finisce e si vede la tua creazione, con tutte le foto e note. L’ultima foto diventa la copertina.',
   'Purchase': 'Acquisto',
   'purchase': 'acquisto',
   'Purchase details changed: {fieldList}': 'Dettagli d’acquisto modificati: {fieldList}',

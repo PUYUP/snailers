@@ -41,7 +41,8 @@ def budi(db) -> APIClient:
 
 
 def start(client: APIClient, name: str = "Tuesday page", **extra) -> dict:
-    return call(client, "post", f"{LIVE}/", {"name": name, **extra}, 201)
+    """For everyone, unless `extra` says otherwise."""
+    return call(client, "post", f"{LIVE}/", {"name": name, "visibility": "public", **extra}, 201)
 
 
 def names(client: APIClient, state: str = "now") -> list[str]:
@@ -174,13 +175,15 @@ def test_who_sees_which_sessions(ana, budi):
     carla = client_for("carla@example.com", "carla")
     private = start(carla, "Private page", visibility="private")
 
-    assert names(budi) == ["Public page"]  # only public ones are listed
+    dewi = client_for("dewi@example.com", "dewi")
+    assert names(dewi) == ["Public page"]  # only public ones are listed
+    assert names(budi) == ["Link page", "Public page"]  # and one's own
     call(ana, "get", f"{LIVE}/{unlisted['id']}/")  # but unlisted opens by link
     call(ana, "get", f"{LIVE}/{private['id']}/", status=404)
     assert call(carla, "get", f"{LIVE}/{private['id']}/")["mine"] is True
 
     call(budi, "post", f"{FEED}/authors/ana/block/", status=204)
-    assert names(budi) == []
+    assert names(budi) == ["Link page"]
     call(budi, "get", f"{LIVE}/{public['id']}/", status=404)
 
 
@@ -202,6 +205,45 @@ def test_finishing_publishes_with_the_last_timeline_photo_as_cover(ana, budi):
     assert call(ana, "get", f"{LIVE}/mine/")[0]["finished"] is True
     call(ana, "post", f"{LIVE}/{session['id']}/finish/", status=400)  # already ended
     start(ana, "Next one")  # free to go live again
+
+
+@pytest.mark.django_db
+def test_a_session_is_private_until_its_maker_says_otherwise(ana, budi):
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
+    session = call(ana, "post", f"{LIVE}/", {"name": "Tuesday page"}, 201)
+    url = f"{LIVE}/{session['id']}/"
+    assert session["visibility"] == "private"
+    call(budi, "get", url, status=404)
+    # Its maker finds it back where everyone's are, and nobody else does.
+    assert (names(ana), names(budi)) == (["Tuesday page"], [])
+    at_home = [call(one, "get", "/api/v1/home/")["live_now"] for one in (ana, budi)]
+    assert [[s["visibility"] for s in now] for now in at_home] == [["private"], []]
+    ended = call(ana, "post", f"{url}finish/")
+    assert (ended["finished"], ended["visibility"]) == (True, "private")
+    assert names(ana, "recent") == []
+    assert (names(budi), names(budi, "recent"), feed_names(budi)) == ([], [], [])
+    assert call(budi, "get", f"{ACTIVITY}/?author=ana")["results"] == []
+    assert call(budi, "get", "/api/v1/notifications/")["results"] == []
+
+
+@pytest.mark.django_db
+def test_who_sees_it_is_chosen_again_when_it_ends(ana, budi):
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
+    quiet = start(ana, "Made alone", visibility="private")
+    url = f"{LIVE}/{quiet['id']}/finish/"
+    call(ana, "post", url, {"visibility": "everyone"}, 400)
+    assert call(ana, "post", url, {"visibility": "public"})["visibility"] == "public"
+    assert feed_names(budi) == ["Made alone"]
+    # Nobody is asked to come and watch what's over.
+    told = [row["type"] for row in call(budi, "get", "/api/v1/notifications/")["results"]]
+    assert "following_went_live" not in told
+
+    shown = start(ana, "Watched by all")
+    ended = call(ana, "post", f"{LIVE}/{shown['id']}/finish/", {"visibility": "private"})
+    assert (ended["finished"], ended["visibility"]) == (True, "private")
+    assert feed_names(budi) == ["Made alone"]
+    call(budi, "get", f"{LIVE}/{shown['id']}/", status=404)
+    call(budi, "get", f"{FEED}/{shown['creation_id']}/", status=404)
 
 
 @pytest.mark.django_db

@@ -38,6 +38,13 @@ def visible(viewer: User) -> QuerySet[LiveSession]:
     return LiveSession.objects.filter(_seen_by(viewer))
 
 
+def on_now(viewer: User) -> QuerySet[LiveSession]:
+    """Everyone's that is for everyone, and their own whoever it's for: most are private, and
+    that's the way back to it."""
+    shown = Q(creation__visibility=Item.Visibility.PUBLIC) | Q(owner=viewer)
+    return visible(viewer).filter(shown, ended_at__isnull=True)
+
+
 def nearest_first(sessions: QuerySet[LiveSession], viewer: User) -> QuerySet[LiveSession]:
     """Those from around them (`near`) before the others, however long they're on already."""
     ahead = near.ahead(viewer, who="owner", item="creation")

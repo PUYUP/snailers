@@ -17,7 +17,7 @@ Journal di carta, journal digitale e planner, con washi, sticker e penne.
 **Full description** (maks 4000)
 
 ```
-snailog è un journal per chi ama creare pagine: junk journal, bullet journal, scrapbook, biglietti e lettere. Su carta, con un dito sul telefono o nel tuo planner. Conserva ogni pagina con tutto ciò che hai usato e guarda gli altri creare in live.
+snailog è un journal per chi ama creare pagine: junk journal, bullet journal, scrapbook, biglietti e lettere. Su carta, con un dito sul telefono o nel tuo planner. Conserva ogni pagina con tutto ciò che hai usato e guarda gli altri creare in live. All’inizio tutto è privato, e scegli tu cosa vedono gli altri.
 
 CONSERVA LE TUE PAGINE
 • Aggiungi foto, qualche parola e hashtag a ogni creazione
@@ -57,6 +57,7 @@ METTI IN MOSTRA LE TUE PENNE
 
 CREA IN LIVE
 • Vai in live mentre crei: foto e note arrivano su una cronologia
+• In live solo per te, con un link o per tutti: all’inizio è sempre privata
 • Niente volto in camera e niente video in streaming, solo la pagina che prende forma
 • Detta una nota quando hai le mani piene di colla
 • Registra il suono di penna e carta, o filma tutto, e rivivilo quando vuoi
@@ -76,7 +77,7 @@ GUARDA INDIETRO
 
 TUO
 • Niente pubblicità, e non vendiamo mai i tuoi dati
-• Le cose nuove sono private finché non scegli di condividerle
+• Privato dall’inizio: ogni journal, planner e live, finché non lo condividi
 • La posizione viene rimossa dalle tue foto
 • Elimina l’account e tutto il contenuto direttamente nell’app
 • In 13 lingue, italiano compreso

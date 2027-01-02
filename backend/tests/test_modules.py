@@ -106,7 +106,7 @@ def test_each_hobby_has_its_own_feed_and_live_list(ana, budi):
     assert card["module"] == "fishing"
     call(budi, "get", f"{FEED}/?module=knitting", status=400)
 
-    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page"}, 201)
+    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page", "visibility": "public"}, 201)
     assert session["module"] == "journaling"
     assert [s["name"] for s in call(budi, "get", f"{LIVE}/?module=journaling")] == [
         "Wednesday page"

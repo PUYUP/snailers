@@ -16,7 +16,7 @@ Future<bool?> _askSight(BuildContext context) => showModalBottomSheet<bool>(
         _SightCard(
           icon: Icons.lock_outline_rounded,
           title: tr('Private'),
-          text: tr('Only you see it.'),
+          text: '${tr('Only you see it.')}\n${tr('Everything in snailog starts private.')}',
           onTap: () => Navigator.pop(context, false),
         ),
         const SizedBox(height: 12),

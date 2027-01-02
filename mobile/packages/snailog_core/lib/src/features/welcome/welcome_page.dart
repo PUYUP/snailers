@@ -137,6 +137,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                         scene: const YearScene(),
                         title: tr('Then a whole year of them.'),
                         words: tr('Every page kept, and you know how many stickers are left.'),
+                        promise: tr('Everything starts private. You choose what others see.'),
                       ),
                       const _LanguagePage(),
                     ],
@@ -385,11 +386,14 @@ Widget _title(BuildContext context, String text) => Semantics(
 );
 
 class _StoryPage extends StatelessWidget {
-  const _StoryPage({required this.scene, required this.title, required this.words});
+  const _StoryPage({required this.scene, required this.title, required this.words, this.promise});
 
   final Widget scene;
   final String title;
   final String words;
+
+  /// What they can count on, with a lock: no part of the story.
+  final String? promise;
 
   @override
   Widget build(BuildContext context) {
@@ -404,9 +408,46 @@ class _StoryPage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
+        if (promise case final promise?) ...[const SizedBox(height: 18), _Promise(promise)],
         // The snail walks here.
         const SizedBox(height: _Trail.height),
       ],
+    );
+  }
+}
+
+class _Promise extends StatelessWidget {
+  const _Promise(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 24, color: colors.onSecondaryContainer),
+              Flexible(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: colors.onSecondaryContainer, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

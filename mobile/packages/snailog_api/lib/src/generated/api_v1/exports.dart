@@ -147,6 +147,7 @@ export 'journal/models/times.dart';
 export 'journal/models/used.dart';
 export 'live/live_client.dart';
 export 'live/models/end_live_request.dart';
+export 'live/models/finish_request.dart';
 export 'live/models/live_cover_request.dart';
 export 'live/models/live_list_module.dart';
 export 'live/models/live_list_state.dart';

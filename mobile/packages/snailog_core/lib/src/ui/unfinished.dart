@@ -47,8 +47,9 @@ class Unfinished {
     all.isEmpty ? _preferences?.remove(_key) : _preferences?.setString(_key, jsonEncode(all)),
   );
 
-  static Duration _age(Map<String, Object?> kept) =>
-      DateTime.now().difference(DateTime.parse(kept['at']! as String)).abs();
+  static Duration _age(Map<String, Object?> kept) => DateTime.now().difference(_at(kept)).abs();
+
+  static DateTime _at(Map<String, Object?> kept) => DateTime.parse(kept['at']! as String);
 
   void keep(String form, Map<String, Object?> filled) {
     if (_preferences == null) return;
@@ -85,7 +86,7 @@ class Unfinished {
     final ways = [
       for (final MapEntry(key: way, value: kept) in all.entries)
         if (way.startsWith('/') && kept['told'] != true && _age(kept) < _justNow) way,
-    ]..sort((a, b) => _age(all[a]!).compareTo(_age(all[b]!)));
+    ]..sort((a, b) => _at(all[b]!).compareTo(_at(all[a]!)));
     final way = ways.firstOrNull;
     if (way == null) return null;
     _all = {

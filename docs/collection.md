@@ -103,6 +103,10 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 
 ## Berbagi (privasi)
 
+**Privat sejak awal**, tanpa kecuali: karya, bahan, alat, halaman digital, planner, dan sejak 1.3.0 juga live. Jenis
+jurnal baru mengikuti aturan yang sama, dan app mengatakannya di tempat memilih (`VisibilityPicker`, `_askSight`) dan
+di halaman terakhir cerita pembuka.
+
 | `visibility` | Siapa bisa lihat |
 |---|---|
 | `private` (default) | hanya pemilik; tidak ada `share_url` |

@@ -7,7 +7,7 @@ import '../../../ui/packs/pack.dart';
 import '../../../ui/surely.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
-import '../../collection/presentation/labels.dart';
+import '../../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
 import '../application/live_providers.dart';
@@ -40,24 +40,16 @@ class LiveLook extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<VisibilityEnum>(
-          segments: [
-            for (final visibility in [
-              VisibilityEnum.public,
-              VisibilityEnum.unlisted,
-              VisibilityEnum.private,
-            ])
-              ButtonSegment(value: visibility, label: Text(visibility.label)),
-          ],
-          selected: {visibility},
-          onSelectionChanged: (selection) => onVisibility(selection.first),
+        VisibilityPicker(
+          value: visibility,
+          onChanged: onVisibility,
+          explain: (visibility) => switch (visibility) {
+            VisibilityEnum.public => tr('Everyone can watch. Your followers are told.'),
+            VisibilityEnum.unlisted => tr('Only people with the link can follow along.'),
+            _ => tr('Only you. Nobody can follow along.'),
+          },
         ),
         const SizedBox(height: 8),
-        Text(switch (visibility) {
-          VisibilityEnum.public => tr('Listed under Live; published to the feed when you finish.'),
-          VisibilityEnum.unlisted => tr('Only people with the link can follow along.'),
-          _ => tr('Only you. Nobody can follow along.'),
-        }, style: muted),
         SwitchListTile(
           value: sensitive,
           onChanged: onSensitive,

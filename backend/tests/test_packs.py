@@ -50,6 +50,8 @@ def test_only_creations_wear_one(ana):
 
 
 def test_a_live_session_wears_the_pack_of_its_creation(ana, budi):
-    session = call(ana, "post", f"{LIVE}/", {"name": "Page", "pack": "eid"}, 201)
+    session = call(
+        ana, "post", f"{LIVE}/", {"name": "Page", "visibility": "public", "pack": "eid"}, 201
+    )
     assert session["pack"] == "eid"
     assert [one["pack"] for one in call(budi, "get", f"{LIVE}/?state=now")] == ["eid"]

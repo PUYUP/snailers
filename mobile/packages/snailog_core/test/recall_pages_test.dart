@@ -308,7 +308,7 @@ void main() {
     final one = shelf.recalls.values.single;
     expect(one.day, today);
     expect(one.momentOn(one.day).isAfter(DateTime.now()), isTrue);
-    expect(find.textContaining('See you here again today at'), findsOneWidget);
+    await until(tester, find.textContaining('See you here again today at'));
     // In the list it's seen which page that is, and when.
     expect(find.byType(RecallSign), findsOneWidget);
     expect(find.text(shortDay(today)), findsWidgets);

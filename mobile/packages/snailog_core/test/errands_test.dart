@@ -103,6 +103,9 @@ class _Rest {
   final covers = <(String, String)>[];
   bool isLive = true, published = false;
 
+  /// Who it was finished for, if that was said.
+  Object? finishedFor;
+
   Json comment(String id, String text, {bool mine = false, String? parent, String at = ''}) => {
     'id': id,
     'item_id': _item,
@@ -285,6 +288,7 @@ class _Rest {
         return (200, session);
       case ('POST', ['live', _, 'finish']):
         isLive = false;
+        finishedFor = body['visibility'];
         published = true;
         return (200, session);
       default:
@@ -684,6 +688,19 @@ void main() {
       await kept().now();
       expect(written(), ['POST live/$_live/updates/', 'POST live/$_live/finish/']);
       expect(rest.published, isTrue);
+      expect(app.read(whatWaitsProvider).waiting, 0);
+    });
+
+    test('finished for others than who could watch, without a connection', () async {
+      await ready();
+      final session = await app.read(liveApiProvider).liveRetrieve(id: _live);
+      expect(session.visibility, isNot(VisibilityEnum.private));
+      lose();
+      expect(await live().finish(_live, visibility: VisibilityEnum.private), isNull);
+      final shown = await app.read(liveApiProvider).liveRetrieve(id: _live);
+      expect((shown.finished, shown.visibility), (true, VisibilityEnum.private));
+      await back();
+      expect((rest.published, rest.finishedFor), (true, 'private'));
       expect(app.read(whatWaitsProvider).waiting, 0);
     });
 

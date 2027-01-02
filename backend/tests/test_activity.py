@@ -57,7 +57,7 @@ def test_a_published_creation_shows_with_its_card_while_it_stays_public(ana, bud
 
 @pytest.mark.django_db
 def test_live_goes_in_once_when_it_starts_and_once_when_it_finishes(ana, budi):
-    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page"}, 201)
+    session = call(ana, "post", f"{LIVE}/", {"name": "Wednesday page", "visibility": "public"}, 201)
     [live] = call(budi, "get", f"{ACTIVITY}/?module=journaling")["results"]
     assert (live["type"], live["is_live"], live["live_session_id"]) == (
         "went_live",
@@ -81,7 +81,7 @@ def test_live_goes_in_once_when_it_starts_and_once_when_it_finishes(ana, budi):
 
 @pytest.mark.django_db
 def test_a_cancelled_session_is_a_draft_again(ana, budi):
-    session = call(ana, "post", f"{LIVE}/", {"name": "Thursday page"}, 201)
+    session = call(ana, "post", f"{LIVE}/", {"name": "Thursday page", "visibility": "public"}, 201)
     assert stream(budi) == [("went_live", "Thursday page")]
     call(ana, "post", f"{LIVE}/{session['id']}/cancel/")
     assert stream(budi) == []
@@ -128,7 +128,7 @@ def test_activities_go_with_the_account(ana):
 @pytest.mark.django_db
 def test_backfill_records_the_past_once(ana, budi):
     creation(ana, "Old page")
-    session = call(ana, "post", f"{LIVE}/", {"name": "Old live"}, 201)
+    session = call(ana, "post", f"{LIVE}/", {"name": "Old live", "visibility": "public"}, 201)
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
     Activity.objects.all().delete()  # as before the stream existed
 
@@ -149,7 +149,7 @@ def test_reading_the_stream_takes_the_same_queries_however_long_it_is(ana, budi)
         return len(queries)
 
     creation(ana, "One")
-    call(ana, "post", f"{LIVE}/", {"name": "Live one"}, 201)
+    call(ana, "post", f"{LIVE}/", {"name": "Live one", "visibility": "public"}, 201)
     few = count()
     for name in ("Two", "Three", "Four"):
         creation(ana, name)

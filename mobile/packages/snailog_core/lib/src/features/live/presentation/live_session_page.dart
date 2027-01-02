@@ -28,6 +28,7 @@ import '../application/live_providers.dart';
 import '../application/watched.dart';
 import '../application/live_socket.dart';
 import '../application/live_waiting.dart';
+import 'end_live_sheet.dart';
 import 'finishing.dart';
 import 'live_maker.dart';
 import 'live_moments.dart';
@@ -310,44 +311,19 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
   }
 
   Future<void> _end() async {
-    final choice = await showModalBottomSheet<bool>(
+    final choice = await showModalBottomSheet<({bool publish, VisibilityEnum visibility})>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(tr('Finish the session?'), style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                tr(
-                  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.',
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(tr('Finish & publish')),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(tr('End without publishing (keep it as a draft)')),
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (_) => EndLiveSheet(visibility: _session.visibility),
     );
     if (choice == null || !mounted) return;
-    await _finish(publish: choice);
+    await _finish(publish: choice.publish, visibility: choice.visibility);
   }
 
   /// It's over: from here on nothing is recorded, whatever still has to be sent.
-  Future<void> _finish({required bool publish}) async {
+  Future<void> _finish({required bool publish, required VisibilityEnum visibility}) async {
+    final private = visibility == VisibilityEnum.private;
+    final chosen = visibility == _session.visibility ? null : visibility;
     // Read here: this page is another one once it's over, or gone when they leave it.
     final (tell, id) = (voiceOf(context), _session.id);
     final (messenger, navigator) = (
@@ -367,7 +343,14 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     final later = _later = Completer<void>();
     void now(int? moments) {
       if (!mounted) return;
-      setState(() => _finishing = (publish: publish, recorded: sound || film, moments: moments));
+      setState(
+        () => _finishing = (
+          publish: publish,
+          private: private,
+          recorded: sound || film,
+          moments: moments,
+        ),
+      );
     }
 
     now(null);
@@ -386,7 +369,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     final LiveSessionDetail? ended;
     try {
       ended = await (publish
-          ? actions.finish(id, later: later.future)
+          ? actions.finish(id, visibility: chosen, later: later.future)
           : actions.cancel(id, later: later.future));
     } on Object catch (error) {
       if (mounted) setState(() => _finishing = null);
@@ -397,6 +380,8 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       tell(
         !app.read(keptProvider).offline
             ? tr('The rest is sent by itself, also later.')
+            : private
+            ? tr('Kept on this phone. It’s sent once you’re online again.')
             : publish
             ? tr('It’s published once you’re online again.')
             : tr('It’s a draft now. For who’s watching it ends once you’re online again.'),
@@ -457,7 +442,12 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
               top: panelTop,
               lastPhoto: lastPhoto?.thumbnail,
             ),
-            MakerMode.text => TextPanel(sessionId: session.id, top: panelTop, note: _note),
+            MakerMode.text => TextPanel(
+              sessionId: session.id,
+              private: session.visibility == VisibilityEnum.private,
+              top: panelTop,
+              note: _note,
+            ),
             MakerMode.material => MaterialPanel(
               sessionId: session.id,
               creationId: session.creationId,
@@ -545,7 +535,9 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
           const SizedBox(height: 10),
           NowCard(
             status: session.status,
-            heading: tr('Status · seen by everyone watching'),
+            heading: session.visibility == VisibilityEnum.private
+                ? tr('Status')
+                : tr('Status · seen by everyone watching'),
             onEdit: _status,
           ),
           const SizedBox(height: 10),

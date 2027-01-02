@@ -245,6 +245,7 @@ const german = <String, String>{
   'Before': 'Vorher',
   'Begin': 'Anfangen',
   'Behind': 'Hintergrund',
+  'Being sent, {count} to go.': 'Wird gesendet, noch {count}.',
   'Being sent, {count} to go. Then it’s published by itself.':
       'Wird gesendet, noch {count}. Danach wird es von selbst veröffentlicht.',
   'Bell': 'Glocke',
@@ -583,8 +584,6 @@ const german = <String, String>{
   'Empty paper': 'Leeres Papier',
   'Empty the bin': 'Papierkorb leeren',
   'Empty the bin?': 'Papierkorb leeren?',
-  'End without publishing (keep it as a draft)':
-      'Beenden ohne Veröffentlichen (als Entwurf behalten)',
   'ended': 'beendet',
   'ended {ago} ago': 'vor {ago} beendet',
   'Ends': 'Enden',
@@ -613,12 +612,16 @@ const german = <String, String>{
   'Every month and every year, on a page of its own':
       'Jeder Monat und jedes Jahr auf einer eigenen Seite',
   'Every page has the new style.': 'Alle Seiten haben den neuen Stil.',
+  'Every photo and note stays with it. The last photo becomes its cover.':
+      'Alle Fotos und Notizen bleiben dabei. Das letzte Foto wird das Cover.',
   'Every share look': 'Alle Stile zum Teilen',
   'Every year': 'Jedes Jahr',
   'Every year again': 'Jedes Jahr wieder',
   'Everyday': 'Alltag',
   'Everyone can watch right away, also what’s on the timeline already.':
       'Alle können sofort zuschauen, auch was schon auf der Zeitachse ist.',
+  'Everyone can watch. Your followers are told.':
+      'Alle können zusehen. Deine Follower bekommen Bescheid.',
   'Everyone sees it right away, as the page is now.':
       'Alle sehen es sofort, so wie die Seite jetzt ist.',
   'Everyone sees it right away.': 'Alle sehen es sofort.',
@@ -628,9 +631,12 @@ const german = <String, String>{
   'Everything has been sent': 'Alles ist gesendet',
   'Everything here is kept for {days} days. Tap one to put it back.':
       'Alles hier bleibt {days} Tage. Tipp etwas an, um es zurückzulegen.',
+  'Everything in snailog starts private.': 'In snailog ist alles erst einmal privat.',
   'Everything in this session': 'Alles aus dieser Session',
   'Everything is back in its place.': 'Alles ist wieder an seinem Platz.',
   'Everything is saved to your account.': 'Alles ist in deinem Konto gespeichert.',
+  'Everything starts private. You choose what others see.':
+      'Alles ist erst einmal privat. Du bestimmst, was andere sehen.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Alles, was du darauf gemacht hast, ist zu sehen – auch was du rückgängig gemacht, weggeworfen oder überklebt hast.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Alles, was du hier aufbewahrst, in einer ZIP-Datei: deine Listen als Tabellen, deine Fotos und die Seiten deiner digitalen Journale. Kostenlos, und es bleibt deins.',
   'Everything you keep in snailog, as it was on {date}.':
@@ -670,6 +676,7 @@ const german = <String, String>{
   'Finish': 'Abschließen',
   'Finish & publish': 'Abschließen & veröffentlichen',
   'Finish the session?': 'Session beenden?',
+  'Finish, just for me': 'Abschließen, nur für mich',
   'Finished': 'Fertig',
   'First end': 'Anfang',
   'Fishing': 'Angeln',
@@ -974,7 +981,10 @@ const german = <String, String>{
   'Keep them': 'Behalten',
   'Keep this washi': 'Washi behalten',
   'Keeping it as a draft': 'Wird als Entwurf behalten',
+  'Keeping your creation': 'Dein Werk wird gespeichert',
   'Kept on this phone, and then in the cloud': 'Bleibt auf diesem Handy, und dann in der Cloud',
+  'Kept on this phone. It’s sent once you’re online again.':
+      'Auf diesem Handy gespeichert. Wird gesendet, sobald du wieder online bist.',
   'Kind': 'Art',
   'Kitchen': 'Küche',
   'Label': 'Etikett',
@@ -1030,8 +1040,6 @@ const german = <String, String>{
   'Lines': 'Linien',
   'Link copied': 'Link kopiert',
   'Link only': 'Nur mit Link',
-  'Listed under Live; published to the feed when you finish.':
-      'Steht unter Live und erscheint im Feed, wenn du abschließt.',
   'Listen': 'Anhören',
   'Listen on any phone you’re signed in on.':
       'Hör sie auf jedem Handy, auf dem du angemeldet bist.',
@@ -1166,6 +1174,7 @@ const german = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Normal',
   'Not done yet:': 'Noch nicht erledigt:',
+  'Not done yet: keep it as a draft': 'Noch nicht fertig: als Entwurf behalten',
   'Not done yet: {count}. Take to today': 'Noch offen: {count}. Auf heute holen',
   'Not enough washi for a copy': 'Nicht genug Washi für eine Kopie',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
@@ -1977,7 +1986,6 @@ const german = <String, String>{
   'Profile and settings': 'Profil und Einstellungen',
   'Public': 'Öffentlich',
   'Published': 'Veröffentlicht',
-  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.': 'Veröffentlichen beendet es und zeigt dein Werk mit allen Fotos und Notizen. Das letzte Foto wird das Cover.',
   'Purchase': 'Kauf',
   'purchase': 'Kauf',
   'Purchase details changed: {fieldList}': 'Kaufdetails geändert: {fieldList}',

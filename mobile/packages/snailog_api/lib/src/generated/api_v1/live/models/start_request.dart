@@ -17,12 +17,12 @@ class StartRequest {
     /// What you're making.
     required this.name,
 
-    /// Public: listed under Live. Unlisted: only by link. Private: only you.
+    /// Private: only you. Unlisted: only by link. Public: listed under Live.
     ///
     /// * `private` - Private
     /// * `unlisted` - Unlisted
     /// * `public` - Public
-    this.visibility = VisibilityEnum.public,
+    this.visibility = VisibilityEnum.private,
     this.sensitive = false,
     this.tags,
 
@@ -41,7 +41,7 @@ class StartRequest {
     name: json["name"] as String,
     visibility: json.containsKey("visibility")
         ? VisibilityEnum.fromJson(json["visibility"])
-        : VisibilityEnum.public,
+        : VisibilityEnum.private,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : false,
     tags: json.containsKey("tags")
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
@@ -66,7 +66,7 @@ class StartRequest {
   /// What you're making.
   final String name;
 
-  /// Public: listed under Live. Unlisted: only by link. Private: only you.
+  /// Private: only you. Unlisted: only by link. Public: listed under Live.
   ///
   /// * `private` - Private
   /// * `unlisted` - Unlisted

@@ -2679,7 +2679,8 @@ paths:
           enum:
           - now
           - recent
-        description: 'now (default): still live. recent: ended in the last 24 hours.'
+        description: 'now (default): still live, also my own private one. recent:
+          ended in the last 24 hours.'
       tags:
       - live
       security:
@@ -2824,6 +2825,8 @@ paths:
   /api/v1/live/{id}/finish/:
     post:
       operationId: live_finish_create
+      description: For whoever `visibility` says; a private one is in its maker's
+        own book only.
       summary: 'Finish: publish the creation'
       parameters:
       - in: path
@@ -2839,7 +2842,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EndLiveRequest'
+              $ref: '#/components/schemas/FinishRequest'
       security:
       - jwtAuth: []
       responses:
@@ -3022,7 +3025,8 @@ paths:
           enum:
           - now
           - recent
-        description: 'now (default): still live. recent: ended in the last 24 hours.'
+        description: 'now (default): still live, also my own private one. recent:
+          ended in the last 24 hours.'
       tags:
       - live
       security:
@@ -5383,6 +5387,23 @@ components:
       - name
       - people
       - posts
+    FinishRequest:
+      type: object
+      description: '`occurred_at`: when it ended, if the phone had no connection then.'
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          description: |-
+            Who sees the creation from now on. Without it: whoever could watch.
+
+            * `private` - Private
+            * `unlisted` - Unlisted
+            * `public` - Public
     Handover:
       type: object
       properties:
@@ -6362,6 +6383,8 @@ components:
           type: string
         sensitive:
           type: boolean
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
         pack:
           type: string
           description: The washi pack it wears; empty for the everyday one.
@@ -6424,6 +6447,7 @@ components:
       - sensitive
       - started_at
       - status
+      - visibility
       - watching
     LiveSessionDetail:
       type: object
@@ -6442,6 +6466,8 @@ components:
           type: string
         sensitive:
           type: boolean
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
         pack:
           type: string
           description: The washi pack it wears; empty for the everyday one.
@@ -6494,8 +6520,6 @@ components:
         is_following:
           type: boolean
           description: I follow its maker.
-        visibility:
-          $ref: '#/components/schemas/VisibilityEnum'
       required:
       - author
       - cover
@@ -8598,9 +8622,9 @@ components:
         visibility:
           allOf:
           - $ref: '#/components/schemas/VisibilityEnum'
-          default: public
+          default: private
           description: |-
-            Public: listed under Live. Unlisted: only by link. Private: only you.
+            Private: only you. Unlisted: only by link. Public: listed under Live.
 
             * `private` - Private
             * `unlisted` - Unlisted

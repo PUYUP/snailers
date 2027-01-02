@@ -14,6 +14,9 @@ typedef Finishing = ({
   /// Or kept as a draft.
   bool publish,
 
+  /// For its maker only: nothing is published then.
+  bool private,
+
   /// Sound or video was being recorded, and isn't any more.
   bool recorded,
 
@@ -49,7 +52,7 @@ class _FinishingViewState extends ConsumerState<FinishingView> {
 
   @override
   Widget build(BuildContext context) {
-    final Finishing(:publish, :recorded, :moments) = widget.now;
+    final Finishing(:publish, :private, :recorded, :moments) = widget.now;
     final left = ref.watch(
       liveOutboxProvider.select(
         (now) => now.waiting.where((moment) => moment.sessionId == widget.sessionId).length,
@@ -93,7 +96,11 @@ class _FinishingViewState extends ConsumerState<FinishingView> {
                   const Shell(size: 76),
                   const SizedBox(height: 18),
                   Text(
-                    publish ? tr('Publishing your creation') : tr('Keeping it as a draft'),
+                    !publish
+                        ? tr('Keeping it as a draft')
+                        : private
+                        ? tr('Keeping your creation')
+                        : tr('Publishing your creation'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
