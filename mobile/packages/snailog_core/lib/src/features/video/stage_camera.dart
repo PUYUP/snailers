@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'steady_camera.dart';
+
 /// What a camera is opened for: photos, or a video ([film]) with the sound that's there or not.
 typedef LensUse = ({bool film, bool heard});
 
@@ -28,7 +30,10 @@ abstract interface class Lens {
 
 /// The device's cameras (a seam for tests, which have none).
 final camerasProvider = Provider<Future<List<CameraDescription>> Function()>(
-  (ref) => availableCameras,
+  (ref) => () {
+    SteadyCamera.use();
+    return availableCameras();
+  },
 );
 
 /// Opens the camera on the back.

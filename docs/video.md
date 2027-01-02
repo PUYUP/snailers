@@ -84,12 +84,32 @@ Sama caranya dengan suara ([sound.md](sound.md)), kode di `cloud/video_cloud.dar
 - **Sambungan antarpotongan, dari ujian yang sama.** Yang tersendat hanya di sini: sekitar 1 detik tidak terekam (sekali 3 detik),
   lalu gambarnya tersendat di detik 1 sampai 3,5 potongan baru, makin lama makin panjang (sampai 1,3 detik sekali diam). Suaranya
   utuh. Yang 1 detik: `camera_android_camerax` melepas `VideoCapture` di `stopVideoRecording` dan memasangnya lagi di
-  `startVideoCapturing`, jadi kameranya ditutup dan dibuka lagi (terlihat di `dumpsys media.camera`); menghilangkannya butuh perekam sendiri.
-- **Yang tersendat, diperbaiki di 1.3.0 (21).** Di detik yang sama app mengambil gambar diam dari potongan sebelumnya untuk penonton:
+  `startVideoCapturing`, jadi kameranya ditutup dan dibuka lagi (terlihat di `dumpsys media.camera`). Dibetulkan di 1.3.0 (22), lihat
+  "Kamera yang tetap terpasang".
+- **Yang tersendat, dugaan pertama (1.3.0 (21)).** Di detik yang sama app mengambil gambar diam dari potongan sebelumnya untuk penonton:
   di HP uji lewat chip video yang juga sedang merekam (`media.stagefright.thumbnail.prefer_hw_codecs` = true), lalu digambar ulang dua
   kali lewat GPU dan dikodekan lagi (`preparePhoto`). Sekarang, selama merekam: dibuka dengan dekoder perangkat lunak (`LightStill.kt`,
   kalau gagal kembali ke cara lama), langsung sebesar 640, dan dikirim apa adanya (`asItIs`). Gambar terakhir, yang bisa menjadi sampul,
-  tetap sebesar videonya. Masih perlu dilihat di HP uji: cukup 16 menit, karena dulu muncul mulai potongan ketiga.
+  tetap sebesar videonya. Lebih ringan, tetapi **bukan penyebabnya** (lihat di bawah).
+- **2 Jan 2027, 1.3.0 (21), 20 menit (18:02 sampai 18:23):** 5 dari 5 potongan sampai di R2. Awal potongan sekarang mulus, tetapi
+  sendatnya pindah: sekali per potongan mulai potongan kedua, di detik 63, 35 sampai 37, dan 31, paling lama 1,2 detik, lalu sekali
+  kecil 8 sampai 11 detik sesudahnya. Di detik itu app tidak mengirim atau mengambil apa pun. Dugaan, belum terbukti: pembersihan
+  sisa kamera dan perekam dari potongan sebelumnya. Sela antarpotongan 0,86 sampai 0,92 detik.
+- **Kamera yang tetap terpasang (1.3.0 (22), `steady_camera.dart`, hanya Android).** `SteadyCamera` menggantikan `stopVideoRecording`
+  milik paket: perekamnya tidak dilepas lagi dari kamera, kecuali setelah potongan yang gagal. CameraX sendiri memang siap merekam
+  lagi begitu potongan sebelumnya selesai. Karena memakai bagian dalam paket, versinya dikunci (`camera_android_camerax: 0.7.6+5`):
+  sebelum menaikkannya, baca dulu `stopVideoRecording` dan `startVideoCapturing` yang baru. Diukur di HP virtual, 2 Jan 2027:
+  - Cara lama membuka sesi kamera baru di setiap sambungan, sela 590 sampai 631 ms. Cara baru satu sesi dari awal sampai akhir, sela
+    364 sampai 409 ms. Foto di tengah dan rekaman sesudahnya tetap jalan; 40 potongan berturut-turut tanpa gagal, memori rata.
+  - **Cara lama juga bisa menjatuhkan app** (2 dari 2 percobaan dengan potongan 0,7 detik; belum pernah terjadi di HP). Di 5 dari 7
+    sambungan potongannya ditutup sebelum suaranya selesai: akhir suaranya hilang, dan sisanya masuk ke potongan berikutnya, yang lalu
+    dimulai tanpa bentuk suara (`One-time muxer creation has already occurred`). Cara baru: 0 dari 41.
+  - Sela cara baru naik sedikit demi sedikit kalau ada suara (0,4 ke 0,9 detik setelah 40 potongan), tanpa suara tidak. Cap waktu
+    suaranya mundur 4 ms per potongan, tepat 32 bingkai di 8.000 Hz: HP virtual mendengar di 44.100 dan merekam di 8.000 Hz. Di HP yang
+    merekam di 48.000 Hz itu paling banyak 0,7 ms per potongan. Belum diukur di HP.
+  - **Masih harus dibuktikan di HP:** apakah sendat di tengah potongan ikut hilang. Caranya: rekam 11 sampai 16 menit sambil
+    mengalirkan `logcat` HP ke komputer, lalu ukur gambarnya (`video_gaps.py`) dan keterlambatan suaranya (baris `AudioEncoder: data
+    timestampUs`).
 - **Pengiriman yang tersendat 3 menit:** satu `claim` menunggu R2 54 detik di server (biasanya 1 sampai 3), lalu satu pengiriman dari HP
   ke R2 menggantung 2 menit, saat internet di tempat itu kehilangan 40 sampai 50% paket. App mengulang sendiri, tidak ada yang hilang.
   Sejak itu server menunggu paling lama 20 detik lalu mengulang (`MEDIA_CLIENT_CONFIG`), masih di dalam 30 detik yang ditunggu app.
