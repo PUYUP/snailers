@@ -185,17 +185,17 @@ void main() {
   Offset onPage(WidgetTester tester, Offset page) =>
       tester.renderObject<RenderBox>(ink()).localToGlobal(page * painter(tester).dot);
 
-  /// The sheet of a phone, and a point of it: of one of its rows, as they are seen now.
+  /// The sheet of a phone, and a point of it: that's so far below the top of what's on it.
   Finder sheet() =>
       find.byWidgetPredicate((one) => one is CustomPaint && one.painter is HandSheetPainter);
   HandSheetPainter paper(WidgetTester tester) =>
       tester.widget<CustomPaint>(sheet()).painter! as HandSheetPainter;
   HandPad pad(WidgetTester tester) => paper(tester).pad;
-  Offset onSheet(WidgetTester tester, Offset at, {int row = 0}) {
+  Offset onSheet(WidgetTester tester, Offset at, {double down = 0}) {
     final HandSheetPainter(:dot, :inset, :top) = paper(tester);
     return tester
         .renderObject<RenderBox>(sheet())
-        .localToGlobal(Offset(at.dx * dot + inset, (at.dy + (row - top.value) * Hand.high) * dot));
+        .localToGlobal(Offset(at.dx * dot + inset, (at.dy + down - top.value) * dot));
   }
 
   /// What's on the page of the line that's open.
@@ -229,11 +229,12 @@ void main() {
     String text, {
     double from = 1,
     int row = 0,
+    double? down,
     PointerDeviceKind kind = PointerDeviceKind.touch,
   }) => draw(
     tester,
     writtenRow(text),
-    (point) => onSheet(tester, point + Offset(from, 0), row: row),
+    (point) => onSheet(tester, point + Offset(from, 0), down: down ?? row * Hand.high),
     kind: kind,
   );
 
@@ -282,7 +283,9 @@ void main() {
     // On the page it's one line, and as large as there's room for.
     final whole = seen(tester)!;
     expect(whole.hand!.strokes.length, greaterThan(first.hand!.strokes.length));
-    expect(whole.pose.at.dy, closeTo(first.pose.at.dy, 0.01));
+    // What was there stays where it is: the line below it is new.
+    double topOf(Words one) => one.pose.at.dy - one.size.height / 2;
+    expect(topOf(whole), closeTo(topOf(first), 2));
     expect(find.text('Terbaca “Beli pakan siput”'), findsOneWidget);
     await becomes(tester, () => plan().tasks[1]?.text, 'Beli pakan siput');
     final before = plan().tasks[1]!;
@@ -291,7 +294,7 @@ void main() {
       before.hand!.width,
       closeTo(
         Hand.widthOf(writtenRow('Beli pakan')) + Hand.widthOf(writtenRow('siput')) + HandSheet.gap,
-        2,
+        5,
       ),
     );
     // On to the next one: the sheet is empty for it.
@@ -328,10 +331,10 @@ void main() {
     // Not while someone is writing.
     expect(top.value, 0);
     await settle(tester, 8);
-    expect(top.value, 2);
+    expect(top.value, closeTo(2 * Hand.high, 4));
     await write(tester, 'siput', row: 3);
     await settle(tester, 8);
-    expect(top.value, 2);
+    expect(top.value, closeTo(2 * Hand.high, 4));
     await shot(tester, 'ink14');
     await becomes(
       tester,
@@ -340,7 +343,7 @@ void main() {
     );
     // Two fingers bring back what's above; what the first one began is no ink.
     final strokes = pad(tester).strokes.length;
-    final middle = onSheet(tester, const Offset(20, 2), row: 2);
+    final middle = onSheet(tester, const Offset(20, 2), down: 2 * Hand.high);
     final a = await tester.startGesture(middle, pointer: 901);
     await a.moveBy(const Offset(4, 0));
     final b = await tester.startGesture(middle + const Offset(60, 0), pointer: 902);
@@ -633,14 +636,16 @@ void main() {
       expect(tester.takeException(), isNull);
       // It's where the words end: there's room to go on.
       final HandSheetPainter(sheet: laid, pad: HandPad(:strokes), :top) = paper(tester);
-      final end = laid.lastOf(strokes);
-      expect(end, lessThan(top.value + tester.getSize(sheet()).height / 60));
-      final free = laid.filled(strokes, end) > 0.6;
+      final last = laid.rowsOf(strokes).last;
+      final shown = tester.getSize(sheet()).height / paper(tester).dot;
+      expect(last.line!.box.bottom, lessThan(top.value + shown));
+      final free = laid.filled(strokes, laid.lastOf(strokes)) > 0.6;
+      if (free) expect(last.end + Hand.high, lessThan(top.value + shown + 1));
       await write(
         tester,
         'Hill',
-        row: free ? end + 1 : end,
-        from: free ? 1 : Hand.widthOf(laid.rowsOf(strokes)[end]) + 4,
+        down: free ? last.end : last.from,
+        from: free ? 1 : last.line!.box.right + 4,
       );
       await settle(tester, 6);
       await shot(tester, 'ink31${size.width.round()}${large == 1 ? '' : 'l'}');

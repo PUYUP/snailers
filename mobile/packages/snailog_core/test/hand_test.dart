@@ -177,7 +177,8 @@ void main() {
       await shelf.putEntry(now);
       leaf = await shelf.read(page);
       expect(words(leaf, 'plan.task.1').pose.scale, 1.2);
-      expect(Hand.same(words(leaf, 'plan.task.1').hand, now.hand), isTrue);
+      // So much larger it's on two lines there: every stroke of it.
+      expect(words(leaf, 'plan.task.1').hand!.strokes, hasLength(now.hand!.strokes.length));
 
       // Typed over on the page: no handwriting any more.
       final typed = await keep(

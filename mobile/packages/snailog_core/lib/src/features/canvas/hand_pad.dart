@@ -58,6 +58,7 @@ class PenCase extends ChangeNotifier {
       _byHand = json['hand'] as bool? ?? startsByHand;
       _hasPen = json['stylus'] == true;
       _withFinger = json['finger'] == true;
+      _letters = (json['letters'] as num?)?.toDouble();
     } on Object {
       // As it was to begin with.
     }
@@ -76,6 +77,7 @@ class PenCase extends ChangeNotifier {
   late bool _byHand = startsByHand;
   bool _hasPen = false;
   bool _withFinger = false;
+  double? _letters;
 
   HandPen get pen => _pen;
   bool get erasing => _erasing;
@@ -91,6 +93,14 @@ class PenCase extends ChangeNotifier {
   /// Unless it's to write as well.
   bool get withFinger => _withFinger;
 
+  /// How high somebody's small letters are on a sheet, in its millimetres; null until that's
+  /// known.
+  double? get letters => _letters;
+  void saw(double high) {
+    _letters = _letters == null ? high : _letters! * 0.7 + high * 0.3;
+    _told();
+  }
+
   void _told() {
     notifyListeners();
     _kept
@@ -102,6 +112,7 @@ class PenCase extends ChangeNotifier {
             'hand': _byHand,
             if (_hasPen) 'stylus': true,
             if (_withFinger) 'finger': true,
+            if (_letters case final high?) 'letters': (high * 100).round() / 100,
           }),
         )
         .ignore();
@@ -518,7 +529,7 @@ class _PadInk {
   }
 }
 
-/// The sheet that's written on with a phone in hand: a few rows of lined paper.
+/// The sheet that's written on with a phone in hand: plain paper.
 class HandSheetPainter extends CustomPainter {
   HandSheetPainter(
     this.pad,
@@ -527,10 +538,9 @@ class HandSheetPainter extends CustomPainter {
     required this.inset,
     required this.top,
     required this.paper,
-    required this.rule,
+    required this.edge,
     required this.hint,
     required this.more,
-    this.lit,
     this.ink = Hand.ink,
     this.solid = false,
     this.seen,
@@ -539,19 +549,16 @@ class HandSheetPainter extends CustomPainter {
   final HandPad pad;
   final HandSheet sheet;
 
-  /// How large one of its millimetres is, and how far its rows are from its sides.
+  /// How large one of its millimetres is, and how far what's written is from its sides.
   final double dot, inset;
 
-  /// The row that's seen first: it can be half of one while it's moved.
+  /// How far down what's seen first is.
   final ValueListenable<double> top;
   final Color paper;
-  final Color rule;
+  final Color edge;
 
-  /// Where nothing is written yet, and where it goes on after a row that's nearly full.
+  /// Where nothing is written yet, and where it goes on after a line that's nearly full.
   final Paragraph hint, more;
-
-  /// Behind the row that was written on last; null where that doesn't matter.
-  final Color? lit;
   final Color ink;
   final bool solid;
   final Color Function(Color color)? seen;
@@ -560,10 +567,8 @@ class HandSheetPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const high = Hand.high;
-    final (strokes, from) = (pad.strokes, top.value);
-    final shown = size.height / (high * dot);
-    final last = sheet.lastOf(strokes);
+    final (strokes, from, shown) = (pad.strokes, top.value, size.height / dot);
+    final end = sheet.endOf(strokes);
     final shape = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(18));
     canvas
       ..save()
@@ -572,55 +577,37 @@ class HandSheetPainter extends CustomPainter {
       ..save()
       ..translate(inset, 0)
       ..scale(dot)
-      ..translate(0, -from * high);
-    final side = inset / dot;
-    if (lit case final lit? when strokes.isNotEmpty) {
-      final row = sheet.rowNow(strokes);
-      canvas.drawRect(
-        Rect.fromLTRB(-side, row * high, size.width / dot, (row + 1) * high),
-        Paint()..color = lit,
-      );
-    }
-    final line = Paint()
-      ..color = rule
-      ..strokeWidth = 1.2 / dot;
-    for (var row = from.floor(); row < from + shown; row++) {
-      final y = row * high + Hand.foot;
-      canvas.drawLine(Offset(0, y), Offset(size.width / dot - 2 * side, y), line);
-    }
+      ..translate(0, -from);
     // Where the pen is now there are no words.
     final now = pad.now;
-    void say(Paragraph words, int row) {
-      if (now != null && now.points.first.dy >= row * high - 3) return;
+    void say(Paragraph words, double middle) {
+      if (now != null && now.points.first.dy >= middle - 10) return;
       canvas
         ..save()
-        ..translate(0, row * high)
+        ..translate(0, middle)
         ..scale(1 / HandBandPainter.fine)
-        ..drawParagraph(
-          words,
-          Offset(HandBandPainter.fine, (high * HandBandPainter.fine - words.height) / 2),
-        )
+        ..drawParagraph(words, Offset(HandBandPainter.fine, -words.height / 2))
         ..restore();
     }
 
     if (strokes.isEmpty) {
-      say(hint, 0);
-    } else if (sheet.filled(strokes, last) > 0.55) {
-      say(more, last + 1);
+      say(hint, Hand.high / 2);
+    } else if (sheet.filled(strokes, sheet.lastOf(strokes)) > 0.55) {
+      say(more, end + math.min(sheet.highOf(strokes), Hand.high) / 2);
     }
     canvas.drawPicture(_ink.settled(strokes));
     if (now != null) _ink.paint(canvas, now);
     canvas.restore();
     // There's more above, or below: how far along it is, at the side.
-    final all = math.max(last + 1.0, from + shown);
-    if (from > 0.02 || last + 1 > from + shown + 0.02) {
+    final all = math.max(end, from + shown);
+    if (from > 0.3 || end > from + shown + 0.3) {
       final (tall, room) = (math.max(18.0, size.height * shown / all), size.height - 16);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(size.width - 7, 8 + (room - tall) * from / (all - shown), 3, tall),
           const Radius.circular(2),
         ),
-        Paint()..color = rule.withValues(alpha: 0.45),
+        Paint()..color = edge.withValues(alpha: 0.45),
       );
     }
     canvas
@@ -629,7 +616,7 @@ class HandSheetPainter extends CustomPainter {
       ..drawRRect(
         shape.deflate(0.6),
         Paint()
-          ..color = rule
+          ..color = edge
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
@@ -641,8 +628,7 @@ class HandSheetPainter extends CustomPainter {
       old.pad != pad ||
       old.dot != dot ||
       old.paper != paper ||
-      old.rule != rule ||
-      old.lit != lit ||
+      old.edge != edge ||
       old.ink != ink ||
       old.hint != hint ||
       old.more != more;
@@ -650,8 +636,14 @@ class HandSheetPainter extends CustomPainter {
 
 /// The line that's written on, lighter than the rest: what's on it is seen through.
 class HandBandPainter extends CustomPainter {
-  HandBandPainter(this.line, this.dot, {required this.pad, required this.color, this.hint})
-    : super(repaint: pad);
+  HandBandPainter(
+    this.line,
+    this.dot, {
+    required this.pad,
+    required this.color,
+    this.hint,
+    this.high = Hand.high,
+  }) : super(repaint: pad);
 
   /// Letters are set so many times as large: too small they aren't set well.
   static const fine = 10.0;
@@ -659,6 +651,9 @@ class HandBandPainter extends CustomPainter {
   final HandPad pad;
   final HandLine line;
   final double dot;
+
+  /// Of all that's written there: it can go on below the line.
+  final double high;
 
   /// Of the band itself; null on dark paper, where it's only a little lighter than that.
   final Color? color;
@@ -674,7 +669,7 @@ class HandBandPainter extends CustomPainter {
     line.over(canvas, () {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTRB(-1.6, 0.25, line.room + 1.2, Hand.high - 0.15),
+          Rect.fromLTRB(-1.6, 0.25, line.room + 1.2, high - 0.15),
           const Radius.circular(1.9),
         ),
         Paint()
@@ -692,7 +687,11 @@ class HandBandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(HandBandPainter old) =>
-      !identical(old.line, line) || old.dot != dot || old.color != color || old.hint != hint;
+      !identical(old.line, line) ||
+      old.dot != dot ||
+      old.high != high ||
+      old.color != color ||
+      old.hint != hint;
 }
 
 /// How near to the tip ink is rubbed out, where a millimetre of the line is [dot] large.

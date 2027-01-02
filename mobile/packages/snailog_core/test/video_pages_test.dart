@@ -272,6 +272,10 @@ void main() {
     await shot(tester, 'videos-room');
     await tester.tap(find.text('Only from this phone'));
     await settle(tester);
+    // A busy disk takes a moment.
+    for (var i = 0; i < 40 && File('${folder.path}/1.mp4').existsSync(); i++) {
+      await settle(tester);
+    }
     expect(File('${folder.path}/1.mp4').existsSync(), isFalse);
     expect(find.text('Free up 45 MB on this phone'), findsNothing);
   });

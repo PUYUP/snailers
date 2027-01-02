@@ -293,19 +293,26 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - **Nama bagian** ("Gaya planner" → "Bagian" → "Nama bagian"): `PlanLook.names`, paling panjang 24 huruf, untuk semua
     halaman planner itu. Hanya bagian yang punya judul di halamannya (`PlanPage.headedOn`). Judul yang digeser atau
     diwarnai sendiri tetap ikut ganti nama (tanda `plan.told.<bagian>`); yang ditulisi sendiri di halamannya tetap.
+  - **Tinggi baris menurut isinya** (`plan_lines.dart`): yang pendek satu baris, yang panjang sebanyak yang dibutuhkan, dan
+    yang berikutnya mulai di bawahnya. Berlaku untuk jadwal dan tugas di halaman hari, minggu, dan tahun, yang diketik maupun
+    ditulis, juga selama menulisnya (`PlanPage.drafting`). Kalau halaman mulai penuh: semua baris sedikit lebih rendah dulu,
+    lalu baris kosong mengalah, baru hurufnya mengecil. Di minggu dan tahun kotak yang ramai meminjam tempat dari yang sepi;
+    yang tetap tidak muat di sana tampil awalnya saja dengan "…". Di kotak bulan tidak ada tempat untuk itu.
   - **Tulisan tangan** (`hand.dart`, `hand_pad.dart`, `hand_sheet.dart`, `planner_ink.dart`, `planner_writing.dart`): jadwal, tugas, dan catatan bisa ditulis dengan jari
     atau pena. Goresannya disimpan di entrinya (`PlanEntry.hand`, `Routine.hand`: per baris, dalam milimeter, baris setinggi
     `Hand.high`), jadi ikut ke himpunan, daftar, kartu Beranda, PDF, dan HP lain. `text` berisi hasil bacanya, untuk pengingat,
     pencarian, dan kotak bulan yang terlalu kecil.
-    - HP: ketuk baris, lalu tulis di lembar bergaris di dasar layar (`planner_writing.dart`), selebar layar, 2 sampai 4 baris
-      (catatan sampai 5; baris 74 dp untuk jari, 60 dp untuk pena). Lembar itu tidak pernah bergeser selama pena menulis; baru
-      kalau baris terakhirnya hampir penuh dan pena berhenti, baris itu naik ke atas. Di halaman di atasnya semua baris langsung
-      disambung jadi satu baris planner yang dikecilkan sampai muat (`HandSheet` di `hand_sheet.dart`). Catatan: baris yang
-      penuh menyambung ke bawahnya, yang pendek tetap ganti baris. Yang disimpan tetap baris planner, jadi bisa dibuka di HP
+    - HP: ketuk baris, lalu tulis di kertas polos di dasar layar (`planner_writing.dart`), selebar layar. Lembar itu tidak
+      pernah bergeser selama pena menulis; baru kalau baris terakhirnya hampir penuh dan pena berhenti, baris itu naik ke atas.
+      Tidak ada garis bantu: goresan mana di baris mana, sebesar apa, dan semiring apa dicari dari tulisannya sendiri (`linesIn`
+      di `hand_lines.dart`), lalu dirapikan ke baris planner. Tesnya memakai 800 lembar karangan (besar, kecil, miring, rapat,
+      titik belakangan). Di halaman di atasnya semua langsung disambung jadi satu entri (`HandSheet` di `hand_sheet.dart`).
+      Catatan: baris yang penuh menyambung ke bawahnya, yang pendek tetap ganti baris. Yang disimpan tetap baris planner, jadi bisa dibuka di HP
       atau tablet mana saja. Alat ada di atas lembarnya, supaya tangan tidak menyenggolnya. Di Android tepi lembar tidak
       dianggap gestur kembali (`Phone.edges`). Jari di halaman hanya menggeser dan memilih baris.
     - Tablet: pena langsung menulis di halaman, jari menggeser (bisa diganti), dan kalau rebah ada dua hari berdampingan.
-      Tulisan yang sampai ke ujung baris bergeser ke kiri. Dua jari selalu menggeser dan memperbesar.
+      Tulisan yang sampai ke ujung baris bergeser ke kiri, dan baru dibagi ke beberapa baris setelah pena pindah. Menulis di
+      beberapa baris sekaligus di tablet dikerjakan untuk rilis tablet. Dua jari selalu menggeser dan memperbesar.
     - Baris kosong dibuka dengan cara yang dipakai terakhir (`PenCase.byHand`). Tinta di atas huruf menggantikannya, dan
       sebaliknya, dengan "Batalkan". Goresan di luar baris tetap coretan (`Ink`) di halaman itu: tidak dibaca, bukan tugas.
     - Dibaca HP sendiri lewat saluran `snailog/hand` (`hand_reader.dart`): Android `HandReading.kt` (ML Kit, sekitar 20 MB per

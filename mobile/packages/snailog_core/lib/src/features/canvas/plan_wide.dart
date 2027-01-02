@@ -79,9 +79,19 @@ extension Wide on PlanPage {
     }
     final last = notes || few && habits.isNotEmpty;
     final high = (bottom - _top + 7) / 4;
+    double needed(int index) => _needed(index, wide, whole: _isWhole, sign: _hourOf) + 26;
+    final highs = [
+      ..._sharedOut(List.filled(4, high), [for (var index = 0; index < 4; index++) needed(index)]),
+      ..._sharedOut(
+        [high, high, last ? high : high * 2],
+        [for (var index = 4; index < 7; index++) needed(index)],
+      ),
+    ];
+    final down = [0.0, 0.0];
     for (final (index, day) in days.indexed) {
-      final (x, y) = (index < 4 ? _left : right, _top + index % 4 * high);
-      _dayBox(index, day, x, y, wide, (index == 6 && !last ? 2 : 1) * high - 7);
+      final side = index ~/ 4;
+      _dayBox(index, day, side == 0 ? _left : right, _top + down[side], wide, highs[index] - 7);
+      down[side] += highs[index];
     }
     final y = _top + 3 * high;
     if (few && habits.isNotEmpty) {
@@ -91,6 +101,60 @@ extension Wide on PlanPage {
     }
   }
 
+  /// How high the rows are of what's planned on the day at [index], and one to write on.
+  double _needed(
+    int index,
+    double wide, {
+    required bool whole,
+    required (String, String) Function(PlanEntry one) sign,
+    bool alone = false,
+  }) {
+    const row = 17.0;
+    if (index >= days.length) return 0;
+    final others = alone ? const <(GatheredPlanner, DayPlan)>[] : _others(index);
+    return _rowsIn(
+      _slotOf(index),
+      days[index],
+      others,
+      wide,
+      whole: whole,
+      sign: sign,
+    ).fold(row, (sum, one) => sum + _highOf(_settingOf(one.said, row), row));
+  }
+
+  /// [highs] of boxes below each other. Where more is planned than goes in one of them, by what
+  /// each [needs], it gets what the others can do without.
+  static List<double> _sharedOut(List<double> highs, List<double> needs) {
+    final wants = [for (final (at, high) in highs.indexed) math.max(0.0, needs[at] - high)];
+    final spares = [
+      for (final (at, high) in highs.indexed)
+        math.max(0.0, high - math.max(needs[at], high * 0.72)),
+    ];
+    final (want, spare) = (wants.fold(0.0, (a, b) => a + b), spares.fold(0.0, (a, b) => a + b));
+    final moved = math.min(want, spare);
+    if (moved < 1) return highs;
+    return [
+      for (final (at, high) in highs.indexed)
+        high + wants[at] / want * moved - spares[at] / spare * moved,
+    ];
+  }
+
+  List<(GatheredPlanner, DayPlan)> _others(int index) => [
+    for (final one in gathered)
+      if (index < one.days.length) (one, one.days[index]),
+  ];
+
+  /// Whether everything in this week begins on the hour.
+  bool get _isWhole => [
+    ...days,
+    for (final one in gathered) ...one.days,
+  ].every((day) => day.plans.every((one) => (one.begins ?? 0) % 60 == 0));
+
+  (String, String) _hourOf(PlanEntry one) => (
+    PlanPage.slotOf(one.begins ?? 0),
+    _isWhole ? '${(one.begins ?? 0) ~/ 60}'.padLeft(2, '0') : clockTime(one.begins ?? 0),
+  );
+
   void _smallNotes(double left, double right, double top, double bottom) {
     _heading(PlanSection.note, left + 5, top + 8.5, right - left - 10, 14);
     _lined(left, right, top + 20, bottom, 17);
@@ -99,32 +163,73 @@ extension Wide on PlanPage {
   /// One day of a week: what has an hour, what's to be done, and lines to write on.
   void _dayBox(int index, DayPlan day, double x, double y, double wide, double high) {
     final slot = _slotOf(index);
-    final others = [for (final one in gathered) (one, one.days[index])];
+    final others = _others(index);
     final name = '${weekdayNames[day.day.weekday - 1]} ${day.day.day}';
     final moods = _moodsOf(day, others);
     final taken = Gathering._moodsWide(moods.length, _weekMood, 66);
     _label('${_mark}when.$slot', name, x + 5, y + 8.5, wide - 18.5 - taken, 14);
     _feelings(slot, moods, Offset(x + wide - 8, y + 8.5), _weekMood, 66);
-    final whole = [
-      ...days,
-      for (final one in gathered) ...one.days,
-    ].every((day) => day.plans.every((one) => (one.begins ?? 0) % 60 == 0));
-    _rows(
-      slot,
-      day,
-      others,
-      (x, y + 19, wide, high - 19),
-      whole: whole,
-      sign: (one) => (
-        PlanPage.slotOf(one.begins ?? 0),
-        whole ? '${(one.begins ?? 0) ~/ 60}'.padLeft(2, '0') : clockTime(one.begins ?? 0),
-      ),
-    );
+    _rows(slot, day, others, (x, y + 19, wide, high - 19), whole: _isWhole, sign: _hourOf);
   }
 
-  /// What's planned on [day], and on it in [others], in a box of its own: a row for each, and then
-  /// those to write on. [sign] is what's in front of something with an hour, and how its row is
-  /// called.
+  /// What's planned on [day], and on it in [others], each to have a row that's [wide]: those with
+  /// an hour first, and what's written here before what's gathered, for where there's no room for
+  /// all. [sign] is what's in front of something with an hour, and how its row is called.
+  List<_Row> _rowsIn(
+    String slot,
+    DayPlan day,
+    List<(GatheredPlanner, DayPlan)> others,
+    double wide, {
+    required bool whole,
+    required (String, String) Function(PlanEntry one) sign,
+  }) {
+    final seen = <String, int>{};
+    _Row row(PlanEntry one, GatheredPlanner? its, [int? at]) {
+      final isPlan = one.kind == PlanKind.plan;
+      final (place, text) = isPlan ? sign(one) : ('$at', '');
+      var own = its == null ? '$slot-$place' : '$slot-${its.key}-$place';
+      if (isPlan) {
+        final times = seen[own] = (seen[own] ?? 0) + 1;
+        if (times > 1) own = '${own}_$times';
+      }
+      final rings = its == null && one.remind != null;
+      return (
+        own: own,
+        hour: text,
+        place: at,
+        entry: one,
+        its: its,
+        said: _saidOf(
+          '$_mark${its == null ? '' : _got}${isPlan ? 'say' : 'task'}.$own',
+          one,
+          isPlan
+              ? (row) => wide - _hourWide(row, whole: whole) - 3 - (rings ? 13 : 0)
+              : (row) => wide - _boxWide(row) - 5,
+        ),
+      );
+    }
+
+    return [
+      for (final one in day.plans) row(one, null),
+      for (final MapEntry(:key, :value) in day.tasks.entries) row(value, null, key),
+      for (final (one, from) in <(PlanEntry, GatheredPlanner?)>[
+        if (sections.contains(PlanSection.plan))
+          for (final (from, its) in others)
+            for (final one in its.plans) (one, from),
+      ]..sort(_byHour))
+        row(one, from),
+      if (sections.contains(PlanSection.task))
+        for (final (from, its) in others)
+          for (final MapEntry(:key, :value) in its.tasks.entries) row(value, from, key),
+    ];
+  }
+
+  static double _hourWide(double row, {required bool whole}) =>
+      (whole ? 23.0 : 40.0) * math.max(0.6, PlanPage._lettersIn(row) / 18);
+  static double _boxWide(double row) => math.min(15, row * 0.72);
+
+  /// What's planned on [day], and on it in [others], in a box of its own: as many lines for each as
+  /// it takes, and then those to write on.
   void _rows(
     String slot,
     DayPlan day,
@@ -136,142 +241,154 @@ extension Wide on PlanPage {
   }) {
     final (x, from, wide, room) = box;
     final writes = sections.contains(PlanSection.task);
-    final gotPlans = [
-      if (sections.contains(PlanSection.plan))
-        for (final (from, its) in others)
-          for (final one in its.plans) (one, from),
-    ]..sort(_byHour);
-    final gotTasks = [
-      if (writes)
-        for (final (from, its) in others)
-          for (final MapEntry(:key, :value) in its.tasks.entries) (key, value, from),
-    ];
-    final own = day.plans.length + day.tasks.length;
-    final all = own + gotPlans.length + gotTasks.length;
+    final all = _rowsIn(slot, day, others, wide, whole: whole, sign: sign);
     final most = math.max(least, room ~/ 11);
-    final shown = all > most ? most - 1 : all;
-    final hidden = all - shown;
-    // Always one to write in, as long as there's room.
-    final count = math.min(most, math.max(math.max(least, room ~/ 19), all + 1));
-    final row = math.min(21.0, room / count);
-    final letters = PlanPage._lettersIn(row);
-    final hour = (whole ? 23.0 : 40.0) * math.max(0.6, letters / 18);
-    final seen = <String, int>{};
-    var line = 0;
-    double next() => from + row * line++;
-    // What's written here comes first when there's no room for all.
-    final plans = <(PlanEntry, GatheredPlanner?)>[
-      for (final one in day.plans.take(shown)) (one, null),
-      ...gotPlans.take(math.max(0, shown - own)),
+    final hidden = all.length > most ? all.length - most + 1 : 0;
+    final shown = all.take(all.length - hidden);
+    final rows = [
+      ...shown.where((one) => one.entry.kind == PlanKind.plan),
+      ...shown.where((one) => one.entry.kind != PlanKind.plan),
     ];
-    if (gotPlans.isNotEmpty) plans.sort(_byHour);
-    for (final (one, its) in plans) {
-      final y = next();
-      final (place, text) = sign(one);
-      final name = its == null ? '$slot-$place' : '$slot-${its.key}-$place';
-      final times = seen[name] = (seen[name] ?? 0) + 1;
-      final own = '$name${times == 1 ? '' : '_$times'}';
+    if (others.isNotEmpty) {
+      final plans = rows.where((one) => one.entry.kind == PlanKind.plan).toList()
+        ..sort((a, b) => _byHour((a.entry, a.its), (b.entry, b.its)));
+      rows.setRange(0, plans.length, plans);
+    }
+    // Always one to write in, as long as there's room.
+    final count = math.min(most, math.max(math.max(least, room ~/ 19), all.length + 1));
+    final free = _saidOf('', null, (_) => wide);
+    final (row: high, bare: _, :sets) = _shared(
+      [for (final one in rows) one.said, if (count > rows.length) free],
+      room,
+      most: math.min(21, room / count),
+      well: 13,
+      least: 13,
+      bends: 1,
+    );
+    final letters = PlanPage._lettersIn(high);
+    var y = from;
+    for (final (index, (:own, :hour, :place, :entry, :its, :said)) in rows.indexed) {
+      final set = sets[index];
       final got = its == null ? '' : _got;
-      _rule('${got}rule', own, x, x + wide, y + row);
-      _put(
-        _words(
-          '$_mark${got}hour.$own',
-          text,
-          x: x,
-          y: y + row / 2,
-          w: hour,
-          letters: letters,
-          ink: _colorOf(its),
-        ),
-      );
-      final rings = its == null && one.remind != null;
-      final words = _short(
-        '$_mark${got}say.$own',
-        one.text,
-        x: x + hour + 3,
-        y: y + 0.5,
-        w: wide - hour - 3 - (rings ? 13 : 0),
-        h: row - 1,
-        letters: letters,
-        ink: _inkOf(its),
-        hand: one.hand,
-        solid: its != null,
-      );
+      final isPlan = entry.kind == PlanKind.plan;
+      final bottom = y + _highOf(set, high);
+      _rule('$got${isPlan ? 'rule' : 'line'}', own, x, x + wide, bottom);
+      final double left;
+      if (isPlan) {
+        final hourly = _hourWide(high, whole: whole);
+        left = hourly + 3;
+        _put(
+          _words(
+            '$_mark${got}hour.$own',
+            hour,
+            x: x,
+            y: y + high / 2,
+            w: hourly,
+            letters: letters,
+            ink: _colorOf(its),
+          ),
+        );
+      } else {
+        final side = _boxWide(high);
+        left = side + 5;
+        final at = Offset(x + side / 2 + 0.5, y + high / 2);
+        _box(own, at, side, said.id, entry, wide: 0.6, its: its);
+      }
+      final words = set.lines > 1
+          ? _onRows(
+              said,
+              set,
+              x: x + left,
+              y: y,
+              row: high,
+              least: 0.85,
+              cut: true,
+              ink: _inkOf(its),
+              solid: its != null,
+            )
+          : _short(
+              said.id,
+              said.text,
+              x: x + left,
+              y: y + 0.5,
+              w: said.room(high),
+              h: high - 1,
+              letters: letters,
+              ink: _inkOf(its),
+              hand: said.hand,
+              solid: its != null,
+            );
       if (its == null) {
         _say(
           words,
-          PlanSpot(PlanKind.plan, entry: one, begins: one.begins ?? 0, day: one.day),
-          row,
+          PlanSpot(
+            entry.kind,
+            entry: entry,
+            begins: isPlan ? entry.begins ?? 0 : null,
+            place: place,
+            day: entry.day,
+          ),
+          high,
+          _laidAs(said, set, high),
         );
       } else {
         _put(words);
-        for (final role in ['rule', 'hour', 'say']) {
-          origins['$_mark$got$role.$own'] = Gathering._from(its, one.day, entry: one);
+        for (final role in isPlan ? const ['rule', 'hour', 'say'] : _taskRoles) {
+          origins['$_mark$got$role.$own'] = Gathering._from(its, entry.day, entry: entry);
         }
       }
-      if (rings) {
+      if (isPlan && its == null && entry.remind != null) {
         _put(
           _icon(
             '${_mark}bell.$own',
             'bell',
-            at: Offset(x + wide - 5.5, y + row / 2),
-            side: math.min(11, row * 0.7),
+            at: Offset(x + wide - 5.5, y + high / 2),
+            side: math.min(11, high * 0.7),
             color: _main,
           ),
         );
       }
+      y = bottom;
     }
-    final after = day.tasks.keys.fold(-1, math.max) + 1;
-    for (final (place, entry, its) in <(int, PlanEntry?, GatheredPlanner?)>[
-      for (final MapEntry(:key, :value) in day.tasks.entries.take(
-        math.max(0, shown - day.plans.length),
-      ))
-        (key, value, null),
-      ...gotTasks.take(math.max(0, shown - own - gotPlans.length)),
-      if (writes && hidden == 0)
-        for (var free = after, left = count - shown; left > 0; free++, left--)
-          if (_lineAt(PlanKind.task, '$slot-$free') != false) (free, null, null),
-    ]) {
-      final y = next();
-      final got = its == null ? '' : _got;
-      final own = its == null ? '$slot-$place' : '$slot-${its.key}-$place';
-      final box = math.min(15.0, row * 0.72);
-      final at = Offset(x + box / 2 + 0.5, y + row / 2);
-      _rule('${got}line', own, x, x + wide, y + row);
-      _box(own, at, box, '$_mark${got}task.$own', entry, wide: 0.6, its: its);
-      final words = _short(
-        '$_mark${got}task.$own',
-        entry?.text ?? '',
-        x: x + box + 5,
-        y: y + 0.5,
-        w: wide - box - 5,
-        h: row - 1,
-        letters: letters,
-        ink: _inkOf(its),
-        hand: entry?.hand,
-        solid: its != null,
-      );
-      if (its == null) {
+    if (hidden > 0) return _more(slot, hidden, x, y + high / 2, wide, letters);
+    // What's left is to write on.
+    final left = math.min(count - rows.length, ((from + room - y) / high + 0.01).floor());
+    if (writes) {
+      final after = day.tasks.keys.fold(-1, math.max) + 1;
+      final side = _boxWide(high);
+      for (final place in [
+        for (var place = after; place < after + left; place++)
+          if (_lineAt(PlanKind.task, '$slot-$place') != false) place,
+      ]) {
+        final own = '$slot-$place';
+        final said = _saidOf('${_mark}task.$own', null, (row) => wide - _boxWide(row) - 5);
+        _rule('line', own, x, x + wide, y + high);
+        _box(own, Offset(x + side / 2 + 0.5, y + high / 2), side, said.id, null, wide: 0.6);
         _say(
-          words,
-          PlanSpot(PlanKind.task, entry: entry, place: place, day: entry?.day ?? day.day),
-          row,
+          _short(
+            said.id,
+            '',
+            x: x + side + 5,
+            y: y + 0.5,
+            w: said.room(high),
+            h: high - 1,
+            letters: letters,
+            ink: _ink,
+          ),
+          PlanSpot(PlanKind.task, place: place, day: day.day),
+          high,
+          _laidAs(said, (size: 0, apart: 0, lines: 1), high),
         );
-      } else {
-        _put(words);
-        for (final role in ['line', 'box', 'tick', 'task']) {
-          origins['$_mark$got$role.$own'] = Gathering._from(its, entry!.day, entry: entry);
-        }
+        y += high;
       }
+      return;
     }
-    if (hidden > 0) {
-      _more(slot, hidden, x, next() + row / 2, wide, letters);
-    } else if (!writes) {
-      for (var free = 0; line < count; free++) {
-        _rule('rule', '$slot-free$free', x, x + wide, next() + row);
-      }
+    for (var free = 0; free < left; free++) {
+      _rule('rule', '$slot-free$free', x, x + wide, y += high);
     }
   }
+
+  static const _taskRoles = ['line', 'box', 'tick', 'task'];
 
   /// By the clock; what was there first stays in front of what's at the same time.
   static int _byHour((PlanEntry, GatheredPlanner?) a, (PlanEntry, GatheredPlanner?) b) {
@@ -775,3 +892,14 @@ extension Wide on PlanPage {
     ], size: fresh.size);
   }
 }
+
+/// Something that has a row of its own in the box of a day or a month: [own] is the end of its
+/// names, and [its] the planner it's gathered from.
+typedef _Row = ({
+  String own,
+  String hour,
+  int? place,
+  PlanEntry entry,
+  GatheredPlanner? its,
+  _Said said,
+});

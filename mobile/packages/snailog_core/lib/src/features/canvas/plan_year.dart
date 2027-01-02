@@ -24,16 +24,20 @@ extension Yearly on PlanPage {
       bottom -= high + 7;
     }
     const wide = (_right - _left - _gap * (_across - 1)) / _across;
-    final high = (bottom - Wide._top + 7) / (12 / _across);
+    const rows = 12 ~/ _across;
+    final highs = Wide._sharedOut(List.filled(rows, (bottom - Wide._top + 7) / rows), [
+      for (var row = 0; row < rows; row++)
+        [
+          for (var index = row * _across; index < (row + 1) * _across; index++)
+            _needed(index, wide, whole: true, sign: _dayOf, alone: true) +
+                (_sumsOf(index).isEmpty ? 25 : 35),
+        ].reduce(math.max),
+    ]);
+    var y = Wide._top;
     for (final (index, month) in days.indexed) {
-      _monthBox(
-        index,
-        month,
-        _left + index % _across * (wide + _gap),
-        Wide._top + index ~/ _across * high,
-        wide,
-        high - 7,
-      );
+      final high = highs[index ~/ _across];
+      _monthBox(index, month, _left + index % _across * (wide + _gap), y, wide, high - 7);
+      if (index % _across == _across - 1) y += high;
     }
   }
 
@@ -60,29 +64,24 @@ extension Yearly on PlanPage {
     );
     _feelings(slot, moods, Offset(x + wide - 7, y + 8), _yearMood, 44);
     var room = high - 18;
-    final sums = [
-      if (sections.contains(PlanSection.plan) || sections.contains(PlanSection.task))
-        for (final one in gathered)
-          if (one.months[index].planned > 0) one,
-    ]..sort((a, b) => b.months[index].planned - a.months[index].planned);
+    final sums = _sumsOf(index);
     if (sums.isNotEmpty) {
       room -= 10;
       _planned(index, sums, x, y + high - 4.5, wide);
     }
-    _rows(
-      slot,
-      month,
-      const [],
-      (x, y + 18, wide, room),
-      whole: true,
-      least: 2,
-      // Which day it's on: there's no room for the hour.
-      sign: (one) => (
-        '${'${one.day.day}'.padLeft(2, '0')}_${PlanPage.slotOf(one.begins ?? 0)}',
-        '${one.day.day}',
-      ),
-    );
+    _rows(slot, month, const [], (x, y + 18, wide, room), whole: true, least: 2, sign: _dayOf);
   }
+
+  /// Which day it's on: there's no room for the hour.
+  static (String, String) _dayOf(PlanEntry one) =>
+      ('${'${one.day.day}'.padLeft(2, '0')}_${PlanPage.slotOf(one.begins ?? 0)}', '${one.day.day}');
+
+  /// The planners with something planned in the month at [index], the fullest first.
+  List<GatheredPlanner> _sumsOf(int index) => [
+    if (sections.contains(PlanSection.plan) || sections.contains(PlanSection.task))
+      for (final one in gathered)
+        if (one.months[index].planned > 0) one,
+  ]..sort((a, b) => b.months[index].planned - a.months[index].planned);
 
   /// How much there was to do in a month in each of [sums], beside each other: as many as there's
   /// room for, the fullest first.

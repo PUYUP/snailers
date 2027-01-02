@@ -109,7 +109,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
       all.add((day: day, out: out, leaf: leaf));
     }
     setState(() {
-      _seen = all.first;
+      _seen = _roomy(all.first);
       _other = two ? all.last : null;
     });
     final fonts = {
@@ -294,12 +294,38 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
           after?.call();
           if (identical(_finishing, work)) _finishing = null;
           _again();
+          // There was room for something that isn't said after all.
+          if (_slot == null && _finishing == null && mounted && _seen?.out.draft != null) {
+            unawaited(_look());
+          }
         });
     return _finishing = work;
   }
 
   /// Somebody said that what's typed is how it's to be, not only closed the line.
   bool _sure = false;
+
+  /// [seen] with as many lines for what's being written now as that takes: what's below it makes
+  /// room. On a tablet, where the pen is on the page itself, nothing moves until it's put away.
+  _DaySeen _roomy(_DaySeen seen) {
+    final (slot, open) = (_slot, _onHand);
+    if (slot == null || seen.day != _day) return seen;
+    final ink = open == null ? null : _inkOf(open);
+    final out = seen.out.drafting((
+      slot: slot,
+      text: open == null ? _typing.text.trim() : open.typed,
+      hand: ink,
+      lines: open == null || !_tablet ? null : open.lines,
+    ));
+    return identical(out, seen.out) ? seen : (day: seen.day, out: out, leaf: out.over(seen.leaf));
+  }
+
+  void _typed() {
+    final seen = _seen;
+    if (_slot == null || _onHand != null || seen == null) return;
+    final now = _roomy(seen);
+    if (!identical(now, seen)) _again(() => _seen = now);
+  }
 
   /// A note can be long: it's written on a page of its own.
   Future<void> _writeNote() async {
@@ -1324,21 +1350,28 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
         out.written[slot];
   }
 
-  /// What's written looks as it will on the page, and is where it will be.
+  /// What's written looks as it will on the page, and is where it will be: also when that's on
+  /// more lines than one.
   Widget _field(Words words, double scale) {
     final Words(:style, :pose, size: box) = words;
     final letters = style.size * pose.scale * scale;
     final wide = box.width * pose.scale * scale;
+    final apart = style.size * style.rows;
+    final isOne = box.height < apart * 1.5;
+    final high = isOne ? 1.2 : style.rows;
     final face = fontStyle(
       style.font,
       bold: style.bold,
-    ).copyWith(fontSize: letters, height: 1.2, color: style.color);
+    ).copyWith(fontSize: letters, height: high, color: style.color);
+    final first = pose.outside(Offset(0, isOne ? 0 : (apart - box.height) / 2));
     return Positioned(
-      left: pose.at.dx * scale - wide / 2 - 4,
-      top: pose.at.dy * scale - letters * 0.6 - 4,
+      left: first.dx * scale - wide / 2 - 4,
+      top: first.dy * scale - letters * high / 2 - 4,
       width: wide + 8,
       child: Transform.rotate(
         angle: pose.turn,
+        alignment: Alignment.topCenter,
+        origin: Offset(0, letters * high / 2 + 4),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.22),
@@ -1357,6 +1390,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                 strutStyle: StrutStyle.fromTextStyle(face, forceStrutHeight: true),
                 textAlign: style.align,
                 maxLength: 500,
+                maxLines: null,
+                keyboardType: TextInputType.text,
+                inputFormatters: [FilteringTextInputFormatter.singleLineFormatter],
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
                 cursorColor: Theme.of(context).colorScheme.primary,
@@ -1371,6 +1407,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                     ),
+                onChanged: (_) => _typed(),
                 // Or the keyboard goes away and comes back.
                 onEditingComplete: () {},
                 onSubmitted: (_) {

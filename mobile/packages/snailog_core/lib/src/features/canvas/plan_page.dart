@@ -18,6 +18,7 @@ import 'shelf.dart';
 import 'things.dart';
 
 part 'plan_gather.dart';
+part 'plan_lines.dart';
 part 'plan_wide.dart';
 part 'plan_year.dart';
 
@@ -195,6 +196,7 @@ class PlanPage {
     Map<String, Hand> pens = const {},
     Set<PlanSection> also = const {},
     bool strict = false,
+    this.draft,
   }) : pens = look.penned ? pens : const {},
        sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(days)} {
     _build();
@@ -228,6 +230,9 @@ class PlanPage {
 
   /// What was written once, by [Penned.keyOf]: days, months, headings and figures.
   final Map<String, Hand> pens;
+
+  /// What someone is writing on it now.
+  final PlanDraft? draft;
 
   /// A line that's on a page ([there]) or not, whatever the look says. [slot] is the end of the
   /// names of what's in it.
@@ -544,6 +549,7 @@ class PlanPage {
     bool label = false,
     Hand? hand,
     double? row,
+    int lines = 1,
   }) {
     final chosen = switch (_pattern[everyOne(id)]) {
       final Words one => one,
@@ -563,6 +569,7 @@ class PlanPage {
         ink: ink ?? (label ? inkOn(look.soft) : _ink),
         align: align,
         label: label,
+        lines: lines,
       );
     }
     var style =
@@ -604,8 +611,9 @@ class PlanPage {
     );
   }
 
-  /// What's written by hand on a line that's [row] high, its middle at [y]; or with no [hand] the
-  /// line that can be written on. [chosen] is how all of its kind look.
+  /// What's written by hand on a line that's [row] high, its middle at [y], and on the next of the
+  /// [lines] it has; or with no [hand] the line that can be written on. [chosen] is how all of its
+  /// kind look.
   Words _inkWords(
     String id,
     String text,
@@ -618,6 +626,7 @@ class PlanPage {
     required Color ink,
     TextAlign align = TextAlign.left,
     bool label = false,
+    int lines = 1,
   }) {
     final style =
         chosen?.style ??
@@ -634,14 +643,21 @@ class PlanPage {
       final Words one => math.min(_inkSize(one), fits * 1.25),
       _ => fits,
     };
-    final room = w / (chosen?.pose.scale ?? 1) * _unit;
+    final times = chosen?.pose.scale ?? 1;
+    final room = w / times * _unit;
     final (hand: shown, :scale) = hand == null || label || id == noteId
         ? (hand: hand, scale: 1.0)
-        : hand.folded(room / (wanted * Hand.tall / Hand.high));
+        : _onLinesOf(hand, room / (wanted * Hand.tall / Hand.high), lines);
     final now = style.copyWith(
       size: _round(wanted * scale),
-      rows: label ? 1.2 : _round(Hand.tall / scale / (shown?.rows.length ?? 1)),
+      rows: label
+          ? 1.2
+          : lines > 1
+          ? _round(Hand.tall * Lines.inkApart / scale)
+          : _round(Hand.tall / scale / (shown?.rows.length ?? 1)),
     );
+    final high = now.size * now.rows;
+    final below = lines > 1 ? ((shown?.rows.length ?? 1) - 1) * high * times / 2 : 0.0;
     return Words(
       id: id,
       text: text,
@@ -649,14 +665,19 @@ class PlanPage {
       hand: shown == null ? null : _seen(shown),
       fitted: false,
       pose: Pose(
-        Offset((x + w / 2) * _unit, y * _unit),
+        Offset((x + w / 2) * _unit, y * _unit + below),
         turn: chosen?.pose.turn ?? 0,
-        scale: chosen?.pose.scale ?? 1,
+        scale: times,
       ),
-      size: Size(room, now.size * now.rows * (id == noteId ? 1 : shown?.rows.length ?? 1)),
+      size: Size(room, high * (id == noteId ? 1 : shown?.rows.length ?? 1)),
       printed: true,
     );
   }
+
+  /// One line of [hand] on the [lines] it has; on a single one what's far too long for that is over
+  /// rows that are closer together.
+  static ({Hand hand, double scale}) _onLinesOf(Hand hand, double room, int lines) =>
+      lines > 1 ? hand.spread(room, lines) : hand.folded(room);
 
   /// The letters of [one] if they're written by hand: each font has its own idea of how large that
   /// is.
@@ -837,8 +858,9 @@ class PlanPage {
     }
   }
 
-  /// [words] as they are on the page, on a line that's [row] high.
-  void _say(Words words, PlanSpot spot, double row) {
+  /// [words] as they are on the page, on a line that's [row] high. [on] is how they were set out,
+  /// where what's long has more than that.
+  void _say(Words words, PlanSpot spot, double row, [_Laid? on]) {
     // One can be set out otherwise: where nothing's written yet, that's known as well.
     final placed = switch (_set ? _pattern[words.id] : null) {
       final Words one => _content(_flowed(one, words), words) as Words,
@@ -847,11 +869,25 @@ class PlanPage {
     spots[words.id] = spot;
     written[words.id] = placed;
     _highs[words.id] = row * _unit / words.pose.scale;
+    if (on != null) _laid[words.id] = on;
     if (words.text.isNotEmpty || words.hand != null) _put(words);
   }
 
   /// How high the lines are that can be written on; in a month there's no room for that.
   final Map<String, double> _highs = {};
+
+  /// How those were set out that can have more lines than one.
+  final Map<String, _Laid> _laid = {};
+
+  /// How many lines [slot] has on this page; those of a note are in [noteRows].
+  int linesOf(String slot) => _laid[slot]?.lines ?? 1;
+
+  /// How high what [slot] has on the page is, for a line of [Hand.high].
+  double tallOf(String slot) => switch (_laid[slot]) {
+    (:final lines, :final apart, :final row, needs: _, room: _) =>
+      Hand.high * (1 + (lines - 1) * apart / row),
+    null => Hand.high,
+  };
 
   /// The line called [slot] for someone to write on by hand, if there is one: where [now] is, the
   /// words that are there on this page, or else where they would be.
@@ -863,43 +899,54 @@ class PlanPage {
     final times = _inkSize(own) / _inkSize(written[slot]!);
     final all = slot == noteId ? math.max(rows, noteRows) : 1;
     final row = high * times * (slot == noteId ? math.min(1, noteRows / all) : 1);
-    return _asHigh(
+    final line = _asHigh(
       own.changed(hand: () => null),
       own.style.copyWith(size: row / Hand.tall, rows: Hand.tall),
       rows: all,
     );
+    final down = slot == noteId ? 0.0 : _firstOf(own, row);
+    return down == 0 ? line : line.changed(pose: _lower(own.pose, down));
   }
+
+  /// How far the first line of [own] is from its middle; lines are [row] high.
+  static double _firstOf(Words own, double row) =>
+      own.size.height <= row * 1.05 ? 0 : (own.style.size * own.style.rows - own.size.height) / 2;
+
+  static Pose _lower(Pose pose, double by) =>
+      Pose(pose.outside(Offset(0, by)), turn: pose.turn, scale: pose.scale);
 
   /// That line with [hand] on it, as it will be on the page.
   Words? inkAt(String slot, Hand hand, {Words? now}) {
     final line = lineAt(slot, now: now, rows: hand.rows.length);
     if (line == null) return null;
-    final style = line.style;
-    final (hand: shown, :scale) = slot == noteId
-        ? (hand: hand, scale: 1.0)
-        : hand.folded(line.size.width / (style.size * Hand.tall / Hand.high));
+    final Words(:style) = line;
+    if (slot == noteId) return line.changed(hand: () => _seen(hand));
+    final lines = linesOf(slot);
+    final (hand: shown, :scale) = _onLinesOf(
+      hand,
+      line.size.width / (style.size * Hand.tall / Hand.high),
+      lines,
+    );
+    final rows = shown.rows.length;
+    final own = style.copyWith(
+      size: style.size * scale,
+      rows: lines > 1 ? Hand.tall * Lines.inkApart / scale : style.rows / scale / rows,
+    );
+    final high = own.size * own.rows;
     return line.changed(
       hand: () => _seen(shown),
-      style: style.copyWith(
-        size: style.size * scale,
-        rows: slot == noteId ? null : style.rows / scale / shown.rows.length,
-      ),
+      style: own,
+      size: Size(line.size.width, high * rows),
+      pose: lines > 1 ? _lower(line.pose, high * (rows - 1) / 2) : null,
     );
   }
 
   /// The line for letters, where [now] is: as large as they are on the page.
   Words? typedAt(String slot, Words now) {
-    final own = written[slot];
-    if (now.hand == null || own == null) return now;
-    final font = now.style.copyWith(
-      size: _inkSize(now) * (now.hand!.rows.length > 1 ? 1.4 : 1) * _factor(now.style.font),
-      rows: 1.2,
-    );
-    return now.changed(
-      hand: () => null,
-      style: font,
-      size: Size(now.size.width, font.size * font.rows),
-    );
+    final line = now.hand == null ? null : lineAt(slot, now: now);
+    if (line == null) return now;
+    final font = line.style.copyWith(size: line.style.size * _factor(now.style.font), rows: 1.2);
+    return line.changed(style: font, size: Size(line.size.width, font.size * font.rows));
   }
 
   /// [color] as it can be seen on this paper, for ink.
@@ -994,7 +1041,7 @@ class PlanPage {
     final written = !notes
         ? 0.0
         : tasks
-        ? 27 + 27.0 * ((room - 27 - 4 * 27 - 12 - 27) ~/ 27).clamp(2, 8)
+        ? 27 + 27.0 * ((room - 27 - 4 * 27 - _longer(from, 27) - 12 - 27) ~/ 27).clamp(2, 8)
         : room;
     if (notes) room -= written + 12;
     var y = top;
@@ -1140,7 +1187,7 @@ class PlanPage {
       for (final at in _addedHours)
         if (!exactly.contains(at)) at,
     };
-    var bare = [
+    var empty = [
       ...added,
       for (final hour in look.hours)
         if (!taken.contains(hour ~/ 60) &&
@@ -1150,71 +1197,128 @@ class PlanPage {
     ];
     // Empty ones make room first.
     final room = math.max(0, mostRows - plan.plans.length);
-    if (bare.length > room) bare = bare.sublist(0, room);
+    if (empty.length > room) empty = empty.sublist(0, room);
     final shown = plan.plans.take(mostRows);
     more += plan.plans.length - shown.length;
-    final rows = <(int, PlanEntry?)>[
+    final all = <(int, PlanEntry?)>[
       for (final one in shown) (one.begins ?? 0, one),
-      for (final hour in bare) (hour, null),
+      for (final hour in empty) (hour, null),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
-    if (rows.isEmpty) return;
-    final from = top + 27;
-    final high = math.min(32.0, (bottom - from) / rows.length);
-    final letters = _lettersIn(high);
-    final whole = rows.every((row) => row.$1 % 60 == 0);
-    final wide = (whole ? 23.0 : 40.0) * math.max(0.7, letters / 18);
+    if (all.isEmpty) return;
+    final whole = all.every((row) => row.$1 % 60 == 0);
+    double wide(double row) => (whole ? 23.0 : 40.0) * math.max(0.7, _lettersIn(row) / 18);
     final seen = <int, int>{};
-    for (final (index, (begins, entry)) in rows.indexed) {
-      final (y, count) = (from + high * index, seen[begins] = (seen[begins] ?? 0) + 1);
-      final slot = '${slotOf(begins)}${count == 1 ? '' : '_$count'}';
-      _rule('rule', slot, left, right, y + high);
+    final rows = [
+      for (final (begins, entry) in all)
+        (
+          slot: switch (seen[begins] = (seen[begins] ?? 0) + 1) {
+            1 => slotOf(begins),
+            final count => '${slotOf(begins)}_$count',
+          },
+          begins: begins,
+          entry: entry,
+        ),
+    ];
+    final said = [
+      for (final (:slot, begins: _, :entry) in rows)
+        _saidOf(
+          '${_mark}say.$slot',
+          entry,
+          (row) => right - left - wide(row) - 5 - (entry?.remind == null ? 0 : 18),
+        ),
+    ];
+    final from = top + 27;
+    final (row: high, :bare, :sets) = _shared(said, bottom - from);
+    final letters = _lettersIn(high);
+    final hour = wide(high);
+    var y = from;
+    for (final (index, (:slot, :begins, :entry)) in rows.indexed) {
+      final (one, set) = (said[index], sets[index]);
+      final row = one.isBare ? bare : high;
+      _rule('rule', slot, left, right, y + _highOf(set, row));
       _put(
         _words(
           '${_mark}hour.$slot',
           whole ? '${begins ~/ 60}'.padLeft(2, '0') : clockTime(begins),
           x: left,
-          y: y + high / 2,
-          w: wide,
-          letters: letters,
+          y: y + row / 2,
+          w: hour,
+          letters: math.min(letters, math.max(letters * 0.7, row * 0.92)),
           ink: _main,
         ),
       );
-      final rings = entry?.remind != null;
-      _say(
-        _words(
-          '${_mark}say.$slot',
-          entry?.text ?? '',
-          x: left + wide + 5,
-          y: y + high / 2,
-          w: right - left - wide - 5 - (rings ? 18 : 0),
-          h: high - 1,
-          letters: letters,
-          hand: entry?.hand,
-          row: entry?.hand == null ? null : high,
-        ),
+      _sayOn(
+        one,
+        set,
         PlanSpot(PlanKind.plan, entry: entry, begins: begins),
-        high,
+        x: left + hour + 5,
+        y: y,
+        row: row,
+        high: high,
       );
-      if (rings) {
+      if (entry?.remind != null) {
         _put(
           _icon(
             '${_mark}bell.$slot',
             'bell',
-            at: Offset(right - 7.5, y + high / 2),
-            side: math.min(15, high * 0.7),
+            at: Offset(right - 7.5, y + row / 2),
+            side: math.min(15, row * 0.7),
             color: _main,
           ),
         );
       }
+      y += _highOf(set, row);
     }
   }
+
+  /// What a line says, the top of it at [y]: on that one, or on as many as it got. [row] is how
+  /// high it is, and [high] how high those are that something's written on.
+  void _sayOn(
+    _Said one,
+    _Setting set,
+    PlanSpot spot, {
+    required double x,
+    required double y,
+    required double row,
+    required double high,
+  }) {
+    final Words words;
+    if (set.lines == 1) {
+      words = _words(
+        one.id,
+        one.text,
+        x: x,
+        y: y + row / 2,
+        w: one.room(row),
+        h: row - 1,
+        letters: _lettersIn(row),
+        hand: one.hand,
+        row: one.hand == null ? null : row,
+      );
+    } else {
+      words = _onRows(one, set, x: x, y: y, row: row);
+    }
+    _say(words, spot, row, _laidAs(one, set, high));
+  }
+
+  static double _boxOn(double row) => math.min(23, row * 0.78);
+
+  /// The line of a task, which goes from [left] to the side of the page.
+  _Said _taskIn(int place, double left) =>
+      _saidOf('${_mark}task.$place', plan.tasks[place], (row) => _right - left - _boxOn(row) - 7);
+
+  /// How much more the tasks take on lines of [row] than one for each.
+  double _longer(double left, double row) => plan.tasks.keys.fold(
+    0,
+    (sum, place) => sum + _highOf(_settingOf(_taskIn(place, left), row), row) - row,
+  );
 
   void _tasks(double left, double right, double top, double bottom) {
     _title(PlanSection.task, left, top, right - left);
     final from = top + 27;
     final last = plan.tasks.keys.fold(-1, math.max);
-    // Always one to write in, as long as there's room.
-    final fits = math.max(1, (bottom - from) ~/ 32);
+    // Always one to write in, as long as there's room. What's long takes that of empty ones.
+    final fits = math.max(1, (bottom - from - _longer(left, 32)) ~/ 32);
     final rows = [
       for (var row = 0; row < math.max(fits, last + 2); row++)
         if (plan.tasks.containsKey(row) || _lineAt(PlanKind.task, '$row') != false) row,
@@ -1224,29 +1328,25 @@ class PlanPage {
       rows.length = _mostTasks;
     }
     if (rows.isEmpty) return;
-    final high = math.min(32.0, (bottom - from) / rows.length);
-    final box = math.min(23.0, high * 0.78);
-    for (final (index, row) in rows.indexed) {
-      final (y, entry) = (from + high * index, plan.tasks[row]);
-      final at = Offset(left + box / 2, y + high / 2);
-      final group = '${_mark}task.$row';
-      _rule('line', '$row', left, right, y + high);
-      _box('$row', at, box, group, entry);
-      _say(
-        _words(
-          group,
-          entry?.text ?? '',
-          x: left + box + 7,
-          y: y + high / 2,
-          w: right - left - box - 7,
-          h: high - 1,
-          letters: _lettersIn(high),
-          hand: entry?.hand,
-          row: entry?.hand == null ? null : high,
-        ),
-        PlanSpot(PlanKind.task, entry: entry, place: row),
-        high,
+    final said = [for (final place in rows) _taskIn(place, left)];
+    final (row: high, :bare, :sets) = _shared(said, bottom - from);
+    var y = from;
+    for (final (index, place) in rows.indexed) {
+      final (one, set, entry) = (said[index], sets[index], plan.tasks[place]);
+      final row = one.isBare ? bare : high;
+      final box = _boxOn(row);
+      _rule('line', '$place', left, right, y + _highOf(set, row));
+      _box('$place', Offset(left + box / 2, y + row / 2), box, one.id, entry);
+      _sayOn(
+        one,
+        set,
+        PlanSpot(PlanKind.task, entry: entry, place: place),
+        x: left + box + 7,
+        y: y,
+        row: row,
+        high: high,
       );
+      y += _highOf(set, row);
     }
   }
 
@@ -1799,6 +1899,14 @@ class PlanPage {
 
   // ------------------------------------------------- what someone made of it, over that ----
 
+  /// How high a line of [one] is, which is written by hand: also when it's over more of them, or
+  /// over rows that are closer together.
+  static double _lineOf(Words one) {
+    final Words(:style, :hand) = one;
+    final isSpread = style.rows < Hand.tall * (Lines.inkApart + 0.04);
+    return style.size * (isSpread ? Hand.tall : style.rows * (hand?.rows.length ?? 1));
+  }
+
   /// [own] with what's written now: by hand where it was typed before, or the other way round,
   /// it's about as large as it was, and in the same place.
   static Words _handed(Words own, Words fresh) {
@@ -1816,11 +1924,9 @@ class PlanPage {
     final now = own.changed(text: fresh.text, hand: () => hand);
     if (own.hand != null && own.hand!.rows.length == hand.rows.length) return now;
     // As much larger or smaller than the others as it was.
-    final high = own.hand == null ? 1 : own.hand!.rows.length * own.style.rows / Hand.tall;
-    final line = _inkSize(own) * high * Hand.tall;
-    final rows = fresh.size.height / fresh.style.size / fresh.style.rows;
+    final line = own.hand == null ? _inkSize(own) * Hand.tall : _lineOf(own);
     final style = own.style.copyWith(
-      size: _round(line / fresh.style.rows / rows),
+      size: _round(line * fresh.style.size / _lineOf(fresh)),
       rows: fresh.style.rows,
     );
     return _asHigh(now, style, rows: hand.rows.length);

@@ -1,7 +1,7 @@
 part of 'canvas_page.dart';
 
-/// Where someone writes with a phone in hand: a few rows, as wide as the screen. They never move
-/// under the pen. Once the last one is nearly full and the pen rests, it goes to the top.
+/// Where someone writes with a phone in hand: plain paper, as wide as the screen. It never moves
+/// under the pen. Once the last line is nearly full and the pen rests, it goes to the top.
 class _WritingSheet extends ConsumerStatefulWidget {
   const _WritingSheet({
     required this.pad,
@@ -26,11 +26,11 @@ class _WritingSheet extends ConsumerStatefulWidget {
   /// How large one of its millimetres is, and how high all of it is.
   final double dot, high;
 
-  /// The row that's at the top to begin with.
-  final int from;
+  /// How far down the top of it is to begin with.
+  final double from;
   final Color paper;
 
-  /// Whether its rows are the rows of a note, and not one line.
+  /// Whether its lines are those of a note, and not one line.
   final bool isNote;
 
   /// Of ink that has no colour of its own.
@@ -44,7 +44,7 @@ class _WritingSheet extends ConsumerStatefulWidget {
   /// Something was written, or rubbed out.
   final VoidCallback onRest;
 
-  /// How far its rows are from its sides.
+  /// How far what's written is from its sides.
   static const inset = 12.0;
 
   @override
@@ -53,7 +53,8 @@ class _WritingSheet extends ConsumerStatefulWidget {
 
 class _WritingSheetState extends ConsumerState<_WritingSheet>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final _top = AnimationController.unbounded(vsync: this, value: widget.from.toDouble());
+  /// What's at the top, in its millimetres.
+  late final _top = AnimationController.unbounded(vsync: this, value: widget.from);
   late final Phone _phone;
   Timer? _goes;
 
@@ -68,12 +69,15 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
   Rect? _told;
 
   HandPad get _pad => widget.pad;
-  double get _rowHigh => Hand.high * widget.dot;
-  double get _shown => widget.high / _rowHigh;
-  int get _last => widget.sheet.lastOf(_pad.strokes);
+  double get _shown => widget.high / widget.dot;
+  double get _end => widget.sheet.endOf(_pad.strokes);
 
-  /// The last row that's written on can be the first one that's seen: the others are free then.
-  double get _most => math.max(0, _shown < 1.9 ? _last + 1 : _last).toDouble();
+  /// How high another line is, as large as the last one is written.
+  double get _line => widget.sheet.highOf(_pad.strokes);
+
+  /// With the last line at the top the others are free; and there's room for one at least.
+  double get _free => math.max(0, math.max(_end - _line, _end + _line * 1.02 - _shown));
+  double get _most => math.max(_free, _end - _line * 0.4);
 
   @override
   void initState() {
@@ -90,7 +94,7 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
     // Another line, or a screen that was turned.
     _goes?.cancel();
     _rest();
-    _top.value = widget.from.toDouble();
+    _top.value = widget.from;
   }
 
   @override
@@ -110,11 +114,11 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
 
   /// Rubbed out, or taken back: what's left is still to be seen.
   void _padChanged() {
-    if (_ing == _Ing.nothing && _top.value > _most + 0.01 && !_top.isAnimating) reveal(_last);
+    if (_ing == _Ing.nothing && _top.value > _most + 0.01 && !_top.isAnimating) reveal(_free);
   }
 
-  void reveal(int row) {
-    final to = row.clamp(0, math.max(0, _most.round())).toDouble();
+  void reveal(double from) {
+    final to = from.clamp(0.0, _most);
     if ((to - _top.value).abs() < 0.01) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _top.value = to;
@@ -125,17 +129,24 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
     );
   }
 
-  /// The pen rests: with the last row nearly full there's room again below it.
+  /// How full the last line is.
+  double get _full => widget.sheet.filled(_pad.strokes, widget.sheet.lastOf(_pad.strokes));
+
+  /// The pen rests: with the last line nearly full there's room again below it. In a note any line
+  /// can be the end of something.
   void _goOn() {
     if (!mounted || _pad.isBusy || _ing != _Ing.nothing) return;
-    final last = _last;
-    if (last < (_top.value + _shown - 1.1).floor()) return;
-    if (widget.sheet.filled(_pad.strokes, last) < 0.6) return;
-    reveal(_most.round());
+    if (_end + _line * 0.9 <= _top.value + _shown) return;
+    if (_full >= 0.6) return reveal(_free);
+    if (widget.isNote) _goes = Timer(const Duration(seconds: 1), _goNext);
+  }
+
+  void _goNext() {
+    if (mounted && !_pad.isBusy && _ing == _Ing.nothing) reveal(_free);
   }
 
   Offset _mm(Offset at) =>
-      Offset(at.dx - _WritingSheet.inset, at.dy) / widget.dot + Offset(0, _top.value * Hand.high);
+      Offset(at.dx - _WritingSheet.inset, at.dy) / widget.dot + Offset(0, _top.value);
 
   void _rest() {
     _at.clear();
@@ -182,8 +193,8 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
     _far = 0;
     if (!pen && widget.pens.hasPen && !widget.pens.withFinger) return _hold(_Ing.moving);
     widget.onDown();
-    // It's where it was going to by now.
-    if (_top.isAnimating) _top.value = _top.value.roundToDouble();
+    // It stays where it is now.
+    if (_top.isAnimating) _top.stop();
     final pressure = pen ? _Stage._pressed(event) : null;
     if (widget.pens.erasing ||
         event.kind == PointerDeviceKind.invertedStylus ||
@@ -216,7 +227,7 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
       case _Ing.rubbing:
         _pad.rub(_mm(at), rubberOn(widget.dot));
       case _Ing.moving || _Ing.pinching:
-        _top.value = (_before - (_middle - _held) / _rowHigh).clamp(0, _most);
+        _top.value = (_before - (_middle - _held) / widget.dot).clamp(0, _most);
       case _Ing.waiting || _Ing.nothing:
         break;
     }
@@ -230,13 +241,13 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
     switch (ing) {
       case _Ing.writing:
         _pad.end(_mm(event.localPosition));
-        _goes = Timer(const Duration(milliseconds: 600), _goOn);
+        // At the very end of a line there's nothing more to come on it.
+        _goes = Timer(Duration(milliseconds: _full > 0.86 ? 350 : 600), _goOn);
         widget.onRest();
       case _Ing.rubbing:
         if (_pad.rubbed()) widget.onRest();
       case _Ing.moving || _Ing.pinching:
         _at.clear();
-        reveal(_top.value.round());
       case _Ing.waiting || _Ing.nothing:
         break;
     }
@@ -303,8 +314,7 @@ class _WritingSheetState extends ConsumerState<_WritingSheet>
               inset: _WritingSheet.inset,
               top: _top,
               paper: widget.paper,
-              rule: ink.withValues(alpha: 0.2),
-              lit: widget.isNote ? ink.withValues(alpha: 0.05) : null,
+              edge: ink.withValues(alpha: 0.2),
               hint: _say(tr('Write here'), ink.withValues(alpha: 0.55), room),
               more: _say(tr('Go on here'), ink.withValues(alpha: 0.42), room),
               ink: widget.style?.color ?? ink,
@@ -350,7 +360,7 @@ extension _OnSheet on _PlannerPageState {
             media.size.height - media.viewPadding.vertical - kToolbarHeight < 440);
   }
 
-  /// How wide a row is, how high each, and how many there are.
+  /// How wide a line can be, how high each is about, and how many there's room for.
   ({double wide, double row, int rows}) _sheetSize({required bool note}) {
     final media = MediaQuery.of(context);
     final body = media.size.height - media.viewPadding.vertical - kToolbarHeight;
@@ -382,11 +392,13 @@ extension _OnSheet on _PlannerPageState {
     final size = _sheetSize(note: note);
     final page = note ? _noteRoom(rows.length) : null;
     var room = size.wide / (size.row / Hand.high);
-    var laid = HandSheet.of(rows, room, page: page);
+    final square = HandSheet.isSquare(appLanguage.code);
+    final usual = _pens.letters ?? usualHigh;
+    var laid = HandSheet.of(rows, room, page: page, square: square, usual: usual);
     if (laid.needs > room) {
       // A word that's wider than the screen: all of it is smaller.
       room = laid.needs + 0.5;
-      laid = HandSheet.of(rows, room, page: page);
+      laid = HandSheet.of(rows, room, page: page, square: square, usual: usual);
     }
     final media = MediaQuery.of(context);
     open
@@ -399,18 +411,17 @@ extension _OnSheet on _PlannerPageState {
     return laid.strokes;
   }
 
-  /// The row of the sheet to have at the top, for what's on [row] in the planner: as much of what
-  /// was written last as there's room for, and a free row below that.
-  int _seenFrom(_OnHand open, int row) {
+  /// What of the sheet to have at the top, for what's on [row] in the planner: as much of what
+  /// was written last as there's room for, and a free line below that.
+  double _seenFrom(_OnHand open, int row) {
     final (sheet, strokes) = (open.sheet!, _pad.strokes);
-    final last = sheet.lastOf(strokes);
-    if (last < 0) return 0;
-    final shown = math.max(1, (open.high / (Hand.high * open.dot) + 0.1).floor());
-    final end = last + (sheet.filled(strokes, last) > 0.6 ? 1 : 0);
-    final from = math.max(0, end - shown + 1);
-    return open.slot == PlanPage.noteId && row < open.starts.length
-        ? math.min(from, open.starts[row])
-        : from;
+    final rows = sheet.rowsOf(strokes);
+    if (rows.isEmpty) return 0;
+    final isFull = sheet.filled(strokes, rows.length - 1) > 0.6;
+    final end = rows.last.end + (isFull ? sheet.highOf(strokes) : 0);
+    final from = math.max<double>(0, end - open.high / open.dot);
+    final its = open.slot == PlanPage.noteId ? open.starts.elementAtOrNull(row) : null;
+    return its == null || its >= rows.length ? from : math.min(from, rows[its].from);
   }
 
   /// What's on the sheet, in the rows that it has in the planner.
@@ -465,16 +476,21 @@ extension _OnSheet on _PlannerPageState {
     final left = open.slot == PlanPage.noteId ? rect.left : _leftOf(open.slot, rect);
     final most = (window.width - 24) / (math.max(1.0, rect.right - left) * _dot);
     final scale = (28 / (Hand.high * line.times * _dot)).clamp(1.0, math.max<double>(1, most));
-    final middle = line.onPage(Offset(0, Hand.high / 2));
-    final from = Offset(left, middle.dy) * _dot;
+    // With all that goes on below it, as far as there's room for that: then it's the end that's
+    // seen.
+    final note = open.slot == PlanPage.noteId;
+    final more = note ? 0.0 : (_seen!.out.tallOf(open.slot) - Hand.high) * line.times * _dot;
+    final y = line.onPage(Offset(0, Hand.high / 2)).dy * _dot;
     if (again) {
-      final y = from.dy * _lens.scale + _lens.at.dy;
-      if (y > window.height * 0.15 && y < window.height * 0.85) return;
+      final (top, end) = (y * _lens.scale + _lens.at.dy, (y + more) * _lens.scale + _lens.at.dy);
+      if (top > window.height * (more > 0 ? 0.05 : 0.15) && end < window.height * 0.85) return;
     }
+    final room = window.height * 0.3;
+    final middle = more * scale / 2 <= room ? y + more / 2 : y + more - room / scale;
     unawaited(
       _lens.to(
         scale,
-        Offset(12 - from.dx * scale, window.height * 0.46 - from.dy * scale),
+        Offset(12 - left * _dot * scale, window.height * 0.46 - middle * scale),
         still: _still,
       ),
     );
@@ -514,6 +530,7 @@ extension _OnSheet on _PlannerPageState {
               scale,
               pad: _pad,
               color: seen.out.isDark ? null : const Color(0xFFFFE9BD).of(context),
+              high: _onHand!.slot == PlanPage.noteId ? Hand.high : seen.out.tallOf(_onHand!.slot),
             ),
           ),
         ),

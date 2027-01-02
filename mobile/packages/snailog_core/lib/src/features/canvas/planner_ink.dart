@@ -11,6 +11,7 @@ class _OnHand {
     required this.rows,
     required this.row,
     required this.isDirect,
+    this.lines = 1,
   }) : said = [if (rows.length < 2) entry.text else ...entry.text.split('\n')],
        _read = [if (entry.text.isNotEmpty) ...rows];
 
@@ -18,6 +19,9 @@ class _OnHand {
 
   /// As it was when it was opened; or a new one.
   final PlanEntry entry;
+
+  /// How many lines it has on the page, as it was opened.
+  final int lines;
 
   /// What's in each row; of the one that's written on it's the pad that knows it.
   List<List<Stroke>> rows;
@@ -77,8 +81,8 @@ class _OnHand {
   /// How large a millimetre of the sheet is, and how high all of it is.
   double dot = 1, high = 0;
 
-  /// Which row of it is at the top to begin with, and where each of [rows] begins.
-  int from = 0;
+  /// How far down the top of it is to begin with, and where each of [rows] begins.
+  double from = 0;
   List<int> starts = const [];
 
   /// What was on it when it was opened: as long as that's there, [rows] are what they were.
@@ -241,7 +245,9 @@ extension _ByHand on _PlannerPageState {
       final at = line.from(page);
       if (at.dx < line.band.left || at.dx > line.band.right) continue;
       final row = (at.dy / Hand.high).floor().clamp(0, rows - 1);
-      final down = at.dy - row * Hand.high;
+      // What goes on below its line is all of it that line.
+      final more = seen.out.tallOf(slot) - Hand.high;
+      final down = at.dy - row * Hand.high - (at.dy - Hand.high / 2).clamp(0.0, more);
       if (down < line.band.top || down > line.band.bottom) continue;
       final away = (down - Hand.high / 2).abs();
       if (away >= least) continue;
@@ -292,6 +298,7 @@ extension _ByHand on _PlannerPageState {
         rows: rows,
         row: spot.row,
         isDirect: !called,
+        lines: seen.out.linesOf(spot.slot),
       );
       _inWindow = !_tablet;
     });
@@ -436,6 +443,7 @@ extension _ByHand on _PlannerPageState {
   /// The pen is put away. What's on the line is kept by who calls it.
   void _closeInk() {
     _hush();
+    if (_onHand?.sheet?.lettersIn(_pad.strokes) case final high?) _pens.saw(high);
     _pad.open(null, const []);
     _onHand = null;
     _fingers.leaveLine();
@@ -672,6 +680,14 @@ extension _ByHand on _PlannerPageState {
         _beginInk(under.spot, called: false);
       }
       f.line = _onHand?.slot == under.spot.slot ? _line : null;
+      if (f.line case final line? when line.from(page).dy > line.band.bottom) {
+        // Where it goes on below: its end is there to write at.
+        f
+          ..ing = _Ing.nothing
+          ..line = null;
+        _again(() => _onHand!.isDirect = false);
+        return _toLine();
+      }
     }
     if (f.line == null && !(Offset.zero & _book!.size.page).contains(page)) {
       // There's no paper there.
@@ -783,9 +799,11 @@ extension _ByHand on _PlannerPageState {
     if (open.sheet == null) {
       _glides = Timer(const Duration(milliseconds: 450), _goAlong);
     } else {
-      final row = open.row;
+      final (row, seen) = (open.row, _seen!);
       _fold(open);
-      if (open.row != row) _toLine(again: true);
+      final now = _roomy(seen);
+      if (!identical(now, seen)) _again(() => _seen = now);
+      if (open.row != row || !identical(now, seen)) _toLine(again: true);
     }
     _reads = Timer(const Duration(milliseconds: 650), () => unawaited(_readLine()));
     _keeps = Timer(const Duration(seconds: 2), () => unawaited(_keepInkNow()));
@@ -916,7 +934,7 @@ extension _ByHand on _PlannerPageState {
           if (!mounted || _pad.spot != spot) return;
           // Its rows were others then.
           if (_onHand case final open? when open.sheet != null) {
-            _again(() => open.sheet = HandSheet(open.sheet!.room));
+            _again(() => open.sheet = open.sheet!.fresh);
           }
         }
         _pad.show(again ? after : before);

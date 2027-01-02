@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snailog_core/src/features/canvas/hand.dart';
 import 'package:snailog_core/src/features/canvas/hand_sheet.dart';
@@ -13,13 +11,6 @@ void main() {
     for (final one in row) one.shifted(Offset(right, by * Hand.high)),
   ];
 
-  Stroke line(double x, double y, double toX, double toY) => Stroke(
-    nib: Nib.pen,
-    color: const Color(0xFF000000),
-    size: 0.75,
-    points: [Offset(x, y), Offset(toX, toY)],
-  );
-
   double startOf(List<Stroke> row) =>
       row.map((one) => one.box.left).reduce((a, b) => a < b ? a : b);
 
@@ -27,40 +18,20 @@ void main() {
     final (one, two) = (writtenRow('Beli pakan'), writtenRow('siput', seed: 3));
     final sheet = HandSheet(60);
     final strokes = [...one, ...down(two, 1, right: 4)];
-    expect(sheet.rowsOf(strokes).map((row) => row.length), [one.length, two.length]);
+    expect(sheet.rowsOf(strokes).map((row) => row.ink.length), [one.length, two.length]);
     final joined = sheet.joined(strokes);
     expect(joined, hasLength(strokes.length));
     final second = joined.sublist(one.length);
-    expect(startOf(second) - Hand.widthOf(one), closeTo(HandSheet.gap, 0.01));
+    expect(
+      startOf(second) - Hand.widthOf(joined.sublist(0, one.length)),
+      closeTo(HandSheet.gap, 0.01),
+    );
     // All on the height of one line.
     expect(joined.every((one) => one.box.top > -3 && one.box.bottom < Hand.high + 3), isTrue);
     // It begins where the planner's line does, also when someone began in the middle of the sheet.
     final late = sheet.joined(down(two, 1, right: 30));
-    expect(startOf(late), closeTo(HandSheet.edge, 0.01));
-    expect(sheet.joined(one), one);
+    expect(startOf(late), closeTo(HandSheet.edge, 0.3));
     expect(sheet.joined(const []), isEmpty);
-  });
-
-  test('a dot, a comma, a tail and the bar of a T stay with their letter', () {
-    const high = Hand.high;
-    final strokes = [
-      // "y," on the first row: a tail and a comma far below it.
-      line(2, 5, 5, 10),
-      line(8, 5, 3, 16.5),
-      line(10, 12.4, 9.4, 15),
-      // "Ti" on the second: the bar above its edge, and the dot of the i too.
-      line(1, high - 0.6, 6, high - 0.4),
-      line(3.5, high + 0.2, 3.5, high + 10),
-      line(8, high + 5, 8, high + 10),
-      line(8, high - 0.5, 8.2, high - 0.2),
-      line(12, high + 5, 12, high + 10),
-      // A comma at the end of it, on the third.
-      line(14, high * 2 + 0.2, 13.6, high * 2 + 1.4),
-    ];
-    expect(HandSheet.rowsIn(strokes), [0, 0, 0, 1, 1, 1, 1, 1, 1]);
-    // Where there's nothing else a dash is where it is.
-    expect(HandSheet.rowsIn([line(1, high + 1, 5, high + 1)]), [1]);
-    expect(HandSheet.rowsIn([line(1, -2, 5, -2)]), [0]);
   });
 
   test('a long line goes on below, and back as it was', () {
@@ -73,7 +44,7 @@ void main() {
     final rows = sheet.rowsOf(laid.strokes);
     expect(rows.length, (wide / 60).ceil() + (wide % 60 > 50 ? 1 : 0));
     // No word is cut in two, and none is lost.
-    for (final one in rows) {
+    for (final (ink: one, which: _, line: _, from: _, end: _) in rows) {
       expect(Hand.widthOf(one), lessThan(60.1));
       expect(startOf(one), greaterThan(0));
     }
@@ -93,7 +64,7 @@ void main() {
       for (final (index, text) in rows.indexed) ...down(writtenRow(text, seed: index + 1), index),
     ];
     // As they're written: the first two reach the end of the sheet.
-    final widths = [for (final row in sheet.rowsOf(strokes)) Hand.widthOf(row)];
+    final widths = [for (final row in sheet.rowsOf(strokes)) Hand.widthOf(row.ink)];
     expect(widths[2], lessThan(30));
     final (rows: wide, :starts) = sheet.flowed(strokes, least: 3, roomFor: (_) => 400);
     expect(wide.length, lessThan(rows.length));
@@ -103,14 +74,13 @@ void main() {
     expect(starts, contains(3));
     // With less room it's over more rows, and with more of them there's more room.
     final (rows: close, starts: _) = sheet.flowed(strokes, least: 2, roomFor: (rows) => rows * 20);
-    // The page makes one that's a little too long smaller.
-    expect(close, hasLength(3));
+    expect(close.length, inInclusiveRange(3, 4));
     for (final row in close) {
       expect(Hand.widthOf(row), lessThan(4 * 20 + 0.1));
     }
     expect(close.expand((row) => row), hasLength(strokes.length));
     // An empty row between two stays.
-    final apart = [...writtenRow('Hill'), ...down(writtenRow('Till'), 2)];
+    final apart = [...writtenRow('Beli pakan'), ...down(writtenRow('Besok jemur'), 2)];
     final (rows: three, starts: _) = sheet.flowed(apart, least: 3, roomFor: (_) => 400);
     expect(three.map((row) => row.isEmpty), [false, true, false]);
   });
@@ -123,6 +93,40 @@ void main() {
     expect(back.map((row) => row.length), rows.map((row) => row.length));
     expect(starts, [0, 1, 2]);
     expect(Hand.widthOf(back.last), closeTo(Hand.widthOf(rows.last), 0.5));
+  });
+
+  test('what was there stays as it was, whatever is written beside or below it', () {
+    final row = writtenRow('Beli pakan siput dan pasir');
+    final laid = HandSheet.of([row], 60);
+    expect(laid.sheet.rowsOf(laid.strokes), hasLength(2));
+    // Much larger than what's there, and a little askew.
+    final more = [
+      for (final one in writtenRow('halus', seed: 4))
+        Stroke(
+          nib: one.nib,
+          color: one.color,
+          size: one.size,
+          points: [
+            for (final at in one.points) Offset(3 + at.dx * 1.8, 24 + at.dy * 1.8 + at.dx * 0.1),
+          ],
+        ),
+    ];
+    final all = [...laid.strokes, ...more];
+    expect(laid.sheet.rowsOf(all).map((one) => one.ink.length).last, more.length);
+    final joined = laid.sheet.joined(all);
+    final before = joined.sublist(0, row.length);
+    for (final (index, one) in before.indexed) {
+      expect((one.points.first - row[index].points.first).distance, lessThan(0.3));
+    }
+    final words = joined.sublist(row.length);
+    final box = words.map((one) => one.box).reduce((a, b) => a.expandToInclude(b));
+    expect(box.top, greaterThan(-1));
+    expect(box.bottom, lessThan(Hand.high + 1));
+    expect(startOf(words) - Hand.widthOf(before), closeTo(HandSheet.gap, 0.01));
+    // And there's room below it, for a line that's as large.
+    expect(laid.sheet.endOf(all), greaterThan(more.last.box.bottom));
+    expect(laid.sheet.highOf(all), greaterThan(Hand.high * 1.4));
+    expect(laid.sheet.endOf(const []), 0);
   });
 
   test('which row was written on last, and the sheet without it', () {

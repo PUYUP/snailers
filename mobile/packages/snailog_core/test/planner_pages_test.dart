@@ -1401,6 +1401,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a long one: its row grows while it’s typed, and what comes next is below it', (
+    tester,
+  ) async {
+    await begin(tester, PlannerPage('b1', day: day));
+    Rect row(String hour) => tester.getRect(said(RegExp('^$hour:00')).first);
+    // How far it is between two hours, whatever part of the page is in sight.
+    double apart(String one, String other) => row(other).top - row(one).top;
+    await press(tester, RegExp('^12:00, Write here'));
+    await until(tester, field);
+    final before = apart('12', '14');
+    await tester.enterText(field, 'lunch');
+    await settle(tester);
+    expect(apart('12', '14'), closeTo(before, 0.5));
+    const long = 'lunch with everyone of the office in the garden behind the station';
+    await tester.enterText(field, long);
+    await settle(tester);
+    final now = apart('12', '14');
+    expect(now, greaterThan(before * 1.8));
+    await save(tester, 'pu1');
+    // All of it is in sight, and it's one text, also when a line is pasted below another.
+    final box = tester.getRect(field);
+    expect(box.height, greaterThan(before));
+    await tester.enterText(field, 'lunch\nwith Ana');
+    await settle(tester);
+    expect(tester.widget<TextField>(field).controller!.text, isNot(contains('\n')));
+    await tester.enterText(field, long);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await settle(tester);
+    // On to the next: what was written stays as high as it is.
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    await becomes(tester, () => plan().plans.single.text, long);
+    expect(apart('12', '14'), closeTo(now, 2));
+    await save(tester, 'pu2');
+    await tap(tester, find.byTooltip('Done'));
+    await becomes(tester, () => field.evaluate().length, 0);
+    await save(tester, 'pu3');
+    // Shorter again: the others have their room back.
+    await press(tester, RegExp('^12:00, lunch'));
+    await until(tester, field);
+    await tester.enterText(field, 'lunch');
+    await settle(tester);
+    expect(apart('12', '14'), closeTo(before, 1));
+    await tap(tester, find.byTooltip('Done'));
+    await becomes(tester, () => plan().plans.single.text, 'lunch');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('another plan and another task, and a line less', (tester) async {
     await begin(tester, PlannerPage('b1', day: day), filled: true);
     await save(tester, 'pr1');

@@ -285,7 +285,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
     case Words(hand: final hand?):
       _paintHand(canvas, hand, boxed.style, box);
     case Words():
-      _paintWords(canvas, boxed.text, boxed.style, box);
+      _paintWords(canvas, boxed.text, boxed.style, box, fits: boxed.id.startsWith('plan.'));
   }
   canvas.restore();
 }
@@ -1795,8 +1795,21 @@ TextPainter _setWords(String text, WordStyle style, {bool edge = false, bool sha
   );
 }
 
-/// [text] in [box]: what it lies on, its shadow, the line around it, and the letters.
-void _paintWords(Canvas canvas, String text, WordStyle style, Rect box) {
+/// [text] in [box]: what it lies on, its shadow, the line around it, and the letters. With [fits]
+/// the box was made for it without knowing quite how wide those are: with a row too many they're
+/// a little smaller.
+void _paintWords(Canvas canvas, String text, WordStyle own, Rect box, {bool fits = false}) {
+  var style = own;
+  if (fits) {
+    for (var times = 0; times < 8; times++) {
+      final set = _setWords(text, style)
+        ..layout(minWidth: box.width * _pt, maxWidth: box.width * _pt);
+      final high = set.height;
+      set.dispose();
+      if (high < (box.height + style.size * style.rows / 2) * _pt) break;
+      style = style.copyWith(size: style.size * 0.965);
+    }
+  }
   TextPainter set({bool edge = false, bool shaded = false}) =>
       _setWords(text, style, edge: edge, shaded: shaded)
         ..layout(minWidth: box.width * _pt, maxWidth: box.width * _pt);

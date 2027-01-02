@@ -83,7 +83,7 @@ class Hand {
   ({Hand hand, double scale}) folded(double room) {
     final wide = width;
     if (rows.length != 1 || wide <= room * 1.35) return (hand: this, scale: 1);
-    final words = HandWords(rows.single);
+    final words = _words;
     (HandWrap?, double) best = (null, _closer[0] * math.min(1, room / wide));
     for (var count = 2; count <= _closer.length; count++) {
       for (var most = wide / count; most < wide; most += wide * 0.03) {
@@ -98,6 +98,32 @@ class Hand {
     return all == null || all.rows == 1
         ? (hand: this, scale: 1)
         : (hand: Hand(words.over(all)), scale: scale);
+  }
+
+  late final HandWords _words = HandWords(rows.single);
+
+  /// What's only a little longer than a line is somewhat smaller on it.
+  static const _over = 1.1;
+
+  /// How many lines with [room] for so much it takes, as large as it was written.
+  int linesOn(double room) =>
+      rows.length != 1 ? rows.length : math.max(1, _words.within(room * _over).rows);
+
+  final Map<String, Hand> _spread = {};
+
+  /// One line of it over as many as it takes, [most] at the most; also how large it is there:
+  /// smaller only where those aren't enough.
+  ({Hand hand, double scale}) spread(double room, int most) {
+    if (rows.length != 1) return (hand: this, scale: 1);
+    var scale = 1.0;
+    var wrap = _words.within(room * _over);
+    while (wrap.rows > most && scale > 0.2) {
+      scale *= 0.96;
+      wrap = _words.within(room * _over / scale);
+    }
+    if (wrap.rows == 1) return (hand: this, scale: scale);
+    final how = [for (final one in wrap.words) one.row].join(' ');
+    return (hand: _spread[how] ??= Hand(_words.over(wrap)), scale: scale);
   }
 
   /// Without the empty rows below it; null when nothing is left.
