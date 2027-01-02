@@ -311,17 +311,22 @@ class _PagesCard extends StatelessWidget {
 
 /// A page in small, whatever the size of its journal, in the room there is.
 class _LittlePage extends StatelessWidget {
-  const _LittlePage(this.shelf, this.page, this.size);
+  const _LittlePage(this.shelf, this.page, [this.size]);
 
   final Shelf shelf;
   final String page;
-  final BookSize size;
+  final BookSize? size;
 
   @override
   Widget build(BuildContext context) => Center(
-    child: AspectRatio(
-      aspectRatio: size.width / size.height,
-      child: _Sheet(child: _PageThumb(shelf, page, size)),
+    child: _Likeness(
+      shelf,
+      page,
+      size: size,
+      frame: (ratio, picture) => AspectRatio(
+        aspectRatio: ratio,
+        child: _Sheet(child: picture),
+      ),
     ),
   );
 }
@@ -384,6 +389,10 @@ class _FoundRow extends StatelessWidget {
                       if (shelf.tabOf(one.page) case final tab?) ...[
                         const SizedBox(height: 5),
                         _TabMark(tab),
+                      ],
+                      if (_backOn(shelf, one.page) case (:final day, :final waits)?) ...[
+                        const SizedBox(height: 6),
+                        RecallSign(day: day, waits: waits),
                       ],
                       if (one.said.isNotEmpty) ...[
                         const SizedBox(height: 4),

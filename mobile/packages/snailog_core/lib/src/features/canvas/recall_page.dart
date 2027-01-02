@@ -69,6 +69,7 @@ class _BackPageState extends ConsumerState<BackPage> with _Makers, _OnShelf {
 
   Future<void> _write() async {
     final one = _one!;
+    if (OnPaper.item(one.page) case final item?) return _writeOnPaper(item);
     final leaf = await _shelf.read(one.page);
     if (!mounted) return;
     final empty = Recalls.emptied(leaf.things);
@@ -87,11 +88,21 @@ class _BackPageState extends ConsumerState<BackPage> with _Makers, _OnShelf {
     if (mounted) setState(() => _answer = made.page);
   }
 
+  /// To an empty form; what's made there is tied to this one as it's saved.
+  Future<void> _writeOnPaper(String item) => context.push<void>(
+    Routes.newItem(KindEnum.creation, module: ModuleEnum.journaling, answers: item),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (_answer case final answer?) return _ChainPage(answer, write: true);
     final one = _one;
-    final there = _editor != null && one != null && _book != null;
+    final paper = one == null ? null : OnPaper.item(one.page);
+    // The form makes way for both beside each other, so it doesn't say when it's done.
+    ref.listen(comingBackProvider, (_, _) {
+      if (_editor != null) setState(_find);
+    });
+    final there = _editor != null && one != null && (_book != null || paper != null);
     return Scaffold(
       backgroundColor: _table(context),
       appBar: AppBar(
@@ -99,12 +110,12 @@ class _BackPageState extends ConsumerState<BackPage> with _Makers, _OnShelf {
         title: Text(
           !there
               ? tr('Take me back here')
-              : agoOn(_day, _shelf.dayOf(one.page) ?? one.since) ?? tr('Your page is back'),
+              : agoOn(_day, _shelf.fromDay(one)) ?? tr('Your page is back'),
         ),
         actions: [
           if (there)
             IconButton(
-              tooltip: tr('Open in the journal'),
+              tooltip: paper == null ? tr('Open in the journal') : tr('Open the journal'),
               onPressed: () => unawaited(_toPage(one.page)),
               icon: const Icon(Icons.auto_stories_outlined),
             ),
@@ -140,22 +151,25 @@ class _BackPageState extends ConsumerState<BackPage> with _Makers, _OnShelf {
       children: [
         if (one.words.isNotEmpty) _Note(one),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
-            child: InteractiveViewer(
-              maxScale: 5,
-              clipBehavior: Clip.none,
-              child: Center(
-                child: _LivelyPage(
-                  _shelf,
-                  one.page,
-                  _book!.size,
-                  moves: one.things.toSet(),
-                  key: ValueKey(_shelf.timesWritten(one.page)),
+          child: switch (OnPaper.item(one.page)) {
+            final item? => _PaperPhotos(item, gone: _gone()),
+            null => Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+              child: InteractiveViewer(
+                maxScale: 5,
+                clipBehavior: Clip.none,
+                child: Center(
+                  child: _LivelyPage(
+                    _shelf,
+                    one.page,
+                    _book!.size,
+                    moves: one.things.toSet(),
+                    key: ValueKey(_shelf.timesWritten(one.page)),
+                  ),
                 ),
               ),
             ),
-          ),
+          },
         ),
         _Panel(
           children: [

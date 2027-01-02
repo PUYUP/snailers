@@ -17,6 +17,7 @@ import '../../../ui/snail_trail.dart';
 import '../../../ui/surely.dart';
 import '../../../ui/unfinished.dart';
 import '../../../ui/washi.dart';
+import '../../canvas/canvas_page.dart' show RemindButton, paperRenamed;
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_materials.dart';
@@ -271,6 +272,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
             pack: _packChanged(item) ? _pack.id : null,
           ),
         );
+        if (_creation && _nameChanged(item)) unawaited(paperRenamed(item.id, _name.text));
       }
       // Until the new version is here, the page would still count changes.
       await ref.read(itemProvider(item.id).future);
@@ -300,10 +302,18 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
         actions: [
           (
             tip: tr('History'),
-            icon: Icons.history,
+            // The clock that goes back is for what comes back.
+            icon: _creation ? Icons.receipt_long_outlined : Icons.history,
             onTap: () => context.push(Routes.itemHistory(widget.item.id)),
           ),
         ],
+        trailing: _creation
+            ? RemindButton(
+                item: widget.item.id,
+                name: widget.item.name,
+                day: widget.item.publishedAt ?? widget.item.createdAt,
+              )
+            : null,
       ),
       edits: Listenable.merge([_name, _notes, _unit, _captions]),
       changes: () => _changes,

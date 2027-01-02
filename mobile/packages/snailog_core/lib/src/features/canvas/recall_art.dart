@@ -2,6 +2,7 @@
 /// says when it's back.
 library;
 
+import 'dart:async' show Completer;
 import 'dart:math' as math;
 import 'dart:typed_data' show ByteData;
 import 'dart:ui' as ui;
@@ -254,6 +255,26 @@ Sticker recallSticker(RecallLook look, DateTime day, Offset spot, {double turn =
     pose: Pose(spot, turn: turn),
     size: ratio > 1 ? Size(long / ratio, long) : Size(long, long * ratio),
   );
+}
+
+/// A picture as it's drawn with, once it's there.
+Future<ui.Image> imageFrom(ImageProvider picture, [ImageConfiguration on = .empty]) {
+  final done = Completer<ui.Image>();
+  final stream = picture.resolve(on);
+  late final ImageStreamListener listener;
+  listener = ImageStreamListener(
+    (info, _) {
+      if (!done.isCompleted) done.complete(info.image.clone());
+      info.dispose();
+      stream.removeListener(listener);
+    },
+    onError: (error, trace) {
+      if (!done.isCompleted) done.completeError(error, trace);
+      stream.removeListener(listener);
+    },
+  );
+  stream.addListener(listener);
+  return done.future;
 }
 
 /// A page in small on nothing, a little askew: what the phone shows beside its words.

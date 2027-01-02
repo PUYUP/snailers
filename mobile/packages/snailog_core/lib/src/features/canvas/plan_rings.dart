@@ -18,10 +18,12 @@ import '../../core/phone.dart';
 import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
+import '../collection/application/collection_providers.dart' show collectionApiProvider;
+import '../kept/kept_collection.dart' show keptProvider;
 import '../notifications/application/notifications_providers.dart' show mayRingProvider;
 import 'planner.dart';
 import 'recall.dart';
-import 'recall_art.dart';
+import 'recall_art.dart' show imageFrom, smallPage;
 import 'shelf.dart';
 
 /// One time the phone rings: [title] is what for, and [page] the day to open.
@@ -81,7 +83,7 @@ List<PlanRing> _comingBack(Shelf shelf, DateTime now, Set<int> used, int most) {
   final here = {for (final book in shelf.books) ...book.pages};
   final next = <(DateTime, Recall, DateTime)>[];
   for (final one in shelf.recalls.values) {
-    if (!here.contains(one.page)) continue;
+    if (!here.contains(one.page) && OnPaper.item(one.page) == null) continue;
     var from = now;
     for (var times = 0; times < 2; times++) {
       final day = one.nextAfter(from);
@@ -108,11 +110,10 @@ List<PlanRing> _comingBack(Shelf shelf, DateTime now, Set<int> used, int most) {
 }
 
 /// "A year ago on this page": what's said about [one] on [day].
-String backTitle(Shelf shelf, Recall one, DateTime day) =>
-    switch (agoOn(day, shelf.dayOf(one.page) ?? one.since)) {
-      final ago? => tr('{ago} on this page', {'ago': ago}),
-      null => tr('Your page is back'),
-    };
+String backTitle(Shelf shelf, Recall one, DateTime day) => switch (agoOn(day, shelf.fromDay(one))) {
+  final ago? => tr('{ago} on this page', {'ago': ago}),
+  null => tr('Your page is back'),
+};
 
 List<PlanRing> _planned(Shelf shelf, DateTime now, Set<int> used, int most) {
   final names = {
@@ -381,6 +382,10 @@ class PlanRings {
           for (final page in book.pages) page: book,
       };
       for (final page in {for (final one in shelf.recalls.values) one.page}) {
+        if (OnPaper.item(page) case final item?) {
+          await _drawPaper(shelf.recallFile(page), item);
+          continue;
+        }
         final (book, stamp) = (books[page], shelf.changedAt(page));
         if (book == null || stamp == null || shelf.holds(page)) continue;
         final file = shelf.recallFile(page);
@@ -393,16 +398,42 @@ class PlanRings {
         final codec = await ui.instantiateImageCodec(await small.readAsBytes());
         final image = (await codec.getNextFrame()).image;
         codec.dispose();
-        final png = await smallPage(image);
-        image.dispose();
-        if (png == null) continue;
-        await file.writeAsBytes(png.buffer.asUint8List(), flush: true);
-        await file.setLastModified(at);
+        if (await _write(file, image)) await file.setLastModified(at);
       }
     } on Object catch (error) {
       debugPrint('The phone rings without a picture: $error');
     } finally {
       _draws = false;
+    }
+  }
+
+  static Future<bool> _write(File file, ui.Image image) async {
+    final png = await smallPage(image);
+    image.dispose();
+    if (png == null) return false;
+    await file.writeAsBytes(png.buffer.asUint8List(), flush: true);
+    return true;
+  }
+
+  /// When the photos of those on paper were asked for last.
+  final _asked = <String, DateTime>{};
+  static const _patience = Duration(minutes: 10);
+
+  /// The first photo of a journal on paper, once. Without internet, or a photo, it's tried
+  /// again later. One that's sensitive isn't for whoever sees the phone lying there.
+  Future<void> _drawPaper(File file, String item) async {
+    final now = DateTime.now();
+    if (file.existsSync() || now.difference(_asked[item] ?? DateTime(0)) < _patience) return;
+    _asked[item] = now;
+    try {
+      final made = await _ref.read(collectionApiProvider).collectionItemsRetrieve(id: item);
+      final photo = made.photos.firstOrNull?.thumbnail;
+      if (photo == null || made.sensitive) return;
+      final ImageProvider picture =
+          _ref.read(keptProvider.notifier).picture(photo) ?? NetworkImage(photo);
+      await _write(file, await imageFrom(picture));
+    } on Object catch (error) {
+      debugPrint('The phone rings without the photo of $item: $error');
     }
   }
 

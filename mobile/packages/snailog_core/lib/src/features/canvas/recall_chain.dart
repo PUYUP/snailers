@@ -76,23 +76,66 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
   /// The last of them comes back as well.
   Future<void> _goOn() => _askRecall(_chain.last, now: _next);
 
-  BookSize _sizeOf(String page) => _shelf.bookOf(page)?.size ?? BookSize.a5;
+  /// What's known of those of them that are on paper.
+  Map<String, ItemDetail?> _papers = const {};
+
+  /// Width to height; of a photo in its own shape, unless that's a very long one.
+  double _ratioOf(String page) => switch (OnPaper.item(page)) {
+    null => _bookRatio(_shelf.bookOf(page)),
+    _ => (_papers[page]?.coverAspectRatio?.toDouble() ?? 3 / 4).clamp(0.5, 1.6),
+  };
+
+  static double _bookRatio(Book? book) {
+    final size = book?.size ?? BookSize.a5;
+    return size.width / size.height;
+  }
+
+  /// The page as sharp as the screen; null for one on paper without a photo, or before that's
+  /// known.
+  ImageProvider? _pictureOf(String page) => OnPaper.item(page) == null
+      ? _SharpPage(_shelf, page, _shelf.bookOf(page)?.size ?? BookSize.a5)
+      : switch (_papers[page]?.photos.firstOrNull) {
+          final photo? => netPicture(context, photo.image),
+          null => null,
+        };
 
   Future<void> _large(String page) async {
+    final picture = _pictureOf(page);
+    if (picture == null) return _edit(page);
+    final name = _shelf.nameOf(page);
     final edit = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => _LargePage(_shelf, page, _sizeOf(page))),
+      MaterialPageRoute(
+        builder: (_) => _LargePage(
+          picture,
+          _ratioOf(page),
+          name: name.isEmpty ? pageDay(context, _shelf, page) ?? '' : name,
+          onPaper: OnPaper.item(page) != null,
+        ),
+      ),
     );
     if (edit ?? false) await _edit(page);
   }
 
   Future<void> _share() {
     final pages = _pair;
-    final books = [for (final page in pages) _shelf.bookOf(page)!];
     final picture = _SideBySide(_shelf, [
-      for (final (index, page) in pages.indexed)
-        (page: page, size: books[index].size, text: _dayWords(page)),
+      for (final page in pages)
+        (
+          page: page,
+          size: _shelf.bookOf(page)?.size,
+          ratio: _ratioOf(page),
+          photo: switch (_papers[page]?.photos.firstOrNull) {
+            final photo? => netPicture(context, photo.image, atLeast: 1400),
+            null => null,
+          },
+          text: _dayWords(page),
+        ),
     ]);
+    final name = switch (_shelf.bookOf(pages.last)) {
+      final book? => book.name,
+      null => _shelf.nameOf(pages.last),
+    };
     return Navigator.push<void>(
       context,
       MaterialPageRoute(
@@ -106,7 +149,7 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
               aspectRatio: picture.ratio,
               thumb: (_) => Image(image: picture, fit: BoxFit.cover),
               picture: (_) => picture,
-              file: JournalPrint.fileName(books.last.name, 'jpg', page: 1),
+              file: JournalPrint.fileName(name, 'jpg', page: 1),
               whole: () => picture.whole,
             ),
           ],
@@ -132,6 +175,10 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
   Widget _body(BuildContext context) {
     final theme = Theme.of(context);
     final pair = _pair;
+    _papers = {
+      for (final page in pair)
+        if (OnPaper.item(page) case final item?) page: ref.watch(itemProvider(item)).value,
+    };
     final next = _next;
     final names = _names();
     final last = _chain.last;
@@ -177,12 +224,7 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
                   constraints: BoxConstraints(
                     maxWidth: math.min(
                       1100,
-                      10 +
-                          box.maxHeight *
-                              pair.fold(
-                                0,
-                                (sum, page) => sum + (_sizeOf(page).width / _sizeOf(page).height),
-                              ),
+                      10 + box.maxHeight * pair.fold(0, (sum, page) => sum + _ratioOf(page)),
                     ),
                   ),
                   child: Row(
@@ -195,9 +237,10 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
                             children: [
                               Flexible(
                                 child: _Side(
-                                  _shelf,
-                                  page,
-                                  _sizeOf(page),
+                                  (page, _shelf.timesWritten(page), _papers[page]?.coverPhoto),
+                                  _ratioOf(page),
+                                  name: _shelf.nameOf(page),
+                                  picture: () => _pictureOf(page),
                                   onTap: () => unawaited(_large(page)),
                                 ),
                               ),
@@ -259,7 +302,7 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
                 ),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => unawaited(_toOwnJournal(_shelf.bookOf(last))),
+                    onPressed: () => unawaited(_toOwnJournal(last)),
                     icon: const Icon(Icons.auto_stories_outlined),
                     label: Text(tr('Open the journal'), textAlign: TextAlign.center),
                   ),
@@ -272,7 +315,9 @@ class _ChainPageState extends ConsumerState<_ChainPage> with _Makers, _OnShelf {
     );
   }
 
-  Future<void> _toOwnJournal(Book? book) async {
+  Future<void> _toOwnJournal(String page) async {
+    if (OnPaper.item(page) != null) return _edit(page);
+    final book = _shelf.bookOf(page);
     if (book == null) return;
     await Navigator.push<void>(
       context,
@@ -364,11 +409,21 @@ class _Link extends StatelessWidget {
 }
 
 class _Side extends StatefulWidget {
-  const _Side(this.shelf, this.page, this.size, {required this.onTap});
+  const _Side(
+    this.of,
+    this.ratio, {
+    required this.name,
+    required this.picture,
+    required this.onTap,
+  });
 
-  final Shelf shelf;
-  final String page;
-  final BookSize size;
+  /// What it's a picture of: another one is asked for when this is.
+  final Object of;
+  final double ratio;
+  final String name;
+
+  /// Null when there's none (yet).
+  final ImageProvider? Function() picture;
   final VoidCallback onTap;
 
   @override
@@ -376,27 +431,21 @@ class _Side extends StatefulWidget {
 }
 
 class _SideState extends State<_Side> {
-  /// Anew when something else is on it since.
-  late (String, int) _of = _now;
-  late _SharpPage _picture = _sharp;
-
-  (String, int) get _now => (widget.page, widget.shelf.timesWritten(widget.page));
-  _SharpPage get _sharp => _SharpPage(widget.shelf, widget.page, widget.size);
+  late ImageProvider? _picture = widget.picture();
 
   @override
   void didUpdateWidget(_Side old) {
     super.didUpdateWidget(old);
-    if (_of == _now) return;
-    _of = _now;
-    _picture = _sharp;
+    // Anew when something else is on it since.
+    if (widget.of != old.of) _picture = widget.picture();
   }
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: widget.shelf.nameOf(widget.page),
+    label: widget.name,
     child: AspectRatio(
-      aspectRatio: widget.size.width / widget.size.height,
+      aspectRatio: widget.ratio,
       child: Material(
         color: const Paper().color,
         elevation: 4,
@@ -405,13 +454,16 @@ class _SideState extends State<_Side> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
-          child: Image(
-            image: _picture,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            filterQuality: FilterQuality.medium,
-            errorBuilder: (_, _, _) => const SizedBox.expand(),
-          ),
+          child: switch (_picture) {
+            final picture? => Image(
+              image: picture,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, _, _) => const SizedBox.expand(),
+            ),
+            null => const ItemThumb(photoUrl: null, kind: KindEnum.creation, radius: 0),
+          },
         ),
       ),
     ),
@@ -419,53 +471,44 @@ class _SideState extends State<_Side> {
 }
 
 /// A page as large as the screen, to come close to with two fingers. Gives true to work on it.
-class _LargePage extends StatefulWidget {
-  const _LargePage(this.shelf, this.page, this.size);
+class _LargePage extends StatelessWidget {
+  const _LargePage(this.picture, this.ratio, {required this.name, required this.onPaper});
 
-  final Shelf shelf;
-  final String page;
-  final BookSize size;
-
-  @override
-  State<_LargePage> createState() => _LargePageState();
-}
-
-class _LargePageState extends State<_LargePage> {
-  late final _picture = _SharpPage(widget.shelf, widget.page, widget.size);
+  final ImageProvider picture;
+  final double ratio;
+  final String name;
+  final bool onPaper;
 
   @override
-  Widget build(BuildContext context) {
-    final name = widget.shelf.nameOf(widget.page);
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _table(context),
+    appBar: AppBar(
       backgroundColor: _table(context),
-      appBar: AppBar(
-        backgroundColor: _table(context),
-        title: Text(name.isEmpty ? pageDay(context, widget.shelf, widget.page) ?? '' : name),
-        actions: [
-          IconButton(
-            tooltip: tr('Open in the journal'),
-            onPressed: () => Navigator.pop(context, true),
-            icon: const Icon(Icons.auto_stories_outlined),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        child: InteractiveViewer(
-          maxScale: 5,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: widget.size.width / widget.size.height,
-                child: Image(image: _picture, filterQuality: FilterQuality.medium),
-              ),
+      title: Text(name),
+      actions: [
+        IconButton(
+          tooltip: onPaper ? tr('Open the journal') : tr('Open in the journal'),
+          onPressed: () => Navigator.pop(context, true),
+          icon: const Icon(Icons.auto_stories_outlined),
+        ),
+        const SizedBox(width: 8),
+      ],
+    ),
+    body: SafeArea(
+      child: InteractiveViewer(
+        maxScale: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: ratio,
+              child: Image(image: picture, filterQuality: FilterQuality.medium),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Two pages beside each other with their days below them, in one picture.
@@ -474,15 +517,24 @@ class _SideBySide extends ImageProvider<_SideBySide> {
   _SideBySide(this.shelf, this.pages);
 
   final Shelf shelf;
-  final List<({String page, BookSize size, String text})> pages;
+  final List<({String page, BookSize? size, double ratio, ImageProvider? photo, String text})>
+  pages;
   bool whole = true;
 
   static const _high = 1400.0, _around = 60.0, _below = 110.0;
 
-  double _wideOf(BookSize size) => _high * size.width / size.height;
   double get _width =>
-      pages.fold(0.0, (sum, one) => sum + _wideOf(one.size)) + _around * (pages.length + 1);
+      pages.fold(0.0, (sum, one) => sum + _high * one.ratio) + _around * (pages.length + 1);
   double get ratio => _width / (_high + _around + _below);
+
+  /// As much of [image] as fits in a shape of [ratio].
+  static Rect _middleOf(ui.Image image, double ratio) {
+    final all = Size(image.width.toDouble(), image.height.toDouble());
+    return Alignment.center.inscribe(
+      applyBoxFit(BoxFit.cover, all, Size(ratio, 1)).source,
+      Offset.zero & all,
+    );
+  }
 
   @override
   Future<_SideBySide> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
@@ -498,11 +550,17 @@ class _SideBySide extends ImageProvider<_SideBySide> {
     canvas.drawRect(Offset.zero & all, Paint()..color = const Color(0xFFF6EDE0));
     final images = <ui.Image>[];
     var left = _around;
-    for (final (:page, :size, :text) in pages) {
-      final wide = _wideOf(size);
-      final (image, whole: whole) = await shelf.thumbs.draw(page, size, wide, print: true);
-      images.add(image);
-      this.whole &= whole;
+    for (final (:page, :size, :ratio, :photo, :text) in pages) {
+      final wide = _high * ratio;
+      ui.Image? image;
+      if (size != null) {
+        final (drawn, whole: whole) = await shelf.thumbs.draw(page, size, wide, print: true);
+        image = drawn;
+        this.whole &= whole;
+      } else if (photo != null) {
+        image = await imageFrom(photo);
+      }
+      if (image != null) images.add(image);
       final at = Rect.fromLTWH(left, _around, wide, _high);
       canvas
         ..drawRect(
@@ -511,12 +569,15 @@ class _SideBySide extends ImageProvider<_SideBySide> {
             ..color = const Color(0x554A3420)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
         )
-        ..drawImageRect(
+        ..drawRect(at, Paint()..color = const Paper().color);
+      if (image != null) {
+        canvas.drawImageRect(
           image,
-          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+          _middleOf(image, ratio),
           at,
           Paint()..filterQuality = FilterQuality.medium,
         );
+      }
       final words = TextPainter(
         text: TextSpan(
           text: text,

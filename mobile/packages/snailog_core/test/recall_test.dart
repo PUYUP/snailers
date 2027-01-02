@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Color, Offset, Size;
 import 'package:snailog_api/api_v1.dart' show JournalClient;
 import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
+import 'package:snailog_core/src/features/canvas/journal_stock.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
 import 'package:snailog_core/src/features/canvas/recall.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
@@ -63,6 +64,25 @@ void main() {
       expect(ago(DateTime(2028, 5)), isNull);
       expect(ago(DateTime(2028, 2, 29), DateTime(2029, 2, 28)), 'A year ago');
       expect(ago(DateTime(2027, 1, 31), DateTime(2027, 2, 28)), 'A month ago');
+    });
+
+    test('how far ahead it is: this year’s day and next year’s don’t look the same', () {
+      final now = DateTime(2027, 1, 2, 11, 46, 30);
+      String far(DateTime at) => farOff(now, at);
+      expect(far(DateTime(2027, 1, 2, 11, 47)), 'In a minute');
+      expect(far(DateTime(2027, 1, 2, 11, 50)), 'In 4 minutes');
+      expect(far(DateTime(2027, 1, 2, 12, 45)), 'In 59 minutes');
+      expect(far(DateTime(2027, 1, 2, 12, 50)), 'In an hour');
+      expect(far(DateTime(2027, 1, 2, 19)), 'In 7 hours');
+      expect(far(DateTime(2027, 1, 3, 0, 5)), 'Tomorrow');
+      expect(far(DateTime(2027, 1, 14, 9)), 'In 12 days');
+      expect(far(DateTime(2027, 2, 1, 9)), 'In 30 days');
+      expect(far(DateTime(2027, 2, 2, 9)), 'In a month');
+      expect(far(DateTime(2027, 12, 31, 9)), 'In 11 months');
+      expect(far(DateTime(2028, 1, 2, 11, 50)), 'In a year');
+      expect(far(DateTime(2030, 1, 2, 11, 50)), 'In 3 years');
+      // The last day of a shorter month is a month on.
+      expect(farOff(DateTime(2027, 1, 31, 9), DateTime(2027, 2, 28, 9)), 'In a month');
     });
 
     test('written down and read again it’s the same', () {
@@ -282,6 +302,64 @@ void main() {
       final pro = await shelf.answer('p0', alike: true, pro: true);
       expect(pro.short, isFalse);
       expect((await shelf.read(pro.page)).things, hasLength(2));
+    });
+
+    test('a journal on paper comes back as well, under its own name', () async {
+      final shelf = await shelfWith(1);
+      final page = OnPaper.page('i1');
+      expect((OnPaper.item(page), OnPaper.item('p0')), ('i1', null));
+      shelf.callPaper('i1', name: 'Rain in Bandung', day: DateTime(2026, 1, 2, 15, 30));
+      final off = await shelf.recall(one(page, DateTime(2028, 1, 2)));
+      final ring = ringsOf(shelf, now).single;
+      expect(
+        (ring.title, ring.body, ring.at),
+        ('2 years ago on this page', 'Rain in Bandung', DateTime(2028, 1, 2, 19)),
+      );
+      expect(ring.picture, endsWith('back_made-i1.png'));
+      // It isn't one of the pages that are counted.
+      final stock = JournalStock.of(shelf, {'label $page', 'recall r'});
+      expect((stock.here[JournalPart.pages], stock.waiting[JournalPart.pages]), (1, null));
+
+      await shelf.renamePaper('i1', 'Rain');
+      await shelf.renamePaper('i2', 'Never asked to come back');
+      expect((shelf.nameOf(page), shelf.labels.length), ('Rain', 2));
+      // Undone or called off, its name isn't needed here either; back again it is.
+      final back = await shelf.forgetRecall('r');
+      expect((shelf.labels.length, ringsOf(shelf, now).length), (1, 0));
+      await back();
+      expect((shelf.nameOf(page), shelf.recalls.length), ('Rain', 1));
+      await off();
+      expect((shelf.labels.length, shelf.recalls.length), (1, 0));
+    });
+
+    test('its answer is tied to it, on another phone too', () async {
+      final server = PretendServer();
+      Future<bool> sync(Shelf shelf) => JournalKeeper(shelf, server.client, server.dio).run();
+      final shelf = await shelfWith(1);
+      final [first, second, third] = [
+        for (final id in ['i1', 'i2', 'i3']) OnPaper.page(id),
+      ];
+      final came = DateTime.now().subtract(const Duration(days: 2));
+      final day = DateTime(came.year, came.month, came.day);
+      shelf.callPaper('i1', name: 'n' * 180, day: DateTime(2025));
+      await shelf.recall(one(first, day));
+      await shelf.recall(one(first, DateTime(day.year + 3), id: 'later'));
+      for (var times = 0; times < 2; times++) {
+        await shelf.answerOnPaper('i1', 'i2', name: 'Two', day: DateTime(2026));
+      }
+      await shelf.answerOnPaper('i2', 'i3', name: 'Three', day: DateTime(2027));
+      expect(shelf.nameOf(first), hasLength(100));
+      expect((shelf.recalls['r']!.seen, shelf.recalls['later']!.seen), (day, null));
+      expect(shelf.chainOf(second), [first, second, third]);
+      // What's tied to another stays so, also when nothing brings it back any more.
+      await shelf.forgetRecall('r');
+      await shelf.forgetRecall('later');
+      expect(shelf.chainOf(third), [first, second, third]);
+      expect(await sync(shelf), isTrue);
+      final other = await Shelf.open(Directory('${root.path}/two'));
+      expect(await sync(other), isTrue);
+      expect(other.chainOf(first), [first, second, third]);
+      expect((other.nameOf(second), other.dayOf(second)), ('Two', DateTime(2026)));
     });
 
     test('on the next phone too, and off it again', () async {

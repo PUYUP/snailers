@@ -361,16 +361,22 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 Sebuah halaman kembali di tanggal yang dipilih pemiliknya, dengan pesan untuk dirinya sendiri, lalu bisa
 dibalas. Semuanya gratis. `recall.dart` (tanggal), `shelf_recalls.dart` (penyimpanan dan balasan),
 `recall_art.dart` (stiker siap pakai), `recall_sheet.dart`, `recall_page.dart`, `recall_chain.dart`,
-`recall_list.dart` (layar).
+`recall_list.dart` (layar), `recall_paper.dart` (jurnal fisik), `coming_back.dart` (apa yang kembali, untuk
+layar di luar jurnal digital).
 
 - **Dua cara memasang.** Dari halamannya: titik tiga, lembar Kertas, atau tahan halaman di daftar buku.
   Dari kanvas: pilih benda apa pun (juga beberapa sekaligus) lalu **Ingatkan**, atau Stiker → Pengingat
   untuk kalender, amplop, lonceng, pita, tiket, dan jam pasir. Yang bertanggal digambar HP menurut
   harinya (`recall/<nama>:<tanggal>`) dan ikut berubah bila tanggalnya diganti.
+- **Lembarnya selalu bilang berapa lama lagi** (`farOff`): "4 menit lagi", "1 tahun lagi". Awalnya setahun lagi, dan
+  tanggal hari ini di tahun depan terbaca seperti hari ini: pernah ada yang hanya mengganti jamnya dan
+  menunggu bunyi yang baru datang setahun kemudian. Pilihan **Hari ini** ada di depan; kalau jamnya sudah
+  lewat, ia pindah ke jam berikutnya.
 - Jam awalnya 19.00. Sebulan setelah 31 Januari = hari terakhir Februari; 29 Februari = 28 di tahun biasa.
 - Satu halaman boleh punya beberapa. Bendanya dibuang semua: pengingatnya ikut batal, dan urungkan
   mengembalikan keduanya. Salinan benda atau halaman tidak membawa pengingat.
-- Tandanya pita di baris bawah bilah atas, tidak pernah di atas halaman. Planner punya lonceng sendiri, jadi
+- Di kanvas tandanya pita di baris bawah bilah atas, tidak pernah di atas halaman. Di daftar halaman, hasil pencarian,
+  dan kartu jurnal fisik: pita kecil bertanggal (`RecallSign`); loncengnya berarti sudah datang dan menunggu. Planner punya lonceng sendiri, jadi
   halamannya tidak memakai ini.
 - **Yang berbunyi HP sendiri** (`plan_rings.dart`), juga tanpa internet. Sepertiga tempat yang ada disisihkan
   untuk halaman yang kembali, supaya planner yang penuh tidak menggesernya. Yang masih lebih dari seminggu
@@ -381,6 +387,11 @@ dibalas. Semuanya gratis. `recall.dart` (tanggal), `shelf_recalls.dart` (penyimp
 - **Balasan** = halaman baru di jurnal yang sama; `PageLabel.answers` menyimpan halaman yang dibalas.
   Susunan yang sama: washi dan bingkai tetap, foto jadi kotak kosong, lainnya hilang. Halaman di tengah
   dihapus selamanya: balasannya menyambung ke halaman sebelumnya.
+- **Jurnal fisik** memakai semua yang sama: `Recall` dengan halaman `made-<id item>` (`OnPaper`), nama dan harinya di
+  `PageLabel`, jadi tanpa tabel baru, ikut ke HP lain, dan jalan tanpa internet. Dari bilah atas jurnalnya
+  (titik = sudah dipasang), dari langkah Tentang, juga untuk draf dan sesi live. Di harinya foto-fotonya yang
+  tampil; Tulis balasan membuka formulir jurnal fisik baru (`/items/new/creation?answers=<id>`), dan setelah
+  tersimpan keduanya berdampingan. Foto sampulnya jadi gambar notifikasi, kecuali yang sensitif.
 - Di server tabel `Recall`, dan `Label.answers`. Pesannya tidak pernah ikut ke halaman publik.
 
 ## Di server

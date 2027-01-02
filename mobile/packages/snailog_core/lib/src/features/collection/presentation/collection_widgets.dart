@@ -15,6 +15,8 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/net_picture.dart';
 import '../../../ui/say.dart';
+import '../../canvas/coming_back.dart';
+import '../../canvas/recall.dart' show OnPaper;
 import '../../kept/kept_bar.dart' show NotSentYet;
 import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
@@ -181,6 +183,9 @@ class ItemCard extends StatelessWidget {
                   ),
                 ),
               Positioned(left: -4, top: -4, child: NotSentYet(item: item.id)),
+              // Below that, and clear of the label at the other side.
+              if (item.kind == KindEnum.creation)
+                Positioned(left: 0, right: 0, top: 30, child: _BackOn(item.id)),
             ],
           ),
           const SizedBox(height: 12),
@@ -202,6 +207,24 @@ class ItemCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The day a journal on paper comes back, if it does.
+class _BackOn extends ConsumerWidget {
+  const _BackOn(this.item);
+
+  final String item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final back = ref.watch(comingBackProvider.select((all) => all?.on(OnPaper.page(item))));
+    return back == null
+        ? const SizedBox.shrink()
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: RecallSign(day: back.day, waits: back.waits),
+          );
   }
 }
 

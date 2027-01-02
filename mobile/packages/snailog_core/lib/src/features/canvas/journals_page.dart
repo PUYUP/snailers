@@ -38,9 +38,15 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
 
   void _opened() {}
 
-  /// A page of a journal; what's on this one is looked at again afterwards.
+  /// A page of a journal, or one on paper; what's on this one is looked at again afterwards.
   Future<void> _toPage(String page) async {
-    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => CanvasPage(page: page)));
+    await switch (OnPaper.item(page)) {
+      final item? => context.push<void>(Routes.item(item)),
+      null => Navigator.push<void>(
+        context,
+        MaterialPageRoute(builder: (_) => CanvasPage(page: page)),
+      ),
+    };
     if (mounted) setState(() {});
   }
 
@@ -1258,6 +1264,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
                         onMore: () => _options(page, number),
                         onHold: () => _flip(page),
                         heard: recorded.contains(page),
+                        back: _backOn(editor.shelf, page),
                         child: _PageThumb(editor.shelf, page, size),
                       ),
                     );
@@ -1311,6 +1318,7 @@ class _PageTile extends StatelessWidget {
     this.mark,
     this.bare = false,
     this.heard = false,
+    this.back,
     this.tabbed = false,
     this.tab,
     super.key,
@@ -1344,6 +1352,9 @@ class _PageTile extends StatelessWidget {
 
   /// There's a recording with it.
   final bool heard;
+
+  /// The day it comes back on, or came on and waits since.
+  final ({DateTime day, bool waits})? back;
   final Widget child;
 
   static const _row = 40.0;
@@ -1370,6 +1381,14 @@ class _PageTile extends StatelessWidget {
                 decoration: ShapeDecoration(color: Color(0xF2FFFFFF), shape: CircleBorder()),
                 child: Padding(padding: EdgeInsets.all(4), child: Shell(size: 22)),
               ),
+            ),
+          ),
+        if (back case (:final day, :final waits)?)
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10, right: 8),
+              child: RecallSign(day: day, waits: waits),
             ),
           ),
         Material(
@@ -1405,6 +1424,7 @@ class _PageTile extends StatelessWidget {
         spoken ?? label,
         if (tab case final tab?) '${tr('Marked')}: ${_spokenTab(tab)}',
         if (heard) tr('With sound'),
+        if (back case (:final day, :final waits)?) RecallSign.spoken(day, waits: waits),
         // A name was said already.
         if (detail case final detail? when !(spoken ?? '').endsWith(detail)) detail,
       ].join(', '),

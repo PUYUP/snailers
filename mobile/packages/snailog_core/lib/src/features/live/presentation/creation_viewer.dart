@@ -9,6 +9,7 @@ import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/stickers.dart';
 import '../../../ui/washi.dart';
+import '../../canvas/canvas_page.dart' show RemindButton;
 import '../../collection/application/collection_providers.dart' show itemProvider;
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, feedItemProvider;
@@ -580,6 +581,12 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
                           icon: Icons.edit_outlined,
                           tooltip: tr('Edit'),
                           onPressed: _manage,
+                        ),
+                        RemindButton(
+                          item: session.creationId,
+                          name: session.name,
+                          day: session.startedAt,
+                          stage: true,
                         ),
                       ],
                     )

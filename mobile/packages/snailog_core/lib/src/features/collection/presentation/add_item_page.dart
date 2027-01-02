@@ -11,6 +11,8 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../feed/presentation/challenge.dart' show JoinChallenge;
 import '../../../routing/router.dart';
+import '../../canvas/canvas_page.dart' show tieToPaper;
+import '../../canvas/recall.dart' show OnPaper, agoOn;
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../core/network/api_errors.dart' show mayPass;
@@ -37,6 +39,7 @@ import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
 import '../../packs/pack_views.dart';
+import '../../../i18n/dates.dart' show wholeDate;
 import '../../../i18n/tr.dart';
 
 class _NewPhoto {
@@ -60,16 +63,82 @@ class _Design {
   }
 }
 
+/// What's being answered: the journal on paper that came back.
+class _Answering extends ConsumerWidget {
+  const _Answering(this.item);
+
+  final String item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final before = ref.watch(itemProvider(item)).value;
+    if (before == null) return const SizedBox.shrink();
+    final day = (before.publishedAt ?? before.createdAt).toLocal();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Material(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            spacing: 14,
+            children: [
+              SizedBox(
+                width: 52,
+                height: 64,
+                child: ItemThumb(photoUrl: before.coverPhoto, kind: before.kind, radius: 6),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('Your answer to'),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                    Text(
+                      before.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      [wholeDate(day), ?agoOn(DateTime.now(), day)].join(' · '),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A new material, tool or creation, a step at a time. The label it will hang under in the
 /// collection takes shape at the top while it's filled in.
 class AddItemPage extends ConsumerStatefulWidget {
-  const AddItemPage({required this.kind, required this.module, this.wishlist = false, super.key});
+  const AddItemPage({
+    required this.kind,
+    required this.module,
+    this.wishlist = false,
+    this.answers,
+    super.key,
+  });
 
   final KindEnum kind;
   final ModuleEnum module;
 
   /// Not owned yet: no purchase to record.
   final bool wishlist;
+
+  /// The journal on paper that came back and that it's an answer to.
+  final String? answers;
 
   @override
   ConsumerState<AddItemPage> createState() => _AddItemPageState();
@@ -134,7 +203,12 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
   ({String name, String what})? _sent;
 
   @override
-  String get form => Routes.newItem(widget.kind, module: widget.module, wishlist: widget.wishlist);
+  String get form => Routes.newItem(
+    widget.kind,
+    module: widget.module,
+    wishlist: widget.wishlist,
+    answers: widget.answers,
+  );
 
   @override
   Map<String, Object?>? get filledIn => _over || (!_started && !_asking && _made == null)
@@ -312,6 +386,9 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
     final done = await runAction(context, () async {
       final id = _made ??= await _make(actions);
       keepAgain();
+      if (widget.answers case final before?) {
+        await tieToPaper(before, id, name: _name.text, day: DateTime.now());
+      }
       Object? refused;
       for (final photo in _photos.where((photo) => !photo.sent)) {
         try {
@@ -375,6 +452,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
     context.pushReplacement(
       _creation && !_photos.any((photo) => photo.sent)
           ? Routes.manageItem(_made!)
+          : widget.answers != null
+          ? Routes.thenAndNow(OnPaper.page(_made!))
           : Routes.item(_made!),
     );
   }
@@ -558,7 +637,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
               onPhoto: _addPhoto,
             ),
       children: switch (_step) {
-        ItemStep.basics => _basics(theme),
+        ItemStep.basics => [
+          if (widget.answers case final before?) _Answering(before),
+          ..._basics(theme),
+        ],
         ItemStep.purchase => [
           ReceiptPaper(
             child: PurchaseFields(draft: _purchase, kind: widget.kind, showReason: false),

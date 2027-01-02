@@ -4,9 +4,27 @@ part of 'canvas_page.dart';
 String _wholeDay(DateTime day) =>
     tr('{weekday}, {date}', {'weekday': weekdayNames[day.weekday - 1], 'date': wholeDate(day)});
 
+/// [day], and the hour [at] as well when that's what matters: today, or tomorrow.
+String _nearDay(DateTime day, int at) {
+  final now = DateTime.now();
+  return switch (DateTime(
+    day.year,
+    day.month,
+    day.day,
+  ).difference(DateTime(now.year, now.month, now.day)).inHours) {
+    0 => '${tr('Today')}, ${clockTime(at)}',
+    > 0 && < 26 => '${tr('Tomorrow')}, ${clockTime(at)}',
+    _ => _wholeDay(day),
+  };
+}
+
 /// What's said once [one] is set: the day it comes next. Above a page there's [little] room.
 String _seeYou(Recall one, {bool little = false}) {
-  final day = one.nextAfter(DateTime.now()) ?? one.day;
+  final now = DateTime.now();
+  final day = one.nextAfter(now) ?? one.day;
+  if (day == DateTime(now.year, now.month, now.day)) {
+    return tr('See you here again today at {time}.', {'time': clockTime(one.at)});
+  }
   return tr('See you here again on {day}.', {'day': little ? shortDay(day) : _wholeDay(day)});
 }
 
@@ -19,6 +37,15 @@ List<Recall> _toCome(Shelf shelf, String page) {
     for (final one in shelf.recallsOn(page))
       if (one.nextAfter(now) != null || one.waiting(now) != null) one,
   ];
+}
+
+/// The day [page] comes back on, or came on and waits since; null when it doesn't.
+({DateTime day, bool waits})? _backOn(Shelf shelf, String page) {
+  final one = _toCome(shelf, page).firstOrNull;
+  if (one == null) return null;
+  final now = DateTime.now();
+  final waits = one.waiting(now);
+  return (day: waits ?? one.nextAfter(now)!, waits: waits != null);
 }
 
 /// When [page] is to come back, or the [things] on it. What was chosen: a new one, [now] as it
@@ -71,15 +98,33 @@ class _WhenSheetState extends State<_WhenSheet> {
   /// The next time it comes; of one that's over, a year from now.
   late DateTime _day = widget.now?.nextAfter(DateTime.now()) ?? monthsAfter(_today, 12);
 
+  /// How far ahead that is changes while this is open.
+  late final Timer _clock;
+
   static DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 
   bool get _fresh => widget.now == null || widget.again;
 
-  bool get _isOver =>
-      !DateTime(_day.year, _day.month, _day.day, _at ~/ 60, _at % 60).isAfter(DateTime.now());
+  DateTime get _moment => DateTime(_day.year, _day.month, _day.day, _at ~/ 60, _at % 60);
+  bool get _isOver => !_moment.isAfter(DateTime.now());
+
+  /// On [day]. Today, when its hour is over: at the next one there is.
+  void _on(DateTime day) => setState(() {
+    _day = day;
+    if (!_isOver) return;
+    final now = DateTime.now();
+    _at = now.hour < 23 ? (now.hour + 1) * 60 : math.min(23 * 60 + 59, 23 * 60 + now.minute + 2);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _clock = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
+  }
 
   @override
   void dispose() {
+    _clock.cancel();
     _words.dispose();
     super.dispose();
   }
@@ -92,7 +137,7 @@ class _WhenSheetState extends State<_WhenSheet> {
       firstDate: _today,
       lastDate: DateTime(_today.year + _years, 12, 31),
     );
-    if (picked != null && mounted) setState(() => _day = picked);
+    if (picked != null && mounted) _on(picked);
   }
 
   Future<void> _pickTime() async {
@@ -110,6 +155,8 @@ class _WhenSheetState extends State<_WhenSheet> {
   }
 
   void _keep() {
+    // It can have passed while the words were written.
+    if (_isOver) return setState(() {});
     final (was, words) = (widget.now, _words.text.trim());
     final one = was == null
         ? Recall(
@@ -137,8 +184,8 @@ class _WhenSheetState extends State<_WhenSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final shelf = widget.shelf;
-    final size = shelf.bookOf(widget.page)?.size ?? BookSize.a5;
     final days = [
+      (_today, tr('Today')),
       for (final (months, label) in [
         (1, tr('In a month')),
         (6, tr('In 6 months')),
@@ -156,7 +203,7 @@ class _WhenSheetState extends State<_WhenSheet> {
         children: [
           Row(
             children: [
-              _TapedPage(shelf, widget.page, size, width: 54),
+              _TapedPage(shelf, widget.page, width: 54),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -178,12 +225,7 @@ class _WhenSheetState extends State<_WhenSheet> {
             runSpacing: 8,
             children: [
               for (final (day, label) in days)
-                _Pill(
-                  label: label,
-                  field: true,
-                  on: day == _day,
-                  onTap: () => setState(() => _day = day),
-                ),
+                _Pill(label: label, field: true, on: day == _day, onTap: () => _on(day)),
               _Pill(
                 icon: Icons.calendar_today_rounded,
                 label: tr('Pick a date'),
@@ -210,11 +252,25 @@ class _WhenSheetState extends State<_WhenSheet> {
                         children: [
                           Icon(Icons.notifications_none_rounded, color: colors.primary),
                           Expanded(
-                            child: Text(
-                              _wholeDay(_day),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _wholeDay(_day),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                // The date of today is in next year as well.
+                                if (!over)
+                                  Text(
+                                    farOff(DateTime.now(), _moment),
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ],
@@ -436,7 +492,7 @@ class _RecallRibbon extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: ClipPath(
-        clipper: const _Notched(),
+        clipper: const Notched(8),
         child: Material(
           color: colors.primary,
           child: InkWell(
@@ -467,23 +523,6 @@ class _RecallRibbon extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Notched extends CustomClipper<Path> {
-  const _Notched();
-
-  @override
-  Path getClip(Size size) => Path()
-    ..addPolygon([
-      Offset.zero,
-      Offset(size.width, 0),
-      Offset(size.width - 8, size.height / 2),
-      Offset(size.width, size.height),
-      Offset(0, size.height),
-    ], true);
-
-  @override
-  bool shouldReclip(_Notched old) => false;
 }
 
 /// The way to it in the menus of a page, with the next day when there's one already.
@@ -525,7 +564,10 @@ class _RecallRow extends StatelessWidget {
                         next == null
                             ? tr('Your phone rings on the day you pick.')
                             : [
-                                _wholeDay(next.waiting(now) ?? next.nextAfter(now) ?? next.day),
+                                _nearDay(
+                                  next.waiting(now) ?? next.nextAfter(now) ?? next.day,
+                                  next.at,
+                                ),
                                 if (all.length > 1) tr('{count} in all', {'count': all.length}),
                               ].join(' · '),
                         style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),

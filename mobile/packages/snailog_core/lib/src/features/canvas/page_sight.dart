@@ -135,11 +135,11 @@ class _SightMark extends StatelessWidget {
 
 /// A page held by a strip of washi, a little askew.
 class _TapedPage extends StatelessWidget {
-  const _TapedPage(this.shelf, this.page, this.size, {this.width = 92});
+  const _TapedPage(this.shelf, this.page, {this.size, this.width = 92});
 
   final Shelf shelf;
   final String page;
-  final BookSize size;
+  final BookSize? size;
   final double width;
 
   @override
@@ -158,9 +158,11 @@ class _TapedPage extends StatelessWidget {
               shadowColor: const Color(0x884A3420),
               clipBehavior: Clip.antiAlias,
               borderRadius: BorderRadius.circular(5),
-              child: AspectRatio(
-                aspectRatio: size.width / size.height,
-                child: _PageThumb(shelf, page, size),
+              child: _Likeness(
+                shelf,
+                page,
+                size: size,
+                frame: (ratio, picture) => AspectRatio(aspectRatio: ratio, child: picture),
               ),
             ),
           ),
@@ -240,7 +242,7 @@ class _PageSheet extends ConsumerWidget {
         children: [
           Row(
             children: [
-              _TapedPage(shelf, page, size),
+              _TapedPage(shelf, page, size: size),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
@@ -443,7 +445,7 @@ class _PageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      _TapedPage(shelf, page, size, width: 66),
+      _TapedPage(shelf, page, size: size, width: 66),
       const SizedBox(width: 16),
       Expanded(child: _PageName(shelf, page, number: number)),
     ],
@@ -736,7 +738,7 @@ class _PostSheetState extends State<_PostSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _TapedPage(widget.shelf, widget.page, widget.size, width: 78),
+                _TapedPage(widget.shelf, widget.page, size: widget.size, width: 78),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

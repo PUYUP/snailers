@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:dio/dio.dart' show BaseOptions, Dio, ResponseType;
+import 'package:dio/dio.dart' show BaseOptions, Dio, DioException, Response, ResponseType;
 import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List, listEquals, setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -16,9 +16,12 @@ import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:snailog_api/api_v1.dart'
     show
         JournalClient,
+        ItemDetail,
         JournalMadeRetrieveKind,
+        KindEnum,
         Made,
         MadeKindEnum,
+        ModuleEnum,
         ReportRequest,
         ShowMadeRequest,
         ShownMade,
@@ -42,18 +45,23 @@ import '../../ui/quick_tile.dart';
 import '../../ui/snail.dart' show Snail;
 import '../../ui/washi.dart' show PaperPrint, TapedPaper, WashiPattern, WashiTape;
 import '../book/book_maker.dart' show openBookFileProvider, shareBookProvider;
-import '../collection/application/collection_providers.dart' show Paged, PagedController;
+import '../collection/application/collection_providers.dart'
+    show Paged, PagedController, itemProvider;
 import '../../ui/controls.dart' show FilterTabs;
 import '../../ui/brand.dart' show Shell;
 import '../../ui/in_parts.dart';
 import '../../ui/list_end.dart';
+import '../../ui/net_picture.dart';
 import '../../ui/say.dart';
 import '../../ui/search_box.dart';
 import '../../ui/surely.dart';
 import '../collection/presentation/collection_widgets.dart'
-    show AsyncSection, CouldNotLoad, QuietMessage, pickItemPhoto, runAction;
+    show AsyncSection, CouldNotLoad, ItemThumb, QuietMessage, pickItemPhoto, printRatio, runAction;
+import '../collection/presentation/item_photos.dart' show PhotoPrints;
+import '../home/home_order.dart' show hasDigitalProvider;
 import '../kept/errand.dart';
 import '../kept/kept_collection.dart' show keptProvider;
+import '../live/presentation/live_stage.dart' show StageButton;
 import '../live/presentation/live_tab.dart' show duration;
 import '../safety/report_sheet.dart';
 import '../share/share_page.dart';
@@ -64,6 +72,7 @@ import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../notifications/presentation/writing_reminder.dart';
 import 'colour_sheet.dart';
+import 'coming_back.dart';
 import 'cover.dart';
 import 'crop_page.dart';
 import '../sound/heard_making.dart';
@@ -143,6 +152,7 @@ part 'recall_sheet.dart';
 part 'recall_page.dart';
 part 'recall_chain.dart';
 part 'recall_list.dart';
+part 'recall_paper.dart';
 part 'made_view.dart';
 part 'making_page.dart';
 part 'face_sheet.dart';

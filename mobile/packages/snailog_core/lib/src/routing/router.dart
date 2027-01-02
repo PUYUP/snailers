@@ -106,6 +106,9 @@ abstract final class Routes {
   /// Every page that will.
   static const comingBack = '/canvas/back';
 
+  /// [page] and what was written in answer to it, beside each other.
+  static String thenAndNow(String page) => '/canvas/then/${Uri.encodeComponent(page)}';
+
   /// A planner at a day of it.
   static String planner(String book, DateTime day) =>
       '/canvas/planner/${Uri.encodeComponent(book)}/${PageLabel.dayKey(day)}';
@@ -177,8 +180,19 @@ abstract final class Routes {
   /// A live session, opened at one [moment] of it (default: the newest).
   static String liveSession(String id, {String? moment}) =>
       '/live/sessions/$id${moment == null ? '' : '?moment=$moment'}';
-  static String newItem(KindEnum kind, {ModuleEnum? module, bool wishlist = false}) {
-    final query = {if (module != null) 'module': module.toJson(), if (wishlist) 'wishlist': '1'};
+
+  /// [answers]: the journal on paper that came back and that it's an answer to.
+  static String newItem(
+    KindEnum kind, {
+    ModuleEnum? module,
+    bool wishlist = false,
+    String? answers,
+  }) {
+    final query = {
+      if (module != null) 'module': module.toJson(),
+      if (wishlist) 'wishlist': '1',
+      'answers': ?answers,
+    };
     final path = '/items/new/${kind.slug}';
     return query.isEmpty ? path : Uri(path: path, queryParameters: query).toString();
   }
@@ -256,6 +270,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (_, state) => BackPage(state.pathParameters['recall']!),
                 ),
               ],
+            ),
+            GoRoute(
+              path: 'then/:page',
+              builder: (_, state) => ThenAndNowPage(state.pathParameters['page']!),
             ),
             GoRoute(
               path: 'planner/:book/:day',
@@ -388,6 +406,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           kind: KindLabels.fromSlug(state.pathParameters['kind']!)!,
           module: ModuleEnum.fromJson(state.uri.queryParameters['module'] ?? 'journaling'),
           wishlist: state.uri.queryParameters['wishlist'] == '1',
+          answers: state.uri.queryParameters['answers'],
         ),
       ),
       GoRoute(

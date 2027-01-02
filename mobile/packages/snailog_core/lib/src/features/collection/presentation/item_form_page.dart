@@ -15,18 +15,23 @@ class ItemFormPage extends ConsumerWidget {
     required KindEnum this.kind,
     this.module = ModuleEnum.journaling,
     this.wishlist = false,
+    this.answers,
     super.key,
   }) : itemId = null;
 
   const ItemFormPage.edit({required String this.itemId, super.key})
     : kind = null,
       module = ModuleEnum.journaling,
-      wishlist = false;
+      wishlist = false,
+      answers = null;
 
   final String? itemId;
   final KindEnum? kind;
   final ModuleEnum module;
   final bool wishlist;
+
+  /// The journal on paper that came back and that it's an answer to.
+  final String? answers;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,10 +39,11 @@ class ItemFormPage extends ConsumerWidget {
     if (id == null) {
       return AddItemPage(
         // Another kind is another form, with other steps.
-        key: ValueKey((kind, module, wishlist)),
+        key: ValueKey((kind, module, wishlist, answers)),
         kind: kind!,
         module: module,
         wishlist: wishlist,
+        answers: answers,
       );
     }
     final item = ref.watch(itemProvider(id));

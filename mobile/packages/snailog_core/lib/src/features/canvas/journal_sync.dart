@@ -9,6 +9,7 @@ import '../../core/network/api_providers.dart';
 import '../../core/network/auth_interceptor.dart' show claimsOf;
 import '../../core/storage/token_storage.dart';
 import '../home/home_order.dart' show hasDigitalProvider;
+import 'coming_back.dart';
 import 'journal_keeper.dart';
 import 'journal_stock.dart';
 import 'plan_rings.dart';
@@ -78,6 +79,7 @@ class JournalSync extends Notifier<JournalKept> {
     _stop();
     state = JournalKept.saving;
     ref.read(journalStockProvider.notifier).tell(null);
+    ref.read(comingBackProvider.notifier).look(null);
     unawaited(ref.read(planRingsProvider).stop());
   }
 
@@ -107,7 +109,10 @@ class JournalSync extends Notifier<JournalKept> {
 
   /// What's planned may be another by now.
   void _ring() {
-    if (_keeper?.shelf case final shelf?) unawaited(ref.read(planRingsProvider).look(shelf));
+    final shelf = _keeper?.shelf;
+    if (shelf == null) return;
+    ref.read(comingBackProvider.notifier).look(shelf);
+    unawaited(ref.read(planRingsProvider).look(shelf));
   }
 
   /// Everything that isn't there yet goes to the server right now.

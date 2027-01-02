@@ -20,7 +20,9 @@ class _Comer {
   _Comer(this.one, this.book, this.name, this.next, this.waits, this.last);
 
   final Recall one;
-  final Book book;
+
+  /// The journal the page is in; null for one on paper.
+  final Book? book;
   final String name;
   final DateTime? next;
 
@@ -29,6 +31,7 @@ class _Comer {
   final DateTime? last;
 
   DateTime get day => waits ?? next ?? one.day;
+  String get bookName => book?.name ?? tr('Paper journal');
 }
 
 /// All pages that come back, by month; there can be hundreds.
@@ -91,7 +94,7 @@ class _ComingBackPageState extends ConsumerState<ComingBackPage> with _Makers, _
               ),
               (
                 Icons.auto_stories_outlined,
-                tr('Open in the journal'),
+                comer.book == null ? tr('Open the journal') : tr('Open in the journal'),
                 () => unawaited(_toPage(comer.one.page)),
                 false,
               ),
@@ -135,7 +138,7 @@ class _ComingBackPageState extends ConsumerState<ComingBackPage> with _Makers, _
           [
             one.name,
             one.one.words,
-            one.book.name,
+            one.bookName,
             wholeDate(one.day),
           ].any((text) => text.toLowerCase().contains(_wanted.toLowerCase().trim())));
 
@@ -236,7 +239,7 @@ class _ComingBackPageState extends ConsumerState<ComingBackPage> with _Makers, _
   }
 }
 
-/// Every reminder on a page that's in a journal, in the order they come.
+/// Every reminder on a page that's in a journal and on one on paper, in the order they come.
 List<_Comer> _comers(BuildContext context, Shelf shelf, DateTime now) {
   if (shelf.recalls.isEmpty) return const [];
   final at = <String, (Book, int)>{
@@ -251,6 +254,18 @@ List<_Comer> _comers(BuildContext context, Shelf shelf, DateTime now) {
           book,
           switch (shelf.nameOf(one.page)) {
             '' => tr('Page {number}', {'number': number}),
+            final name => name,
+          },
+          one.nextAfter(now),
+          one.waiting(now),
+          one.lastBefore(now),
+        )
+      else if (OnPaper.item(one.page) != null)
+        _Comer(
+          one,
+          null,
+          switch (shelf.nameOf(one.page)) {
+            '' => tr('Paper journal'),
             final name => name,
           },
           one.nextAfter(now),
@@ -302,7 +317,7 @@ class _ComerRow extends StatelessWidget {
                   child: SizedBox(
                     width: 52,
                     height: 72,
-                    child: _LittlePage(shelf, one.page, book.size),
+                    child: _LittlePage(shelf, one.page, book?.size),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -317,7 +332,11 @@ class _ComerRow extends StatelessWidget {
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       Text(
-                        [_wholeDay(day), if (one.yearly) tr('each year')].join(' · '),
+                        [
+                          been ? _wholeDay(day) : _nearDay(day, one.at),
+                          if (one.yearly) tr('each year'),
+                          if (book == null) tr('Paper journal'),
+                        ].join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium,
@@ -402,7 +421,7 @@ class _ComingCard extends StatelessWidget {
     final waits = first.waits;
     final back = waits == null
         ? null
-        : agoOn(waits, shelf.dayOf(first.one.page) ?? first.one.since) ?? tr('Your page is back');
+        : agoOn(waits, shelf.fromDay(first.one)) ?? tr('Your page is back');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -423,7 +442,7 @@ class _ComingCard extends StatelessWidget {
                       SizedBox(
                         width: 52,
                         height: 72,
-                        child: _LittlePage(shelf, first.one.page, first.book.size),
+                        child: _LittlePage(shelf, first.one.page, first.book?.size),
                       ),
                       Expanded(
                         child: Column(

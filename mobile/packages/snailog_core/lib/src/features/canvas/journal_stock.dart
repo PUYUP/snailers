@@ -6,6 +6,7 @@ import '../../i18n/tr.dart';
 import 'colour_sheet.dart' show ownColours;
 import 'journal_sync.dart';
 import 'own_kind.dart';
+import 'recall.dart' show OnPaper;
 import 'shelf.dart';
 
 /// What the digital journals on a phone are made up of.
@@ -101,6 +102,8 @@ class JournalStock {
         JournalPart.books,
         id.substring(patternMark.length),
       ),
+      // What a journal on paper is called, for when it comes back.
+      'label' when OnPaper.item(id) != null => null,
       'page' || 'post' || 'label' => (JournalPart.pages, id),
       'planner' => (JournalPart.books, id),
       'entry' => switch (shelf.plans.entries[id]) {

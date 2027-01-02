@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../application/collection_providers.dart';
+import '../../canvas/canvas_page.dart' show PaperComingBack;
 import 'gear_intro.dart';
 import 'items_tab.dart';
 import 'labels.dart';
@@ -87,6 +88,7 @@ class MeTab extends StatelessWidget {
           emptyBody: tr(
             'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.',
           ),
+          above: const PaperComingBack(),
         ),
         TabSegment(
           tr('Drafts'),

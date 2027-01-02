@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/coming_back.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
 import 'package:snailog_core/src/features/canvas/recall.dart';
@@ -287,6 +288,33 @@ void main() {
     await until(tester, find.text('This page doesn’t come back.'));
     await tap(tester, find.text('Undo'));
     await becomes(tester, () => shelf.recalls.length, 2);
+    await leave(tester);
+  });
+
+  testWidgets('today, in a few minutes: the sheet says how far away it is', (tester) async {
+    await begin(tester, () => const JournalPagesPage('trips'));
+    await until(tester, find.text('New page'));
+    await tap(tester, find.byTooltip('What to do with this page').first);
+    await tap(tester, find.text('Take me back here'));
+    // The same date a year on can't be taken for today's.
+    await until(tester, find.text('Today'));
+    expect(find.text('In a year'), findsNWidgets(2));
+    await tap(tester, find.text('Today'));
+    expect(find.text('In a year'), findsOneWidget);
+    expect(find.text('That time is over already. Pick a later one.'), findsNothing);
+    await save(tester, 'r2today');
+    await tap(tester, find.text('Remind me'));
+    await becomes(tester, () => shelf.recalls.length, 1);
+    final one = shelf.recalls.values.single;
+    expect(one.day, today);
+    expect(one.momentOn(one.day).isAfter(DateTime.now()), isTrue);
+    expect(find.textContaining('See you here again today at'), findsOneWidget);
+    // In the list it's seen which page that is, and when.
+    expect(find.byType(RecallSign), findsOneWidget);
+    expect(find.text(shortDay(today)), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('Page 4.*Take me back here')), findsOneWidget);
+    await settle(tester, 70);
+    await save(tester, 'r3list');
     await leave(tester);
   });
 

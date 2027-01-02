@@ -11,6 +11,7 @@ import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../../stats/stats_words.dart' show spentTime;
+import '../../canvas/canvas_page.dart' show RemindButton, RemindRow;
 import '../../collection/application/collection_providers.dart' show itemProvider;
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb, runAction;
 import '../../collection/presentation/edit_creation_materials.dart' show StickerCard, StickerGrid;
@@ -51,6 +52,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   bool _revealed = false;
 
   FeedItem get _item => widget.item;
+  DateTime get _day => _item.publishedAt ?? DateTime.now();
 
   @override
   void dispose() {
@@ -133,7 +135,9 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
             (tip: tr('Edit'), icon: Icons.edit_outlined, onTap: _edit),
           ],
         ],
-        trailing: item.mine ? null : FeedItemMenu(item: item),
+        trailing: item.mine
+            ? RemindButton(item: item.id, name: item.name, day: _day)
+            : FeedItemMenu(item: item),
       ),
       bottomNavigationBar: _reactions(context),
       body: DottedPage(
@@ -322,6 +326,10 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
           ],
         ),
       ),
+      if (_item.mine) ...[
+        const SizedBox(height: 26),
+        RemindRow(item: _item.id, name: _item.name, day: _day),
+      ],
       const SizedBox(height: 40),
       TapedSheet(
         tape: const Color(0xFF6FAFB8),

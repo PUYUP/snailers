@@ -16,6 +16,17 @@ DateTime monthsAfter(DateTime day, int by) => _inMonth(day.year, day.month + by,
 DateTime _inMonth(int year, int month, int day) =>
     DateTime(year, month, math.min(day, DateTime(year, month + 1, 0).day));
 
+/// What a journal on paper is called among the pages: it can come back like they do, and its
+/// name and day are kept as those of a page are (`PageLabel`).
+abstract final class OnPaper {
+  static const _mark = 'made-';
+
+  static String page(String item) => '$_mark$item';
+
+  /// Which journal on paper [page] is; null for a page made here.
+  static String? item(String page) => page.startsWith(_mark) ? page.substring(_mark.length) : null;
+}
+
 @immutable
 class Recall {
   const Recall({
@@ -160,6 +171,34 @@ String? agoOn(DateTime day, DateTime? then) {
   if (months < 12) return tr('{count} months ago', {'count': months});
   final years = months ~/ 12;
   return years == 1 ? tr('A year ago') : tr('{count} years ago', {'count': years});
+}
+
+/// How far ahead [at] is, roundly: "In 4 minutes", "Tomorrow", "In a year".
+String farOff(DateTime now, DateTime at) {
+  final (today, day) = (
+    DateTime(now.year, now.month, now.day),
+    DateTime(at.year, at.month, at.day),
+  );
+  final days = DateTime.utc(
+    day.year,
+    day.month,
+    day.day,
+  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  if (days <= 0) {
+    final minutes = (at.difference(now).inSeconds / 60).ceil();
+    if (minutes <= 1) return tr('In a minute');
+    if (minutes < 60) return tr('In {count} minutes', {'count': minutes});
+    final hours = (minutes / 60).round();
+    return hours == 1 ? tr('In an hour') : tr('In {count} hours', {'count': hours});
+  }
+  if (days == 1) return tr('Tomorrow');
+  var months = (day.year - today.year) * 12 + day.month - today.month;
+  if (monthsAfter(today, months).isAfter(day)) months--;
+  if (months == 0) return tr('In {count} days', {'count': days});
+  if (months == 1) return tr('In a month');
+  if (months < 12) return tr('In {count} months', {'count': months});
+  final years = months ~/ 12;
+  return years == 1 ? tr('In a year') : tr('In {count} years', {'count': years});
 }
 
 /// What's ready to put on a page as a reminder; those with a date on them show the day.

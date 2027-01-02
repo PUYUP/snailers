@@ -24,7 +24,11 @@ extension Recalls on Shelf {
   /// A new one, or [one] as it is now.
   Future<Undo> recall(Recall one) async {
     final before = recalls[one.id];
-    void back() => before == null ? recalls.remove(one.id) : recalls[one.id] = before;
+    void back() {
+      before == null ? recalls.remove(one.id) : recalls[one.id] = before;
+      if (before == null) _forgetPaper(one.page);
+    }
+
     recalls[one.id] = one;
     await _saveOr(back);
     return () {
@@ -36,8 +40,11 @@ extension Recalls on Shelf {
   /// It doesn't come back.
   Future<Undo> forgetRecall(String id) async {
     final before = recalls.remove(id);
+    final label = before == null ? null : _forgetPaper(before.page);
     void back() {
-      if (before != null) recalls[id] = before;
+      if (before == null) return;
+      recalls[id] = before;
+      if (label != null) labels[before.page] = label;
     }
 
     await _saveOr(back);
@@ -51,11 +58,74 @@ extension Recalls on Shelf {
   Future<Undo> changeRecall(Recall one, Recall? other) =>
       other == null ? forgetRecall(one.id) : recall(other);
 
+  // ------------------------------------------------------------------- journals on paper ----
+
+  /// The journal on paper that's [item] is called [name] and is of [day]: what's said about it
+  /// where the journals made here are, also without internet.
+  void callPaper(String item, {required String name, required DateTime day}) {
+    final page = OnPaper.page(item);
+    labels[page] = (labels[page] ?? const PageLabel()).but(
+      name: _short(name),
+      day: () => DateTime(day.year, day.month, day.day),
+    );
+  }
+
+  /// As much of it as the server keeps of a name.
+  static String _short(String name) => String.fromCharCodes(name.trim().runes.take(100));
+
+  /// It got another [name].
+  Future<void> renamePaper(String item, String name) async {
+    final page = OnPaper.page(item);
+    final label = labels[page];
+    if (label == null || label.name == _short(name)) return;
+    labels[page] = label.but(name: _short(name));
+    await save();
+  }
+
+  /// [page] is one on paper that doesn't come back any more and isn't tied to another: what it
+  /// was called here isn't needed then.
+  PageLabel? _forgetPaper(String page) {
+    final label = labels[page];
+    if (label == null || OnPaper.item(page) == null || label.answers != null) return null;
+    if (recalls.values.any((one) => one.page == page)) return null;
+    if (labels.values.any((one) => one.answers == page)) return null;
+    return labels.remove(page);
+  }
+
+  /// The journal on paper that's [made] is the answer to the one that's [before]: what brought
+  /// that back is done with. Nothing changes when it's said twice.
+  Future<void> answerOnPaper(
+    String before,
+    String made, {
+    required String name,
+    required DateTime day,
+  }) async {
+    final (then, page, now) = (OnPaper.page(before), OnPaper.page(made), DateTime.now());
+    final (label, old) = (labels[page], recallsOn(then));
+    callPaper(made, name: name, day: day);
+    labels[page] = labels[page]!.answering(then);
+    for (final one in old) {
+      if (one.waiting(now) case final came?) recalls[one.id] = one.but(seen: () => came);
+    }
+    await _saveOr(() {
+      label == null ? labels.remove(page) : labels[page] = label;
+      for (final one in old) {
+        recalls[one.id] = one;
+      }
+    });
+  }
+
   // --------------------------------------------------------------------------- answers ----
+
+  /// Whether [page] is in a journal, or one on paper: those are never thrown away.
+  bool isThere(String page) => OnPaper.item(page) != null || bookOf(page) != null;
+
+  /// The day something of [one] is from: of its page, else when it was set.
+  DateTime? fromDay(Recall one) => dayOf(one.page) ?? one.since;
 
   /// The page that [page] was written in answer to, if it's still in a journal.
   String? answeredBy(String page) => switch (labels[page]?.answers) {
-    final before? when bookOf(before) != null => before,
+    final before? when isThere(before) => before,
     _ => null,
   };
 
@@ -93,12 +163,13 @@ extension Recalls on Shelf {
       }
     }
     final here = {for (final book in books) ...book.pages};
+    bool isHere(String page) => here.contains(page) || OnPaper.item(page) != null;
     DateTime dayOn(String page) => dayOf(page) ?? DateTime(1970);
     // On the same day: first what was answered, then the answer.
     final place = {for (final (index, one) in all.indexed) one: index};
     return [
       for (final one in all)
-        if (here.contains(one)) one,
+        if (isHere(one)) one,
     ]..sort((a, b) {
       final by = dayOn(a).compareTo(dayOn(b));
       return by != 0 ? by : place[a]!.compareTo(place[b]!);
