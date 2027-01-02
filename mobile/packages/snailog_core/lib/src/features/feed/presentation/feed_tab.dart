@@ -51,9 +51,9 @@ class _FeedTabState extends ConsumerState<FeedTab> {
             actions: [
               const NotificationsBell(),
               IconButton(
-                tooltip: tr('Search hashtags'),
+                tooltip: tr('Search'),
                 icon: const Icon(Icons.search),
-                onPressed: () => context.push(Routes.tags),
+                onPressed: () => context.push(Routes.search),
               ),
             ],
           ),

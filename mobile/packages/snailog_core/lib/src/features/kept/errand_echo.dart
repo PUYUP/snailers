@@ -9,6 +9,7 @@ import '../feed/application/feed_providers.dart';
 import '../live/application/live_outbox.dart';
 import '../live/application/live_providers.dart';
 import '../notifications/application/notifications_providers.dart';
+import '../people/people_providers.dart';
 import '../safety/safety_providers.dart' show blockedProvider;
 import 'errand.dart';
 import 'errand_rules.dart';
@@ -105,6 +106,14 @@ void _echo(Ref ref, Heard heard) {
       ref.invalidate(feedProvider);
     case ErrandKind.show:
       ref.invalidate(authorProvider);
+    case ErrandKind.guests:
+      ref.invalidate(guestsProvider);
+    case ErrandKind.circle:
+      ref
+        ..invalidate(circlesProvider)
+        ..invalidate(circleProvider);
+    case ErrandKind.ask:
+      ref.invalidate(doorProvider);
     case ErrandKind.comment ||
         ErrandKind.changed ||
         ErrandKind.gone ||

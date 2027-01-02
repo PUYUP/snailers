@@ -4,12 +4,14 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../ui/limits.dart';
 import '../../../ui/packs/pack.dart';
-import '../../../ui/surely.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../collection/presentation/labels.dart';
 import '../../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
+import '../../people/guests.dart';
+import '../../people/sight.dart';
 import '../application/live_providers.dart';
 import '../../../i18n/tr.dart';
 
@@ -18,15 +20,23 @@ import '../../../i18n/tr.dart';
 class LiveLook extends StatelessWidget {
   const LiveLook({
     required this.visibility,
+    required this.people,
     required this.sensitive,
     required this.pack,
     required this.onVisibility,
     required this.onSensitive,
     required this.onPack,
+    this.url,
     super.key,
   });
 
   final VisibilityEnum visibility;
+
+  /// Who the chosen people are.
+  final ChosenPeople people;
+
+  /// Its link, for a session that goes on.
+  final String? url;
   final bool sensitive;
   final WashiPack pack;
   final ValueChanged<VisibilityEnum> onVisibility;
@@ -43,10 +53,16 @@ class LiveLook extends StatelessWidget {
         VisibilityPicker(
           value: visibility,
           onChanged: onVisibility,
+          people: people,
+          action: switch (url) {
+            final url? => CopyLink(url),
+            _ => null,
+          },
           explain: (visibility) => switch (visibility) {
             VisibilityEnum.public => tr('Everyone can watch. Your followers are told.'),
             VisibilityEnum.unlisted => tr('Only people with the link can follow along.'),
-            _ => tr('Only you. Nobody can follow along.'),
+            VisibilityEnum.private => tr('Only you. Nobody can follow along.'),
+            _ => visibility.explanation,
           },
         ),
         const SizedBox(height: 8),
@@ -94,43 +110,19 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
     super.dispose();
   }
 
-  /// Whether it's meant that way when others can watch from now on, or can't any more.
-  Future<bool> _sureOfSight() async {
-    final before = widget.session.visibility;
-    if (_visibility == before) return true;
-    if (_visibility == VisibilityEnum.public) {
-      return surely(
-        context,
-        title: tr('Let everyone watch?'),
-        action: tr('Make it public'),
-        points: [
-          (
-            Icons.public_rounded,
-            tr('Everyone can watch right away, also what’s on the timeline already.'),
-          ),
-          (Icons.notifications_active_outlined, tr('Your followers are told.')),
-        ],
-      );
-    }
-    if (_visibility != VisibilityEnum.private) return true;
-    return surely(
-      context,
-      title: tr('Make it private?'),
-      action: tr('Make it private'),
-      points: [
-        (Icons.visibility_off_outlined, tr('Whoever is watching can’t go on watching.')),
-        (Icons.play_circle_outline_rounded, tr('You just go on with your session.')),
-      ],
-    );
-  }
-
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty || _busy) return;
     if (!canWear(ref, _pack, had: _had)) {
       if (!await offerPack(context, ref, _pack) || !mounted) return;
     }
-    if (!await _sureOfSight() || !mounted) return;
+    final sure = await sureOfSight(
+      context,
+      before: widget.session.visibility,
+      now: _visibility,
+      live: true,
+    );
+    if (!sure || !mounted) return;
     setState(() => _busy = true);
     final saved = await runAction(
       context,
@@ -173,6 +165,14 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
           const SizedBox(height: 24),
           LiveLook(
             visibility: _visibility,
+            people: ChosenPeople.of(
+              widget.session.creationId,
+              session: widget.session.id,
+              name: widget.session.name,
+              url: widget.session.shareUrl,
+            ),
+            // The link is there for what's saved, not for what's only been picked.
+            url: _visibility == widget.session.visibility ? widget.session.shareUrl : null,
             sensitive: _sensitive,
             pack: _pack,
             onVisibility: (value) => setState(() => _visibility = value),

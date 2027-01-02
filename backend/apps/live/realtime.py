@@ -55,6 +55,21 @@ def send(session_id: uuid.UUID | str, event: str, **data: Any) -> None:
     async_to_sync(layer.group_send)(group(session_id), message)
 
 
+ASKED = "asked"  # someone wants to come in, or doesn't any more: only its maker hears that
+
+
+def look_again(session_id: uuid.UUID | str) -> None:
+    """Once it's committed: it isn't for everyone any more who has it open. Each connection
+    sees for itself whether it may go on."""
+
+    def tell() -> None:
+        layer = get_channel_layer()
+        if layer is not None:
+            async_to_sync(layer.group_send)(group(session_id), {"type": "live.look_again"})
+
+    transaction.on_commit(tell)
+
+
 def announce(session_id: uuid.UUID | str, event: str = "changed") -> None:
     """Once the current transaction commits: something about the session changed."""
 

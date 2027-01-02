@@ -26,8 +26,10 @@ import 'package:snailog_core/src/features/live/application/live_waiting.dart';
 import 'package:snailog_core/src/features/live/application/outbox_store.dart';
 import 'package:snailog_core/src/features/modules/hobbies.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
+import 'package:snailog_core/src/features/people/people_providers.dart';
 
 import 'support/fake_feed.dart';
+import 'support/fake_people.dart';
 import 'support/fake_server.dart';
 import 'support/hobbies.dart';
 
@@ -149,6 +151,8 @@ class _Rest {
     'timeline': moments,
     'is_following': false,
     'live_bell': false,
+    'share_url': null,
+    'asking': 0,
     'visibility': 'public',
   };
 
@@ -373,6 +377,146 @@ void main() {
   ];
 
   Future<FeedItem> card([String id = _item]) => feedApi().feedRetrieve(id: id);
+
+  group('who something is for', () {
+    late PeopleThere there;
+
+    setUp(() {
+      there = PeopleThere(server);
+      server.says = (method, path, body) =>
+          there.says(method, path, body) ?? rest.says(method, path, body);
+      there
+        ..asking.addAll(['tomo', 'klara', 'mei'])
+        ..letIn.add('sari');
+    });
+
+    PeopleActions people() => app.read(peopleActionsProvider);
+    List<Author> who(List<String> handles) => [
+      for (final one in handles) Author(handle: one, name: one, avatar: null),
+    ];
+
+    /// Let in, and asking.
+    Future<(String, String)> guests() async {
+      app.invalidate(guestsProvider);
+      final now = await app.read(guestsProvider(_item).future);
+      expect(now.askingCount, now.asking.length);
+      return (handlesOf(now.letIn).join(' '), handlesOf(now.asking).join(' '));
+    }
+
+    Future<List<(String, int, String)>> groups() async {
+      app.invalidate(circlesProvider);
+      return [
+        for (final one in await app.read(circlesProvider.future))
+          (one.name, one.count, [for (final person in one.people) ?person.handle].join(' ')),
+      ];
+    }
+
+    test('let in and taken off without a connection: seen so, and told as one', () async {
+      await ready();
+      await guests();
+      lose();
+      await people().choose(_item, name: 'Our evening', add: who(['tomo']));
+      await people().choose(_item, name: 'Our evening', add: who(['budi']));
+      await people().choose(_item, name: 'Our evening', takeOff: who(['klara', 'sari']));
+      expect(await guests(), ('budi tomo', 'mei'));
+      expect(waiting(), ['Our evening: Chosen people']);
+
+      await again();
+      expect(waiting(), ['Our evening: Chosen people']);
+      server.forgetAsked();
+      await back();
+      expect(written(), ['PATCH people/guests/$_item/']);
+      expect(there.letIn, unorderedEquals(['budi', 'tomo']));
+      expect(there.out, unorderedEquals(['klara', 'sari']));
+      expect(now().acts, isEmpty);
+      expect(await guests(), anyOf(('budi tomo', 'mei'), ('tomo budi', 'mei')));
+    });
+
+    test('everyone who asks, and then one of them not after all', () async {
+      await ready();
+      await guests();
+      lose();
+      await people().choose(_item, everyone: true);
+      expect((await guests()).$2, isEmpty);
+      await people().choose(_item, takeOff: who(['mei']));
+      expect((await guests()).$1.split(' '), unorderedEquals(['tomo', 'klara', 'sari']));
+      await back();
+      expect(there.letIn, unorderedEquals(['tomo', 'klara', 'sari']));
+      expect(there.out, ['mei']);
+    });
+
+    test('a group made, changed and deleted without a connection', () async {
+      there.circles.add(there.circle('g0', 'Old club', ['sari']));
+      await ready();
+      expect(await groups(), [('Old club', 1, 'sari')]);
+      lose();
+      await people().newCircle('Saturday', who(['sari', 'budi']));
+      expect(await groups(), [('Old club', 1, 'sari'), ('Saturday', 2, 'sari budi')]);
+      final made = (await app.read(circlesProvider.future)).last;
+      await people().changeCircle(made, name: 'Sunday', add: who(['tomo']), takeOff: who(['sari']));
+      expect((await groups()).last, ('Sunday', 2, 'budi tomo'));
+      await people().forgetCircle((await app.read(circlesProvider.future)).first);
+      expect(await groups(), [('Sunday', 2, 'budi tomo')]);
+
+      await again();
+      await back();
+      expect(there.circles.single['name'], 'Sunday');
+      expect(there.circles.single['count'], 2);
+      expect(there.circles.single['id'], made.id);
+      expect(now().acts, isEmpty);
+    });
+
+    test('made and deleted before anybody heard of it: nothing to tell', () async {
+      await ready();
+      await groups();
+      lose();
+      await people().newCircle('Saturday', who(['sari']));
+      await people().forgetCircle((await app.read(circlesProvider.future)).single);
+      expect(await groups(), isEmpty);
+      server.forgetAsked();
+      await back();
+      expect(written(), isEmpty);
+      expect(there.circles, isEmpty);
+    });
+
+    test('asked to come in, and not any more', () async {
+      there.door = there.shut();
+      await ready();
+      lose();
+      await people().ask('l1', whose: 'Sari', on: true);
+      expect(waiting(), ['Sari: Ask to come in']);
+      await back();
+      expect(there.door!['state'], 'asking');
+      lose();
+      await people().ask('l1', whose: 'Sari', on: false);
+      await back();
+      expect(there.door!['state'], 'shut');
+    });
+
+    test('the last word about somebody counts', () {
+      Map<String, Object?> both(Json before, Json after) => ErrandRules.chosen(before, after);
+      expect(
+        both(
+          {
+            'add': ['a', 'b'],
+            'take_off': ['c'],
+          },
+          {
+            'add': ['c', 'd'],
+            'take_off': ['a'],
+          },
+        ),
+        {
+          'add': ['b', 'c', 'd'],
+          'take_off': ['a'],
+        },
+      );
+      expect(both({'add_all': true}, {'add_all': false, 'name': 'x'}), {
+        'add_all': true,
+        'name': 'x',
+      });
+    });
+  });
 
   group('what’s shared', () {
     test('liked without a connection: shown so, kept, and told once', () async {

@@ -14,6 +14,7 @@ from apps.collection.queries import first_of_each, first_photos
 from apps.feed import near
 from apps.feed.models import Block, Hide, Like, Sticker
 from apps.live.models import LiveReminder, LiveSession, LiveUpdate, PlannedLive
+from apps.people import rules
 from apps.users.models import User
 
 
@@ -39,9 +40,9 @@ def visible(viewer: User) -> QuerySet[LiveSession]:
 
 
 def on_now(viewer: User) -> QuerySet[LiveSession]:
-    """Everyone's that is for everyone, and their own whoever it's for: most are private, and
-    that's the way back to it."""
-    shown = Q(creation__visibility=Item.Visibility.PUBLIC) | Q(owner=viewer)
+    """Everyone's that is for everyone or for them too, and their own whoever it's for: most
+    are private, and that's the way back to it."""
+    shown = rules.shown_to(viewer, item="creation") | Q(owner=viewer)
     return visible(viewer).filter(shown, ended_at__isnull=True)
 
 
@@ -82,8 +83,8 @@ def for_timeline(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
 
 
 def reachable(viewer: User) -> QuerySet[LiveSession]:
-    """By id: public or unlisted, or the viewer's own (even private)."""
-    shared = _seen_by(viewer) & ~Q(creation__visibility=Item.Visibility.PRIVATE)
+    """By id: what they may see (`rules.open_to`), or the viewer's own (even private)."""
+    shared = _seen_by(viewer) & rules.open_to(viewer, item="creation")
     return LiveSession.objects.filter(Q(owner=viewer) | shared)
 
 

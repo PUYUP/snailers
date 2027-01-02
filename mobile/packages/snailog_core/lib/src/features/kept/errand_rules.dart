@@ -22,6 +22,7 @@ abstract final class ErrandRules {
     ['feed', _, 'like' || 'collect'] => true,
     ['feed', _, 'stickers', _] => true,
     ['live', 'planned', _, 'remind'] => true,
+    ['people', 'door', _] => true,
     _ => false,
   };
 
@@ -52,6 +53,9 @@ abstract final class ErrandRules {
     ('POST', ['live', _, 'report' || 'finish' || 'cancel' || 'cover']) => true,
     ('PUT', ['journal', 'made']) => true,
     ('POST', ['journal', 'made', _, 'report']) => true,
+    ('PATCH', ['people', 'guests', _]) => true,
+    ('POST', ['people', 'circles']) => true,
+    ('PATCH' || 'DELETE', ['people', 'circles', _]) => true,
     _ => false,
   };
 
@@ -111,6 +115,15 @@ abstract final class ErrandRules {
           for (final one in same)
             if (one.body['key'] == act.body['key']) one.number,
         ]);
+      case ('PATCH', ['people', ...]):
+        if (_begun(act, waiting) case final begun? when unheard(begun)) {
+          return (gone: gone, changed: [begun.but(body: chosen(begun.body, act.body))], act: null);
+        }
+        for (final one in same) {
+          if (!one.waiting) continue;
+          left = left!.but(body: chosen(one.body, left.body));
+          gone.add(one.number);
+        }
       case ('PATCH', _):
         var body = act.body;
         if (_begun(act, waiting) case final begun? when unheard(begun)) {
@@ -162,12 +175,29 @@ abstract final class ErrandRules {
           }
           if (begun.refused != null || unheard(begun)) left = null;
         }
-      case ('POST', ['feed', _, 'comments'] || ['live', 'planned']):
+      case ('POST', ['feed', _, 'comments'] || ['live', 'planned'] || ['people', 'circles']):
         break; // each is one of its own
       default:
         gone.addAll([for (final one in same) one.number]);
     }
     return (gone: gone, changed: changed, act: left);
+  }
+
+  /// Who's added and who's taken off, first by [before] and then by [after], in one.
+  static Json chosen(Json before, Json after) {
+    Iterable<Object?> who(Json body, String what) => body[what] as List? ?? const [];
+    final (added, off) = ({...who(after, 'add')}, {...who(after, 'take_off')});
+    final add = {...who(before, 'add').where((one) => !off.contains(one)), ...added};
+    final takeOff = {...who(before, 'take_off').where((one) => !added.contains(one)), ...off};
+    final body = {...before, ...after}
+      ..remove('add')
+      ..remove('take_off');
+    return {
+      ...body,
+      if (before['add_all'] == true) 'add_all': true,
+      if (add.isNotEmpty) 'add': [...add],
+      if (takeOff.isNotEmpty) 'take_off': [...takeOff],
+    };
   }
 
   /// What [act] is about, if it's still to be told itself.

@@ -30,6 +30,7 @@ class Answers {
     ['notifications'] || ['notifications', 'unread-count' || 'settings' || 'writing'] => true,
     ['users', 'me'] || ['users', 'me', 'profile'] => true,
     ['journal', 'made', ...] || ['journal', 'shown', _] => true,
+    ['people'] || ['people', 'circles' || 'guests', ...] => true,
     _ => false,
   };
 
@@ -128,8 +129,22 @@ class Answers {
 
   void remember(Json mine) {
     for (final MapEntry(:key, :value) in mine.entries) {
+      _asNow(value);
       _said.putIfAbsent(key, () => _Answer(0, value));
     }
+  }
+
+  /// What an app of before kept doesn't know yet of who it's for.
+  static void _asNow(Object? json) {
+    if (json is List) return json.forEach(_asNow);
+    if (json is! Map) return;
+    if (json.containsKey('collect_count')) json.putIfAbsent('visibility', () => 'public');
+    if (json.containsKey('timeline') && json.containsKey('creation_id')) {
+      json
+        ..putIfAbsent('share_url', () => null)
+        ..putIfAbsent('asking', () => 0);
+    }
+    json.values.forEach(_asNow);
   }
 
   bool isMine(String name) {
@@ -329,6 +344,23 @@ class _Done {
             if (one.containsKey('live_status')) one['live_status'] = body['status'];
           }
         });
+      case ['people', 'guests', final item] when _isAbout('people/guests/$item/'):
+        if (json is Json) _choose(json, body);
+      case ['people', 'circles'] when _isAbout('people/circles/') && json is List:
+        _onlyIf(json, true, (one) => one['id'] == body['id'], () {
+          final circle = <String, Object?>{'id': body['id'], 'count': 0, 'people': <Object?>[]};
+          _regroup(circle, body);
+          return circle;
+        });
+        _byName(json);
+      case ['people', 'circles', final id]:
+        if (!on && _isAbout('people/circles/') && json is List) {
+          json.removeWhere((one) => (one! as Json)['id'] == id);
+        }
+        _all(json, (one) {
+          if (on && one['id'] == id && one.containsKey('people')) _regroup(one, body);
+        });
+        if (_isAbout('people/circles/') && json is List) _byName(json);
       case ['journal', 'made', final id, 'report']:
         _drop(json, (one) => one['id'] == id);
       case ['journal', 'made']:
@@ -363,6 +395,63 @@ class _Done {
       for (final one in json.values) {
         if (one is Map || one is List) _drop(one, gone);
       }
+    }
+  }
+
+  /// As the server lists groups.
+  static void _byName(List<Object?> circles) {
+    String name(Object? one) => '${(one! as Json)['name']}'.toLowerCase();
+    circles.sort((one, other) => name(one).compareTo(name(other)));
+  }
+
+  /// Somebody as they were seen last.
+  Json _person(Object? handle) =>
+      answers._find((one) => one['handle'] == handle && one.containsKey('avatar')) ??
+      {'handle': handle, 'name': '$handle', 'avatar': null};
+
+  void _choose(Json guests, Json body) {
+    final (asking, letIn) = (
+      guests['asking']! as List<Object?>,
+      guests['let_in']! as List<Object?>,
+    );
+    bool isOne(Object? one, Object? handle) => (one! as Json)['handle'] == handle;
+    final more = {
+      if (body['add_all'] == true)
+        for (final one in asking) (one! as Json)['handle'],
+      ...body['add'] as List? ?? const [],
+    };
+    for (final handle in more) {
+      final asked = asking.where((one) => isOne(one, handle)).firstOrNull;
+      if (asked != null) {
+        asking.remove(asked);
+        _count(guests, 'asking_count', -1);
+      }
+      if (letIn.any((one) => isOne(one, handle))) continue;
+      letIn.insert(0, asked ?? _person(handle));
+      _count(guests, 'let_in_count', 1);
+    }
+    for (final handle in body['take_off'] as List? ?? const []) {
+      for (final (list, count) in [(asking, 'asking_count'), (letIn, 'let_in_count')]) {
+        final before = list.length;
+        list.removeWhere((one) => isOne(one, handle));
+        if (list.length < before) _count(guests, count, -1);
+      }
+    }
+  }
+
+  void _regroup(Json circle, Json body) {
+    final people = circle['people']! as List<Object?>;
+    if (body['name'] case final name?) circle['name'] = name;
+    bool isOne(Object? one, Object? handle) => (one! as Json)['handle'] == handle;
+    for (final handle in body['take_off'] as List? ?? const []) {
+      final before = people.length;
+      people.removeWhere((one) => isOne(one, handle));
+      if (people.length < before) _count(circle, 'count', -1);
+    }
+    for (final handle in body['add'] as List? ?? const []) {
+      if (people.any((one) => isOne(one, handle))) continue;
+      people.add({'is_following': false, 'follows_me': false, ..._person(handle)});
+      _count(circle, 'count', 1);
     }
   }
 

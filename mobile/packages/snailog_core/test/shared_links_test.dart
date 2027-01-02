@@ -13,11 +13,14 @@ import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/author_page.dart';
 import 'package:snailog_core/src/features/home/app_home_page.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_detail.dart';
+import 'package:snailog_core/src/features/people/people_providers.dart' show peopleApiProvider;
 import 'package:snailog_core/src/features/shared_links/shared_links.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
+import 'support/fake_people.dart';
+import 'support/fake_server.dart';
 import 'support/hobbies.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -62,6 +65,7 @@ void main() {
           hobbyProvider.overrideWithValue(journalApp),
           collectionApiProvider.overrideWithValue(emptyCollection()),
           feedApiProvider.overrideWithValue(api),
+          peopleApiProvider.overrideWithValue(PeopleThere(FakeServer()).client),
           myProfileProvider.overrideWith((ref) async => profile()),
           sharedLinksProvider.overrideWith((ref) {
             final links = SharedLinks(openedWith: openedWith);

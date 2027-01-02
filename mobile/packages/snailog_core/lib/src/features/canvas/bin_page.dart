@@ -409,7 +409,7 @@ class _BinnedSheet extends StatelessWidget {
           if (wasShown) ...[
             const SizedBox(height: 14),
             Text(
-              tr('It comes back as private. You can show it in the feed again after that.'),
+              tr('It comes back as private. You can show it to others again after that.'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),

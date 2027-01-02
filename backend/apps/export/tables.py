@@ -28,6 +28,7 @@ from apps.comments.queries import by_itself
 from apps.feed.models import Collect, Follow, Like, TagFollow
 from apps.feed.queries import openable_creations, reachable_creations
 from apps.live.models import LiveSession, LiveUpdate
+from apps.people.models import CircleMember, Guest
 from apps.sound.models import Kept, Share
 from apps.users.models import Profile, User
 from apps.video.models import KeptVideo
@@ -347,6 +348,23 @@ TABLES: dict[str, Table] = {
         ("tags", "when"),
         lambda user: TagFollow.objects.filter(user=user),
         lambda row: (f"#{row.name}", row.created_at),
+    ),
+    "groups": Table(
+        ("name", "maker"),
+        lambda user: CircleMember.objects.filter(
+            circle__owner=user, person__is_active=True
+        ).select_related("circle", "person__profile"),
+        lambda row: (row.circle.name, _at(row.person)),
+    ),
+    "chosen_people": Table(
+        ("creation", "maker", "when"),
+        lambda user: Guest.objects.filter(
+            item__owner=user,
+            item__archived_at__isnull=True,
+            state=Guest.State.IN,
+            person__is_active=True,
+        ).select_related("item", "person__profile"),
+        lambda row: (row.item.name, _at(row.person), row.created_at),
     ),
     "sounds": Table(
         ("creation", "seconds", "file", "when"),

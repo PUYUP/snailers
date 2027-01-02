@@ -172,6 +172,7 @@ def _keep_one(turn: Turn, change: Json) -> Json:
         if not turn.has_room(model):
             raise ValidationError({"changes": ["Too many."]})
         row = model(owner=turn.owner, key=key)
+    chosen = row.chosen if isinstance(row, Post) else []
     data = change["data"] or {}
     pages = data.get("pages") if kind == "book" else None
     try:
@@ -190,7 +191,7 @@ def _keep_one(turn: Turn, change: Json) -> Json:
     if kind == "book":
         _bind(turn, row, pages)
     if kind == "post":
-        showing.show(row, turn.next)
+        showing.show(row, turn.next, chosen=chosen)
     return _told(kind, row, saved=True)
 
 

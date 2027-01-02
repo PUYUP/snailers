@@ -93,6 +93,8 @@ Map<String, Object?> sessionJson({
   'timeline': timeline,
   'is_following': false,
   'live_bell': false,
+  'share_url': null,
+  'asking': 0,
   'visibility': 'public',
 };
 

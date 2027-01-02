@@ -55,7 +55,8 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
 
 ## Feed (`apps/feed`)
 
-- Isi: creation dengan visibility `public`, sudah terbit (`published_at`), tidak diarsipkan,
+- Isi: creation dengan visibility `public`, dan yang untuk pengikut atau orang pilihan bagi mereka
+  (`rules.shown_to`, [people.md](people.md)), sudah terbit (`published_at`), tidak diarsipkan,
   tidak di-*take down*; urutannya [di bawah](#urutan-untukmu). Dikurangi yang disembunyikan/dilaporkan oleh si pembaca,
   dan dari orang yang ia blokir **atau yang memblokirnya**.
 - Kartu: foto (70% lebar) di samping daftar bahan & alat (30%): bahan dulu, lalu alat; yang
@@ -156,6 +157,7 @@ Tanpa video: status + progres.
 - **Siapa yang melihat**: live mulai **privat** (`StartSerializer.visibility`; app sebelum 1.3.0 mengirim pilihannya
   sendiri, dan di situ awalnya publik). Yang sudah direncanakan, jadi sudah diumumkan, mulai publik (`live_tab.dart`).
   Live privat tidak memberi tahu siapa pun; panggung dan kartunya memakai gembok di tempat jumlah penonton.
+  Juga bisa untuk **orang pilihan** (yang lain boleh minta izin masuk) atau **pengikut**: [people.md](people.md).
 - **Setelan selama live** (`PATCH live/{id}/`, hanya yang dikirim yang berubah): `status`, `name`,
   `visibility`, `sensitive`, `pack`. Di app: tombol slider di bawah mode panggung pembuat
   (`live_settings.dart`). Sesi sensitif tampil buram di daftar Live, kecuali bagi pembuatnya.
@@ -170,7 +172,7 @@ Tanpa video: status + progres.
   Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **Draft** (`cancel/`): creation tetap draft
   (Me → Drafts), dan sejak saat itu sesinya hanya terlihat oleh pembuatnya: tidak di daftar, aktivitas,
   notifikasi, atau lewat tautannya. Yang sedang menonton mendapat halaman "Sudah tidak ada" (`_Shut` di `live_session_page.dart`).
-- Daftar: `GET /api/v1/live/?state=now|recent` (public saja, dan di `now` juga milik sendiri, `queries.on_now`, seperti di
+- Daftar: `GET /api/v1/live/?state=now|recent` (yang public dan yang untukku, dan di `now` juga milik sendiri, `queries.on_now`, seperti di
   Beranda: itu jalan kembali ke live yang privat; recent = 24 jam), `live/mine/`,
   `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
   Untuk penonton satu sesi disusun **sekali per perubahan** (`live/shown.py`, cache 10 detik), lalu dipakai bersama;

@@ -98,7 +98,7 @@ class LiveSocket extends Notifier<int?> {
     if (message case {'type': 'sticker', 'sticker': final String sticker}) {
       if (knownSticker(StickerEnum.fromJson(sticker)) case final known?) _stickers.add(known);
     }
-    if (message['type'] case 'changed' || 'ended') _changed();
+    if (message['type'] case 'changed' || 'ended' || 'asked') _changed();
   }
 
   /// The session is read again. Not by everyone watching in the same instant: spread over

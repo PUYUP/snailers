@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:snailog_api/api_v1.dart'
     show
+        Author,
         JournalClient,
         ItemDetail,
         JournalMadeRetrieveKind,
@@ -25,14 +26,15 @@ import 'package:snailog_api/api_v1.dart'
         ReportRequest,
         ShowMadeRequest,
         ShownMade,
-        TakeRequest;
+        TakeRequest,
+        VisibilityEnum;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../theme/app_theme.dart';
 import 'recording_player.dart';
-import '../feed/application/feed_providers.dart' show authorProvider;
+import '../feed/application/feed_providers.dart' show authorProvider, feedItemProvider;
 import '../feed/presentation/challenge.dart' show JoinChallenge;
 import '../feed/presentation/page_viewer.dart' show MakingControls, PlaysMaking;
 import '../../core/network/api_providers.dart';
@@ -58,11 +60,16 @@ import '../../ui/surely.dart';
 import '../collection/presentation/collection_widgets.dart'
     show AsyncSection, CouldNotLoad, ItemThumb, QuietMessage, pickItemPhoto, printRatio, runAction;
 import '../collection/presentation/item_photos.dart' show PhotoPrints;
+import '../collection/presentation/labels.dart' show VisibilityLabels;
+import '../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import '../home/home_order.dart' show hasDigitalProvider;
 import '../kept/errand.dart';
 import '../kept/kept_collection.dart' show keptProvider;
 import '../live/presentation/live_stage.dart' show StageButton;
 import '../live/presentation/live_tab.dart' show duration;
+import '../people/guests.dart';
+import '../people/people_providers.dart' show guestsProvider;
+import '../people/sight.dart';
 import '../safety/report_sheet.dart';
 import '../share/share_page.dart';
 import '../../ui/responsive.dart';
@@ -413,14 +420,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   /// A new page at the end of the book.
   Future<void> _addPage() async {
     final editor = _editor!..pro = _pro;
-    final everyone = await _askSight(context);
-    if (everyone == null || !mounted) return;
+    final sight = await _askSight(context);
+    if (sight == null || !mounted) return;
     final before = editor.shelf.page;
     await editor.turn(1);
     final page = editor.shelf.page;
     // There can have been no room for a new one: then it's still the one before.
-    if (!everyone || page == before || !mounted) return;
-    await _done(() => editor.shelf.letSee(page, everyone: true));
+    if (sight.who == VisibilityEnum.private || page == before || !mounted) return;
+    await _done(() => editor.shelf.letSee(page, sight.who, people: sight.people));
     if (mounted) setState(() {});
   }
 
@@ -924,7 +931,7 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = editor.cover == null;
     final last = page && editor.pageIndex == editor.pageCount - 1;
-    final public = editor.shelf.isPublic(editor.shelf.page);
+    final sight = editor.shelf.sightOf(editor.shelf.page);
     Widget button(IconData icon, String label, VoidCallback? onTap) => IconButton(
       tooltip: label,
       onPressed: onTap,
@@ -974,14 +981,14 @@ class _TopBar extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: _Pill(
-                            icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
+                            icon: VisibilityPicker.iconOf(sight),
                             label: '${editor.pageIndex + 1}/${editor.pageCount}',
                             spoken: [
                               tr('My journals, page {page} of {pages}', {
                                 'page': editor.pageIndex + 1,
                                 'pages': editor.pageCount,
                               }),
-                              public ? tr('Public') : tr('Private'),
+                              sight.label,
                             ].join(', '),
                             bare: true,
                             onTap: onBooks,

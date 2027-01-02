@@ -29,6 +29,9 @@ class FakeServer implements HttpClientAdapter {
   /// What it says to a request instead of doing it.
   (int, Object?)? Function(String method, String path, Json body)? says;
 
+  /// What was asked behind the question mark, of the request [says] has to answer.
+  Map<String, Object?> query = const {};
+
   /// Every request that arrived, as "POST items/".
   final asked = <String>[];
   final bodies = <Json>[];
@@ -125,6 +128,7 @@ class FakeServer implements HttpClientAdapter {
     final path = options.path;
     asked.add('${options.method} ${path.replaceFirst('/api/v1/collection/', '')}');
     bodies.add(body);
+    query = options.queryParameters;
     if (says?.call(options.method, path, body) case (final status, final what)?) {
       return Said(status, what);
     }

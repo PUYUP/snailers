@@ -2,10 +2,10 @@
 
 import '../../activity/models/kind_enum.dart';
 import '../../activity/models/module_enum.dart';
+import '../../activity/models/visibility_enum.dart';
 import 'item_part.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'status_enum.dart';
-import 'visibility_enum.dart';
 
 class Item {
   const Item({
@@ -37,6 +37,8 @@ class Item {
     required this.status,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     required this.visibility,
@@ -166,6 +168,8 @@ class Item {
   final StatusEnum status;
 
   /// * `private` - Private
+  /// * `selected` - Selected
+  /// * `followers` - Followers
   /// * `unlisted` - Unlisted
   /// * `public` - Public
   final VisibilityEnum visibility;

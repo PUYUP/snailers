@@ -727,3 +727,86 @@ msgstr "Sesi ini belum diterbitkan."
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "Terlalu banyak percubaan. Cuba lagi nanti."
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)s sedang live dan menjemput anda: %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)s membenarkan anda melihat %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)s ingin melihat %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)s sedang live dan menjemput anda"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)s minta izin masuk"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "Beri nama kumpulan itu."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "Anda boleh memilih %(most)s orang."
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "Pilih nama pengguna dahulu, supaya mereka tahu siapa yang meminta."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "Anda boleh mempunyai %(most)s kumpulan."
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "Satu kumpulan boleh ada %(most)s orang."
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "Hanya karya buatan anda boleh untuk pengikut atau orang pilihan."
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)s sedang live"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "Untuk orang pilihan %(name)s"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "Untuk pengikut %(name)s"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "Buka dalam snailog. Jika anda belum termasuk, anda boleh minta izin masuk."
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "Buka dalam snailog. Sesiapa yang mengikutinya boleh melihat."
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "Buka dalam snailog untuk menonton prosesnya."
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "Buka dalam snailog"

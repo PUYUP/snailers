@@ -79,6 +79,8 @@ LiveSessionDetail withWhatWaits(
     ]..sort((a, b) => a.at.compareTo(b.at)),
     isFollowing: session.isFollowing,
     visibility: session.visibility,
+    shareUrl: session.shareUrl,
+    asking: session.asking,
     additionalProperties: session.additionalProperties,
   );
 }

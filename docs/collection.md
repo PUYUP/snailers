@@ -10,7 +10,7 @@ perubahan, pergerakan stok, dan catatan ledger dalam **satu transaksi**.
 Item  module: journaling | fishing | …  (lihat modules.md)
       kind: consumable | durable | creation
       status: active | used_up | broken | lost
-      visibility: private | unlisted | public  (+ shared_acquisition_fields)
+      visibility: private | selected | followers | unlisted | public  (+ shared_acquisition_fields)
  ├─< ItemPart        isi per satuan (lembar stiker: Kucing ×1, Anjing ×2); minimal 1 part
  ├─< Lot             satu pembelian: tanggal, tempat, harga + mata uang, alasan, jumlah
  ├─< StockMovement   ledger stok per (part, lot); ItemPart.quantity = cache jumlahnya
@@ -110,6 +110,8 @@ di halaman terakhir cerita pembuka.
 | `visibility` | Siapa bisa lihat |
 |---|---|
 | `private` (default) | hanya pemilik; tidak ada `share_url` |
+| `selected` | orang pilihan, dan yang diizinkan masuk; hanya untuk jurnal fisik ([people.md](people.md)) |
+| `followers` | semua pengikut; hanya untuk jurnal fisik |
 | `unlisted` | siapa saja yang punya link; halaman `noindex` |
 | `public` | siapa saja |
 

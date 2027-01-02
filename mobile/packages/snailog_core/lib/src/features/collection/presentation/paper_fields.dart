@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/limits.dart';
+import '../../../ui/responsive.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
 import '../../../i18n/tr.dart';
@@ -193,28 +194,53 @@ class NotesField extends StatelessWidget {
   }
 }
 
-/// Private, with the link, or everyone, and what that means.
+/// Who sees it, and what that means: nobody else, whoever has the link, everyone. What somebody
+/// made can also be for chosen people or their followers ([people]).
 /// Whatever somebody makes or adds starts private, and it says so here.
 class VisibilityPicker extends StatelessWidget {
   const VisibilityPicker({
     required this.value,
     required this.onChanged,
+    this.people,
     this.explain,
     this.action,
     super.key,
   });
 
   final VisibilityEnum value;
+
+  /// Who the chosen people are (`ChosenPeople`), for what can be for them. Without it there are
+  /// three choices.
+  final Widget? people;
   final ValueChanged<VisibilityEnum> onChanged;
 
   /// What each means, where that's something else than for a thing in the drawer.
   final String Function(VisibilityEnum visibility)? explain;
 
-  /// Beside the explanation: "Copy link".
+  /// With the explanation: "Copy link".
   final Widget? action;
+
+  static const _three = [
+    [VisibilityEnum.private, VisibilityEnum.unlisted, VisibilityEnum.public],
+  ];
+
+  /// From the fewest to everyone.
+  static const _five = [
+    [VisibilityEnum.private, VisibilityEnum.selected, VisibilityEnum.followers],
+    [VisibilityEnum.unlisted, VisibilityEnum.public],
+  ];
+
+  /// The same with letters for which a third of the page is too little.
+  static const _fiveLarge = [
+    [VisibilityEnum.private, VisibilityEnum.selected],
+    [VisibilityEnum.followers, VisibilityEnum.unlisted],
+    [VisibilityEnum.public],
+  ];
 
   static IconData iconOf(VisibilityEnum visibility) => switch (visibility) {
     VisibilityEnum.private => Icons.lock_outline_rounded,
+    VisibilityEnum.selected => Icons.key_rounded,
+    VisibilityEnum.followers => Icons.group_outlined,
     VisibilityEnum.unlisted => Icons.link_rounded,
     _ => Icons.public_rounded,
   };
@@ -229,25 +255,29 @@ class VisibilityPicker extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(
-        children: [
-          for (final (index, option) in const [
-            VisibilityEnum.private,
-            VisibilityEnum.unlisted,
-            VisibilityEnum.public,
-          ].indexed) ...[
-            if (index > 0) const SizedBox(width: 8),
-            Expanded(
-              child: ChoiceTile(
-                label: option.label,
-                icon: iconOf(option),
-                chosen: option == value,
-                onTap: () => onChanged(option),
+      for (final (at, row)
+          in (people == null
+                  ? _three
+                  : largeLetters(context)
+                  ? _fiveLarge
+                  : _five)
+              .indexed) ...[
+        if (at > 0) const SizedBox(height: 8),
+        Row(
+          spacing: 8,
+          children: [
+            for (final option in row)
+              Expanded(
+                child: ChoiceTile(
+                  label: option.label,
+                  icon: iconOf(option),
+                  chosen: option == value,
+                  onTap: () => onChanged(option),
+                ),
               ),
-            ),
           ],
-        ],
-      ),
+        ),
+      ],
       const SizedBox(height: 14),
       Row(
         children: [
@@ -264,9 +294,19 @@ class VisibilityPicker extends StatelessWidget {
               ),
             ),
           ),
-          if (action case final action?) ...[const SizedBox(width: 10), action],
+          if (action case final action? when !largeLetters(context)) ...[
+            const SizedBox(width: 10),
+            action,
+          ],
         ],
       ),
+      // Under it with large letters: beside it there'd be a word to a line.
+      if (action case final action? when largeLetters(context))
+        Align(alignment: AlignmentDirectional.centerStart, child: action),
+      if (people case final people? when value == VisibilityEnum.selected) ...[
+        const SizedBox(height: 12),
+        people,
+      ],
     ],
   );
 }

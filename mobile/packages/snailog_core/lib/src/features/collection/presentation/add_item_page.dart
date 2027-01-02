@@ -38,6 +38,8 @@ import 'savable_page.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
+import '../../people/guests.dart';
+import '../../people/people_providers.dart' show handlesOf;
 import '../../packs/pack_views.dart';
 import '../../../i18n/dates.dart' show wholeDate;
 import '../../../i18n/tr.dart';
@@ -155,6 +157,9 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
   final _usages = <UsageDraft>[];
   List<String> _tags = const [];
   VisibilityEnum _visibility = VisibilityEnum.private;
+
+  /// When it's for chosen people.
+  List<Author> _people = const [];
   late WashiPack _pack = ref.read(packProvider);
 
   late final _steps = [
@@ -219,6 +224,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
           'notes': _notes.text,
           'tags': _tags,
           'visibility': _visibility.toJson(),
+          if (_people.isNotEmpty) 'people': [for (final one in _people) one.toJson()],
           'sensitive': _sensitive,
           'minutes': _minutes,
           'pack': _pack.id,
@@ -248,6 +254,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
     _notes.text = filled['notes']! as String;
     _tags = (filled['tags']! as List<Object?>).cast<String>().toList();
     _visibility = VisibilityEnum.fromJson(filled['visibility']);
+    _people = [
+      for (final one in filled['people'] as List? ?? const [])
+        Author.fromJson((one as Map).cast<String, Object?>()),
+    ];
     _sensitive = filled['sensitive']! as bool;
     _minutes = filled['minutes']! as int;
     _pack = WashiPack.of(filled['pack']! as String);
@@ -422,6 +432,9 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
       description: _notes.text.trim(),
       tags: _tags,
       visibility: _visibility,
+      guests: _visibility == VisibilityEnum.selected && _people.isNotEmpty
+          ? handlesOf(_people)
+          : null,
       sensitive: _creation ? _sensitive : null,
       minutesSpent: _minutes == 0 ? null : _minutes,
       pack: _creation ? _pack.id : null,
@@ -673,6 +686,12 @@ class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<
             child: VisibilityPicker(
               value: _visibility,
               onChanged: (value) => setState(() => _visibility = value),
+              people: _creation
+                  ? ChosenPeople(
+                      people: _people,
+                      onChanged: (people) => setState(() => _people = people),
+                    )
+                  : null,
             ),
           ),
           if (_creation) ...[

@@ -200,11 +200,15 @@ paths:
         schema:
           type: string
           enum:
+          - followers
           - private
           - public
+          - selected
           - unlisted
         description: |-
           * `private` - Private
+          * `selected` - Selected
+          * `followers` - Followers
           * `unlisted` - Unlisted
           * `public` - Public
       - in: query
@@ -669,11 +673,15 @@ paths:
         schema:
           type: string
           enum:
+          - followers
           - private
           - public
+          - selected
           - unlisted
         description: |-
           * `private` - Private
+          * `selected` - Selected
+          * `followers` - Followers
           * `unlisted` - Unlisted
           * `public` - Public
       - in: query
@@ -3384,6 +3392,263 @@ paths:
               schema:
                 $ref: '#/components/schemas/WritingReminder'
           description: ''
+  /api/v1/people/:
+    get:
+      operationId: people_list
+      description: Who never showed anything to everyone is found by their whole username
+        only, unless one of us follows the other.
+      summary: People by name or username; without words those I know
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: offset
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: A part of their name or username.
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Person'
+          description: ''
+  /api/v1/people/circles/:
+    get:
+      operationId: people_circles_list
+      summary: My groups of people, by name
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Circle'
+          description: ''
+    post:
+      operationId: people_circles_create
+      summary: A new group
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveCircleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circle'
+          description: ''
+  /api/v1/people/circles/{id}/:
+    get:
+      operationId: people_circles_retrieve
+      summary: One of them, with everyone in it
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this circle.
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circle'
+          description: ''
+    patch:
+      operationId: people_circles_partial_update
+      summary: Another name, or other people in it
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this circle.
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSaveCircleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circle'
+          description: ''
+    delete:
+      operationId: people_circles_destroy
+      summary: Forget it; nobody loses what they may see
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this circle.
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/door/{id}/:
+    get:
+      operationId: people_door_retrieve
+      description: '`pk`: of a creation, or of the live session it''s made in.'
+      summary: Where a link leads who may not see what's behind it (yet)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Door'
+          description: ''
+    post:
+      operationId: people_door_create
+      summary: Ask to come in (POST), or don't any more (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Door'
+          description: ''
+    delete:
+      operationId: people_door_destroy
+      summary: Don't ask any more
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/guests/{item}/:
+    get:
+      operationId: people_guests_retrieve
+      summary: Who may see something of mine that's for chosen people, and who asks
+        to
+      parameters:
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+        description: Of who's let in.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: 'Of who''s let in: a part of their name.'
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guests'
+          description: ''
+    patch:
+      operationId: people_guests_partial_update
+      summary: Choose people for it, let in who asks or don't
+      parameters:
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChooseRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guests'
+          description: ''
   /api/v1/pro/:
     get:
       operationId: pro_retrieve
@@ -4629,6 +4894,26 @@ components:
       - days
       - enabled
       - time
+    Circle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        count:
+          type: integer
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+          description: In the list the first 5; everyone in the answer about one.
+      required:
+      - count
+      - id
+      - name
+      - people
     Cloud:
       type: object
       properties:
@@ -4969,6 +5254,51 @@ components:
           maxLength: 512
       required:
       - token
+    Door:
+      type: object
+      description: 'All that''s told of something to who may not see it: whose it
+        is.'
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/Author'
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        state:
+          allOf:
+          - $ref: '#/components/schemas/DoorStateEnum'
+          description: |-
+            open: I may see it. shut: I can ask (`selected`) or follow (`followers`). asking: I asked. refused: I wasn't let in.
+
+            * `open` - open
+            * `shut` - shut
+            * `asking` - asking
+            * `refused` - refused
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: While it's being made live.
+      required:
+      - author
+      - item_id
+      - live_session_id
+      - state
+      - visibility
+    DoorStateEnum:
+      enum:
+      - open
+      - shut
+      - asking
+      - refused
+      type: string
+      description: |-
+        * `open` - open
+        * `shut` - shut
+        * `asking` - asking
+        * `refused` - refused
     DrawerItem:
       type: object
       description: |-
@@ -5215,6 +5545,17 @@ components:
           description: The washi pack it wears; empty for the everyday one.
         author:
           $ref: '#/components/schemas/Author'
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          description: |-
+            Who it's for.
+
+            * `private` - Private
+            * `selected` - Selected
+            * `followers` - Followers
+            * `unlisted` - Unlisted
+            * `public` - Public
         photos:
           type: array
           items:
@@ -5298,6 +5639,7 @@ components:
       - share_url
       - stickers
       - tags
+      - visibility
       - who_comments
     FeedMaterial:
       type: object
@@ -5402,8 +5744,34 @@ components:
             Who sees the creation from now on. Without it: whoever could watch.
 
             * `private` - Private
+            * `selected` - Selected
+            * `followers` - Followers
             * `unlisted` - Unlisted
             * `public` - Public
+    Guests:
+      type: object
+      properties:
+        asking:
+          type: array
+          items:
+            $ref: '#/components/schemas/Author'
+          description: 'Want to come in: the first 100, who asked first comes first.'
+        asking_count:
+          type: integer
+          description: All of them.
+        let_in:
+          type: array
+          items:
+            $ref: '#/components/schemas/Author'
+          description: 100 of them, from `offset` on; the last one first.
+        let_in_count:
+          type: integer
+          description: All of them, whatever `q` says.
+      required:
+      - asking
+      - asking_count
+      - let_in
+      - let_in_count
     Handover:
       type: object
       properties:
@@ -5874,6 +6242,14 @@ components:
           allOf:
           - $ref: '#/components/schemas/LotCreateRequest'
           description: How it was bought, when that's known at once.
+        guests:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: The usernames of those it's for, when it's for chosen people.
+          maxItems: 500
       required:
       - kind
       - name
@@ -6520,7 +6896,16 @@ components:
         is_following:
           type: boolean
           description: I follow its maker.
+        share_url:
+          type: string
+          nullable: true
+          description: Its link, also while it's live; null when it's private. Whoever
+            may not see it finds a door there (`people/door/`).
+        asking:
+          type: integer
+          description: How many want to come in; only its maker is told.
       required:
+      - asking
       - author
       - cover
       - creation_id
@@ -6537,6 +6922,7 @@ components:
       - pack
       - photos
       - sensitive
+      - share_url
       - started_at
       - status
       - timeline
@@ -7051,6 +7437,9 @@ components:
       - planned_live_off
       - planned_live_soon
       - discovered_live
+      - invited_live
+      - invited
+      - asked_in
       - month_book
       - this_week
       type: string
@@ -7071,6 +7460,9 @@ components:
         * `planned_live_off` - Planned Live Off
         * `planned_live_soon` - Planned Live Soon
         * `discovered_live` - Discovered Live
+        * `invited_live` - Invited Live
+        * `invited` - Invited
+        * `asked_in` - Asked In
         * `month_book` - Month Book
         * `this_week` - This Week
     Page:
@@ -7439,6 +7831,32 @@ components:
           type: string
           description: The washi pack it wears.
           maxLength: 32
+    PatchedChooseRequest:
+      type: object
+      description: Only what's sent changes.
+      properties:
+        add:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Usernames, of who asks or anybody else. Who isn't there any
+            more is left out.
+          maxItems: 500
+        add_all:
+          type: boolean
+          default: false
+          description: Everyone who asks now.
+        take_off:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: 'Usernames: those who ask aren''t let in, and the others not
+            any more.'
+          maxItems: 500
     PatchedItemUpdateRequest:
       type: object
       properties:
@@ -7615,12 +8033,64 @@ components:
             * `followers` - Followers
             * `following` - Following
             * `nobody` - Nobody
+    PatchedSaveCircleRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 of a new one (optional).
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        add:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Usernames.
+          maxItems: 200
+        take_off:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Usernames.
+          maxItems: 200
     PatchedUserRequest:
       type: object
       properties:
         name:
           type: string
           maxLength: 150
+    Person:
+      type: object
+      description: Who made it. Never the email.
+      properties:
+        handle:
+          type: string
+          nullable: true
+          description: '@handle without the @, or null.'
+        name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+          description: Signed URL, or null.
+        is_following:
+          type: boolean
+          description: I follow them.
+        follows_me:
+          type: boolean
+      required:
+      - avatar
+      - follows_me
+      - handle
+      - is_following
+      - name
     Photo:
       type: object
       properties:
@@ -8274,6 +8744,33 @@ components:
           description: The one that's open, if there is one.
       required:
       - rooms
+    SaveCircleRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 of a new one (optional).
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        add:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Usernames.
+          maxItems: 200
+        take_off:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Usernames.
+          maxItems: 200
     SeenOn:
       type: object
       description: A creation something was used in.
@@ -8624,11 +9121,21 @@ components:
           - $ref: '#/components/schemas/VisibilityEnum'
           default: private
           description: |-
-            Private: only you. Unlisted: only by link. Public: listed under Live.
+            Private: only you. Selected: the people you choose. Followers: yours. Unlisted: only by link. Public: listed under Live.
 
             * `private` - Private
+            * `selected` - Selected
+            * `followers` - Followers
             * `unlisted` - Unlisted
             * `public` - Public
+        guests:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: The usernames of those it's for, when it's for chosen people.
+          maxItems: 500
         sensitive:
           type: boolean
           default: false
@@ -9456,11 +9963,15 @@ components:
     VisibilityEnum:
       enum:
       - private
+      - selected
+      - followers
       - unlisted
       - public
       type: string
       description: |-
         * `private` - Private
+        * `selected` - Selected
+        * `followers` - Followers
         * `unlisted` - Unlisted
         * `public` - Public
     WhoComments:

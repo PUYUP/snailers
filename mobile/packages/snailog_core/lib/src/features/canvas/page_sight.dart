@@ -1,91 +1,104 @@
 part of 'canvas_page.dart';
 
-/// Who can see a page, chosen as it's begun. Null when it isn't begun after all.
-Future<bool?> _askSight(BuildContext context) => showModalBottomSheet<bool>(
+typedef _Sight = ({VisibilityEnum who, List<Author> people});
+
+/// Who a page is for, chosen as it's begun, or later for the page of [of]. Null when it isn't
+/// begun, or stays as it was.
+Future<_Sight?> _askSight(BuildContext context, {Post? of}) => showModalBottomSheet<_Sight>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (context) => SingleChildScrollView(
+  builder: (_) => _SightSheet(of),
+);
+
+/// The same choice as for what's made on paper.
+class _SightSheet extends ConsumerStatefulWidget {
+  const _SightSheet(this.post);
+
+  /// Of a page that's there; null for a new one.
+  final Post? post;
+
+  @override
+  ConsumerState<_SightSheet> createState() => _SightSheetState();
+}
+
+class _SightSheetState extends ConsumerState<_SightSheet> {
+  late final Post _post = widget.post ?? const Post();
+  late VisibilityEnum _who = _post.sight;
+  late List<Author> _people = _post.people;
+
+  /// Not private any more: the server has it, or will as soon as it can.
+  late final String? _shown = _post.isShown ? _post.creation : null;
+
+  /// Who was let in is with the server once it was shown. Where it isn't there yet, or can't be
+  /// reached, whom I chose is what there is to go by.
+  Widget _chosen() {
+    final url = _url;
+    if (_post.creation case final creation?) {
+      final guests = ref.watch(guestsProvider(creation));
+      if (!guests.hasError || guests.hasValue) {
+        return ChosenPeople.of(creation, name: _post.words.split('\n').first, url: url);
+      }
+    }
+    return ChosenPeople(people: _people, onChanged: (people) => setState(() => _people = people));
+  }
+
+  /// Its link, while it's for who it was.
+  String? get _url => switch (_shown) {
+    final shown? when _who == _post.sight => ref.watch(feedItemProvider(shown)).value?.shareUrl,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(tr('Who is this page for?'), style: _heading(context)),
         const SizedBox(height: 14),
-        _SightCard(
-          icon: Icons.lock_outline_rounded,
-          title: tr('Private'),
-          text: '${tr('Only you see it.')}\n${tr('Everything in snailog starts private.')}',
-          onTap: () => Navigator.pop(context, false),
+        VisibilityPicker(
+          value: _who,
+          onChanged: (who) => setState(() => _who = who),
+          people: _chosen(),
+          explain: (who) => switch (who) {
+            VisibilityEnum.unlisted => tr('Anyone with the link can see it.'),
+            VisibilityEnum.public =>
+              _post.creation == null
+                  ? tr('For everyone in the feed, once you show it.')
+                  : tr('For everyone in the feed.'),
+            _ => who.explanation,
+          },
+          action: switch (_url) {
+            final url? => CopyLink(url),
+            _ => null,
+          },
         ),
-        const SizedBox(height: 12),
-        _SightCard(
-          icon: Icons.public_rounded,
-          title: tr('Public'),
-          text: tr('For everyone in the feed, once you show it.'),
-          onTap: () => Navigator.pop(context, true),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: () => Navigator.pop<_Sight>(context, (
+            who: _who,
+            // Chosen, and then something else for the new page after all: nobody is named.
+            people: widget.post == null && _who != VisibilityEnum.selected ? const [] : _people,
+          )),
+          child: Text(widget.post == null ? tr('Begin') : tr('Save')),
         ),
-        const SizedBox(height: 14),
-        Text(
-          tr('You can change it later.'),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        if (widget.post == null) ...[
+          const SizedBox(height: 12),
+          Text(
+            tr('You can change it later.'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ],
       ],
     ),
-  ),
-);
-
-class _SightCard extends StatelessWidget {
-  const _SightCard({
-    required this.icon,
-    required this.title,
-    required this.text,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: theme.colorScheme.outlineVariant, width: 1.6),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Icon(icon, size: 30, color: theme.colorScheme.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    Text(text, style: theme.textTheme.bodyLarge),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  );
 }
 
-/// Below a page in the list: a lock, or the globe; and whether it's still to be shown.
+/// Below a page in the list: who it's for, or that they don't see it yet.
 class _SightMark extends StatelessWidget {
   const _SightMark(this.post);
 
@@ -94,14 +107,15 @@ class _SightMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final public = post?.public ?? false;
+    final sight = post?.sight ?? VisibilityEnum.private;
+    final others = post?.isForOthers ?? false;
     final shown = post?.isShown ?? false;
     final ink = shown ? colors.onPrimary : colors.onSurface;
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: shown ? colors.primary : colors.surfaceContainerLow,
         shape: StadiumBorder(
-          side: public && !shown ? BorderSide(color: colors.primary, width: 1.6) : BorderSide.none,
+          side: others && !shown ? BorderSide(color: colors.primary, width: 1.6) : BorderSide.none,
         ),
       ),
       child: Padding(
@@ -109,18 +123,14 @@ class _SightMark extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(public ? Icons.public_rounded : Icons.lock_rounded, size: 14, color: ink),
+            Icon(VisibilityPicker.iconOf(sight), size: 14, color: ink),
             const SizedBox(width: 4),
             Flexible(
               // Smaller beside the number of page 312, never cut off.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  !public
-                      ? tr('Private')
-                      : shown
-                      ? tr('Public')
-                      : tr('Draft'),
+                  others && !shown ? tr('Draft') : sight.label,
                   maxLines: 1,
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
                 ),
@@ -211,7 +221,7 @@ class _PageSheet extends ConsumerWidget {
   final BookSize size;
   final VoidCallback onSee;
   final VoidCallback onSay;
-  final ValueChanged<bool> onSight;
+  final VoidCallback onSight;
   final VoidCallback onTakeOut;
   final VoidCallback onWatch;
   final VoidCallback onSound;
@@ -278,10 +288,7 @@ class _PageSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 18),
           if (host == null) ...[
-            _SightSwitch(
-              everyone: post.public,
-              onChanged: (everyone) => done(() => onSight(everyone)),
-            ),
+            _SightRow(post, onTap: () => done(onSight)),
             const SizedBox(height: 12),
           ],
           FilledButton.icon(
@@ -324,7 +331,9 @@ class _PageSheet extends ConsumerWidget {
                   Expanded(
                     child: _PaperButton(
                       icon: Icons.dynamic_feed_rounded,
-                      label: tr('See it in the feed'),
+                      label: post.sight == VisibilityEnum.public
+                          ? tr('See it in the feed')
+                          : tr('See it as others do'),
                       color: AppTheme.sage,
                       onTap: () => done(onSee),
                     ),
@@ -341,11 +350,13 @@ class _PageSheet extends ConsumerWidget {
                 ],
               ),
             )
-          else if (post.public)
+          else if (post.isForOthers)
             OutlinedButton.icon(
               onPressed: () => done(onSay),
               icon: const Icon(Icons.dynamic_feed_rounded),
-              label: Text(tr('Show it in the feed')),
+              label: Text(
+                post.sight == VisibilityEnum.public ? tr('Show it in the feed') : tr('Show it now'),
+              ),
             ),
           if (host != null) ...[
             const SizedBox(height: 12),
@@ -544,62 +555,62 @@ class _LabelSheetState extends State<_LabelSheet> {
   }
 }
 
-/// Private or public, with the one it is standing out.
-class _SightSwitch extends StatelessWidget {
-  const _SightSwitch({required this.everyone, required this.onChanged});
+/// Who a page is for, to change with a tap; and how many ask to see it.
+class _SightRow extends ConsumerWidget {
+  const _SightRow(this.post, {required this.onTap});
 
-  final bool everyone;
-  final ValueChanged<bool> onChanged;
+  final Post post;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    Widget side(IconData icon, String label, {required bool value}) {
-      final on = value == everyone;
-      final ink = on ? colors.onPrimary : colors.onSurfaceVariant;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: on,
-          child: Material(
-            color: on ? colors.primary : Colors.transparent,
-            shape: const StadiumBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: on ? null : () => onChanged(value),
-              child: SizedBox(
-                height: 48,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 20, color: ink),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final asking = switch (post) {
+      Post(isShown: true, :final creation?, sight: VisibilityEnum.selected) =>
+        ref.watch(guestsProvider(creation)).value?.askingCount ?? 0,
+      _ => 0,
+    };
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('page-sight'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+            child: Row(
+              children: [
+                Icon(VisibilityPicker.iconOf(post.sight), color: theme.colorScheme.primary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        post.sight.label,
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                    ),
-                  ],
+                      Text(
+                        asking > 0
+                            ? tr('Would like to come in: {count}', {'count': asking})
+                            : tr('Who can see it'),
+                        style: asking > 0
+                            ? theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              )
+                            : theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+              ],
             ),
           ),
-        ),
-      );
-    }
-
-    return DecoratedBox(
-      decoration: ShapeDecoration(color: colors.surface, shape: const StadiumBorder()),
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: Row(
-          children: [
-            side(Icons.lock_rounded, tr('Private'), value: false),
-            side(Icons.public_rounded, tr('Public'), value: true),
-          ],
         ),
       ),
     );
@@ -682,6 +693,9 @@ typedef _Said = ({
 
 class _PostSheetState extends State<_PostSheet> {
   late final Post _post = widget.shelf.posts[widget.page] ?? const Post();
+
+  /// One that's private goes to everyone, unless somebody else was chosen.
+  bool get _everyones => !_post.isForOthers || _post.sight == VisibilityEnum.public;
   late final _words = TextEditingController(text: _post.words);
   late List<String> _tags = _post.tags;
   late final Set<String> _more = {for (final one in _post.more) one.page};
@@ -745,10 +759,27 @@ class _PostSheetState extends State<_PostSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        shown ? tr('About this page') : tr('Show this page in the feed?'),
+                        shown
+                            ? tr('About this page')
+                            : _everyones
+                            ? tr('Show this page in the feed?')
+                            : tr('Show this page?'),
                         style: _heading(context),
                       ),
                       const SizedBox(height: 4),
+                      if (!_everyones)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            children: [
+                              Icon(VisibilityPicker.iconOf(_post.sight), size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(_post.sight.label, style: theme.textTheme.titleSmall),
+                              ),
+                            ],
+                          ),
+                        ),
                       Text(
                         [
                           tr('What you change on the page later is shown by itself.'),
@@ -780,10 +811,12 @@ class _PostSheetState extends State<_PostSheet> {
             known: widget.known,
             onChanged: (tags) => setState(() => _tags = tags),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: JoinChallenge(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
-          ),
+          // Everyone sees what takes part.
+          if (_everyones)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: JoinChallenge(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
+            ),
           if (widget.others.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),

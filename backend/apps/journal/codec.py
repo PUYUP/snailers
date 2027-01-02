@@ -44,6 +44,7 @@ from apps.journal.models import (
     Thing,
     Washi,
 )
+from apps.people.models import MOST_GUESTS
 
 type Json = dict[str, Any]
 type Check = Callable[[Any], Any]
@@ -443,6 +444,20 @@ PAPER = Shape(
 MORE_PAGES, BOXES, USED = 9, 200, 120  # in a post; on a page of it; what it was made with
 
 
+def sight(value: Any) -> str:
+    if value not in Post.FOR_SOME:
+        raise Wrong("one of " + ", ".join(Post.FOR_SOME))
+    return str(value)
+
+
+def chosen(value: Any) -> list[Json]:
+    """People by their @handle, with the name the app shows them by."""
+    return [
+        {"handle": text(40)(one.get("handle")), "name": text(150)(one.get("name", ""))}
+        for one in objects(MOST_GUESTS)(value)
+    ]
+
+
 def more_pages(value: Any) -> list[Json]:
     """The pages after the first one in a post."""
     pages = []
@@ -598,6 +613,8 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
             {},
             {
                 "public": ("public", yes),
+                "sight": ("sight", sight),
+                "people": ("people", chosen),
                 "words": ("words", text(500)),
                 "tags": ("tags", many(text(50), most=20)),
                 "creation": ("shown_as", identity),

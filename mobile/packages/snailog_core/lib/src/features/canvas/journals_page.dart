@@ -610,7 +610,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     // The one that was open last: it can be another than the one it began with.
     final last = _shelf.page;
     final post = _shelf.posts[_shelf.hostOf(last) ?? last];
-    if (post == null || !post.public || post.isShown) return;
+    if (post == null || !post.isForOthers || post.isShown) return;
     if (last != _blank && _book!.pages.contains(last)) await _say(last);
   }
 
@@ -618,11 +618,11 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
   Future<void> _new() async {
     if (_busy || !_read) return;
     final editor = _editor!..pro = ref.read(hasEverythingProvider);
-    final everyone = await _askSight(context);
-    if (everyone == null || !mounted || _busy) return;
+    final sight = await _askSight(context);
+    if (sight == null || !mounted || _busy) return;
     _group = 0; // where the new one is
     if (_blank case final blank?) {
-      await _sight(blank, everyone: everyone);
+      await _sight(blank, sight);
       if (mounted) await _go(blank);
       return;
     }
@@ -635,7 +635,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     });
     _busy = false;
     if (page == null || !mounted) return;
-    if (everyone) await _sight(page, everyone: true);
+    if (sight.who != VisibilityEnum.private) await _sight(page, sight);
     if (mounted) await _go(page);
   }
 
@@ -852,7 +852,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
         size: _book!.size,
         onSee: () => unawaited(context.push(Routes.feedItem(_shelf.posts[host]!.creation!))),
         onSay: () => unawaited(_say(host)),
-        onSight: (everyone) => unawaited(everyone ? _makePublic(page) : _makePrivate(page)),
+        onSight: () => unawaited(_changeSight(page)),
         onTakeOut: () => unawaited(_takeOut(host, page)),
         onWatch: () => unawaited(
           _MakingPage.open(
@@ -950,60 +950,44 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     await _renew();
   }
 
-  Future<void> _makePrivate(String page) async {
-    final post = _shelf.posts[page];
-    final shown = post?.isShown ?? false;
-    if (shown) {
-      final along = post!.more.length;
-      final sure = await surely(
+  Shelf get _shelf => _editor!.shelf;
+
+  Future<void> _sight(String page, _Sight sight) async {
+    await _done(() => _shelf.letSee(page, sight.who, people: sight.people));
+    if (mounted) setState(() {});
+  }
+
+  /// Others than before. Where nobody saw it yet it's asked what to say first; where it was
+  /// shown before it's there again as it was, once that's sure.
+  Future<void> _changeSight(String page) async {
+    final post = _shelf.posts[page] ?? const Post();
+    final sight = await _askSight(context, of: post);
+    if (sight == null || !mounted) return;
+    String who(List<Author> people) => [for (final one in people) one.handle].join(' ');
+    if (sight.who == post.sight && who(sight.people) == who(post.people)) return;
+    if (post.creation != null) {
+      final along = post.more.length;
+      final sure = await sureOfSight(
         context,
-        title: tr('Take it out of the feed?'),
-        action: tr('Make it private'),
-        points: [
-          (
-            Icons.public_off_rounded,
-            [
-              tr('Others no longer see it.'),
-              if (along > 0) tr('Pages in the same post: {count}.', {'count': along + 1}),
-            ].join(' '),
-          ),
-          (Icons.favorite_outline_rounded, tr('Its likes and comments stay for when it’s back.')),
+        before: post.sight,
+        now: sight.who,
+        live: false,
+        also: [
+          if (along > 0)
+            (
+              Icons.auto_stories_outlined,
+              tr('Pages in the same post: {count}.', {'count': along + 1}),
+            ),
         ],
       );
       if (!sure || !mounted) return;
     }
-    await _sight(page, everyone: false);
+    await _sight(page, sight);
+    if (!mounted || sight.who == VisibilityEnum.private) return;
+    post.creation == null ? await _say(page) : await _renew();
   }
 
-  Shelf get _shelf => _editor!.shelf;
-
-  Future<void> _sight(String page, {required bool everyone}) async {
-    await _done(() => _shelf.letSee(page, everyone: everyone));
-    if (mounted) setState(() {});
-  }
-
-  /// One that was in the feed before is back there as it was, once that's sure; else it's asked
-  /// what to say.
-  Future<void> _makePublic(String page) async {
-    if (_shelf.posts[page]?.creation == null) return _say(page);
-    final sure = await surely(
-      context,
-      title: tr('Back in the feed?'),
-      action: tr('Make it public'),
-      points: [
-        (Icons.public_rounded, tr('Everyone sees it right away, as the page is now.')),
-        (
-          Icons.favorite_outline_rounded,
-          tr('With the likes and comments it had, and the same words.'),
-        ),
-      ],
-    );
-    if (!sure || !mounted) return;
-    await _sight(page, everyone: true);
-    await _renew();
-  }
-
-  /// A few words and hashtags, and it's in the feed.
+  /// A few words and hashtags, and those it's for see it.
   Future<void> _say(String page) async {
     final book = _book;
     if (book == null) return;
@@ -1063,8 +1047,17 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
     setState(() {});
     if (!done || !said.now) return;
     if (before.creation == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(tr('It’s on its way to the feed.'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(switch (_shelf.sightOf(page)) {
+            VisibilityEnum.public => tr('It’s on its way to the feed.'),
+            VisibilityEnum.unlisted => tr('It’s on its way. Its link is under “{button}”.', {
+              'button': tr('Who can see it'),
+            }),
+            _ => tr('It’s on its way to who it’s for.'),
+          }),
+        ),
+      );
     }
     await _renew();
   }

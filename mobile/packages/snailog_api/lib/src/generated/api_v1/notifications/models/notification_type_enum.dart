@@ -17,6 +17,9 @@ enum NotificationTypeEnumValue {
   plannedLiveOff("planned_live_off"),
   plannedLiveSoon("planned_live_soon"),
   discoveredLive("discovered_live"),
+  invitedLive("invited_live"),
+  invited("invited"),
+  askedIn("asked_in"),
   monthBook("month_book"),
   thisWeek("this_week");
 
@@ -50,6 +53,9 @@ sealed class NotificationTypeEnum {
     NotificationTypeEnumValue.plannedLiveSoon,
   );
   static const discoveredLive = NotificationTypeEnumKnown(NotificationTypeEnumValue.discoveredLive);
+  static const invitedLive = NotificationTypeEnumKnown(NotificationTypeEnumValue.invitedLive);
+  static const invited = NotificationTypeEnumKnown(NotificationTypeEnumValue.invited);
+  static const askedIn = NotificationTypeEnumKnown(NotificationTypeEnumValue.askedIn);
   static const monthBook = NotificationTypeEnumKnown(NotificationTypeEnumValue.monthBook);
   static const thisWeek = NotificationTypeEnumKnown(NotificationTypeEnumValue.thisWeek);
   factory NotificationTypeEnum.fromJson(Object? json) {

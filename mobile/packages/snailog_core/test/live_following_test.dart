@@ -58,6 +58,8 @@ LiveSessionDetail session(int moments, {bool mine = false}) => LiveSessionDetail
   ],
   'is_following': false,
   'live_bell': false,
+  'share_url': null,
+  'asking': 0,
   'visibility': 'public',
 });
 

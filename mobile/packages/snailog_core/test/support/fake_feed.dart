@@ -86,6 +86,7 @@ Map<String, Object?> feedItemJson({
   'materials': materials,
   'hidden_materials': hiddenMaterials,
   'like_count': likeCount,
+  'visibility': 'public',
   'collect_count': 0,
   'comment_count': commentCount,
   'who_comments': whoComments,

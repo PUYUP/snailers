@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
-import 'package:snailog_api/api_v1.dart' show SnailogApiV1;
+import 'package:snailog_api/api_v1.dart' show SnailogApiV1, VisibilityEnum;
 import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
@@ -509,7 +509,7 @@ void main() {
     await until(find.text('Who is this page for?'));
     await settle();
     await save('ud');
-    await tester.tap(find.textContaining('Only you see it.'));
+    await tester.tap(find.text('Begin'));
     await until(find.text('Pens'));
     await settle();
     expect(shelf.current.pages, hasLength(6));
@@ -545,7 +545,7 @@ void main() {
     await tester.tap(find.text('New page'));
     await until(find.text('Who is this page for?'));
     await settle();
-    await tester.tap(find.textContaining('Only you see it.'));
+    await tester.tap(find.text('Begin'));
     await until(find.text('Pens'));
     expect(shelf.current.pages, hasLength(7));
     expect(shelf.page, shelf.current.pages.last);
@@ -748,13 +748,25 @@ void main() {
       });
     }
 
+    /// Somebody else than before for the page that's open in the sheet.
+    Future<void> sight(String who) async {
+      await tester.tap(find.byKey(const Key('page-sight')));
+      await settle();
+      await tester.tap(find.text(who).last);
+      await settle();
+      await tester.tap(find.text('Save'));
+      await settle();
+    }
+
     await settle();
     await tester.tap(find.text('New page'));
     await settle();
     await tester.tap(find.text('Public'));
+    await settle();
+    await tester.tap(find.text('Begin'));
     await until(() => find.text('Pens').evaluate().isNotEmpty);
     final page = shelf.page;
-    await until(() => shelf.isPublic(page));
+    await until(() => shelf.sightOf(page) == VisibilityEnum.public);
     // The one below is still sliding away.
     await settle();
     expect(find.byIcon(Icons.public_rounded), findsOneWidget);
@@ -830,7 +842,7 @@ void main() {
     await settle();
     final other = shelf.current.pages.first;
     expect(shelf.posts.keys, [page]);
-    expect(shelf.isPublic(other), isTrue);
+    expect(shelf.sightOf(other) == VisibilityEnum.public, isTrue);
     expect(find.text('Public'), findsNWidgets(2));
     await shot('post7');
     await tester.tap(find.byTooltip('What to do with this page').first);
@@ -847,33 +859,30 @@ void main() {
     await tester.tap(find.text('Take it out'));
     await settle();
     expect(shelf.posts[page]!.more, isEmpty);
-    expect(shelf.isPublic(other), isFalse);
+    expect(shelf.sightOf(other) == VisibilityEnum.public, isFalse);
     await until(
       () => shelf.posts[page]!.pictures.every((id) => shelf.stickerFile(id).existsSync()),
     );
     post = shelf.posts[page]!;
     await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
-    await tester.tap(find.text('Private').last);
-    await settle();
+    await sight('Private');
     await shot('as6');
     await tester.tap(find.text('Cancel'));
     await settle();
-    expect(shelf.isPublic(page), isTrue);
+    expect(shelf.sightOf(page), VisibilityEnum.public);
     await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
-    await tester.tap(find.text('Private').last);
-    await settle();
+    await sight('Private');
     await tester.tap(find.text('Make it private'));
     await settle();
-    expect(shelf.isPublic(page), isFalse);
+    expect(shelf.sightOf(page), VisibilityEnum.private);
     // Back again as the same one, with nothing to fill in.
     await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
-    await tester.tap(find.text('Public').last);
-    await settle();
+    await sight('Public');
     await shot('as7');
-    expect(shelf.isPublic(page), isFalse);
+    expect(shelf.sightOf(page), VisibilityEnum.private);
     await tester.tap(find.text('Make it public'));
     await settle();
     expect(shelf.posts[page]!.toJson(), post.toJson());
@@ -909,7 +918,7 @@ void main() {
           things: [Photo(id: 'p', picture: 'none', pose: Pose(Offset(60, 60)), size: Size(80, 60))],
         ),
       );
-      await shelf.letSee(next, everyone: true);
+      await shelf.letSee(next, VisibilityEnum.public);
       await shelf.showPage(page, words: 'Two', tags: [], more: [next], making: true);
       expect(shelf.posts.keys, [page]);
       expect(shelf.hostOf(next), page);
@@ -1018,7 +1027,7 @@ void main() {
     await tester.tap(find.text('New page'));
     await until(() => find.text('Public').evaluate().isNotEmpty);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Private').last);
+    await tester.tap(find.text('Begin'));
     await until(() => find.text('Pens').evaluate().isNotEmpty);
     expect(shelf.current.pages, hasLength(pages + 1));
     expect(shelf.page, isNot(last));
@@ -1093,15 +1102,17 @@ void main() {
     }
 
     await tester.tap(find.text('go'));
-    await until(() => find.text('Private').evaluate().isNotEmpty);
+    await until(() => find.text('Begin').evaluate().isNotEmpty);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Private'));
+    await tester.ensureVisible(find.text('Begin'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Begin'));
     await until(() => find.text('Pens').evaluate().isNotEmpty);
     expect(shelf.pageCount, before + 1);
     late final Leaf made;
     await tester.runAsync(() async => made = await shelf.read(shelf.current.pages.last));
     expect(made.things.single, isA<Frame>());
-    expect(shelf.isPublic(shelf.current.pages.last), isFalse);
+    expect(shelf.sightOf(shelf.current.pages.last) == VisibilityEnum.public, isFalse);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

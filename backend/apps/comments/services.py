@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.collection.models import Item
-from apps.collection.sharing import is_shared
+from apps.collection.sharing import is_finished
 from apps.comments import queries
 from apps.comments.models import Comment, CommentLike, CommentPhoto
 from apps.core.api.errors import AlreadyThere
@@ -22,6 +22,7 @@ from apps.core.uploads import StoredPhoto, claimed_together
 from apps.feed.models import Hide
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
+from apps.people import rules
 from apps.users.models import User
 
 LONGEST = 500  # characters
@@ -156,7 +157,11 @@ def _tell(
             item.owner, Notification.Type.COMMENTED, actor=author, item=item, comment=comment
         )
     others = [person for person in mentioned if person.pk not in told]
-    if others and is_shared(item):
+    if others and is_finished(item):
+        # Nor about something that isn't for them.
+        mine = User.objects.filter(pk__in=[person.pk for person in others])
+        among = set(rules.may_see(item, mine).values_list("pk", flat=True))
+        others = [person for person in others if person.pk in among]
         # Not about something they don't want to see.
         away = set(Hide.objects.filter(item=item, user__in=others).values_list("user", flat=True))
         notifications.notify_many(

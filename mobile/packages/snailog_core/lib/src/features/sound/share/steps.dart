@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snailog_api/api_v1.dart' show VisibilityEnum;
 
 import '../../../i18n/tr.dart';
 import '../../canvas/recording.dart';
@@ -43,6 +44,6 @@ final stepsOfProvider = FutureProvider.autoDispose.family<Steps, SoundAbout>((re
       for (final step in recording?.steps ?? const <MakingStep>[])
         (at: step.when, name: stepName(step.kind), what: ''),
     ],
-    seen: shelf.isPublic(about.id),
+    seen: shelf.sightOf(about.id) != VisibilityEnum.private,
   );
 });

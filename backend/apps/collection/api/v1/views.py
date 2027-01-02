@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import django_filters
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
@@ -59,6 +60,7 @@ from apps.collection.models import (
 from apps.core.api.pagination import CursorPagination
 from apps.core.models import UUIDTaggedItem
 from apps.modules.filters import MODULE_PARAMETER, by_module
+from apps.people import services as people
 from apps.users.models import User
 
 
@@ -253,7 +255,11 @@ class ItemViewSet(
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemCreateSerializer, request)
         data["materials"] = self._materials(data.get("materials", []))
-        item = services.create_item(_me(request), **data)
+        guests = data.pop("guests", [])
+        with transaction.atomic():
+            item = services.create_item(_me(request), **data)
+            if guests:
+                people.choose(item, add=guests)
         return self._detail(item, status.HTTP_201_CREATED)
 
     def _materials(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -282,7 +288,10 @@ class ItemViewSet(
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemUpdateSerializer, request)
-        item = services.update_item(self.get_object(), _me(request), **data)
+        with transaction.atomic():
+            item = services.update_item(self.get_object(), _me(request), **data)
+            if data.get("visibility") == Item.Visibility.SELECTED:
+                people.tell_chosen(item)
         return self._detail(item)
 
     @extend_schema(summary="Purchases of an item", responses=LotSerializer(many=True))

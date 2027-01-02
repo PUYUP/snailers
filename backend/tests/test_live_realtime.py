@@ -169,3 +169,69 @@ def test_the_maker_can_take_a_moment_back(ana, budi):
         await watcher.disconnect()
 
     run(scenario)
+
+
+def test_who_is_taken_off_hears_nothing_more(ana, budi):
+    """A session for chosen people: taken off while watching, the connection closes at once."""
+    session = start(ana, visibility="selected", guests=["budi"])
+    sid = session["id"]
+    budi_token, ana_token = token_for(budi), token_for(ana)
+
+    async def scenario() -> None:
+        watcher, maker = ws(sid, budi_token), ws(sid, ana_token)
+        assert (await watcher.connect())[0]
+        await watcher.receive_json_from()
+        assert (await maker.connect())[0]
+        await maker.receive_json_from()
+
+        people = f"/api/v1/people/guests/{session['creation_id']}/"
+        await acall(ana, "patch", people, {"take_off": ["budi"]})
+        closed = await watcher.receive_output()
+        assert closed["type"] == "websocket.close"
+        assert closed["code"] == 4404
+        await watcher.disconnect()  # as the server does once it's closed
+        heard = [await maker.receive_json_from() for _ in range(2)]
+        assert {"type": "watchers", "watchers": 0} in heard
+        await acall(ana, "post", f"{LIVE}/{sid}/updates/", {"note": "only us now"}, 201)
+        assert (await maker.receive_json_from())["type"] == "changed"
+        await maker.disconnect()
+
+    run(scenario)
+
+
+def test_making_it_private_closes_it_for_who_watches(ana, budi):
+    session = start(ana)
+    sid = session["id"]
+    budi_token = token_for(budi)
+
+    async def scenario() -> None:
+        watcher = ws(sid, budi_token)
+        assert (await watcher.connect())[0]
+        await watcher.receive_json_from()
+        await acall(ana, "patch", f"{LIVE}/{sid}/", {"visibility": "private"})
+        while (closed := await watcher.receive_output())["type"] != "websocket.close":
+            pass
+        assert closed["code"] == 4404
+
+    run(scenario)
+
+
+def test_only_the_maker_hears_who_asks(ana, budi):
+    session = start(ana, visibility="selected", guests=["budi"])
+    sid = session["id"]
+    dewi = client_for("dewi@example.com", "dewi", name="Dewi")
+    budi_token, ana_token = token_for(budi), token_for(ana)
+
+    async def scenario() -> None:
+        watcher, maker = ws(sid, budi_token), ws(sid, ana_token)
+        assert (await watcher.connect())[0]
+        await watcher.receive_json_from()
+        assert (await maker.connect())[0]
+        await maker.receive_json_from()
+        await acall(dewi, "post", f"/api/v1/people/door/{sid}/")
+        assert (await maker.receive_json_from())["type"] == "asked"
+        assert await watcher.receive_nothing()
+        await maker.disconnect()
+        await watcher.disconnect()
+
+    run(scenario)

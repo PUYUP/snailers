@@ -6,6 +6,7 @@
 | [project-structure.md](project-structure.md) | Struktur monorepo dan peran tiap folder |
 | [api-contract.md](api-contract.md) | Sinkronisasi backend ↔ mobile, aturan kontrak API, versioning, memakai client Dart |
 | [feed-and-live.md](feed-and-live.md) | Tab app, profil publik, feed (like/collect/report/block), Live, wishlist |
+| [people.md](people.md) | Siapa yang melihat: orang pilihan, pengikut, minta izin masuk, grup; mencari orang |
 | [modules.md](modules.md) | Modul hobi: registry, home grid, sembunyikan hobi, data per modul, aliran aktivitas, follow, notifikasi + push |
 | [collection.md](collection.md) | Koleksi: model item/bahan/karya, stok per pembelian, pemakaian, ledger, API |
 | [stats.md](stats.md) | Statistik: apa yang dihitung dan bagaimana, rentang, kartu untuk dibagikan |

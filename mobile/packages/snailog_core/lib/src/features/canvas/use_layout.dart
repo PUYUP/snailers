@@ -7,8 +7,8 @@ Future<void> useLayout(BuildContext context, Map<String, Object?> layout) async 
   if (shelf == null || !context.mounted) return;
   final book = await chooseJournal(context, shelf);
   if (book == null || !context.mounted) return;
-  final everyone = await _askSight(context);
-  if (everyone == null || !context.mounted) return;
+  final sight = await _askSight(context);
+  if (sight == null || !context.mounted) return;
   final frames = Layout(
     id: freshId(),
     name: '',
@@ -30,7 +30,7 @@ Future<void> useLayout(BuildContext context, Map<String, Object?> layout) async 
       await shelf.write(last, leaf);
     }
     final page = free ? last : await shelf.append(book, leaf);
-    await shelf.letSee(page, everyone: everyone);
+    await shelf.letSee(page, sight.who, people: sight.people);
     await shelf.save();
     return page;
   });

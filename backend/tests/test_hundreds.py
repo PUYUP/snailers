@@ -27,6 +27,7 @@ from apps.feed.models import Sticker as Stuck
 from apps.journal.models import Made, Page, Picture, Post, Recording, Shelf, Sticker, Taking, Thing
 from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.notifications.models import Notification
+from apps.people.models import Circle, CircleMember, Guest
 from apps.sound.models import Handover, Kept, Share
 from apps.users.models import Profile, User
 from apps.video.models import KeptVideo
@@ -67,6 +68,7 @@ class Hoard:
             for which, item in self.one.items()
             if item.kind in Item.MADE
         }
+        self.circle = Circle.objects.create(owner=self.me, name="Everyone")
         self.post = Post.objects.create(
             owner=self.ana, key=PAGE, public=True, photo="p", creation=shown, making=True
         )
@@ -113,6 +115,21 @@ class Hoard:
                 owner=me, pk=uuid.uuid4(), room=me.pk, began=i, ms=9, total=n, levels=b"l", size=9
             )
             for i in range(n)
+        )
+        known = [_user(f"k{self.made}x{i}") for i in range(n)]
+        Follow.objects.bulk_create(Follow(follower=me, followed=person) for person in known)
+        Guest.objects.bulk_create(
+            Guest(item=self.one["mine"], person=person, state=state)
+            for people, state in ((known, "in"), (others, "asked"))
+            for person in people
+        )
+        circles = Circle.objects.bulk_create(
+            Circle(owner=me, name=f"Group {self.made}-{i}") for i in range(min(n, 9))
+        )
+        CircleMember.objects.bulk_create(
+            CircleMember(circle=circle, person=person)
+            for circle in (*circles, self.circle)
+            for person in known[:30]
         )
         for who, owner, other in (("mine", me, ana), ("hers", ana, me)):
             creations = self._items(owner, K.CREATION, n)
@@ -411,6 +428,13 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/notifications/settings/": [""],
         "/notifications/unread-count/": [""],
         "/notifications/writing/": [""],
+        "/people/": ["", "?q=k", "?q=ana&limit=50"],
+        "/people/circles/": [""],
+        "/people/circles/{id}/": [f"/api/v1/people/circles/{hoard.circle.pk}/"],
+        "/people/door/{id}/": [f"/api/v1/people/door/{one['hers'].pk}/"],
+        "/people/guests/{item}/": [
+            f"/api/v1/people/guests/{one['mine'].pk}/{way}" for way in ("", "?q=k", "?offset=50")
+        ],
         "/pro/": [""],
         "/public/items/{id}/": [f"/api/v1/public/items/{one['hers'].pk}/"],
         "/sound/cloud/": ["", f"?after={uuid.UUID(int=1 << 127)}"],

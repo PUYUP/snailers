@@ -2,6 +2,8 @@
 
 enum VisibilityEnumValue {
   private("private"),
+  selected("selected"),
+  followers("followers"),
   unlisted("unlisted"),
   public("public");
 
@@ -12,6 +14,8 @@ enum VisibilityEnumValue {
 sealed class VisibilityEnum {
   const VisibilityEnum();
   static const private = VisibilityEnumKnown(VisibilityEnumValue.private);
+  static const selected = VisibilityEnumKnown(VisibilityEnumValue.selected);
+  static const followers = VisibilityEnumKnown(VisibilityEnumValue.followers);
   static const unlisted = VisibilityEnumKnown(VisibilityEnumValue.unlisted);
   static const public = VisibilityEnumKnown(VisibilityEnumValue.public);
   factory VisibilityEnum.fromJson(Object? json) {

@@ -101,6 +101,15 @@ def sentence(notification: Notification) -> str:
                 "what": what,
                 "who": who,
             }
+        case Notification.Type.INVITED_LIVE:
+            return _("%(who)s is live and invites you: %(what)s") % {
+                "who": who,
+                "what": what,
+            }
+        case Notification.Type.INVITED:
+            return _("%(who)s lets you see %(what)s") % {"who": who, "what": what}
+        case Notification.Type.ASKED_IN:
+            return _("%(who)s would like to see %(what)s") % {"who": who, "what": what}
         case Notification.Type.FOLLOWING_PLANNED_LIVE:
             return _("%(who)s plans to go live: %(planned)s") % {
                 "who": who,
@@ -188,6 +197,10 @@ def headline(notification: Notification) -> tuple[str, str]:
             return _("%(who)s is live") % {"who": who}, name
         case Notification.Type.REMINDED_LIVE:
             return _("%(who)s starts now") % {"who": who}, name
+        case Notification.Type.INVITED_LIVE:
+            return _("%(who)s is live and invites you") % {"who": who}, name
+        case Notification.Type.ASKED_IN:
+            return _("%(who)s would like to come in") % {"who": who}, name
         case Notification.Type.DISCOVERED_LIVE:
             return _("A page is coming together, live"), _("%(name)s by %(who)s") % {
                 "name": name,

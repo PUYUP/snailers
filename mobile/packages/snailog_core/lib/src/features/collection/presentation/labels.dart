@@ -87,6 +87,8 @@ extension StatusLabels on StatusEnum {
 extension VisibilityLabels on VisibilityEnum {
   String get label => switch (this) {
     VisibilityEnumKnown(value: VisibilityEnumValue.private) => tr('Private'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.selected) => tr('Chosen people'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.followers) => tr('Followers'),
     VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => tr('Link only'),
     VisibilityEnumKnown(value: VisibilityEnumValue.public) => tr('Public'),
     VisibilityEnumUnknown(:final rawValue) => rawValue,
@@ -94,6 +96,12 @@ extension VisibilityLabels on VisibilityEnum {
 
   String get explanation => switch (this) {
     VisibilityEnumKnown(value: VisibilityEnumValue.private) => tr('Only you can see it.'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.selected) => tr(
+      'Only people you choose. Others with the link can ask to come in.',
+    ),
+    VisibilityEnumKnown(value: VisibilityEnumValue.followers) => tr(
+      'Everyone who follows you. Anyone can follow you without asking.',
+    ),
     VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => tr(
       'Anyone with the link can see it. Private materials stay hidden.',
     ),

@@ -727,3 +727,86 @@ msgstr "Diese Session ist noch nicht veröffentlicht."
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "Zu viele Versuche. Versuche es später noch einmal."
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)s ist live und lädt dich ein: %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)s lässt dich %(what)s sehen"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)s möchte %(what)s sehen"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)s ist live und lädt dich ein"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)s möchte dabei sein"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "Gib der Gruppe einen Namen."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "Du kannst %(most)s Personen auswählen."
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "Wähle zuerst einen Benutzernamen, damit klar ist, wer fragt."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "Du kannst %(most)s Gruppen haben."
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "Eine Gruppe kann %(most)s Personen haben."
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "Nur was du gemacht hast, kann für deine Follower oder ausgewählte Personen sein."
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)s ist live"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "Für Personen, die %(name)s ausgewählt hat"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "Für alle, die %(name)s folgen"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "Öffne es in snailog. Gehörst du noch nicht dazu, kannst du fragen, ob du es sehen darfst."
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "Öffne es in snailog. Wer dieser Person folgt, kann es sehen."
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "Öffne es in snailog und sieh zu, wie es entsteht."
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "In snailog öffnen"

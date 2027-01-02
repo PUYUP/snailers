@@ -33,6 +33,7 @@ from apps.core.api.timed import ClientTimed
 from apps.core.media import signed_url
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
+from apps.people.services import MOST_GUESTS
 
 # ------------------------------------------------------------------------------ read ----
 
@@ -512,6 +513,12 @@ class ItemCreateSerializer(_ItemFields):
     )
     purchase = LotCreateSerializer(
         required=False, help_text="How it was bought, when that's known at once."
+    )
+    guests = serializers.ListField(
+        child=serializers.CharField(max_length=40),
+        required=False,
+        max_length=MOST_GUESTS,
+        help_text="The usernames of those it's for, when it's for chosen people.",
     )
 
     def validate_status(self, value: str) -> str:

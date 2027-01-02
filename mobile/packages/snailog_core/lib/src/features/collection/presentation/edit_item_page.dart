@@ -14,7 +14,6 @@ import '../../../ui/in_parts.dart';
 import '../../../ui/limits.dart';
 import '../../../ui/list_end.dart';
 import '../../../ui/snail_trail.dart';
-import '../../../ui/surely.dart';
 import '../../../ui/unfinished.dart';
 import '../../../ui/washi.dart';
 import '../../canvas/canvas_page.dart' show RemindButton, paperRenamed;
@@ -30,6 +29,8 @@ import 'receipts.dart';
 import 'savable_page.dart';
 import 'time_taken.dart';
 import '../../../ui/packs/pack.dart';
+import '../../people/guests.dart';
+import '../../people/sight.dart';
 import '../../packs/pack_picker.dart';
 import '../../packs/pack_views.dart';
 import '../../../i18n/tr.dart';
@@ -207,33 +208,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
     _pack = WashiPack.of(item.pack);
   });
 
-  /// Whether it's meant that way when others see it from now on, or no longer do.
-  Future<bool> _sureOfSight() async {
-    final before = widget.item.visibility;
-    if (_visibility == before) return true;
-    if (_visibility == VisibilityEnum.public) {
-      return surely(
-        context,
-        title: tr('Show it to everyone?'),
-        action: tr('Make it public'),
-        points: [
-          (Icons.public_rounded, tr('Everyone sees it right away.')),
-          (Icons.lock_outline_rounded, tr('Private materials stay hidden.')),
-        ],
-      );
-    }
-    if (_visibility != VisibilityEnum.private) return true;
-    return surely(
-      context,
-      title: tr('Make it private?'),
-      action: tr('Make it private'),
-      points: [
-        (Icons.public_off_rounded, tr('Others no longer see it.')),
-        (Icons.favorite_outline_rounded, tr('Its likes and comments stay for when it’s back.')),
-      ],
-    );
-  }
-
   Future<void> _save() async {
     if (_busy) return;
     final item = widget.item;
@@ -246,7 +220,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
       // What was changed is still here when they're back.
       if (!await offerPack(context, ref, _pack) || !mounted) return;
     }
-    if (!await _sureOfSight() || !mounted) return;
+    final sure = await sureOfSight(context, before: item.visibility, now: _visibility, live: false);
+    if (!sure || !mounted) return;
     FocusScope.of(context).unfocus();
     // A hashtag still being typed joins the others as its field loses focus.
     await Future<void>.delayed(Duration.zero);
@@ -618,6 +593,9 @@ class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinishe
           VisibilityPicker(
             value: _visibility,
             onChanged: (value) => setState(() => _visibility = value),
+            people: _creation
+                ? ChosenPeople.of(widget.item.id, name: widget.item.name, url: widget.item.shareUrl)
+                : null,
             action: url == null
                 ? null
                 : TextButton.icon(

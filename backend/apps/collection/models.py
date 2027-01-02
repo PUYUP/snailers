@@ -58,8 +58,14 @@ class Item(PublicModel):
 
     class Visibility(models.TextChoices):
         PRIVATE = "private"
+        SELECTED = "selected"  # the people chosen for it (`apps.people`); creations only
+        FOLLOWERS = "followers"  # of whoever made it; creations only
         UNLISTED = "unlisted"  # anyone with the link
         PUBLIC = "public"
+
+    # Nobody has to be asked whether they may see these; the other two aren't for everyone.
+    OPEN = (Visibility.UNLISTED, Visibility.PUBLIC)
+    CLOSED = (Visibility.SELECTED, Visibility.FOLLOWERS)
 
     class AcquisitionField(models.TextChoices):
         """Purchase details the owner chooses to show when the item is shared."""

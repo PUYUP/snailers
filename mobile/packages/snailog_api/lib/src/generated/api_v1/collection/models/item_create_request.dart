@@ -2,12 +2,12 @@
 
 import '../../activity/models/kind_enum.dart';
 import '../../activity/models/module_enum.dart';
+import '../../activity/models/visibility_enum.dart';
 import 'item_part_input_request.dart';
 import 'lot_create_request.dart';
 import 'material_input_request.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'status_enum.dart';
-import 'visibility_enum.dart';
 
 class ItemCreateRequest {
   const ItemCreateRequest({
@@ -20,6 +20,8 @@ class ItemCreateRequest {
     this.unit,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     this.visibility,
@@ -76,6 +78,9 @@ class ItemCreateRequest {
 
     /// How it was bought, when that's known at once.
     this.purchase,
+
+    /// The usernames of those it's for, when it's for chosen people.
+    this.guests,
     this.additionalProperties = const {},
   });
 
@@ -119,6 +124,9 @@ class ItemCreateRequest {
     purchase: json.containsKey("purchase")
         ? LotCreateRequest.fromJson(json["purchase"] as Map<String, Object?>)
         : null,
+    guests: json.containsKey("guests")
+        ? (json["guests"] as List<Object?>).map((item) => item as String).toList()
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -136,6 +144,8 @@ class ItemCreateRequest {
   final String? unit;
 
   /// * `private` - Private
+  /// * `selected` - Selected
+  /// * `followers` - Followers
   /// * `unlisted` - Unlisted
   /// * `public` - Public
   final VisibilityEnum? visibility;
@@ -195,6 +205,9 @@ class ItemCreateRequest {
   /// How it was bought, when that's known at once.
   final LotCreateRequest? purchase;
 
+  /// The usernames of those it's for, when it's for chosen people.
+  final List<String>? guests;
+
   static const _knownKeys = <String>{
     "occurred_at",
     "late",
@@ -215,6 +228,7 @@ class ItemCreateRequest {
     "parts",
     "materials",
     "purchase",
+    "guests",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -244,5 +258,6 @@ class ItemCreateRequest {
     if (this.parts != null) "parts": this.parts?.map((item) => item.toJson()).toList(),
     if (this.materials != null) "materials": this.materials?.map((item) => item.toJson()).toList(),
     if (this.purchase != null) "purchase": this.purchase?.toJson(),
+    if (this.guests != null) "guests": this.guests?.map((item) => item).toList(),
   };
 }

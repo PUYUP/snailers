@@ -727,3 +727,86 @@ msgstr "เซสชันนี้ยังไม่ได้เผยแพร
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "ลองหลายครั้งเกินไป ลองใหม่ภายหลัง"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)s กำลังไลฟ์และชวนคุณเข้ามา: %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)s ให้คุณดู %(what)s ได้แล้ว"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)s อยากดู %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)s กำลังไลฟ์และชวนคุณเข้ามา"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)s ขอเข้ามาดู"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "ตั้งชื่อกลุ่มก่อน"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "เลือกได้ %(most)s คน"
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "ตั้งชื่อผู้ใช้ก่อน เพื่อให้เขารู้ว่าใครขอ"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "มีกลุ่มได้ %(most)s กลุ่ม"
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "หนึ่งกลุ่มมีได้ %(most)s คน"
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "เฉพาะสิ่งที่คุณทำเองเท่านั้นที่ให้ผู้ติดตามหรือคนที่เลือกดูได้"
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)s กำลังไลฟ์"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "สำหรับคนที่ %(name)s เลือก"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "สำหรับผู้ติดตามของ %(name)s"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "เปิดใน snailog ถ้าคุณยังไม่ได้อยู่ในกลุ่มนั้น ขอเข้ามาดูได้"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "เปิดใน snailog ใครที่ติดตามก็ดูได้"
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "เปิดใน snailog เพื่อดูตอนกำลังทำ"
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "เปิดใน snailog"

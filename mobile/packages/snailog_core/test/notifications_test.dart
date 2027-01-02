@@ -307,6 +307,10 @@ void main() {
     expect(route('planned_live_soon'), Routes.liveComing);
     expect(route('month_book'), '/stats/book?month=2026-11');
     expect(route('this_week'), Routes.tag('colourweek'));
+    // What's for me and not for everyone, and who'd like to see something of mine.
+    expect(route('invited_live'), Routes.liveSession('s'));
+    expect(route('invited'), Routes.feedItem('i'));
+    expect(route('asked_in', mine: true), Routes.guests('i'));
     expect(route('someday_new'), Routes.feedItem('i'));
     // What somebody said: that, among the others.
     for (final type in ['commented', 'replied', 'mentioned', 'comment_liked']) {

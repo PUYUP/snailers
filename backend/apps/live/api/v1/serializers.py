@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 from apps.collection.api.v1.serializers import MOST_TAGS, PackField
 from apps.collection.models import Item, Usage
-from apps.collection.sharing import is_shared
+from apps.collection.sharing import is_shared, share_url
 from apps.core.api.timed import ClientTimed
 from apps.core.media import shown_url, signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
@@ -16,6 +16,8 @@ from apps.live import queries, realtime
 from apps.live.models import LiveSession, LiveUpdate, LiveVideo, PlannedLive, VideoUse
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
+from apps.people.models import Guest
+from apps.people.services import MOST_GUESTS
 
 
 class LiveSessionSerializer(serializers.Serializer[Any]):
@@ -156,6 +158,20 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
 class LiveSessionDetailSerializer(LiveSessionSerializer):
     timeline = serializers.SerializerMethodField(help_text="Oldest first.")
     is_following = serializers.SerializerMethodField(help_text="I follow its maker.")
+    share_url = serializers.SerializerMethodField(
+        help_text="Its link, also while it's live; null when it's private. Whoever may not see "
+        "it finds a door there (`people/door/`)."
+    )
+    asking = serializers.SerializerMethodField(
+        help_text="How many want to come in; only its maker is told."
+    )
+
+    def get_share_url(self, session: LiveSession) -> str | None:
+        return share_url(session.creation, self.context.get("request"), live=session.is_live)
+
+    def get_asking(self, session: LiveSession) -> int:
+        asked = Guest.objects.filter(item=session.creation_id, state=Guest.State.ASKED)
+        return asked.count() if self.get_mine(session) else 0
 
     def get_is_following(self, session: LiveSession) -> bool:
         request = self.context.get("request")
@@ -248,7 +264,14 @@ class StartSerializer(serializers.Serializer[Any]):
     visibility = serializers.ChoiceField(
         Item.Visibility.choices,
         default=Item.Visibility.PRIVATE,
-        help_text="Private: only you. Unlisted: only by link. Public: listed under Live.",
+        help_text="Private: only you. Selected: the people you choose. Followers: yours. "
+        "Unlisted: only by link. Public: listed under Live.",
+    )
+    guests = serializers.ListField(
+        child=serializers.CharField(max_length=40),
+        required=False,
+        max_length=MOST_GUESTS,
+        help_text="The usernames of those it's for, when it's for chosen people.",
     )
     sensitive = serializers.BooleanField(default=False)
     tags = serializers.ListField(

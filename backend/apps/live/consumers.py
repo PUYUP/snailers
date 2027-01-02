@@ -21,6 +21,7 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
     """One watcher (or the maker) of one live session. Receives events only."""
 
     counted = False
+    mine = False
 
     async def connect(self) -> None:
         user = self.scope.get("user")
@@ -28,14 +29,14 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
             await self._refuse(UNAUTHORIZED)
             return
         self.session_id = str(self.scope["url_route"]["kwargs"]["session_id"])
-        allowed, mine = await _open(user, self.session_id)
+        allowed, self.mine = await _open(user, self.session_id)
         if not allowed:
             await self._refuse(NOT_FOUND)
             return
         self.group = realtime.group(self.session_id)
         await self.channel_layer.group_add(self.group, self.channel_name)
         await self.accept()
-        if not mine:  # the maker isn't one of the people watching
+        if not self.mine:  # the maker isn't one of the people watching
             self.counted = True
             count = await database_sync_to_async(realtime.change_watchers)(self.session_id, 1)
             await self.channel_layer.group_send(
@@ -66,7 +67,15 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
     async def receive_json(self, content: Any, **kwargs: Any) -> None:
         """Watchers only listen; anything sent is ignored (writes go over REST)."""
 
+    async def live_look_again(self, message: dict[str, Any]) -> None:
+        """Who it's for has changed: whoever it isn't for any more hears nothing more."""
+        allowed, _mine = await _open(self.scope["user"], self.session_id)
+        if not allowed:
+            await self.close(code=NOT_FOUND)
+
     async def live_event(self, message: dict[str, Any]) -> None:
+        if message["event"] == realtime.ASKED and not self.mine:
+            return
         event = {"type": message["event"], "watchers": message.get("watchers", 0)}
         if sticker := message.get("sticker"):
             event["sticker"] = sticker

@@ -2,7 +2,7 @@
 
 import '../../activity/models/author.dart';
 import '../../activity/models/module_enum.dart';
-import '../../collection/models/visibility_enum.dart';
+import '../../activity/models/visibility_enum.dart';
 import 'timeline_entry.dart';
 
 class LiveSessionDetail {
@@ -23,6 +23,8 @@ class LiveSessionDetail {
     required this.sensitive,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     required this.visibility,
@@ -56,6 +58,12 @@ class LiveSessionDetail {
 
     /// I follow its maker.
     required this.isFollowing,
+
+    /// Its link, also while it's live; null when it's private. Whoever may not see it finds a door there (`people/door/`).
+    required this.shareUrl,
+
+    /// How many want to come in; only its maker is told.
+    required this.asking,
     this.additionalProperties = const {},
   });
 
@@ -65,6 +73,9 @@ class LiveSessionDetail {
     }
     if (!json.containsKey("cover")) {
       throw ArgumentError("Missing required property: cover");
+    }
+    if (!json.containsKey("share_url")) {
+      throw ArgumentError("Missing required property: share_url");
     }
     return LiveSessionDetail(
       id: json["id"] as String,
@@ -92,6 +103,8 @@ class LiveSessionDetail {
           .map((item) => TimelineEntry.fromJson(item as Map<String, Object?>))
           .toList(),
       isFollowing: json["is_following"] as bool,
+      shareUrl: json["share_url"] as String?,
+      asking: json["asking"] as int,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -118,6 +131,8 @@ class LiveSessionDetail {
   final bool sensitive;
 
   /// * `private` - Private
+  /// * `selected` - Selected
+  /// * `followers` - Followers
   /// * `unlisted` - Unlisted
   /// * `public` - Public
   final VisibilityEnum visibility;
@@ -158,6 +173,12 @@ class LiveSessionDetail {
   /// I follow its maker.
   final bool isFollowing;
 
+  /// Its link, also while it's live; null when it's private. Whoever may not see it finds a door there (`people/door/`).
+  final String? shareUrl;
+
+  /// How many want to come in; only its maker is told.
+  final int asking;
+
   static const _knownKeys = <String>{
     "id",
     "author",
@@ -180,6 +201,8 @@ class LiveSessionDetail {
     "material_photos",
     "timeline",
     "is_following",
+    "share_url",
+    "asking",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -208,5 +231,7 @@ class LiveSessionDetail {
     "material_photos": this.materialPhotos.map((item) => item).toList(),
     "timeline": this.timeline.map((item) => item.toJson()).toList(),
     "is_following": this.isFollowing,
+    "share_url": this.shareUrl,
+    "asking": this.asking,
   };
 }

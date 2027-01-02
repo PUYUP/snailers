@@ -14,6 +14,8 @@ import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show activityProvider, feedItemProvider;
 import '../../kept/kept_collection.dart';
 import '../../notifications/application/notifications_providers.dart';
+import '../../people/door.dart';
+import '../../people/guests.dart';
 import '../../sound/record_button.dart';
 import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
@@ -167,7 +169,13 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
         ..invalidate(activityProvider);
       ref.read(notificationsActionsProvider).refresh();
     });
-    if (_shut(session)) return const _Shut();
+    if (_shut(session)) {
+      return DoorPage(
+        id: widget.sessionId,
+        gone: const _Shut(),
+        onOpen: (_) => ref.invalidate(liveSessionProvider(widget.sessionId)),
+      );
+    }
     final live = session.value?.isLive ?? false;
     // Open the socket only while it's live; the count comes from it, or the last load.
     final watching = live ? ref.watch(liveSocketProvider(widget.sessionId)) : null;
@@ -314,7 +322,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     final choice = await showModalBottomSheet<({bool publish, VisibilityEnum visibility})>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => EndLiveSheet(visibility: _session.visibility),
+      builder: (_) => EndLiveSheet(session: _session),
     );
     if (choice == null || !mounted) return;
     await _finish(publish: choice.publish, visibility: choice.visibility);
@@ -461,6 +469,13 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
             child: StageTopBar(
               session: session,
               watching: widget.watching,
+              onPeople: () => GuestsSheet.open(
+                context,
+                item: session.creationId,
+                session: session.id,
+                name: session.name,
+                url: session.shareUrl,
+              ),
               trailing: FilledButton(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 44),

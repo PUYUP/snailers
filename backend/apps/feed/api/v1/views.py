@@ -116,12 +116,16 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     def get_queryset(self) -> QuerySet[Item]:
         me = _me(self.request)
         if self.action == "list":
-            items = by_module(queries.feed(me), self.request).filter(items_that_show(self.request))
-            if handle := self.request.query_params.get("author"):
+            asked = self.request.query_params
+            following = asked.get("following") in ("true", "1")
+            # From someone in particular also what isn't for everyone, but for me.
+            there = queries.shown(me) if following or asked.get("author") else queries.feed(me)
+            items = by_module(there, self.request).filter(items_that_show(self.request))
+            if handle := asked.get("author"):
                 items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
             if tag := self.request.query_params.get("tag"):
                 items = items.filter(tags__name=normalize_tag(tag))
-            if self.request.query_params.get("following") in ("true", "1"):
+            if following:
                 items = items.filter(queries.followed_by(me))
         elif self.action == "retrieve":
             items = queries.openable_creations(me)
@@ -292,7 +296,7 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
 
     def get_queryset(self) -> QuerySet[User]:
         me = _me(self.request)
-        shown = queries.feed(me)
+        shown = queries.shown(me)
         return (
             User.objects.filter(is_active=True, profile__handle__isnull=False)
             .exclude(pk__in=Block.objects.filter(blocked=me).values("blocker"))

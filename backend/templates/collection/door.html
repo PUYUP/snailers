@@ -1,0 +1,9 @@
+{% extends "web/page.html" %}
+{% load i18n %}
+{% block meta %}<title>{{ name }} · snailog</title>
+  <meta property="og:title" content="{% if live %}{% blocktranslate %}{{ name }} is live{% endblocktranslate %}{% else %}{% blocktranslate %}By {{ name }} on snailog.{% endblocktranslate %}{% endif %}">{% endblock %}
+{% block page %}
+    <h1>{% if live %}{% blocktranslate %}{{ name }} is live{% endblocktranslate %}{% elif chosen %}{% blocktranslate %}For the people {{ name }} chose{% endblocktranslate %}{% else %}{% blocktranslate %}For those who follow {{ name }}{% endblocktranslate %}{% endif %}</h1>
+    <p class="quiet">{% if chosen %}{% translate "Open it in snailog. If you aren't one of the people it's for, you can ask to come in." %}{% elif followers %}{% translate "Open it in snailog. Whoever follows them can see it." %}{% else %}{% translate "Open it in snailog to watch it come together." %}{% endif %}</p>
+    <a class="get" href="{{ app.url }}">{% translate "Open in snailog" %}</a>
+{% endblock %}

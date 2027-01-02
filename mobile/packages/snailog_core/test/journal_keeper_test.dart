@@ -6,7 +6,7 @@ import 'dart:ui';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:snailog_api/api_v1.dart' show JournalClient, PageWriteRequest;
+import 'package:snailog_api/api_v1.dart' show JournalClient, PageWriteRequest, VisibilityEnum;
 import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
 import 'package:snailog_core/src/features/canvas/merge.dart';
@@ -100,12 +100,12 @@ void main() {
     expect(await sync(two), isTrue);
     expect(two.posts[page]!.toJson(), post);
     expect(two.stickerFile(photo).existsSync(), isFalse);
-    await two.letSee(page, everyone: false);
+    await two.letSee(page, VisibilityEnum.private);
     await two.tear(two.current.pages.first);
     await sync(two);
     final again = await phone('one');
     expect(await sync(again), isTrue);
-    expect(again.isPublic(page), isFalse);
+    expect(again.sightOf(page) == VisibilityEnum.public, isFalse);
   });
 
   test('how a page was made goes there, with what was thrown away', () async {

@@ -44,8 +44,8 @@ Future<bool> _sureToBin(BuildContext context, Shelf shelf, List<String> pages, L
         (
           Icons.public_off_rounded,
           one
-              ? tr('It’s no longer in the feed either.')
-              : tr('In the feed now: {count}. Others no longer see those.', {'count': seen}),
+              ? tr('Others no longer see it either.')
+              : tr('Others see {count} of them now, and then no longer.', {'count': seen}),
         ),
       (
         Icons.restore_from_trash_outlined,
@@ -62,7 +62,7 @@ String _binned(List<int> numbers, {required bool shown}) => [
   numbers.length == 1
       ? tr('Page {number} is in the bin.', {'number': numbers.single})
       : tr('Pages in the bin: {count}.', {'count': numbers.length}),
-  if (shown) tr('It’s no longer in the feed either.'),
+  if (shown) tr('Others no longer see it either.'),
 ].join(' ');
 
 /// Throwing away, moving and copying pages, from wherever they're seen.
@@ -96,7 +96,7 @@ mixin _Moves<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T> {
             if (_moving.plans.gatherersOf(book.id).any((one) => _moving.bookById(one) != null))
               tr('The planners that gather it don’t show it any more.'),
             tr('You can put it back for {days} days.', {'days': Moving.keeps.inDays}),
-            if (shown) tr('It’s no longer in the feed either.'),
+            if (shown) tr('Others no longer see it either.'),
           ].join(' '),
         ),
         actions: [

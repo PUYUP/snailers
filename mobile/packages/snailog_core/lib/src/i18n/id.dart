@@ -105,6 +105,7 @@ const indonesian = <String, String>{
       'Beri foto dulu pada salah satu barang di lacimu.',
   'Add a plan': 'Tambah jadwal',
   'Add a task': 'Tambah tugas',
+  'Add all': 'Tambah semua',
   'Add an empty line': 'Tambah baris kosong',
   'Add another photo': 'Tambah foto lagi',
   'Add caption (tap here)': 'Tambah keterangan (ketuk di sini)',
@@ -143,6 +144,7 @@ const indonesian = <String, String>{
   'All days at a glance: tap one to fill it in.':
       'Semua hari sekali lihat: ketuk satu untuk mengisinya.',
   'All fonts': 'Pilih font',
+  'All in': 'Semua masuk',
   'All journals': 'Semua jurnal',
   'All of PRO': 'Semua isi PRO',
   'All of {days} is private.': 'Semua karya {days} privat.',
@@ -192,8 +194,10 @@ const indonesian = <String, String>{
   'Another time': 'Waktu lain',
   'any day': 'hari apa saja',
   'Anyone': 'Siapa saja',
+  'Anyone can follow you without asking.': 'Siapa pun bisa mengikutimu tanpa minta izin.',
   'Anyone can see it. Private materials stay hidden.':
       'Semua orang bisa melihat. Bahan privat tetap tersembunyi.',
+  'Anyone with the link can see it.': 'Siapa pun yang punya link-nya bisa melihatnya.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Siapa pun yang punya link bisa melihat. Bahan privat tetap tersembunyi.',
   'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Siapa pun yang punya tautan ini bisa melihat profilmu: jurnal publikmu, lacimu, dan buatanmu yang kamu pamerkan.',
@@ -214,7 +218,9 @@ const indonesian = <String, String>{
   'As it was to begin with': 'Seperti semula',
   'As long as it isn’t ticked': 'Selama belum dicentang',
   'As long as none is chosen': 'Selama belum ada yang dipilih',
+  'As soon as they let you in, it opens by itself. You can also close this: you’ll hear it.': 'Begitu diizinkan, halaman ini terbuka sendiri. Boleh juga ditutup, nanti kamu dapat notifikasi.',
   'As the planner': 'Seperti planner',
+  'Ask to come in': 'Minta izin masuk',
   'At least 1': 'Paling sedikit 1',
   'At most {count} excerpts, {time} together.':
       'Paling banyak {count} cuplikan, {time} seluruhnya.',
@@ -228,7 +234,6 @@ const indonesian = <String, String>{
   'Aw, this washi is finished!': 'Yah, washi ini habis!',
   'Back': 'Kembali',
   'Back in stock': 'Ada stok lagi',
-  'Back in the feed?': 'Tampilkan lagi di feed?',
   'Back in “{name}”.': 'Kembali di “{name}”.',
   'Back to live · {newer} newer': 'Kembali ke live · {newer} lebih baru',
   'Back to sign in': 'Kembali ke halaman masuk',
@@ -298,6 +303,7 @@ const indonesian = <String, String>{
   'by @{handle}': 'oleh @{handle}',
   'By creating an account you agree to the ': 'Dengan membuat akun, kamu setuju dengan ',
   'By hand': 'Lingkari sendiri',
+  'By their name or @username.': 'Lewat nama atau @username.',
   'by {maker}': 'oleh {maker}',
   'by {name}': 'oleh {name}',
   'Café': 'Kafe',
@@ -314,6 +320,7 @@ const indonesian = <String, String>{
   'Centre': 'Rata tengah',
   'Challenge of the week': 'Tantangan minggu ini',
   'Change': 'Ubah',
+  'Change group': 'Ubah grup',
   'Change photo': 'Ganti foto',
   'Change the day or the words': 'Ganti tanggal atau pesannya',
   'Change the frames': 'Ubah bingkai',
@@ -344,6 +351,7 @@ const indonesian = <String, String>{
   'Choose from library': 'Pilih dari galeri',
   'Choose more things, to move or join them': 'Pilih benda lain juga, untuk digeser atau digabung',
   'Choose pages': 'Pilih halaman',
+  'Choose people': 'Pilih orang',
   'Choose the cover': 'Pilih sampul',
   'Choose what to do below.': 'Pilih di bawah mau diapakan.',
   'Choose what to show': 'Pilih yang dipamerkan',
@@ -351,6 +359,7 @@ const indonesian = <String, String>{
       'Pilih desain mana yang kamu pakai dari tiap bahan.',
   'Choose which part of this item was used.': 'Pilih desain mana yang dipakai.',
   'Chosen': 'Terpilih',
+  'Chosen people': 'Orang pilihan',
   'Chosen: {count}': '{count} dipilih',
   'Christmas': 'Natal',
   'Circle': 'Bulat',
@@ -478,6 +487,7 @@ const indonesian = <String, String>{
   'Delete': 'Hapus',
   'Delete account': 'Hapus akun',
   'Delete forever': 'Hapus selamanya',
+  'Delete group': 'Hapus grup',
   'Delete it forever?': 'Hapus selamanya?',
   'Delete this colour?': 'Hapus warna ini?',
   'Delete this comment?': 'Hapus komentar ini?',
@@ -512,7 +522,10 @@ const indonesian = <String, String>{
   'Done': 'Selesai',
   'Done! How wide a white edge?': 'Jadi! Mau setebal apa tepi putihnya?',
   'Done, next line': 'Selesai, baris berikutnya',
+  'Done: {people}': 'Selesai: {people}',
+  'Don’t ask any more': 'Batal minta izin',
   'Don’t forget': 'Jangan lupa',
+  'Don’t let in': 'Jangan izinkan',
   'Don’t wait for it': 'Tidak usah ditunggu',
   'Dots': 'Titik',
   'Dots and lines': 'Corak',
@@ -615,10 +628,10 @@ const indonesian = <String, String>{
       'Semua orang langsung bisa menonton, termasuk yang sudah ada di linimasa.',
   'Everyone can watch. Your followers are told.':
       'Semua orang bisa menonton. Pengikutmu diberi tahu.',
-  'Everyone sees it right away, as the page is now.':
-      'Semua orang langsung melihatnya, sesuai isi halaman sekarang.',
   'Everyone sees it right away.': 'Semua orang langsung bisa melihatnya.',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Orang lain melihat foto, nama, catatanmu, dan seberapa sering dipakai. Harga, toko, dan sisanya tidak pernah terlihat. Beri bintang sampai empat favorit.',
+  'Everyone who follows you. Anyone can follow you without asking.':
+      'Semua pengikutmu. Siapa pun bisa mengikutimu tanpa minta izin.',
   'Everything else is saved. Try these again, or let them go.':
       'Yang lain sudah tersimpan. Coba lagi yang ini, atau buang saja.',
   'Everything has been sent': 'Semuanya sudah terkirim',
@@ -664,6 +677,7 @@ const indonesian = <String, String>{
   'Films to watch': 'Film yang mau ditonton',
   'Find a page': 'Cari halaman',
   'Find it for me': 'Carikan bendanya',
+  'Find people': 'Cari orang',
   'Finger moves the page': 'Jari menggeser',
   'Finger writes': 'Jari menulis',
   'Finish': 'Selesai',
@@ -682,14 +696,18 @@ const indonesian = <String, String>{
   'Follow people and hashtags, and what they share shows here.':
       'Ikuti orang dan hashtag, nanti kiriman mereka muncul di sini.',
   'Follow {name}': 'Ikuti {name}',
+  'Follow {name} and it opens.': 'Ikuti {name}, lalu ini terbuka.',
   'follower': 'pengikut',
   'followers': 'pengikut',
+  'Followers': 'Pengikut',
   'Following': 'Diikuti',
+  'Follows you': 'Mengikutimu',
   'Fonts': 'Font',
   'Food': 'Makanan',
   'For a birthday, say': 'Misalnya untuk ulang tahun',
   'For everyone in the feed, once you show it.':
       'Untuk semua orang di feed, setelah kamu tampilkan.',
+  'For everyone in the feed.': 'Untuk semua orang di feed.',
   'For example, {example}': 'Misalnya, {example}',
   'for someone': 'untuk seseorang',
   'for the pages from here on': 'untuk halaman mulai dari sini',
@@ -770,6 +788,7 @@ const indonesian = <String, String>{
   'green': 'hijau',
   'Grid': 'Kotak',
   'Group': 'Gabungkan',
+  'Group of people': 'Grup orang',
   'Habits': 'Kebiasaan',
   'Half over the bottom': 'Separuh di tepi bawah',
   'Half over the top': 'Separuh di tepi atas',
@@ -854,8 +873,6 @@ const indonesian = <String, String>{
   'In stock': 'Stok',
   'In the box': 'Di dalam kotak',
   'In the cloud': 'Di cloud',
-  'In the feed now: {count}. Others no longer see those.':
-      'Yang sedang tampil di feed: {count}. Orang lain tidak melihatnya lagi.',
   'in the last 3 months': '3 bulan terakhir',
   'in the last 30 days': '30 hari terakhir',
   'in the last year': 'setahun terakhir',
@@ -883,8 +900,8 @@ const indonesian = <String, String>{
   'It can’t be brought back. The replies to it stay.':
       'Ini tidak bisa dikembalikan. Balasannya tetap ada.',
   'It can’t end before it begins.': 'Selesainya tidak bisa sebelum mulai.',
-  'It comes back as private. You can show it in the feed again after that.':
-      'Kembalinya sebagai privat. Setelah itu kamu bisa menampilkannya lagi di feed.',
+  'It comes back as private. You can show it to others again after that.':
+      'Kembalinya sebagai privat. Setelah itu kamu bisa menampilkannya lagi ke orang lain.',
   'It comes back. Which ones?': 'Ini berulang. Yang mana?',
   'It didn’t come. Try again in a while.': 'Belum berhasil. Coba lagi nanti.',
   'It goes back into stock.': 'Kembali ke stok.',
@@ -925,14 +942,16 @@ const indonesian = <String, String>{
       'Sudah masuk koleksimu, tapi belum semua fotonya terkirim.',
   'It’s in your collection.': 'Sudah masuk koleksimu.',
   'It’s in your gallery now, in the folder snailog.': 'Sudah ada di galerimu, di folder snailog.',
-  'It’s no longer in the feed either.': 'Di feed juga ikut hilang.',
   'It’s off this list.': 'Sudah hilang dari daftar ini.',
   'It’s on its way to the feed.': 'Sedang dikirim ke feed.',
+  'It’s on its way to who it’s for.': 'Sedang dikirim ke yang boleh melihatnya.',
+  'It’s on its way. Its link is under “{button}”.': 'Sedang dikirim. Link-nya ada di “{button}”.',
   'It’s on the main phone now': 'Sudah sampai di HP utama',
   'It’s on this phone and in the cloud. What you made stays as it is.':
       'Rekaman ini ada di HP ini dan di cloud. Karyamu tetap seperti semula.',
   'It’s on this phone now.': 'Sekarang sudah ada di HP ini.',
   'It’s on your wishlist.': 'Sudah ada di wishlist-mu.',
+  'It’s only for people {name} chose.': 'Ini cuma untuk orang pilihan {name}.',
   'It’s only on this phone, so it can’t be brought back.':
       'Perubahan ini hanya ada di HP ini, jadi tidak bisa dikembalikan.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
@@ -1013,13 +1032,16 @@ const indonesian = <String, String>{
   'less than once a month': 'kurang dari sekali sebulan',
   'Let a page come back in a year, and write yourself an answer.':
       'Biarkan sebuah halaman kembali setahun lagi, lalu tulis balasan untuk dirimu sendiri.',
+  'Let everyone in': 'Izinkan semua',
   'Let everyone watch?': 'Izinkan semua orang menonton?',
   'Let go to tear it off.': 'Lepas jari untuk menyobek.',
+  'Let in': 'Izinkan',
   'Let it go': 'Buang saja',
   'Let others hear excerpts of everything you make. Free has 2 creations a month.':
       'Biarkan orang lain mendengar cuplikan dari semua karyamu. Gratis: 2 karya sebulan.',
   'Let others watch it grow': 'Ajak orang lain melihat prosesnya',
   'Let this change go?': 'Buang perubahan ini?',
+  'Let your followers watch?': 'Pengikutmu boleh menonton?',
   'Letters': 'Huruf',
   'Let’s go': 'Ayo mulai',
   'Light': 'Terang',
@@ -1127,10 +1149,13 @@ const indonesian = <String, String>{
   'My words': 'Teks sendiri',
   'Name and date': 'Nama dan tanggal',
   'Name of the book': 'Nama buku',
+  'Name of the group': 'Nama grup',
   'Name of the layout': 'Nama kerangka',
   'Name on the cover': 'Nama di sampul',
+  'Name or @username': 'Nama atau @username',
   'Neutral': 'Netral',
   'New book': 'Buku baru',
+  'New group': 'Grup baru',
   'New habit': 'Kebiasaan baru',
   'New journal': 'Jurnal baru',
   'New page': 'Halaman baru',
@@ -1162,6 +1187,7 @@ const indonesian = <String, String>{
   'No videos yet.': 'Belum ada video.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak pernah habis. Kerangka, washi, kertas, stempel, dan perangko buatanmu juga. Dan PDF jurnalmu untuk dicetak.',
   'Nobody': 'Tidak seorang pun',
+  'Nobody chosen yet': 'Belum ada yang dipilih',
   'Nobody took it yet.': 'Belum ada yang mengambilnya.',
   'None': 'Tanpa',
   'None of these yet': 'Belum ada yang seperti ini',
@@ -1237,12 +1263,14 @@ const indonesian = <String, String>{
   'One page is for': 'Satu halaman untuk',
   'One week': 'Satu minggu',
   'One year': 'Satu tahun',
+  'Only chosen people': 'Cuma orang pilihan',
   'Only consumable items can be broken down into parts.':
       'Hanya bahan yang bisa dibagi menjadi desain.',
   'Only consumable items have designs.': 'Hanya bahan yang punya desain.',
   'Only creations are made from materials.': 'Hanya karya yang dibuat dari bahan.',
   'Only creations have a washi pack.': 'Hanya karya yang punya paket washi.',
   'Only creations take time to make.': 'Hanya karya yang punya waktu pembuatan.',
+  'Only for chosen people?': 'Cuma untuk orang pilihan?',
   'Only for me': 'Hanya untukku',
   'Only for this one. What’s already said stays.':
       'Hanya untuk yang ini. Komentar yang sudah ada tidak berubah.',
@@ -1252,12 +1280,15 @@ const indonesian = <String, String>{
       'Khusus planner ini. Ketuk untuk mengubahnya, atau ketuk ikonnya.',
   'Only kept on this phone': 'Hanya tersimpan di HP ini',
   'Only me': 'Hanya saya',
+  'Only my followers': 'Cuma pengikutku',
   'Only on this page. With “All alike” it’s on every page.':
       'Hanya di halaman ini. Dengan “Semua begini” berlaku di semua halaman.',
   'Only on this phone': 'Hanya di HP ini',
   'Only on this phone: the cloud is full': 'Hanya di HP ini: cloud sudah penuh',
   'Only people they follow can comment here.':
       'Hanya orang yang diikuti pembuatnya yang bisa berkomentar di sini.',
+  'Only people you choose. Others with the link can ask to come in.':
+      'Cuma orang pilihanmu. Yang lain bisa minta izin masuk lewat link-nya.',
   'Only the line': 'Hanya garis',
   'Only the look changes. Where things are stays, and so does what you planned.':
       'Hanya tampilannya yang berubah. Letaknya tetap, isi rencanamu juga.',
@@ -1274,7 +1305,6 @@ const indonesian = <String, String>{
       'Hanya kamu dan penulisnya yang melihat ini. Tidak ada yang diberi tahu.',
   'Only you can hear it': 'Hanya kamu yang bisa mendengarnya',
   'Only you can hear it now.': 'Sekarang hanya kamu yang bisa mendengarnya.',
-  'Only you see it.': 'Hanya kamu yang melihatnya.',
   'Only {left} left of {part}; can’t use {quantity}.':
       '{part} tinggal {left}, jadi tidak bisa dipakai {quantity}.',
   'Only {rest} cm left.': 'Sisa {rest} cm lagi.',
@@ -1298,10 +1328,13 @@ const indonesian = <String, String>{
   'Others hear them once the page is in the feed.':
       'Orang lain bisa mendengarnya setelah halamannya ada di feed.',
   'Others may use it': 'Boleh dipakai orang lain',
+  'Others no longer see it either.': 'Orang lain juga tidak bisa melihatnya lagi.',
   'Others no longer see it.': 'Orang lain tidak bisa melihatnya lagi.',
   'Others no longer see this page. The rest of the post stays.':
       'Orang lain tidak melihat halaman ini lagi. Isi postingan lainnya tetap ada.',
   'Others see it on your profile.': 'Orang lain melihatnya di profilmu.',
+  'Others see {count} of them now, and then no longer.':
+      '{count} di antaranya sekarang bisa dilihat orang lain, setelah ini tidak lagi.',
   'Others won’t hear the excerpts any more either.':
       'Orang lain juga tidak bisa lagi mendengar cuplikannya.',
   'Our trip': 'Perjalanan kita',
@@ -1338,8 +1371,10 @@ const indonesian = <String, String>{
   'Pen': 'Pulpen',
   'Pencil': 'Pensil',
   'Pens': 'Pena',
+  'People': 'Orang',
   'People who follow you': 'Orang yang mengikutimu',
   'People you follow': 'Orang yang kamu ikuti',
+  'People you know': 'Orang yang kamu kenal',
   'Photo on the cover': 'Foto di sampul',
   'Photo to postage stamps': 'Foto jadi perangko',
   'Photo to stamp': 'Foto jadi stempel',
@@ -1348,6 +1383,8 @@ const indonesian = <String, String>{
   'Photos on this phone, in small: {here} of {all}':
       'Foto di HP ini, ukuran kecil: {here} dari {all}',
   'Photos take up {size}': 'Ukuran foto: {size}',
+  'Pick a @handle first, so {name} knows who’s asking.':
+      'Pilih @handle dulu, supaya {name} tahu siapa yang meminta.',
   'Pick a date': 'Pilih tanggal',
   'Pick a font': 'Pilih font',
   'Pick a shape.': 'Pilih bentuk.',
@@ -1463,6 +1500,8 @@ const indonesian = <String, String>{
   'Rounding': 'Sudut',
   'Rub over the lines to erase.': 'Gosok goresan yang ingin dihapus.',
   'Sad': 'Sedih',
+  'Saturday journal club': 'Klub jurnal Sabtu',
+  'Save as a group': 'Simpan jadi grup',
   'Save or share': 'Simpan atau bagikan',
   'Save the sound file': 'Simpan berkas suara',
   'Save this page': 'Buat sendiri',
@@ -1479,7 +1518,9 @@ const indonesian = <String, String>{
   'Search the bin': 'Cari di tempat sampah',
   'Seconds back: {count}': 'Mundur {count} detik',
   'Seconds on: {count}': 'Maju {count} detik',
+  'See all ({count})': 'Lihat semua ({count})',
   'See all comments': 'Lihat semua komentar',
+  'See it as others do': 'Lihat seperti orang lain melihatnya',
   'See it being made': 'Lihat pembuatannya',
   'See it in the feed': 'Lihat di feed',
   'See more': 'Lainnya',
@@ -1515,9 +1556,11 @@ const indonesian = <String, String>{
   'Show it in the feed': 'Tampilkan di feed',
   'Show it now': 'Tampilkan sekarang',
   'Show it to everyone?': 'Tampilkan ke semua orang?',
+  'Show it to your followers?': 'Tampilkan ke pengikutmu?',
   'Show my handwriting': 'Pakai tulisan tanganku',
   'Show my handwriting in this planner': 'Pakai tulisan tanganku di planner ini',
   'Show this page in the feed?': 'Tampilkan halaman ini di feed?',
+  'Show this page?': 'Tampilkan halaman ini?',
   'Show to everyone again': 'Tampilkan lagi untuk semua',
   'Show what was used': 'Tampilkan yang dipakai',
   'Sign out?': 'Keluar?',
@@ -1581,7 +1624,6 @@ const indonesian = <String, String>{
       'Ambil untuk halamanmu sendiri. Gratis, dan nama pembuatnya tetap tercatat.',
   'Take it off this list': 'Hapus dari daftar ini',
   'Take it out': 'Keluarkan',
-  'Take it out of the feed?': 'Keluarkan dari feed?',
   'Take it out of this post': 'Keluarkan dari kiriman ini',
   'Take me back here': 'Bawa aku kembali ke sini',
   'Take off': 'Lepas',
@@ -1592,6 +1634,7 @@ const indonesian = <String, String>{
   'Take this material back?': 'Batalkan pemakaian bahan ini?',
   'Take this page out of the post?': 'Keluarkan halaman ini dari postingan?',
   'Take to today': 'Bawa ke hari ini',
+  'Take {name} off?': 'Keluarkan {name}?',
   'Take “{name}” away?': 'Buang “{name}”?',
   'Taken away. The days it was ticked stay.':
       'Sudah dihapus. Hari yang pernah dicentang tetap tersimpan.',
@@ -2178,7 +2221,12 @@ const indonesian = <String, String>{
   'These couldn’t be fetched:': 'Yang ini tidak bisa diambil:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': '{count} video nanti hanya ada di cloud. Tetap bisa ditonton, dan bisa diunduh lagi kapan saja.',
   'They all look like this now, on every page.': 'Sekarang semuanya begini, di semua halaman.',
+  'They can watch right away, also what’s on the timeline already.':
+      'Mereka langsung bisa menonton, termasuk yang sudah ada di timeline.',
+  'They can’t see it any more, also if they’re watching now.':
+      'Dia tidak bisa melihatnya lagi, juga kalau sekarang sedang menonton.',
   'They run out as you use them': 'Habis kalau dipakai',
+  'They see it right away.': 'Mereka langsung melihatnya.',
   'They take it along for their own pages, with your name.':
       'Mereka bisa mengambilnya untuk halaman mereka, dengan namamu tercatat.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
@@ -2220,6 +2268,7 @@ const indonesian = <String, String>{
       'Jatah karya bulan ini sudah habis. Dengan PRO tidak ada batasnya.',
   'This one and all after it': 'Hari ini dan seterusnya',
   'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
+  'This one isn’t open for you': 'Yang ini tidak dibuka untukmu',
   'This page back to the planner style?': 'Kembalikan halaman ini ke gaya planner?',
   'This page comes back to you, right on its day.':
       'Halaman ini datang lagi kepadamu, tepat di tanggalnya.',
@@ -2545,7 +2594,14 @@ const indonesian = <String, String>{
   'Who can comment': 'Siapa yang bisa berkomentar',
   'Who can hear it?': 'Siapa yang bisa mendengar?',
   'Who can see it': 'Siapa yang bisa melihat',
+  'Who doesn’t follow you can’t see it any more.':
+      'Yang tidak mengikutimu tidak bisa melihatnya lagi.',
   'Who is this page for?': 'Halaman ini untuk siapa?',
+  'Who isn’t chosen can’t see it any more.': 'Yang tidak dipilih tidak bisa melihatnya lagi.',
+  'Who may see something of yours already still can.':
+      'Yang sudah boleh melihat karyamu tetap bisa melihatnya.',
+  'Who never shared anything with everyone is only found by their whole @username.':
+      'Orang yang belum pernah berbagi ke semua orang cuma ketemu lewat @username lengkapnya.',
   'Whoever is watching can’t go on watching.': 'Yang sedang menonton tidak bisa lanjut menonton.',
   'Whoever watches live doesn’t hear this': 'Penonton live tidak mendengar ini',
   'Whole again': 'Utuhkan lagi',
@@ -2570,8 +2626,7 @@ const indonesian = <String, String>{
   'With PRO, no washi ever runs out.': 'Dengan PRO, semua washi tidak pernah habis.',
   'With sound': 'Ada suaranya',
   'With the cover': 'Dengan sampulnya',
-  'With the likes and comments it had, and the same words.':
-      'Lengkap dengan suka, komentar, dan kata-katanya yang dulu.',
+  'With the link they can ask to come in.': 'Lewat link-nya mereka bisa minta izin masuk.',
   'Within the rules': 'Sesuai aturan',
   'Without internet': 'Tanpa internet',
   'Without sound': 'Tanpa suara',
@@ -2579,6 +2634,7 @@ const indonesian = <String, String>{
   'Word on the tab': 'Tulisan di penanda',
   'Words, a name or a date': 'Pesan, nama, atau tanggal',
   'Words, a name, a date or a #tag': 'Tulisan, nama, tanggal, atau #tagar',
+  'Would like to come in: {count}': 'Minta izin masuk: {count}',
   'Write': 'Tulis',
   'Write an answer': 'Tulis balasan',
   'Write by hand': 'Tulis tangan',
@@ -2616,7 +2672,10 @@ const indonesian = <String, String>{
   'You buy a sheet with 20 stickers, and add it here.':
       'Kamu beli selembar isi 20 stiker, lalu tambahkan di sini.',
   'You can add it again with “{button}”.': 'Bisa kamu tambahkan lagi lewat “{button}”.',
+  'You can add them again later.': 'Nanti bisa kamu tambahkan lagi.',
   'You can always do both.': 'Dua-duanya juga boleh, kapan saja.',
+  'You can ask to come in. {name} sees your name and decides.':
+      'Kamu bisa minta izin masuk. {name} melihat namamu, lalu memutuskan.',
   'You can change it later.': 'Bisa diubah nanti.',
   'You can change this at any time.': 'Bisa kamu ubah kapan saja.',
   'You can go on below {less} °C. What was recorded is kept.':
@@ -2632,6 +2691,7 @@ const indonesian = <String, String>{
       'Kamu menghias halaman dan memakai 3 stiker. Tambahkan ke karya itu.',
   'You don’t have to wait: it comes by itself, also later.':
       'Tidak perlu ditunggu: suaranya datang sendiri, nanti pun bisa.',
+  'You follow each other': 'Saling mengikuti',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'Belinya di app snailog dari Google Play. Setelah itu berlaku di sini juga.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Kamu dapat {limit} lagi pada {formatShortMonthDay}. Sesi live-nya tersimpan, jadi videonya bisa menyusul.',
@@ -2666,6 +2726,7 @@ const indonesian = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Pengikutmu melihat ini, dan bisa minta diingatkan.',
   'Your full recordings are kept in the cloud.': 'Rekaman penuhmu tersimpan di cloud.',
+  'Your groups': 'Grupmu',
   'Your handwriting is there in place of “{text}”.': 'Tulisan tanganmu menggantikan “{text}”.',
   'Your journal, printed': 'Jurnalmu, dicetak',
   'Your own': 'Buatanmu',
@@ -2774,10 +2835,17 @@ const indonesian = <String, String>{
   '{name} got your sticker. Hear when they’re live again?':
       '{name} menerima stikermu. Mau dikabari kalau live lagi?',
   '{name} is already in the list.': '{name} sudah ada di daftar.',
+  '{name} is live for chosen people': '{name} sedang live untuk orang pilihan',
+  '{name} is live for their followers': '{name} sedang live untuk pengikutnya',
+  '{name} isn’t let in. You can still add them yourself.':
+      '{name} tidak diizinkan masuk. Kamu masih bisa menambahkannya sendiri.',
+  '{name} knows you’re here': '{name} sudah tahu kamu di sini',
   '{name} laid out and locked. Fill it in any time.':
       '{name} terpasang dan terkunci. Tinggal diisi.',
   '{name} laid out on {count} pages. The arrows at the top go to the next one.':
       '{name} terpasang di {count} halaman. Pindah halaman lewat panah di atas.',
+  '{name} shares this with chosen people': '{name} membagikan ini ke orang pilihan',
+  '{name} shares this with their followers': '{name} membagikan ini ke pengikutnya',
   '{name}, live. {who}, {watching} watching': '{name}, live. {who}, {watching} menonton',
   '{n} hidden': '{n} disembunyikan',
   '{n} min left': 'Sisa {n} menit',
@@ -2828,6 +2896,7 @@ const indonesian = <String, String>{
   '{x}, the most': '{x}, terbanyak',
   '× = creations it was used in': '× = jumlah karya yang memakainya',
   '“{name}” is in the bin.': '“{name}” ada di tempat sampah.',
+  '“{name}” is saved': '“{name}” tersimpan',
   '“{name}” will no longer count as used in “{name2}”.':
       '“{name}” tidak lagi dihitung terpakai di “{name2}”.',
 };

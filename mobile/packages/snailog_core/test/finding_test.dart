@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Color, Offset, Size;
+import 'package:snailog_api/api_v1.dart' show VisibilityEnum;
 import 'package:snailog_core/src/features/canvas/finding.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
@@ -102,7 +103,10 @@ void main() {
     await shelf.retag(allStickers.first, ['cat']);
     expect(pages('#cat'), ['a', 'b', 'd']);
     expect(finding.find('#ca').first.said, '#cat');
-    await shelf.post('b', const Post(public: true, words: 'So cosy', tags: ['tea']));
+    await shelf.post(
+      'b',
+      const Post(sight: VisibilityEnum.public, words: 'So cosy', tags: ['tea']),
+    );
     expect(pages('#tea'), ['b']);
     expect(pages('cosy'), ['b']);
     expect(pages('#rainy'), isEmpty, reason: 'not a hashtag');

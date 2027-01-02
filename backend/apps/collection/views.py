@@ -11,7 +11,7 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
 from apps.collection.models import Item, ItemPhoto
-from apps.collection.sharing import public_item, share_url, shared_item_or_404
+from apps.collection.sharing import behind_a_door, public_item, share_url, shared_item_or_404
 from apps.feed.looks import in_language, used_amount, used_name
 from apps.feed.web import public_page_url
 from apps.journal.showing import pages_of
@@ -85,8 +85,25 @@ def _bought(lot: dict[str, Any], unit: str) -> dict[str, Any]:
     }
 
 
+def _door(request: HttpRequest, item: Item) -> HttpResponse:
+    session = getattr(item, "live_session", None)
+    context = {
+        "name": item.owner.name or _("A collector"),
+        "live": session is not None and session.is_live,
+        "chosen": item.visibility == Item.Visibility.SELECTED,
+        "followers": item.visibility == Item.Visibility.FOLLOWERS,
+        **web.links(item.module, share_url(item, request, live=True) or ""),
+    }
+    response = render(request, "collection/door.html", context)
+    response["Cache-Control"] = "no-store"  # what's for whom can change any moment
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
 def public_item_page(request: HttpRequest, pk: Any) -> HttpResponse:
     """The page behind a share link."""
+    if (shut := behind_a_door(pk)) is not None:
+        return _door(request, shut)
     item = shared_item_or_404(pk)
     photos = Paginator(item.photos.all(), PHOTOS).get_page(request.GET.get("page"))
     shown = public_item(item, request, photos)

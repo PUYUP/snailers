@@ -34,6 +34,9 @@ class Notification(models.Model):
         PLANNED_LIVE_OFF = "planned_live_off"  # ... won't happen
         PLANNED_LIVE_SOON = "planned_live_soon"  # my own planned one is almost due
         DISCOVERED_LIVE = "discovered_live"  # someone new to me is live (`discovery`)
+        INVITED_LIVE = "invited_live"  # someone is live for chosen people, me too
+        INVITED = "invited"  # someone shared something with chosen people, me too
+        ASKED_IN = "asked_in"  # someone wants to see mine that's for chosen people
         # Of our own (`reminders`), and not about what someone did.
         MONTH_BOOK = "month_book"  # my book of last month can be looked at (payload: month)
         THIS_WEEK = "this_week"  # this week's challenge (payload: tag)

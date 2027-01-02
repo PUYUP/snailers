@@ -972,6 +972,99 @@ def test_a_private_page_is_nowhere(me: APIClient) -> None:
     assert not Item.objects.exists()
 
 
+@pytest.fixture
+def cici() -> APIClient:
+    """Follows me."""
+    client = client_for("cici@example.com", "cici", name="Cici")
+    call(client, "post", "/api/v1/feed/authors/a/follow/")
+    return client
+
+
+def on_my_page(client: APIClient) -> list[dict[str, Any]]:
+    """What they see of me where not everything is for everyone."""
+    found: list[dict[str, Any]] = call(client, "get", "/api/v1/feed/?author=a")["results"]
+    assert in_feed(client) == []  # which is what everyone sees
+    return found
+
+
+def told(client: APIClient) -> list[str]:
+    found = call(client, "get", "/api/v1/notifications/")["results"]
+    return [one["type"] for one in found]
+
+
+DOOR = f"/api/v1/people/door/{SHOWN_AS}/"
+GUESTS = f"/api/v1/people/guests/{SHOWN_AS}/"
+
+
+def test_a_page_for_chosen_people(me: APIClient, other: APIClient, cici: APIClient) -> None:
+    """The same as for what's made on paper: who is chosen sees it, others find a door."""
+    sari = client_for("sari@example.com", "sari", name="Sari")
+    chosen = [{"handle": "b", "name": "Budi"}]
+    revision = show(me, sight="selected", people=chosen, words="Our trip")["revision"]
+    bring_page(me)
+    [item] = on_my_page(other)
+    assert (item["kind"], item["visibility"]) == ("page", "selected")
+    assert call(other, "get", f"/api/v1/journal/shown/{SHOWN_AS}/")["pages"]
+    assert told(other) == ["invited"]
+    assert on_my_page(cici) == on_my_page(sari) == []
+    assert told(cici) == []
+    call(cici, "get", f"/api/v1/feed/{SHOWN_AS}/", status=404)
+    assert call(cici, "get", DOOR)["state"] == "shut"
+    page = APIClient().get(f"/s/{SHOWN_AS}/").content.decode()
+    assert "For the people" in page
+    assert "Our trip" not in page
+
+    # Who asks is let in there; the page is written once more, and nobody is thrown out by it.
+    call(cici, "post", DOOR)
+    assert told(me)[0] == "asked_in"
+    call(me, "patch", GUESTS, {"add": ["cici"]})
+    assert len(on_my_page(cici)) == 1
+    revision = show(me, revision, sight="selected", people=chosen, words="Again")["revision"]
+    assert len(on_my_page(cici)) == len(on_my_page(other)) == 1
+
+    # Another one in place of the first, chosen in the journal.
+    chosen = [{"handle": "sari", "name": "Sari"}]
+    revision = show(me, revision, sight="selected", people=chosen)["revision"]
+    assert on_my_page(other) == []
+    assert len(on_my_page(sari)) == len(on_my_page(cici)) == 1
+    assert told(sari) == ["invited"]
+
+    revision = show(me, revision, people=chosen)["revision"]  # private
+    assert on_my_page(sari) == []
+    call(sari, "get", DOOR, status=404)
+    show(me, revision, sight="selected", people=chosen)
+    assert len(on_my_page(sari)) == 1
+    assert told(sari) == ["invited"]  # once
+
+
+def test_a_page_for_followers_or_with_the_link(
+    me: APIClient, other: APIClient, cici: APIClient
+) -> None:
+    revision = show(me, sight="followers")["revision"]
+    bring_page(me)
+    assert (len(on_my_page(cici)), on_my_page(other)) == (1, [])
+    assert told(cici) == ["following_published"]
+    call(other, "post", "/api/v1/feed/authors/a/follow/")
+    assert len(on_my_page(other)) == 1
+
+    revision = show(me, revision, sight="unlisted")["revision"]
+    assert on_my_page(other) == on_my_page(cici) == []
+    found = call(other, "get", f"/api/v1/feed/{SHOWN_AS}/")
+    assert found["visibility"] == "unlisted"
+    assert APIClient().get(f"/s/{SHOWN_AS}/").status_code == 200
+
+    # An app that doesn't know of it writes the page without: nobody else sees it then.
+    show(me, revision)
+    call(other, "get", f"/api/v1/feed/{SHOWN_AS}/", status=404)
+
+
+def test_who_a_page_is_for_comes_back_as_it_was(me: APIClient) -> None:
+    chosen = [{"handle": "b", "name": "Budi"}]
+    show(me, sight="selected", people=chosen)
+    [row] = [one for one in changed(me)["changes"] if one["kind"] == "post"]
+    assert (row["data"]["sight"], row["data"]["people"]) == ("selected", chosen)
+
+
 def test_the_page_as_it_is_now(
     me: APIClient, other: APIClient, django_capture_on_commit_callbacks: Any
 ) -> None:
@@ -1086,6 +1179,9 @@ def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
         },
         {"layouts": [{"width": 1, "things": []}]},
         {"making": "yes"},
+        {"sight": "everyone"},
+        {"people": [{"name": "Budi"}]},
+        {"people": [{"handle": "b"}] * 501},
         {"used": [[{"kind": "washi"}]]},
         {"used": [[{"kind": "washi", "id": "a", "amount": "much"}]]},
         {"used": [[{"kind": "washi", "id": "a"}] * 121]},

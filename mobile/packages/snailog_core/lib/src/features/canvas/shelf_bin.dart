@@ -137,7 +137,7 @@ extension Moving on Shelf {
     for (final MapEntry(key: page, value: post) in posts.entries.toList()) {
       var now = post;
       if (pages.contains(page)) {
-        if (post.public) now = post.but(public: false);
+        if (post.isForOthers) now = post.but(sight: VisibilityEnum.private);
       } else {
         for (final gone in pages) {
           now = now.without(gone);

@@ -9,6 +9,7 @@ import '../../../routing/router.dart';
 import '../../../ui/net_picture.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
+import '../../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import 'live_tab.dart' show duration;
 import '../../../i18n/tr.dart';
 
@@ -86,11 +87,15 @@ class StageTopBar extends StatelessWidget {
     required this.watching,
     this.leading,
     this.trailing,
+    this.onPeople,
     this.below = false,
     super.key,
   });
 
   final LiveSessionDetail session;
+
+  /// For its maker, when it's for chosen people: who they are, and who asks to come in.
+  final VoidCallback? onPeople;
   final int watching;
   final Widget? leading;
   final Widget? trailing;
@@ -123,18 +128,11 @@ class StageTopBar extends StatelessWidget {
               ),
             )
           else
-            Semantics(
-              label: tr('{watching} watching', {'watching': watching}),
-              excludeSemantics: true,
-              child: StagePill(
-                child: Row(
-                  children: [
-                    const Icon(Icons.visibility_outlined, size: 16, color: Colors.white),
-                    const SizedBox(width: 5),
-                    Text('$watching'),
-                  ],
-                ),
-              ),
+            _Watching(
+              sight: session.visibility,
+              watching: watching,
+              asking: session.asking,
+              onTap: session.visibility == VisibilityEnum.selected ? onPeople : null,
             ),
         ],
       ],
@@ -183,6 +181,86 @@ class StageTopBar extends StatelessWidget {
         const SizedBox(height: 8),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: live),
       ],
+    );
+  }
+}
+
+/// How many watch, and whom it's for when that isn't everyone. Who asks to come in is counted
+/// beside it, in the bar: nothing comes over the stage for that.
+class _Watching extends StatelessWidget {
+  const _Watching({
+    required this.sight,
+    required this.watching,
+    required this.asking,
+    required this.onTap,
+  });
+
+  final VisibilityEnum sight;
+  final int watching;
+  final int asking;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final closed = sight == VisibilityEnum.selected || sight == VisibilityEnum.followers;
+    final asked = onTap != null && asking > 0;
+    return Semantics(
+      button: onTap != null,
+      label: [
+        if (closed) sight.label,
+        tr('{watching} watching', {'watching': watching}),
+        if (asked) tr('Would like to come in: {count}', {'count': asking}),
+      ].join(', '),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('who-watches'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          // Small to see, large enough for a finger.
+          padding: EdgeInsets.symmetric(vertical: onTap == null ? 0 : 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StagePill(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (closed) ...[
+                      Icon(VisibilityPicker.iconOf(sight), size: 16, color: Colors.white),
+                      const SizedBox(width: 7),
+                    ],
+                    const Icon(Icons.visibility_outlined, size: 16, color: Colors.white),
+                    const SizedBox(width: 5),
+                    Text('$watching'),
+                  ],
+                ),
+              ),
+              if (asked) ...[
+                const SizedBox(width: 6),
+                StagePill(
+                  color: Theme.of(context).colorScheme.primary,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.waving_hand_rounded,
+                        size: 15,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        asking > 99 ? '99+' : '$asking',
+                        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

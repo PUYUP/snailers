@@ -727,3 +727,86 @@ msgstr "이 세션은 아직 게시되지 않았어요."
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "시도 횟수가 너무 많습니다. 나중에 다시 시도해 주세요."
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)s 님이 라이브 중이고 나를 초대했어요: %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)s 님이 %(what)s 보기를 허락했어요"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)s 님이 %(what)s 보기를 원해요"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)s 님이 라이브 중이고 나를 초대했어요"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)s 님이 들어오고 싶어 해요"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "그룹 이름을 지어 주세요."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "%(most)s명까지 고를 수 있어요."
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "누가 요청하는지 알 수 있게 먼저 사용자 이름을 정해 주세요."
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "그룹은 %(most)s개까지 만들 수 있어요."
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "한 그룹에는 %(most)s명까지 들어갈 수 있어요."
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "내가 만든 것만 팔로워나 고른 사람에게 보여 줄 수 있어요."
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)s 님이 라이브 중이에요"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "%(name)s 님이 고른 사람만 볼 수 있어요"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "%(name)s 님의 팔로워만 볼 수 있어요"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "snailog에서 열어 보세요. 아직 포함되지 않았다면 들어가도 되는지 물어볼 수 있어요."
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "snailog에서 열어 보세요. 팔로우하면 볼 수 있어요."
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "snailog에서 열고 만들어지는 과정을 지켜보세요."
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "snailog에서 열기"

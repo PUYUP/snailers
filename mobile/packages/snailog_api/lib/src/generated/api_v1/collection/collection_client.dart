@@ -157,6 +157,8 @@ class CollectionClient {
     bool? usable,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     models.CollectionItemsListVisibility? visibility,
@@ -803,6 +805,8 @@ class CollectionClient {
     bool? usable,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     models.CollectionItemsCountRetrieveVisibility? visibility,

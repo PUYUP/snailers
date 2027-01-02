@@ -15,7 +15,6 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from apps.collection.models import Item
 from apps.collection.queries import first_photos
 from apps.core.api.pagination import PlainListPagination
 from apps.feed.api.v1.serializers import ReportSerializer
@@ -38,6 +37,7 @@ from apps.live.api.v1.serializers import (
 )
 from apps.live.models import LiveSession, LiveVideo, PlannedLive
 from apps.modules.filters import MODULE_PARAMETER, by_module
+from apps.people import rules
 from apps.users.models import User
 
 RECENT = timedelta(hours=24)
@@ -96,12 +96,12 @@ class LiveViewSet(
         me = _me(self.request)
         if self.action == "list":
             if self.request.query_params.get("state") == "recent":
-                shown = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
+                shown = queries.visible(me).filter(rules.shown_to(me, item="creation"))
             else:
                 shown = queries.on_now(me)
             listed = self._in_state(by_module(shown, self.request, "creation__module"))
             return queries.for_cards(listed)
-        # By id: public or unlisted, or my own (even private).
+        # By id: what I may see, or my own (even private).
         reachable = queries.reachable(me)
         return reachable.select_related("owner", "creation")
 

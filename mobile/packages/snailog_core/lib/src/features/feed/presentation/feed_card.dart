@@ -14,6 +14,8 @@ import '../../../ui/bubble.dart';
 import '../../../ui/net_picture.dart';
 import '../../../ui/stickers.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../collection/presentation/labels.dart';
+import '../../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import '../application/feed_providers.dart';
 import '../../safety/report_sheet.dart';
 import 'page_viewer.dart';
@@ -190,6 +192,19 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                   ),
                 ),
               ),
+              // Not for everyone: whoever sees it here is one of them, or made it.
+              if (_item.visibility case VisibilityEnum.selected || VisibilityEnum.followers) ...[
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: _item.visibility.label,
+                  child: Icon(
+                    VisibilityPicker.iconOf(_item.visibility),
+                    size: 18,
+                    semanticLabel: _item.visibility.label,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               if (!_mine) FeedItemMenu(item: _item),
             ],
           ),

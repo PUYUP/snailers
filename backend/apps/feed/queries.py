@@ -26,15 +26,16 @@ from django.utils import timezone
 
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.queries import first_of_each, first_photos, how_many
-from apps.collection.sharing import shared
+from apps.collection.sharing import shared, standing
 from apps.comments import queries as comments
 from apps.core.models import UUIDTaggedItem
 from apps.feed.models import Block, Collect, Follow, Hide, Like, QuietTag, Sticker, TagFollow
+from apps.people import rules
 from apps.sound.models import Share
 from apps.users.models import User
 
 
-def _open_to(viewer: User) -> Q:
+def nothing_between(viewer: User) -> Q:
     """Not from someone they blocked or who blocked them, and not hidden or reported by them."""
     return (
         ~Q(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
@@ -48,13 +49,15 @@ _PUBLISHED = Q(kind__in=Item.MADE, published_at__isnull=False)
 
 
 def reachable_creations(viewer: User) -> QuerySet[Item]:
-    """Shared creations (public or unlisted) the viewer may see and react to."""
-    return Item.objects.filter(shared(), _PUBLISHED, _open_to(viewer))
+    """Creations the viewer may see and react to: public or unlisted, and those for followers
+    or chosen people if they're one of them."""
+    seen = standing() & rules.open_to(viewer)
+    return Item.objects.filter(seen, _PUBLISHED, nothing_between(viewer))
 
 
 def reachable_gear(viewer: User) -> QuerySet[Item]:
     """Shared materials and tools the viewer may see, by the same rules."""
-    return Item.objects.filter(shared(), ~Q(kind__in=Item.MADE), _open_to(viewer))
+    return Item.objects.filter(shared(), ~Q(kind__in=Item.MADE), nothing_between(viewer))
 
 
 def drawer(viewer: User, owner: User) -> QuerySet[Item]:
@@ -94,12 +97,20 @@ def openable_creations(viewer: User) -> QuerySet[Item]:
     The rules are in the query itself. As a list of keys to be in, PostgreSQL would go through
     all that was ever shared to open a single one."""
     own = Q(owner=viewer, archived_at__isnull=True)
-    return Item.objects.filter(_PUBLISHED, own | (shared() & _open_to(viewer)))
+    theirs = standing() & rules.open_to(viewer) & nothing_between(viewer)
+    return Item.objects.filter(_PUBLISHED, own | theirs)
 
 
 def feed(viewer: User) -> QuerySet[Item]:
     """The stream: public creations, newest first."""
-    return reachable_creations(viewer).filter(visibility=Item.Visibility.PUBLIC)
+    everyones = shared() & Q(visibility=Item.Visibility.PUBLIC)
+    return Item.objects.filter(everyones, _PUBLISHED, nothing_between(viewer))
+
+
+def shown(viewer: User) -> QuerySet[Item]:
+    """The same with what's for the viewer and not for everyone: on a maker's page, and from
+    whom they follow."""
+    return reachable_creations(viewer).filter(rules.shown_to(viewer))
 
 
 BUSY_DAYS = 7

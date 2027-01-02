@@ -70,6 +70,9 @@ ITEM_FIELDS = (
 )
 ONLY_CREATIONS_TAKE_TIME = gettext_noop("Only creations take time to make.")
 ONLY_CREATIONS_DRESS_UP = gettext_noop("Only creations have a washi pack.")
+ONLY_CREATIONS_CHOOSE = gettext_noop(
+    "Only what you made can be for your followers or chosen people."
+)
 LOT_FIELDS = (
     "acquired_on",
     "unit_price",
@@ -127,6 +130,8 @@ def create_item(
         raise ValidationError({"minutes_spent": [_(ONLY_CREATIONS_TAKE_TIME)]})
     if kind != Item.Kind.CREATION and fields.get("pack"):
         raise ValidationError({"pack": [_(ONLY_CREATIONS_DRESS_UP)]})
+    if kind != Item.Kind.CREATION and fields.get("visibility") in Item.CLOSED:
+        raise ValidationError({"visibility": [_(ONLY_CREATIONS_CHOOSE)]})
     if kind != Item.Kind.CREATION and materials:
         raise ValidationError({"materials": [_("Only creations are made from materials.")]})
 
@@ -221,6 +226,8 @@ def update_item(
         raise ValidationError({"minutes_spent": [_(ONLY_CREATIONS_TAKE_TIME)]})
     if changes.get("pack") and item.kind != Item.Kind.CREATION:
         raise ValidationError({"pack": [_(ONLY_CREATIONS_DRESS_UP)]})
+    if changes.get("visibility") in Item.CLOSED and item.kind != Item.Kind.CREATION:
+        raise ValidationError({"visibility": [_(ONLY_CREATIONS_CHOOSE)]})
     if changes.get("buy_again") and item.kind == Item.Kind.CREATION:
         raise ValidationError({"buy_again": [_("A creation can't be on a wishlist.")]})
     diff: dict[str, dict[str, Any]] = {}

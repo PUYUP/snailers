@@ -134,3 +134,23 @@ def test_an_odd_place_is_refused(after: str):
 @pytest.mark.django_db
 def test_only_who_is_signed_in(client: Any):
     assert client.get(EXPORT).status_code == 401
+
+
+def test_who_i_chose_and_my_groups_but_not_who_others_did(db):
+    ana = client_for("ana@example.com", "ana", name="Ana")
+    budi = client_for("budi@example.com", "budi", name="Budi")
+    client_for("cici@example.com", "cici", name="Cici")
+    page = creation(ana, "Our page", visibility="selected")
+    guests = f"/api/v1/people/guests/{page['id']}/"
+    call(ana, "patch", guests, {"add": ["budi", "cici"]})
+    call(ana, "patch", guests, {"take_off": ["cici"]})
+    call(ana, "post", "/api/v1/people/circles/", {"name": "Club", "add": ["budi", "cici"]}, 201)
+    tables, _files, _asked = everything(ana)
+    [row] = tables["chosen_people"]
+    assert (row["creation"], row["maker"]) == ("Our page", "@budi")
+    assert sorted((row["name"], row["maker"]) for row in tables["groups"]) == [
+        ("Club", "@budi"),
+        ("Club", "@cici"),
+    ]
+    tables, _files, _asked = everything(budi)
+    assert tables["chosen_people"] == tables["groups"] == []

@@ -451,6 +451,13 @@ class Post(Kept):
     `Item` of its own kind (`apps.journal.showing`)."""
 
     public = models.BooleanField(default=False)
+    # Who it's for when that's neither everyone nor nobody else: one of `FOR_SOME`.
+    sight = models.CharField(max_length=10, blank=True, default="", db_default="")
+    # Whom the app chose: [{"handle": ..., "name": ...}, ...]. Who is let in by now is with the
+    # item (`apps.people`); what changes here is done there (`showing`).
+    people = models.JSONField(
+        default=list, blank=True, db_default=models.Value([], models.JSONField())
+    )
     words = models.TextField(blank=True)
     tags = ArrayField(models.CharField(max_length=50), default=list, blank=True)
     # The page as it was last shown: the key of a `Picture`; a small one is `<key>_s`.
@@ -470,6 +477,17 @@ class Post(Kept):
     creation = models.ForeignKey(
         "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"
     )
+
+    FOR_SOME = ("selected", "followers", "unlisted")
+
+    @property
+    def is_for(self) -> str:
+        """As `Item.visibility`. An app that doesn't know of `sight` takes it for private."""
+        return "public" if self.public else self.sight or "private"
+
+    @property
+    def chosen(self) -> list[str]:
+        return [one["handle"] for one in self.people]
 
 
 class Label(Kept):

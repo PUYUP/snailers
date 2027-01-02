@@ -2,6 +2,7 @@
 
 import datetime as dt
 import uuid
+from collections.abc import Collection
 from typing import Any
 
 from django.db import IntegrityError, transaction
@@ -20,15 +21,22 @@ from apps.live import plans, realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
+from apps.people import services as people
 from apps.users.models import User
 
 
 @transaction.atomic
 def start(
-    owner: User, *, name: str, planned: uuid.UUID | None = None, **fields: Any
+    owner: User,
+    *,
+    name: str,
+    planned: uuid.UUID | None = None,
+    guests: Collection[str] = (),
+    **fields: Any,
 ) -> LiveSession:
     """A draft creation and its session. One live session per person at a time. `planned`:
-    the plan it comes from; without one, the plan for about now if there is any."""
+    the plan it comes from; without one, the plan for about now if there is any. `guests`:
+    the usernames of whom it's for, when it's for chosen people."""
     if LiveSession.objects.filter(owner=owner, ended_at__isnull=True).exists():
         raise ValidationError(_("You're already live. Finish or cancel that session first."))
     creation = collection.create_item(
@@ -41,6 +49,8 @@ def start(
         raise ValidationError(_("You're already live.")) from error
     if creation.visibility == Item.Visibility.PUBLIC:
         plans.begin(session, planned)  # first: who asked for it hears about it once
+    if guests:
+        people.choose(creation, add=guests, tell=False)  # by `record`, like followers
     activity.record(
         owner,
         Activity.Type.WENT_LIVE,
@@ -69,10 +79,13 @@ def change(session: LiveSession, *, status: str | None = None, **fields: Any) ->
         session.status = status
         session.save(update_fields=["status", "updated_at"])
     if fields:
-        hidden = session.creation.visibility != Item.Visibility.PUBLIC
+        before = session.creation.visibility
         session.creation = collection.update_item(session.creation, session.owner, **fields)
-        if hidden and session.creation.visibility == Item.Visibility.PUBLIC:
-            plans.begin(session)
+        if (now := session.creation.visibility) != before:
+            realtime.look_again(session.pk)
+            if now == Item.Visibility.PUBLIC:
+                plans.begin(session)
+            # Each of them once, however often it changes.
             notifications.notify_followers(
                 session.owner,
                 Notification.Type.FOLLOWING_WENT_LIVE,

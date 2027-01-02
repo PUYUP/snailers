@@ -196,43 +196,20 @@ class _FollowTagState extends ConsumerState<_FollowTag> {
   }
 }
 
-/// Finding hashtags: those I follow, the busy ones of these days, and any other by its name.
-class TagsPage extends ConsumerStatefulWidget {
-  const TagsPage({super.key});
+/// Hashtags without the # and in small letters, however they're typed.
+String plainTag(String text) => text.trim().replaceAll('#', '').trim().toLowerCase();
 
-  @override
-  ConsumerState<TagsPage> createState() => _TagsPageState();
-}
+/// Finding hashtags: those I follow, the busy ones of these days, and any other by its name
+/// ([typed]).
+class FindTags extends ConsumerWidget {
+  const FindTags(this.typed, {super.key});
 
-class _TagsPageState extends ConsumerState<TagsPage> {
-  String _typed = '';
-  Timer? _soon;
-
-  @override
-  void dispose() {
-    _soon?.cancel();
-    super.dispose();
-  }
+  final String typed;
 
   /// Of those that are followed; the others are on a page of their own.
   static const _few = 15;
 
-  static String _plain(String text) => text.trim().replaceAll('#', '').trim().toLowerCase();
-
-  void _type(String text) {
-    _soon?.cancel();
-    // Not for every letter.
-    _soon = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) setState(() => _typed = _plain(text));
-    });
-  }
-
-  void _open(String text) {
-    final tag = _plain(text);
-    if (tag.isNotEmpty) unawaited(context.push(Routes.tag(tag)));
-  }
-
-  Widget _title(String text) => Padding(
+  Widget _title(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
     child: Text(
       text,
@@ -241,41 +218,13 @@ class _TagsPageState extends ConsumerState<TagsPage> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: TextField(
-            key: const Key('tag-search'),
-            textInputAction: TextInputAction.search,
-            onChanged: _type,
-            onSubmitted: _open,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: tr('Search hashtags'),
-              prefixIcon: Icon(Icons.tag_rounded, size: 20, color: colors.onSurfaceVariant),
-              contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              filled: true,
-              fillColor: colors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: readable(context, const EdgeInsets.fromLTRB(20, 0, 20, 32), max: 560),
-        children: _typed.isEmpty ? _toStart() : _found(),
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => ListView(
+    key: ValueKey('tags $typed'),
+    padding: readable(context, const EdgeInsets.fromLTRB(20, 0, 20, 32), max: 560),
+    children: typed.isEmpty ? _toStart(context, ref) : _found(ref),
+  );
 
-  List<Widget> _toStart() {
+  List<Widget> _toStart(BuildContext context, WidgetRef ref) {
     final mine = ref.watch(followedTagsProvider('')).value;
     final followed = mine?.items ?? const <FeedTag>[];
     final busy = ref.watch(tagsFoundProvider(''));
@@ -283,7 +232,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     return [
       if (challenge != null) ...[const SizedBox(height: 12), ChallengeCard(challenge)],
       if (followed.isNotEmpty) ...[
-        _title(tr('Hashtags you follow')),
+        _title(context, tr('Hashtags you follow')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -301,7 +250,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
           ],
         ),
       ],
-      _title(tr('Busy this week')),
+      _title(context, tr('Busy this week')),
       AsyncSection(
         value: busy,
         onRetry: () => ref.invalidate(tagsFoundProvider('')),
@@ -317,14 +266,14 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     ];
   }
 
-  List<Widget> _found() {
-    final found = ref.watch(tagsFoundProvider(_typed)).value ?? const <FeedTag>[];
+  List<Widget> _found(WidgetRef ref) {
+    final found = ref.watch(tagsFoundProvider(typed)).value ?? const <FeedTag>[];
     return [
       const SizedBox(height: 12),
       // What was typed itself can be opened too, and followed before anyone uses it.
-      if (!found.any((tag) => tag.name == _typed))
+      if (!found.any((tag) => tag.name == typed))
         _TagRow(
-          FeedTag(name: _typed, people: 0, posts: 0, followers: 0, following: false),
+          FeedTag(name: typed, people: 0, posts: 0, followers: 0, following: false),
           index: 3,
         ),
       for (final (index, tag) in found.indexed) _TagRow(tag, index: index),
@@ -356,7 +305,7 @@ class _FollowedTagsPageState extends ConsumerState<FollowedTagsPage> {
             padding: sides.copyWith(top: 4, bottom: 8),
             child: SearchBox(
               hint: tr('Search hashtags'),
-              onChanged: (text) => setState(() => _search = _TagsPageState._plain(text)),
+              onChanged: (text) => setState(() => _search = plainTag(text)),
             ),
           ),
           Expanded(

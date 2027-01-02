@@ -22,6 +22,7 @@ from apps.journal.models import Made
 from apps.live.models import LiveBell
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
+from apps.people import services as people
 from apps.users.models import User
 
 NAMELESS = "A collector"  # what a report calls someone without a name
@@ -105,6 +106,7 @@ def block(user: User, target: User) -> None:
         Q(follower=user, followed=target) | Q(follower=target, followed=user)
     ).delete()
     LiveBell.objects.filter(Q(user=user, maker=target) | Q(user=target, maker=user)).delete()
+    people.part(user, target)
 
 
 def unblock(user: User, target: User) -> None:

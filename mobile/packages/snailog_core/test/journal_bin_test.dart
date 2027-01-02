@@ -5,6 +5,7 @@ import 'dart:ui' show instantiateImageCodec;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' show Color, Offset, Size;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snailog_api/api_v1.dart' show VisibilityEnum;
 import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
 import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
@@ -208,7 +209,7 @@ void main() {
     ]);
 
     final back = await shelf.throwPages(['a']);
-    expect(shelf.posts['a']!.public, isFalse);
+    expect(shelf.posts['a']!.isForOthers, isFalse);
     expect(shelf.posts['a']!.creation, isNotNull, reason: 'its likes stay');
     expect(shelf.hostOf('b'), isNull);
     await back();
@@ -247,7 +248,7 @@ void main() {
     double left() => shelf.left(roll, open: const {}, pro: false, on: 'none');
     final before = left();
     await shelf.label('a', name: 'Habits', day: DateTime(2026, 1, 2));
-    await shelf.letSee('a', everyone: true);
+    await shelf.letSee('a', VisibilityEnum.public);
     final ([copy], undo) = await shelf.copyPages(['a'], book, 1);
     expect(book.pages, ['a', copy, 'b', 'c', 'empty']);
     final (one, two) = (await shelf.read('a'), await shelf.read(copy));
@@ -255,7 +256,7 @@ void main() {
     expect(two.things.first.id, isNot(one.things.first.id));
     expect(shelf.nameOf(copy), 'Habits');
     expect(shelf.dayOf(copy)!.year, DateTime.now().year);
-    expect(shelf.isPublic(copy), isFalse);
+    expect(shelf.sightOf(copy) == VisibilityEnum.public, isFalse);
     expect(left(), closeTo(before - 100, 0.01));
     await undo();
     expect(book.pages, ['a', 'b', 'c', 'empty']);

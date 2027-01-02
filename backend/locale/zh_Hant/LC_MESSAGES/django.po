@@ -727,3 +727,86 @@ msgstr "這場直播尚未發布。"
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "嘗試次數過多，請稍後再試。"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)s 正在直播，邀請你進來：%(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)s 讓你看 %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)s 想看 %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)s 正在直播，邀請你進來"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)s 想進來看"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "請為群組取個名字。"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "最多可以選 %(most)s 人。"
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "請先選一個使用者名稱，讓對方知道是誰在問。"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "最多可以有 %(most)s 個群組。"
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "一個群組最多 %(most)s 人。"
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "只有你自己做的作品才能只給追蹤者或選定的人看。"
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)s 正在直播"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "給 %(name)s 選定的人看"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "給追蹤 %(name)s 的人看"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "在 snailog 打開。如果你還不在名單上，可以請對方讓你進來。"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "在 snailog 打開。追蹤對方的人都看得到。"
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "在 snailog 打開，看它一步步完成。"
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "在 snailog 打開"

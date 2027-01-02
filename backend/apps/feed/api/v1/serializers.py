@@ -250,6 +250,7 @@ class FeedItemSerializer(_StickersMixin):
     )
     pack = serializers.CharField(help_text="The washi pack it wears; empty for the everyday one.")
     author = AuthorSerializer(source="owner")
+    visibility = serializers.ChoiceField(Item.Visibility.choices, help_text="Who it's for.")
     photos = serializers.SerializerMethodField(
         help_text="Cover first. Lists hold the first few; the creation itself has them all."
     )

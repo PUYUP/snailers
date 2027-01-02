@@ -35,7 +35,10 @@ enum ErrandKind {
   finish,
   cancel,
   cover,
-  show;
+  show,
+  guests,
+  circle,
+  ask;
 
   static ErrandKind? of(Object? name) => values.where((one) => one.name == name).firstOrNull;
 
@@ -70,6 +73,9 @@ enum ErrandKind {
     cancel => (Icons.radio_button_unchecked, tr('Live cancelled')),
     cover => (Icons.star_outline_rounded, tr('Cover')),
     show => (Icons.visibility_outlined, tr('On my profile')),
+    guests => (Icons.key_rounded, tr('Chosen people')),
+    circle => (Icons.groups_outlined, tr('Group of people')),
+    ask => (Icons.waving_hand_outlined, tr('Ask to come in')),
   };
 }
 

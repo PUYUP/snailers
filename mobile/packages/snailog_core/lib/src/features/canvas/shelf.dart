@@ -6,6 +6,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback, immutable, listEquals;
 import 'package:path_provider/path_provider.dart';
+import 'package:snailog_api/api_v1.dart' show Author, VisibilityEnum, VisibilityEnumUnknown;
 
 import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
@@ -498,10 +499,11 @@ String takenId(String id) {
   return '$kind${freshId()}$_took';
 }
 
-/// Who can see a page, and what's said about it in the feed.
+/// Who can see a page, and what's said about it there.
 class Post {
   const Post({
-    this.public = false,
+    this.sight = VisibilityEnum.private,
+    this.people = const [],
     this.words = '',
     this.tags = const [],
     this.creation,
@@ -514,7 +516,18 @@ class Post {
   });
 
   factory Post.fromJson(Map<String, Object?> json) => Post(
-    public: json['public'] as bool? ?? false,
+    sight: json['public'] as bool? ?? false
+        ? VisibilityEnum.public
+        : switch (VisibilityEnum.fromJson(json['sight'] as String? ?? '')) {
+            // From a newer app: nobody else sees it, rather than somebody it isn't for.
+            VisibilityEnumUnknown() => VisibilityEnum.private,
+            final some => some,
+          },
+    people: [
+      for (final one in json['people'] as List<Object?>? ?? const [])
+        if (one case {'handle': final String handle})
+          Author(handle: handle, name: one['name'] as String? ?? '', avatar: null),
+    ],
     words: json['words'] as String? ?? '',
     tags: [...(json['tags'] as List<Object?>? ?? const []).cast<String>()],
     creation: json['creation'] as String?,
@@ -541,7 +554,13 @@ class Post {
   /// Pages in one post, after the first.
   static const mostMore = 9;
 
-  final bool public;
+  /// Who it's for, the same choice as for what's made on paper.
+  final VisibilityEnum sight;
+
+  /// Whom I chose, when it's for chosen people. Once it was shown, who was let in since is with
+  /// the server (`guestsProvider`): who's added here or taken off is added or taken off there.
+  final List<Author> people;
+
   final String words;
   final List<String> tags;
 
@@ -566,9 +585,12 @@ class Post {
   /// Whether that's for nobody else.
   final bool unlisted;
 
-  /// In the feed, or on its way there.
-  bool get isShown => public && creation != null;
-  bool get isNothing => !public && words.isEmpty && tags.isEmpty && creation == null;
+  bool get isForOthers => sight != VisibilityEnum.private;
+
+  /// Others see it, or it's on its way to them.
+  bool get isShown => isForOthers && creation != null;
+  bool get isNothing =>
+      !isForOthers && people.isEmpty && words.isEmpty && tags.isEmpty && creation == null;
 
   /// Of the pages, as far as they were made.
   List<String> get names => [
@@ -581,7 +603,8 @@ class Post {
   ];
 
   Post but({
-    bool? public,
+    VisibilityEnum? sight,
+    List<Author>? people,
     String? words,
     List<String>? tags,
     String? creation,
@@ -592,7 +615,8 @@ class Post {
     List<List<Map<String, Object?>>>? used,
     bool? unlisted,
   }) => Post(
-    public: public ?? this.public,
+    sight: sight ?? this.sight,
+    people: people ?? this.people,
     words: words ?? this.words,
     tags: tags ?? this.tags,
     creation: creation ?? this.creation,
@@ -624,7 +648,14 @@ class Post {
 
   /// What isn't there is left out, as on the server.
   Map<String, Object?> toJson() => {
-    if (public) 'public': true,
+    if (sight == VisibilityEnum.public)
+      'public': true
+    else if (isForOthers)
+      'sight': sight.toJson(),
+    if (people.isNotEmpty)
+      'people': [
+        for (final one in people) {'handle': one.handle, 'name': one.name},
+      ],
     if (words.isNotEmpty) 'words': words,
     if (tags.isNotEmpty) 'tags': tags,
     'creation': ?creation,

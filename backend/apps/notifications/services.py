@@ -18,6 +18,7 @@ from apps.core.parallel import side_by_side
 from apps.live.models import LiveSession
 from apps.notifications import push
 from apps.notifications.models import Device, Notification, NotificationSettings
+from apps.people import rules
 from apps.users.models import User
 
 logger = logging.getLogger(__name__)
@@ -30,6 +31,7 @@ LIVE_NOW = frozenset(
         Notification.Type.FOLLOWING_WENT_LIVE,
         Notification.Type.REMINDED_LIVE,
         Notification.Type.DISCOVERED_LIVE,
+        Notification.Type.INVITED_LIVE,
     }
 )
 # Which setting each type is under. What isn't here always rings (a moderator's word).
@@ -39,7 +41,10 @@ _SETTING: dict[str, str] = {
     Notification.Type.FOLLOWING_PLANNED_LIVE: "live",
     Notification.Type.PLANNED_LIVE_OFF: "live",
     Notification.Type.PLANNED_LIVE_SOON: "live",
+    Notification.Type.INVITED_LIVE: "live",
+    Notification.Type.ASKED_IN: "live",
     Notification.Type.DISCOVERED_LIVE: "discover",
+    Notification.Type.INVITED: "published",
     Notification.Type.FOLLOWING_PUBLISHED: "published",
     Notification.Type.LIKED: "reactions",
     Notification.Type.COLLECTED: "reactions",
@@ -70,7 +75,9 @@ def _types_about(about: str) -> list[str]:
 
 # Where each comes in on the phone; what isn't here is news.
 CHANNEL: dict[str, str] = {
-    **dict.fromkeys((*LIVE_NOW, Notification.Type.PLANNED_LIVE_SOON), push.MOMENTS),
+    **dict.fromkeys(
+        (*LIVE_NOW, Notification.Type.PLANNED_LIVE_SOON, Notification.Type.ASKED_IN), push.MOMENTS
+    ),
     **dict.fromkeys(_types_about("comments"), push.COMMENTS),
 }
 
@@ -164,11 +171,19 @@ def withdraw(
     ).delete()
 
 
+# What chosen people hear in place of what followers do.
+_FOR_CHOSEN: dict[str, str] = {
+    Notification.Type.FOLLOWING_WENT_LIVE: Notification.Type.INVITED_LIVE,
+    Notification.Type.FOLLOWING_PUBLISHED: Notification.Type.INVITED,
+}
+
+
 def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
-    """Everyone following `actor`, about something they did with a public item."""
-    if item.visibility != Item.Visibility.PUBLIC:
-        return
-    followers = User.objects.filter(following__followed=actor, is_active=True)
+    """Everyone following `actor`, or the people they chose, about something they did with an
+    item that's for them."""
+    followers = rules.to_tell(item)
+    if item.visibility == Item.Visibility.SELECTED:
+        type = _FOR_CHOSEN[type]
     if type in LIVE_NOW:  # told already, as they asked to be; or it was hidden for a while
         told = Notification.objects.filter(live_session=extra["live_session"], type__in=LIVE_NOW)
         followers = followers.exclude(pk__in=told.values("recipient"))
@@ -179,9 +194,10 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
 
 
 def _told(user: User) -> QuerySet[Notification]:
-    """All they're told, but not about what's somebody else's alone by now: it became private,
-    was taken down, or a live that was called off. It's there again once that is."""
-    still_shown = Q(item__taken_down_at__isnull=True) & ~Q(item__visibility=Item.Visibility.PRIVATE)
+    """All they're told, but not about what isn't for them by now: it became private, was
+    taken down, or a live that was called off. It's there again once that is."""
+    for_them = rules.open_to(user, item="item", owner="item__owner")
+    still_shown = Q(item__taken_down_at__isnull=True) & for_them
     not_called_off = (
         Q(live_session__isnull=True)
         | Q(live_session__ended_at__isnull=True)

@@ -727,3 +727,86 @@ msgstr "このセッションはまだ公開されていません。"
 #: apps/users/admin_login.py
 msgid "Too many attempts. Try again later."
 msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you: %(what)s"
+msgstr "%(who)sさんがライブ中で、あなたを招待しています: %(what)s"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s lets you see %(what)s"
+msgstr "%(who)sさんが%(what)sを見せてくれます"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to see %(what)s"
+msgstr "%(who)sさんが%(what)sを見たいそうです"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s is live and invites you"
+msgstr "%(who)sさんがライブ中で、あなたを招待しています"
+
+#: apps/notifications/texts.py
+#, python-format
+msgid "%(who)s would like to come in"
+msgstr "%(who)sさんが入りたいそうです"
+
+#: apps/people/api/v1/serializers.py
+msgid "Give the group a name."
+msgstr "グループに名前を付けてください。"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can choose %(most)s people."
+msgstr "選べるのは%(most)s人までです。"
+
+#: apps/people/services.py
+msgid "Choose a username first, so they know who's asking."
+msgstr "だれからのお願いか分かるように、先にユーザー名を決めてください。"
+
+#: apps/people/services.py
+#, python-format
+msgid "You can have %(most)s groups."
+msgstr "作れるグループは%(most)s個までです。"
+
+#: apps/people/services.py
+#, python-format
+msgid "A group can have %(most)s people."
+msgstr "1つのグループに入れるのは%(most)s人までです。"
+
+#: apps/collection/services.py
+msgid "Only what you made can be for your followers or chosen people."
+msgstr "フォロワーや選んだ人だけに見せられるのは、自分で作ったものだけです。"
+
+#: templates/collection/door.html
+#, python-format
+msgid "%(name)s is live"
+msgstr "%(name)sさんがライブ中です"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For the people %(name)s chose"
+msgstr "%(name)sさんが選んだ人だけが見られます"
+
+#: templates/collection/door.html
+#, python-format
+msgid "For those who follow %(name)s"
+msgstr "%(name)sさんのフォロワーだけが見られます"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. If you aren't one of the people it's for, you can ask to come in."
+msgstr "snailogで開いてください。まだ選ばれていない場合は、入れてもらえるようお願いできます。"
+
+#: templates/collection/door.html
+msgid "Open it in snailog. Whoever follows them can see it."
+msgstr "snailogで開いてください。フォローすると見られます。"
+
+#: templates/collection/door.html
+msgid "Open it in snailog to watch it come together."
+msgstr "snailogで開くと、できあがっていく様子を見られます。"
+
+#: templates/collection/door.html
+msgid "Open in snailog"
+msgstr "snailogで開く"

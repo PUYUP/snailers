@@ -6,6 +6,7 @@ import 'feed_photo.dart';
 import 'kind_enum.dart';
 import 'module_enum.dart';
 import 'sticker.dart';
+import 'visibility_enum.dart';
 import 'who_comments_enum.dart';
 
 class FeedItem {
@@ -43,6 +44,15 @@ class FeedItem {
 
     /// Who made it. Never the email.
     required this.author,
+
+    /// Who it's for.
+    ///
+    /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
+    /// * `unlisted` - Unlisted
+    /// * `public` - Public
+    required this.visibility,
 
     /// Cover first. Lists hold the first few; the creation itself has them all.
     required this.photos,
@@ -115,6 +125,7 @@ class FeedItem {
           : DateTime.parse(json["published_at"] as String).toUtc(),
       pack: json["pack"] as String,
       author: Author.fromJson(json["author"] as Map<String, Object?>),
+      visibility: VisibilityEnum.fromJson(json["visibility"]),
       photos: (json["photos"] as List<Object?>)
           .map((item) => FeedPhoto.fromJson(item as Map<String, Object?>))
           .toList(),
@@ -180,6 +191,15 @@ class FeedItem {
   /// Who made it. Never the email.
   final Author author;
 
+  /// Who it's for.
+  ///
+  /// * `private` - Private
+  /// * `selected` - Selected
+  /// * `followers` - Followers
+  /// * `unlisted` - Unlisted
+  /// * `public` - Public
+  final VisibilityEnum visibility;
+
   /// Cover first. Lists hold the first few; the creation itself has them all.
   final List<FeedPhoto> photos;
 
@@ -236,6 +256,7 @@ class FeedItem {
     "published_at",
     "pack",
     "author",
+    "visibility",
     "photos",
     "photo_count",
     "materials",
@@ -270,6 +291,7 @@ class FeedItem {
     "published_at": this.publishedAt?.toUtc().toIso8601String(),
     "pack": this.pack,
     "author": this.author.toJson(),
+    "visibility": this.visibility.toJson(),
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "photo_count": this.photoCount,
     "materials": this.materials.map((item) => item.toJson()).toList(),

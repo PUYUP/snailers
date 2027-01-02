@@ -2,7 +2,7 @@
 
 import '../../activity/models/author.dart';
 import '../../activity/models/module_enum.dart';
-import '../../collection/models/visibility_enum.dart';
+import '../../activity/models/visibility_enum.dart';
 
 class LiveSession {
   const LiveSession({
@@ -22,6 +22,8 @@ class LiveSession {
     required this.sensitive,
 
     /// * `private` - Private
+    /// * `selected` - Selected
+    /// * `followers` - Followers
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     required this.visibility,
@@ -107,6 +109,8 @@ class LiveSession {
   final bool sensitive;
 
   /// * `private` - Private
+  /// * `selected` - Selected
+  /// * `followers` - Followers
   /// * `unlisted` - Unlisted
   /// * `public` - Public
   final VisibilityEnum visibility;

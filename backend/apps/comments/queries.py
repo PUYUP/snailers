@@ -10,6 +10,7 @@ from apps.collection.models import Item
 from apps.collection.queries import first_of_each, how_many
 from apps.comments.models import Comment, CommentLike
 from apps.feed.models import Block, Follow, Report
+from apps.people import rules
 from apps.users.models import User, WhoComments
 
 FIRST_REPLIES = 2  # of each comment in a list
@@ -137,7 +138,7 @@ def reachable_people(viewer: User) -> QuerySet[User]:
 def people_to_mention(viewer: User, item: Item, begins: str = "") -> list[User]:
     """Whose handle or name begins with that: first those who are in the conversation, then
     those the viewer follows, then anyone. Without a beginning only the first two."""
-    others = reachable_people(viewer).exclude(pk=viewer.pk)
+    others = rules.may_see(item, reachable_people(viewer).exclude(pk=viewer.pk))
     handle = Q(profile__handle__startswith=begins)
     either = handle | Q(name__istartswith=begins) | Q(name__icontains=f" {begins}")
     talking = seen_by(viewer).filter(item=item, author__isnull=False).values("author")

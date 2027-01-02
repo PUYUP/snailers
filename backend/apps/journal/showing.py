@@ -3,11 +3,13 @@ do with a creation (like, collect, stickers, report, share) works for it as well
 among its owner's creations, and its photos are the pages of the post, nothing else."""
 
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from typing import Any
 
 from django.db.models import Sum
 from django.http import HttpRequest
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from apps.activity import services as activity
 from apps.activity.models import Activity
@@ -16,6 +18,7 @@ from apps.collection.services import set_tags
 from apps.core.media import forget_files, signed_url
 from apps.journal.models import Picture, Post, Recording
 from apps.modules.registry import Module
+from apps.people import services as people
 from apps.sound import shares
 from apps.users.models import User
 
@@ -27,13 +30,13 @@ SHOWN, SMALL, MAKING, USED = "shown_", "_s", "_m", "_u"
 UNNAMED = "Digital journal"
 
 
-def show(post: Post, count: Count) -> None:
-    """Makes the item what `post` says. A page that was never public has none, and one whose
-    picture is still on its way gets it later (`arrived`)."""
+def show(post: Post, count: Count, chosen: Iterable[str] | None = None) -> None:
+    """Makes the item what `post` says. A page that was never for others has none, and one whose
+    picture is still on its way gets it later (`arrived`). `chosen`: whom it was for before."""
     item, photos = post.creation, _photos(post)
     new = item is None
     if item is None:
-        if not (post.public and post.shown_as and photos):
+        if not (post.is_for != Item.Visibility.PRIVATE and post.shown_as and photos):
             return
         if Item.objects.filter(pk=post.shown_as).exists():
             return  # not one the app made for this page
@@ -44,7 +47,7 @@ def show(post: Post, count: Count) -> None:
             kind=Item.Kind.PAGE,
             published_at=timezone.now(),
         )
-    item.visibility = Item.Visibility.PUBLIC if post.public else Item.Visibility.PRIVATE
+    item.visibility = post.is_for
     item.description = post.words
     # Not the name of the book: that's nobody else's business.
     item.name = (post.words.strip().splitlines() or [UNNAMED])[0][:80].strip() or UNNAMED
@@ -56,10 +59,25 @@ def show(post: Post, count: Count) -> None:
         _throw_away(post, count, but=_pictures(post).keys())
     if not new:
         shares.belong_to(item, [post.key, *(one["page"] for one in post.more)])
+    _choose(
+        item, post, before=[] if new else post.chosen if chosen is None else chosen, tell=not new
+    )
     if new:
         Post.objects.filter(pk=post.pk).update(creation=item)
         post.creation = item
         activity.record(post.owner, Activity.Type.PUBLISHED, item, occurred_at=item.published_at)
+
+
+def _choose(item: Item, post: Post, *, before: Iterable[str], tell: bool) -> None:
+    """Who was added in the journal since, or taken off. Who was let in or not since then, at
+    the door, stays as it is."""
+    old, now = set(before), set(post.chosen)
+    if old != now:
+        # More than there's room for: then the app hears it where people are chosen.
+        with suppress(ValidationError):
+            people.choose(item, add=now - old, take_off=old - now, tell=False)
+    if tell:
+        people.tell_chosen(item)
 
 
 def arrived(owner: User, name: str, count: Count) -> None:

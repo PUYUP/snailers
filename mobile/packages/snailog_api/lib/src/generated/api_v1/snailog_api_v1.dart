@@ -15,6 +15,7 @@ import 'exports.dart'
         LiveClient,
         ModulesClient,
         NotificationsClient,
+        PeopleClient,
         ProClient,
         PublicClient,
         SoundClient,
@@ -48,6 +49,7 @@ final class SnailogApiV1 {
   late final clients.LiveClient live = clients.LiveClient(_client);
   late final clients.ModulesClient modules = clients.ModulesClient(_client);
   late final clients.NotificationsClient notifications = clients.NotificationsClient(_client);
+  late final clients.PeopleClient people = clients.PeopleClient(_client);
   late final clients.ProClient pro = clients.ProClient(_client);
   late final clients.PublicClient public = clients.PublicClient(_client);
   late final clients.SoundClient sound = clients.SoundClient(_client);

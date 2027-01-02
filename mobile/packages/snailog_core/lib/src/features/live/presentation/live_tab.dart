@@ -21,6 +21,8 @@ import 'live_settings.dart';
 import 'planned.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
+import '../../people/guests.dart';
+import '../../people/people_providers.dart' show handlesOf;
 import '../../../ui/responsive.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
@@ -209,6 +211,9 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   late VisibilityEnum _visibility = widget.planned == null
       ? VisibilityEnum.private
       : VisibilityEnum.public;
+
+  /// When it's for chosen people.
+  List<Author> _people = const [];
   bool _sensitive = false;
   late WashiPack _pack = ref.read(packProvider);
   bool _busy = false;
@@ -257,6 +262,9 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               module: ModuleScope.moduleOf(context) ?? ModuleEnum.journaling,
               name: name,
               visibility: _visibility,
+              guests: _visibility == VisibilityEnum.selected && _people.isNotEmpty
+                  ? handlesOf(_people)
+                  : null,
               sensitive: _sensitive,
               pack: _pack.id,
               planned: widget.planned?.id,
@@ -334,6 +342,10 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
       _Offline(tr('Going live needs a connection. You can already plan one for later.')),
     LiveLook(
       visibility: _visibility,
+      people: ChosenPeople(
+        people: _people,
+        onChanged: (people) => setState(() => _people = people),
+      ),
       sensitive: _sensitive,
       pack: _pack,
       onVisibility: (value) => setState(() => _visibility = value),

@@ -105,6 +105,7 @@ const italian = <String, String>{
       'Prima aggiungi una foto a qualcosa nel tuo cassetto.',
   'Add a plan': 'Aggiungi un impegno',
   'Add a task': 'Aggiungi un’attività',
+  'Add all': 'Aggiungi tutti',
   'Add an empty line': 'Aggiungi una riga vuota',
   'Add another photo': 'Aggiungi un’altra foto',
   'Add caption (tap here)': 'Aggiungi didascalia (tocca qui)',
@@ -143,6 +144,7 @@ const italian = <String, String>{
   'All days at a glance: tap one to fill it in.':
       'Tutti i giorni a colpo d’occhio: toccane uno per riempirlo.',
   'All fonts': 'Tutti i font',
+  'All in': 'Ci sono tutti',
   'All journals': 'Tutti i journal',
   'All of PRO': 'Tutto PRO',
   'All of {days} is private.': 'Tutto in {days} è privato.',
@@ -192,8 +194,10 @@ const italian = <String, String>{
   'Another time': 'Un altro orario',
   'any day': 'ogni giorno',
   'Anyone': 'Chiunque',
+  'Anyone can follow you without asking.': 'Chiunque può seguirti senza chiedere.',
   'Anyone can see it. Private materials stay hidden.':
       'Può vederla chiunque. I materiali privati restano nascosti.',
+  'Anyone with the link can see it.': 'Chiunque abbia il link può vederla.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Può vederla chi ha il link. I materiali privati restano nascosti.',
   'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Chi ha questo link vede il tuo profilo: i tuoi diari pubblici, il tuo cassetto e ciò che mostri fatto da te.',
@@ -214,7 +218,10 @@ const italian = <String, String>{
   'As it was to begin with': 'Com’era all’inizio',
   'As long as it isn’t ticked': 'Finché non è spuntata',
   'As long as none is chosen': 'Finché nessuno è scelto',
+  'As soon as they let you in, it opens by itself. You can also close this: you’ll hear it.':
+      'Appena ti fanno entrare, si apre da solo. Puoi anche chiudere: ti avviseremo.',
   'As the planner': 'Come il planner',
+  'Ask to come in': 'Chiedi di entrare',
   'At least 1': 'Almeno 1',
   'At most {count} excerpts, {time} together.': 'Al massimo {count} estratti, {time} in tutto.',
   'At the end': 'Alla fine',
@@ -227,7 +234,6 @@ const italian = <String, String>{
   'Aw, this washi is finished!': 'Oh, questo washi è finito!',
   'Back': 'Indietro',
   'Back in stock': 'Di nuovo disponibile',
-  'Back in the feed?': 'Di nuovo nel feed?',
   'Back in “{name}”.': 'Di nuovo in “{name}”.',
   'Back to live · {newer} newer': 'Torna alla live · {newer} nuovi',
   'Back to sign in': 'Torna all’accesso',
@@ -297,6 +303,7 @@ const italian = <String, String>{
   'by @{handle}': 'di @{handle}',
   'By creating an account you agree to the ': 'Creando un account accetti i ',
   'By hand': 'A mano',
+  'By their name or @username.': 'Con il nome o il @nomeutente.',
   'by {maker}': 'di {maker}',
   'by {name}': 'di {name}',
   'Café': 'Caffè',
@@ -313,6 +320,7 @@ const italian = <String, String>{
   'Centre': 'Centro',
   'Challenge of the week': 'La sfida della settimana',
   'Change': 'Cambia',
+  'Change group': 'Modifica gruppo',
   'Change photo': 'Cambia foto',
   'Change the day or the words': 'Cambia il giorno o le parole',
   'Change the frames': 'Cambia le cornici',
@@ -342,6 +350,7 @@ const italian = <String, String>{
   'Choose from library': 'Scegli dalla galleria',
   'Choose more things, to move or join them': 'Scegli altri elementi, da spostare o unire',
   'Choose pages': 'Scegli le pagine',
+  'Choose people': 'Scegli le persone',
   'Choose the cover': 'Scegli la copertina',
   'Choose what to do below.': 'Scegli qui sotto cosa fare.',
   'Choose what to show': 'Scegli cosa mostrare',
@@ -349,6 +358,7 @@ const italian = <String, String>{
       'Scegli quale disegno di ogni materiale hai usato.',
   'Choose which part of this item was used.': 'Scegli quale parte di questo oggetto è stata usata.',
   'Chosen': 'Scelte',
+  'Chosen people': 'Persone scelte',
   'Chosen: {count}': 'Scelte: {count}',
   'Christmas': 'Natale',
   'Circle': 'Cerchio',
@@ -477,6 +487,7 @@ const italian = <String, String>{
   'Delete': 'Elimina',
   'Delete account': 'Elimina account',
   'Delete forever': 'Elimina per sempre',
+  'Delete group': 'Elimina gruppo',
   'Delete it forever?': 'Eliminare per sempre?',
   'Delete this colour?': 'Eliminare questo colore?',
   'Delete this comment?': 'Eliminare questo commento?',
@@ -512,7 +523,10 @@ const italian = <String, String>{
   'Done': 'Fatto',
   'Done! How wide a white edge?': 'Fatto! Quanto largo il bordo bianco?',
   'Done, next line': 'Fatto, riga successiva',
+  'Done: {people}': 'Fatto: {people}',
+  'Don’t ask any more': 'Non chiedere più',
   'Don’t forget': 'Da non dimenticare',
+  'Don’t let in': 'Non far entrare',
   'Don’t wait for it': 'Non aspettarla',
   'Dots': 'Puntini',
   'Dots and lines': 'Rigatura',
@@ -616,10 +630,10 @@ const italian = <String, String>{
       'Tutti possono guardare subito, anche ciò che è già nella cronologia.',
   'Everyone can watch. Your followers are told.':
       'Tutti possono guardare. I tuoi follower vengono avvisati.',
-  'Everyone sees it right away, as the page is now.':
-      'Tutti la vedono subito, così com’è la pagina adesso.',
   'Everyone sees it right away.': 'Tutti lo vedono subito.',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tutti vedono foto, nome, le tue parole e quante volte l’hai usato. Mai il prezzo, il negozio o quanti ne restano. Fino a quattro preferiti.',
+  'Everyone who follows you. Anyone can follow you without asking.':
+      'Tutti quelli che ti seguono. Chiunque può seguirti senza chiedere.',
   'Everything else is saved. Try these again, or let them go.':
       'Tutto il resto è salvato. Riprova con queste, o lascia perdere.',
   'Everything has been sent': 'È stato inviato tutto',
@@ -666,6 +680,7 @@ const italian = <String, String>{
   'Films to watch': 'Film da vedere',
   'Find a page': 'Trova una pagina',
   'Find it for me': 'Trovalo tu',
+  'Find people': 'Trova persone',
   'Finger moves the page': 'Il dito sposta la pagina',
   'Finger writes': 'Il dito scrive',
   'Finish': 'Termina',
@@ -684,13 +699,17 @@ const italian = <String, String>{
   'Follow people and hashtags, and what they share shows here.':
       'Segui persone e hashtag: ciò che condividono compare qui.',
   'Follow {name}': 'Segui {name}',
+  'Follow {name} and it opens.': 'Segui {name} e si apre.',
   'follower': 'follower',
   'followers': 'follower',
+  'Followers': 'Follower',
   'Following': 'Seguiti',
+  'Follows you': 'Ti segue',
   'Fonts': 'Caratteri',
   'Food': 'Cibo',
   'For a birthday, say': 'Per un compleanno, per esempio',
   'For everyone in the feed, once you show it.': 'Per tutti nel feed, quando la mostri.',
+  'For everyone in the feed.': 'Per tutti nel feed.',
   'For example, {example}': 'Per esempio, {example}',
   'for someone': 'per qualcuno',
   'for the pages from here on': 'per le pagine da qui in poi',
@@ -771,6 +790,7 @@ const italian = <String, String>{
   'green': 'verde',
   'Grid': 'Quadretti',
   'Group': 'Raggruppa',
+  'Group of people': 'Gruppo di persone',
   'Habits': 'Abitudini',
   'Half over the bottom': 'Metà oltre il bordo basso',
   'Half over the top': 'Metà oltre il bordo alto',
@@ -856,8 +876,6 @@ const italian = <String, String>{
   'In stock': 'In magazzino',
   'In the box': 'Nella casella',
   'In the cloud': 'Nel cloud',
-  'In the feed now: {count}. Others no longer see those.':
-      'Ora nel feed: {count}. Gli altri non le vedono più.',
   'in the last 3 months': 'negli ultimi 3 mesi',
   'in the last 30 days': 'negli ultimi 30 giorni',
   'in the last year': 'nell’ultimo anno',
@@ -884,8 +902,8 @@ const italian = <String, String>{
   'It can’t be brought back.': 'Non si può annullare.',
   'It can’t be brought back. The replies to it stay.': 'Non si può annullare. Le risposte restano.',
   'It can’t end before it begins.': 'Non può finire prima di iniziare.',
-  'It comes back as private. You can show it in the feed again after that.':
-      'Torna come privato. Poi puoi mostrarlo di nuovo nel feed.',
+  'It comes back as private. You can show it to others again after that.':
+      'Torna come privato. Poi puoi mostrarlo di nuovo agli altri.',
   'It comes back. Which ones?': 'Si ripete. Quali?',
   'It didn’t come. Try again in a while.': 'Non è riuscito. Riprova più tardi.',
   'It goes back into stock.': 'Torna tra le scorte.',
@@ -926,14 +944,16 @@ const italian = <String, String>{
   'It’s in your collection.': 'È nella tua collezione.',
   'It’s in your gallery now, in the folder snailog.':
       'Ora è nella tua galleria, nella cartella snailog.',
-  'It’s no longer in the feed either.': 'Non è più nemmeno nel feed.',
   'It’s off this list.': 'Tolta da questo elenco.',
   'It’s on its way to the feed.': 'Sta arrivando nel feed.',
+  'It’s on its way to who it’s for.': 'Sta arrivando a chi è destinata.',
+  'It’s on its way. Its link is under “{button}”.': 'Sta arrivando. Il link è sotto “{button}”.',
   'It’s on the main phone now': 'Ora è sul telefono principale',
   'It’s on this phone and in the cloud. What you made stays as it is.':
       'È su questo telefono e nel cloud. Ciò che hai creato resta com’è.',
   'It’s on this phone now.': 'Ora è su questo telefono.',
   'It’s on your wishlist.': 'È nella tua lista desideri.',
+  'It’s only for people {name} chose.': 'È solo per le persone scelte da {name}.',
   'It’s only on this phone, so it can’t be brought back.':
       'Esiste solo su questo telefono e non si potrà recuperare.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
@@ -1014,13 +1034,16 @@ const italian = <String, String>{
   'less than once a month': 'meno di una volta al mese',
   'Let a page come back in a year, and write yourself an answer.':
       'Fai tornare una pagina tra un anno e scriviti una risposta.',
+  'Let everyone in': 'Fai entrare tutti',
   'Let everyone watch?': 'Far guardare tutti?',
   'Let go to tear it off.': 'Lascia per strapparlo.',
+  'Let in': 'Accetta',
   'Let it go': 'Lascia perdere',
   'Let others hear excerpts of everything you make. Free has 2 creations a month.':
       'Fai sentire agli altri estratti di tutto ciò che crei. Gratis sono 2 creazioni al mese.',
   'Let others watch it grow': 'Lascia che gli altri la vedano crescere',
   'Let this change go?': 'Lasciar perdere questa modifica?',
+  'Let your followers watch?': 'Far guardare i tuoi follower?',
   'Letters': 'Lettere',
   'Let’s go': 'Andiamo',
   'Light': 'Chiaro',
@@ -1128,10 +1151,13 @@ const italian = <String, String>{
   'My words': 'Le mie parole',
   'Name and date': 'Nome e data',
   'Name of the book': 'Nome del quaderno',
+  'Name of the group': 'Nome del gruppo',
   'Name of the layout': 'Nome del modello',
   'Name on the cover': 'Nome sulla copertina',
+  'Name or @username': 'Nome o @nomeutente',
   'Neutral': 'Neutro',
   'New book': 'Nuovo quaderno',
+  'New group': 'Nuovo gruppo',
   'New habit': 'Nuova abitudine',
   'New journal': 'Nuovo journal',
   'New page': 'Nuova pagina',
@@ -1164,6 +1190,7 @@ const italian = <String, String>{
   'No videos yet.': 'Ancora nessun video.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nessun washi finisce mai. Anche i tuoi modelli, washi, carte, timbri e francobolli. E un PDF del tuo journal da stampare.',
   'Nobody': 'Nessuno',
+  'Nobody chosen yet': 'Ancora nessuno',
   'Nobody took it yet.': 'Nessuno l’ha ancora preso.',
   'None': 'Nessuno',
   'None of these yet': 'Ancora niente di questo tipo',
@@ -1239,12 +1266,14 @@ const italian = <String, String>{
   'One page is for': 'Una pagina è per',
   'One week': 'Una settimana',
   'One year': 'Un anno',
+  'Only chosen people': 'Solo persone scelte',
   'Only consumable items can be broken down into parts.':
       'Solo i materiali di consumo si dividono in parti.',
   'Only consumable items have designs.': 'Solo i materiali di consumo hanno disegni.',
   'Only creations are made from materials.': 'Solo le creazioni sono fatte di materiali.',
   'Only creations have a washi pack.': 'Solo le creazioni hanno un pacchetto washi.',
   'Only creations take time to make.': 'Solo le creazioni richiedono tempo.',
+  'Only for chosen people?': 'Solo per persone scelte?',
   'Only for me': 'Solo per me',
   'Only for this one. What’s already said stays.':
       'Solo per questa creazione. Ciò che è già stato scritto resta.',
@@ -1254,12 +1283,15 @@ const italian = <String, String>{
       'Solo in questo planner. Tocane una per cambiarla, o la sua icona.',
   'Only kept on this phone': 'Salvato solo su questo telefono',
   'Only me': 'Solo io',
+  'Only my followers': 'Solo i miei follower',
   'Only on this page. With “All alike” it’s on every page.':
       'Solo su questa pagina. Con «Tutti così» vale per tutte.',
   'Only on this phone': 'Solo su questo telefono',
   'Only on this phone: the cloud is full': 'Solo su questo telefono: il cloud è pieno',
   'Only people they follow can comment here.':
       'Qui possono commentare solo le persone seguite da questo account.',
+  'Only people you choose. Others with the link can ask to come in.':
+      'Solo chi scegli tu. Gli altri, con il link, possono chiedere di entrare.',
   'Only the line': 'Solo la linea',
   'Only the look changes. Where things are stays, and so does what you planned.':
       'Cambia solo l’aspetto. La posizione resta, e anche quello che hai pianificato.',
@@ -1276,7 +1308,6 @@ const italian = <String, String>{
       'Li vedete solo tu e chi li ha scritti. Nessuno è stato avvisato.',
   'Only you can hear it': 'Solo tu puoi sentirlo',
   'Only you can hear it now.': 'Ora puoi sentirlo solo tu.',
-  'Only you see it.': 'La vedi solo tu.',
   'Only {left} left of {part}; can’t use {quantity}.':
       'Restano solo {left} di {part}; impossibile usarne {quantity}.',
   'Only {rest} cm left.': 'Restano solo {rest} cm.',
@@ -1300,10 +1331,13 @@ const italian = <String, String>{
   'Others hear them once the page is in the feed.':
       'Gli altri li sentiranno quando la pagina sarà nel feed.',
   'Others may use it': 'Gli altri possono usarlo',
+  'Others no longer see it either.': 'Nemmeno gli altri lo vedono più.',
   'Others no longer see it.': 'Gli altri non lo vedono più.',
   'Others no longer see this page. The rest of the post stays.':
       'Gli altri non vedono più questa pagina. Il resto del post rimane.',
   'Others see it on your profile.': 'Gli altri lo vedono sul tuo profilo.',
+  'Others see {count} of them now, and then no longer.':
+      'Gli altri ora ne vedono {count}, e poi non più.',
   'Others won’t hear the excerpts any more either.':
       'Anche gli altri non sentiranno più gli estratti.',
   'Our trip': 'Il nostro viaggio',
@@ -1342,8 +1376,10 @@ const italian = <String, String>{
   'Pen': 'Penna',
   'Pencil': 'Matita',
   'Pens': 'Penne',
+  'People': 'Persone',
   'People who follow you': 'Chi ti segue',
   'People you follow': 'Chi segui',
+  'People you know': 'Persone che conosci',
   'Photo on the cover': 'Foto sulla copertina',
   'Photo to postage stamps': 'Dalla foto al francobollo',
   'Photo to stamp': 'Da foto a timbro',
@@ -1352,6 +1388,8 @@ const italian = <String, String>{
   'Photos on this phone, in small: {here} of {all}':
       'Foto su questo telefono, in piccolo: {here} di {all}',
   'Photos take up {size}': 'Le foto occupano {size}',
+  'Pick a @handle first, so {name} knows who’s asking.':
+      'Scegli prima un @nomeutente, così {name} sa chi lo chiede.',
   'Pick a date': 'Scegli una data',
   'Pick a font': 'Scegli un font',
   'Pick a shape.': 'Scegli una forma.',
@@ -1467,6 +1505,8 @@ const italian = <String, String>{
   'Rounding': 'Angoli',
   'Rub over the lines to erase.': 'Strofina le linee da cancellare.',
   'Sad': 'Triste',
+  'Saturday journal club': 'Club del journaling del sabato',
+  'Save as a group': 'Salva come gruppo',
   'Save or share': 'Salva o condividi',
   'Save the sound file': 'Salva il file audio',
   'Save this page': 'Il tuo',
@@ -1483,7 +1523,9 @@ const italian = <String, String>{
   'Search the bin': 'Cerca nel cestino',
   'Seconds back: {count}': 'Secondi indietro: {count}',
   'Seconds on: {count}': 'Secondi avanti: {count}',
+  'See all ({count})': 'Vedi tutti ({count})',
   'See all comments': 'Vedi tutti i commenti',
+  'See it as others do': 'Vedila come gli altri',
   'See it being made': 'Guarda come è nata',
   'See it in the feed': 'Vedila nel feed',
   'See more': 'Mostra altro',
@@ -1520,9 +1562,11 @@ const italian = <String, String>{
   'Show it in the feed': 'Mostrala nel feed',
   'Show it now': 'Mostra ora',
   'Show it to everyone?': 'Mostrarlo a tutti?',
+  'Show it to your followers?': 'Mostrarlo ai tuoi follower?',
   'Show my handwriting': 'Usa la mia scrittura',
   'Show my handwriting in this planner': 'Usa la mia scrittura in questo planner',
   'Show this page in the feed?': 'Mostrare questa pagina nel feed?',
+  'Show this page?': 'Mostrare questa pagina?',
   'Show to everyone again': 'Mostra di nuovo a tutti',
   'Show what was used': 'Mostra cosa è stato usato',
   'Sign out?': 'Uscire dall’account?',
@@ -1586,7 +1630,6 @@ const italian = <String, String>{
       'Prendilo per le tue pagine. È gratis e resta scritto chi l’ha fatto.',
   'Take it off this list': 'Togli da questo elenco',
   'Take it out': 'Toglila',
-  'Take it out of the feed?': 'Togliere dal feed?',
   'Take it out of this post': 'Toglila da questo post',
   'Take me back here': 'Riportami qui',
   'Take off': 'Stacca',
@@ -1597,6 +1640,7 @@ const italian = <String, String>{
   'Take this material back?': 'Annullare l’uso di questo materiale?',
   'Take this page out of the post?': 'Togliere questa pagina dal post?',
   'Take to today': 'Porta a oggi',
+  'Take {name} off?': 'Togliere {name}?',
   'Take “{name}” away?': 'Togliere “{name}”?',
   'Taken away. The days it was ticked stay.': 'Tolta. I giorni spuntati restano.',
   'Taken back: {what}': 'Annullato: {what}',
@@ -2190,7 +2234,12 @@ const italian = <String, String>{
   'These couldn’t be fetched:': 'Questi non è stato possibile recuperarli:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Questi video resteranno solo nel cloud: {count}. Potrai guardarli e riprenderli quando vuoi.',
   'They all look like this now, on every page.': 'Ora sono tutti così, su ogni pagina.',
+  'They can watch right away, also what’s on the timeline already.':
+      'Possono guardare subito, anche quello che è già sulla linea del tempo.',
+  'They can’t see it any more, also if they’re watching now.':
+      'Non può più vederlo, anche se sta guardando adesso.',
   'They run out as you use them': 'Finiscono man mano che li usi',
+  'They see it right away.': 'Lo vedono subito.',
   'They take it along for their own pages, with your name.':
       'Lo prendono per le loro pagine, con il tuo nome.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
@@ -2232,6 +2281,7 @@ const italian = <String, String>{
       'Le creazioni di questo mese sono finite. Con PRO non c’è limite.',
   'This one and all after it': 'Questo e tutti i successivi',
   'This one is only to look at.': 'Questo è solo da guardare.',
+  'This one isn’t open for you': 'Questo non è aperto per te',
   'This page back to the planner style?': 'Riportare questa pagina allo stile del planner?',
   'This page comes back to you, right on its day.':
       'Questa pagina torna da te, proprio nel suo giorno.',
@@ -2558,7 +2608,13 @@ const italian = <String, String>{
   'Who can comment': 'Chi può commentare',
   'Who can hear it?': 'Chi può sentirlo?',
   'Who can see it': 'Chi può vederla',
+  'Who doesn’t follow you can’t see it any more.': 'Chi non ti segue non può più vederlo.',
   'Who is this page for?': 'Per chi è questa pagina?',
+  'Who isn’t chosen can’t see it any more.': 'Chi non è scelto non può più vederlo.',
+  'Who may see something of yours already still can.':
+      'Chi può già vedere qualcosa di tuo può ancora.',
+  'Who never shared anything with everyone is only found by their whole @username.':
+      'Chi non ha mai condiviso nulla con tutti si trova solo con il @nomeutente intero.',
   'Whoever is watching can’t go on watching.': 'Chi sta guardando non può continuare.',
   'Whoever watches live doesn’t hear this': 'Chi guarda in diretta non sente questo',
   'Whole again': 'Di nuovo intera',
@@ -2584,8 +2640,7 @@ const italian = <String, String>{
   'With PRO, no washi ever runs out.': 'Con PRO nessun washi finisce mai.',
   'With sound': 'Con il suono',
   'With the cover': 'Con la copertina',
-  'With the likes and comments it had, and the same words.':
-      'Con i mi piace e i commenti che aveva, e le stesse parole.',
+  'With the link they can ask to come in.': 'Con il link possono chiedere di entrare.',
   'Within the rules': 'Rispetta le regole',
   'Without internet': 'Senza internet',
   'Without sound': 'Senza audio',
@@ -2593,6 +2648,7 @@ const italian = <String, String>{
   'Word on the tab': 'Parola sulla linguetta',
   'Words, a name or a date': 'Parole, un nome o una data',
   'Words, a name, a date or a #tag': 'Parole, un nome, una data o un #hashtag',
+  'Would like to come in: {count}': 'Vorrebbero entrare: {count}',
   'Write': 'Scrivi',
   'Write an answer': 'Scrivi una risposta',
   'Write by hand': 'Scrivi a mano',
@@ -2629,7 +2685,10 @@ const italian = <String, String>{
   'You buy a sheet with 20 stickers, and add it here.':
       'Compri un foglio con 20 sticker e lo aggiungi qui.',
   'You can add it again with “{button}”.': 'Puoi aggiungerla di nuovo con “{button}”.',
+  'You can add them again later.': 'Puoi aggiungerla di nuovo più tardi.',
   'You can always do both.': 'Puoi sempre fare entrambi.',
+  'You can ask to come in. {name} sees your name and decides.':
+      'Puoi chiedere di entrare. {name} vede il tuo nome e decide.',
   'You can change it later.': 'Puoi cambiarlo più tardi.',
   'You can change this at any time.': 'Puoi cambiarlo quando vuoi.',
   'You can go on below {less} °C. What was recorded is kept.':
@@ -2646,6 +2705,7 @@ const italian = <String, String>{
       'Decori una pagina e ne usi 3. Aggiungili a quella creazione.',
   'You don’t have to wait: it comes by itself, also later.':
       'Non serve aspettare: arriva da solo, anche più tardi.',
+  'You follow each other': 'Vi seguite a vicenda',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'Si acquista nell’app snailog di Google Play. Poi vale anche qui.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Ne avrai {limit} nuovi il {formatShortMonthDay}. La live è salvata, quindi il video può aspettare.',
@@ -2680,6 +2740,7 @@ const italian = <String, String>{
   'Your followers see this, and can ask for a reminder.':
       'Chi ti segue lo vede e può chiedere un promemoria.',
   'Your full recordings are kept in the cloud.': 'Le tue registrazioni complete restano nel cloud.',
+  'Your groups': 'I tuoi gruppi',
   'Your handwriting is there in place of “{text}”.': 'La tua scrittura è al posto di “{text}”.',
   'Your journal, printed': 'Il tuo journal, stampato',
   'Your own': 'I tuoi',
@@ -2789,10 +2850,17 @@ const italian = <String, String>{
   '{name} got your sticker. Hear when they’re live again?':
       '{name} ha ricevuto il tuo sticker. Vuoi sapere quando torna in live?',
   '{name} is already in the list.': '{name} è già nella lista.',
+  '{name} is live for chosen people': '{name} è in live per persone scelte',
+  '{name} is live for their followers': '{name} è in live per i suoi follower',
+  '{name} isn’t let in. You can still add them yourself.':
+      '{name} non entra. Puoi sempre aggiungerla tu.',
+  '{name} knows you’re here': '{name} sa che sei qui',
   '{name} laid out and locked. Fill it in any time.':
       '{name}: pronto e bloccato. Riempilo quando vuoi.',
   '{name} laid out on {count} pages. The arrows at the top go to the next one.':
       '{name}: pronto su {count} pagine. Le frecce in alto portano alla prossima.',
+  '{name} shares this with chosen people': '{name} lo condivide con persone scelte',
+  '{name} shares this with their followers': '{name} lo condivide con i suoi follower',
   '{name}, live. {who}, {watching} watching': '{name}, in live. {who}, {watching} guardano',
   '{n} hidden': 'Nascosti: {n}',
   '{n} min left': 'Ancora {n} min',
@@ -2844,6 +2912,7 @@ const italian = <String, String>{
   '{x}, the most': '{x}, il massimo',
   '× = creations it was used in': '× = creazioni in cui è stato usato',
   '“{name}” is in the bin.': '“{name}” è nel cestino.',
+  '“{name}” is saved': '“{name}” è salvato',
   '“{name}” will no longer count as used in “{name2}”.':
       '“{name}” non conterà più come usato in “{name2}”.',
 };

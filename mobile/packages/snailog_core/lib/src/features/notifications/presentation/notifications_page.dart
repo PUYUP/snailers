@@ -209,7 +209,8 @@ String? notificationRoute({
   NotificationTypeEnumKnown(
     value: NotificationTypeEnumValue.followingWentLive ||
         NotificationTypeEnumValue.remindedLive ||
-        NotificationTypeEnumValue.discoveredLive,
+        NotificationTypeEnumValue.discoveredLive ||
+        NotificationTypeEnumValue.invitedLive,
   ) =>
     liveSessionId == null ? null : Routes.liveSession(liveSessionId),
   NotificationTypeEnumKnown(
@@ -218,8 +219,12 @@ String? notificationRoute({
         NotificationTypeEnumValue.plannedLiveSoon,
   ) =>
     Routes.liveComing,
-  NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followingPublished) =>
+  NotificationTypeEnumKnown(
+    value: NotificationTypeEnumValue.followingPublished || NotificationTypeEnumValue.invited,
+  ) =>
     itemId == null ? null : Routes.feedItem(itemId),
+  NotificationTypeEnumKnown(value: NotificationTypeEnumValue.askedIn) =>
+    itemId == null ? null : Routes.guests(itemId),
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.monthBook) => Routes.bookOf(month),
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.thisWeek) =>
     tag == null ? Routes.tags : Routes.tag(tag),
@@ -246,6 +251,9 @@ String? notificationRoute({
     NotificationTypeEnumValue.followingPlannedLive ||
     NotificationTypeEnumValue.plannedLiveOff ||
     NotificationTypeEnumValue.plannedLiveSoon => (Icons.event_rounded, AppTheme.butter),
+    NotificationTypeEnumValue.invitedLive => (Icons.sensors_rounded, AppTheme.rose),
+    NotificationTypeEnumValue.invited => (Icons.key_rounded, AppTheme.sage),
+    NotificationTypeEnumValue.askedIn => (Icons.waving_hand_rounded, AppTheme.butter),
     NotificationTypeEnumValue.monthBook => (Icons.menu_book_rounded, AppTheme.peach),
     NotificationTypeEnumValue.thisWeek => (Icons.tag_rounded, AppTheme.lilac),
   },

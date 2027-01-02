@@ -25,7 +25,9 @@ import '../features/home/app_home_page.dart';
 import '../features/kept/kept_page.dart';
 import '../features/live/presentation/creation_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
+import '../features/feed/presentation/search_page.dart';
 import '../features/feed/presentation/tags.dart';
+import '../features/people/guests.dart' show GuestsPage;
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
 import '../features/live/presentation/live_video_page.dart';
@@ -160,6 +162,9 @@ abstract final class Routes {
   /// One comment, with what it's a reply to and the replies to it.
   static String comment(String id, String comment) => '/feed/items/$id/comments/$comment';
 
+  /// Finding people and hashtags.
+  static const search = '/feed/search';
+
   /// Finding hashtags, and all that has one of them.
   static const tags = '/feed/tags';
   static String tag(String name) => '/feed/tags/${Uri.encodeComponent(name)}';
@@ -205,6 +210,9 @@ abstract final class Routes {
   static String manageItem(String id) => '/items/$id/manage';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
+
+  /// Who something of mine is for, and who asks to come in.
+  static String guests(String id) => '/items/$id/guests';
 
   /// [material]: the one to use, already chosen.
   static String useMaterial(String id, {String? material}) =>
@@ -338,7 +346,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ProPage(sound: state.uri.queryParameters.containsKey('sound')),
       ),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
-      GoRoute(path: Routes.tags, builder: (_, _) => const TagsPage()),
+      GoRoute(path: Routes.search, builder: (_, _) => const SearchPage()),
+      GoRoute(path: Routes.tags, builder: (_, _) => const SearchPage(tags: true)),
       GoRoute(
         path: '/feed/tags/:name',
         builder: (_, state) => TagPage(state.pathParameters['name']!),
@@ -423,6 +432,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'edit',
             builder: (_, state) => ItemFormPage.edit(itemId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'guests',
+            builder: (_, state) => GuestsPage(item: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'history',

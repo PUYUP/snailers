@@ -13,10 +13,14 @@ import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/challenge.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
+import 'package:snailog_core/src/features/feed/presentation/search_page.dart';
 import 'package:snailog_core/src/features/feed/presentation/tags.dart';
+import 'package:snailog_core/src/features/people/people_providers.dart' show peopleApiProvider;
 import 'package:snailog_core/src/theme/app_theme.dart';
 
 import 'support/fake_feed.dart';
+import 'support/fake_people.dart';
+import 'support/fake_server.dart';
 
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
@@ -92,6 +96,7 @@ void main() {
         child: ProviderScope(
           overrides: [
             feedApiProvider.overrideWithValue(api),
+            peopleApiProvider.overrideWithValue(PeopleThere(FakeServer()).client),
             activityApiProvider.overrideWithValue(
               fakeActivity(
                 activities: [activityJson(creation: feedItemJson(challenge: 'Hari hujan'))],
@@ -105,7 +110,8 @@ void main() {
               initialLocation: at,
               routes: [
                 GoRoute(path: '/feed', builder: (_, _) => const FeedTab()),
-                GoRoute(path: '/feed/tags', builder: (_, _) => const TagsPage()),
+                GoRoute(path: '/feed/search', builder: (_, _) => const SearchPage()),
+                GoRoute(path: '/feed/tags', builder: (_, _) => const SearchPage(tags: true)),
                 GoRoute(
                   path: '/feed/tags/:name',
                   builder: (_, state) => TagPage(state.pathParameters['name']!),
@@ -148,13 +154,15 @@ void main() {
 
   testWidgets('hashtags are found: followed, busy, and by how they begin', (tester) async {
     await open(tester, '/feed');
-    await tester.tap(find.byTooltip('Search hashtags'));
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hashtags'));
     await tester.pumpAndSettle();
     expect(find.text('#手帳'), findsOneWidget);
     expect(find.text('Busy this week'), findsOneWidget);
     expect(find.text('1 person  ·  1 post'), findsOneWidget);
     await save(tester, 't2');
-    await tester.enterText(find.byKey(const Key('tag-search')), '#KU');
+    await tester.enterText(find.byKey(const Key('search')), '#KU');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('#kucing'), findsOneWidget);
@@ -186,7 +194,9 @@ void main() {
     await open(tester, '/feed');
     await save(tester, 't4');
     expect(find.widgetWithText(ChallengeMark, 'Hari hujan'), findsOneWidget);
-    await tester.tap(find.byTooltip('Search hashtags'));
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hashtags'));
     await tester.pumpAndSettle();
     expect(find.text('3 days left'), findsOneWidget);
     expect(find.text('14 people take part'), findsOneWidget);

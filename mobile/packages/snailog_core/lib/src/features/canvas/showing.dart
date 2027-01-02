@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart' show sha1;
 import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 
+import 'package:snailog_api/api_v1.dart' show Author, VisibilityEnum;
+
 import '../../core/network/photo_upload.dart' show jpegOf;
 import '../../core/uuid.dart';
 import 'plan_page.dart' show forOthers;
@@ -14,7 +16,7 @@ import 'things.dart';
 import 'used.dart';
 import '../../core/json.dart';
 
-/// Pages of a journal in the feed: the pages themselves and a few words, nothing else. What
+/// Pages of a journal that others see: the pages themselves and a few words, nothing else. What
 /// others see are pictures of them, made here and brought to the server with the other
 /// pictures of the journal; the server does the rest (`apps/journal/showing.py`).
 extension Showing on Shelf {
@@ -27,14 +29,15 @@ extension Showing on Shelf {
   /// The post [page] is in, by itself or with others.
   Post? postWith(String page) => posts[hostOf(page) ?? page];
 
-  /// Whether [page] is meant for others; it's in the feed once it was shown, too.
-  bool isPublic(String page) => postWith(page)?.public ?? false;
+  /// Who [page] is for; they see it once it was shown, too.
+  VisibilityEnum sightOf(String page) => postWith(page)?.sight ?? VisibilityEnum.private;
 
-  /// Who can see [page]. What was said about it stays for when it's public again.
-  Future<void> letSee(String page, {required bool everyone}) =>
-      post(page, (posts[page] ?? const Post()).but(public: everyone));
+  /// Who can see [page]; [people] when they're chosen. What was said about it stays for when
+  /// others see it again.
+  Future<void> letSee(String page, VisibilityEnum sight, {List<Author>? people}) =>
+      post(page, (posts[page] ?? const Post()).but(sight: sight, people: people));
 
-  /// Into the feed with [page] and the pages in [more], or other words for one that's there.
+  /// To whom it's for with [page] and the pages in [more], or other words for one that's there.
   Future<void> showPage(
     String page, {
     required String words,
@@ -51,7 +54,7 @@ extension Showing on Shelf {
     return this.post(
       page,
       post.but(
-        public: true,
+        sight: post.isForOthers ? null : VisibilityEnum.public,
         words: words,
         tags: tags,
         creation: post.creation ?? (now ? newUuid() : null),

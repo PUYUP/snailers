@@ -14,20 +14,21 @@ from apps.feed import near
 from apps.feed import queries as feed
 from apps.feed.models import Block, Hide
 from apps.live.queries import last_photos
+from apps.people import rules
 from apps.users.models import User
 
 
 def stream(viewer: User) -> QuerySet[Activity]:
-    """Activities about public items the viewer may see: not archived or taken down, not
-    by someone they blocked or who blocked them, not on items they hid or reported. A
-    creation only counts once it's published, except while it's being made live; materials
-    and tools (new in a drawer) never are."""
+    """Activities about items the viewer may see, public or for them too: not archived or
+    taken down, not by someone they blocked or who blocked them, not on items they hid or
+    reported. A creation only counts once it's published, except while it's being made live;
+    materials and tools (new in a drawer) never are."""
     unfinished_ok = Q(type=Activity.Type.SHOWED) | Q(
         type=Activity.Type.WENT_LIVE, live_session__ended_at__isnull=True
     )
     return (
         Activity.objects.filter(
-            item__visibility=Item.Visibility.PUBLIC,
+            rules.shown_to(viewer, item="item", owner="actor"),
             item__archived_at__isnull=True,
             item__taken_down_at__isnull=True,
             actor__is_active=True,

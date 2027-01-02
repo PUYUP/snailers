@@ -23,6 +23,9 @@ class Notification {
     /// * `planned_live_off` - Planned Live Off
     /// * `planned_live_soon` - Planned Live Soon
     /// * `discovered_live` - Discovered Live
+    /// * `invited_live` - Invited Live
+    /// * `invited` - Invited
+    /// * `asked_in` - Asked In
     /// * `month_book` - Month Book
     /// * `this_week` - This Week
     required this.type,
@@ -139,6 +142,9 @@ class Notification {
   /// * `planned_live_off` - Planned Live Off
   /// * `planned_live_soon` - Planned Live Soon
   /// * `discovered_live` - Discovered Live
+  /// * `invited_live` - Invited Live
+  /// * `invited` - Invited
+  /// * `asked_in` - Asked In
   /// * `month_book` - Month Book
   /// * `this_week` - This Week
   final NotificationTypeEnum type;

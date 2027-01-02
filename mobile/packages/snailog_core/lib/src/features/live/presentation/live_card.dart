@@ -9,6 +9,8 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
+import '../../collection/presentation/labels.dart';
+import '../../collection/presentation/paper_fields.dart' show VisibilityPicker;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import 'live_tab.dart' show duration;
 import '../../../ui/packs/pack.dart';
@@ -65,7 +67,10 @@ class _LiveCardState extends State<LiveCard> {
     final session = widget.session;
     final live = session.isLive;
     // Only its maker has it here then.
-    final private = session.visibility == VisibilityEnum.private;
+    final sight = session.visibility;
+    final private = sight == VisibilityEnum.private;
+    final closed = private || sight == VisibilityEnum.selected || sight == VisibilityEnum.followers;
+    final watched = !private && live && session.watching > 0;
     final photos = session.photos;
     // Its maker knows what's on it.
     final blurred = session.sensitive && !session.mine;
@@ -100,10 +105,8 @@ class _LiveCardState extends State<LiveCard> {
             tr('live for {took}', {'took': took})
           else
             tr('{when}, took {took}', {'when': when, 'took': took}),
-          if (private)
-            tr('private')
-          else if (live && session.watching > 0)
-            tr('{watching} watching', {'watching': session.watching}),
+          if (closed) private ? tr('private') : sight.label,
+          if (watched) tr('{watching} watching', {'watching': session.watching}),
           if (live && session.status.isNotEmpty) session.status,
         ].join(', '),
         onTap: () => context.push(Routes.liveSession(session.id)),
@@ -138,17 +141,19 @@ class _LiveCardState extends State<LiveCard> {
                           ? LivePill(took: took, tick: _tick)
                           : _Pill(children: [const Icon(Icons.schedule), Text(took)]),
                     ),
-                    if (private || live && session.watching > 0)
+                    if (closed || watched)
                       Positioned(
                         right: 10,
                         top: 10,
                         child: _Pill(
-                          children: private
-                              ? [const Icon(Icons.lock_outline_rounded), Text(tr('Private'))]
-                              : [
-                                  const Icon(Icons.visibility_outlined),
-                                  Text('${session.watching}'),
-                                ],
+                          children: [
+                            if (closed) Icon(VisibilityPicker.iconOf(sight)),
+                            if (closed && !watched) Text(sight.label),
+                            if (watched) ...[
+                              const Icon(Icons.visibility_outlined),
+                              Text('${session.watching}'),
+                            ],
+                          ],
                         ),
                       ),
                     if (blurred && photos.isNotEmpty)
