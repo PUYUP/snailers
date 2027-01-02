@@ -396,8 +396,14 @@ MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_S3_BUCKET = env.str("MEDIA_S3_BUCKET", default="")
 MEDIA_SIGNED_BY_STORAGE = bool(MEDIA_S3_BUCKET)
 # Without the newer checksums: R2 doesn't know them all, and an address for the app must not
-# ask for one it can't make.
+# ask for one it can't make. Now and then a call is never answered (2 January 2027: 54 seconds):
+# it's made again while the app, which waits 30 seconds, is still there. The longest a copy
+# took was 4 seconds, for 30 MB.
 MEDIA_CLIENT_CONFIG = Config(
+    connect_timeout=5,
+    read_timeout=20,
+    retries={"mode": "standard", "total_max_attempts": 3},
+    tcp_keepalive=True,
     signature_version="s3v4",
     request_checksum_calculation="when_required",
     response_checksum_validation="when_required",

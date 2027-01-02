@@ -1,11 +1,12 @@
 """Photos on their way in: straight to the storage, then claimed (`apps.core.uploads`)."""
 
 import io
+import socket
 import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from threading import Lock
+from threading import Lock, Thread
 from types import SimpleNamespace
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -139,6 +140,37 @@ def test_a_bucket_gives_out_addresses_of_its_own(ana, settings, monkeypatch):
     assert query["X-Amz-SignedHeaders"] == ["content-length;content-type;host"]
     assert query["X-Amz-Expires"] == ["900"]
     assert not [name for name in query if "checksum" in name.lower()]
+
+
+def test_a_bucket_that_doesnt_answer_is_asked_again():
+    """The app waits half a minute: one call that hangs has to fit in there, and the next one."""
+    config = django_settings.MEDIA_CLIENT_CONFIG
+    assert config.connect_timeout + config.read_timeout < 30 - 4
+    asked: list[bytes] = []
+    with socket.create_server(("127.0.0.1", 0)) as server:
+
+        def serve() -> None:
+            first, _ = server.accept()
+            asked.append(first.recv(4096))  # and nothing comes back
+            second, _ = server.accept()
+            with first, second:
+                asked.append(second.recv(4096))
+                second.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nthere")
+
+        serving = Thread(target=serve, daemon=True)
+        serving.start()
+        bucket = S3Storage(
+            bucket_name="photos",
+            access_key="id",
+            secret_key="secret",
+            region_name="auto",
+            endpoint_url=f"http://127.0.0.1:{server.getsockname()[1]}",
+            client_config=config.merge(Config(read_timeout=0.3)),
+        )
+        answer = bucket.connection.meta.client.get_object(Bucket="photos", Key="a.jpg")
+        assert answer["Body"].read() == b"there"
+        serving.join(5)
+    assert [one.split(b" ")[0] for one in asked] == [b"GET", b"GET"]
 
 
 class Bucket:
